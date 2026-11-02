@@ -1,6 +1,15 @@
 import { Button } from '@/components/ui/Button'
 import { navigateToSection } from '@/lib/scroll'
 
+// Commitments rather than counters: each one is a rule the coach keeps, not a figure that has to be
+// measured, so the strip stays true without anyone updating it.
+const commitments = [
+  { value: '1-1', label: 'Birebir ilgi' },
+  { value: 'Doğal', label: 'Kür / doping yok', accent: true },
+  { value: '48 saat', label: 'Program teslimi' },
+  { value: 'Sınırsız', label: 'WhatsApp desteği*' },
+]
+
 export function Hero() {
   return (
     <section
@@ -16,37 +25,39 @@ export function Hero() {
 
       <div className="relative mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
         <div className="flex flex-col items-start lg:col-span-7">
-          <div className="mb-7 flex items-center gap-3">
+          <div className="mb-7 flex flex-wrap items-center gap-3">
             <span className="h-px w-10 bg-primary" aria-hidden />
             <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-primary">
-              Yeni dönem kayıtları açık
+              Birebir online koçluk
             </span>
-            <span className="rounded-full border border-border bg-surface px-2.5 py-1 text-[11px] font-bold text-text-secondary">
-              Son 4 kontenjan
+            <span className="rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-primary">
+              Doğal vücut geliştirme
             </span>
           </div>
 
-          {/* Two voices in one headline: the premise set quietly, the promise shouted. The
-              size jump is the argument, so it is a scale step rather than a colour change. */}
-          <h1 className="mb-7 max-w-[720px] font-display font-extrabold uppercase leading-[0.92] text-text-primary">
-            <span className="block text-[clamp(1.6rem,4.4vw,2.6rem)] font-semibold tracking-[0.01em] text-text-secondary">
-              Vücudunu değil,
+          {/* Two voices in one headline: what this is not, set quietly, then the promise shouted
+              in the first person. The size jump is the argument, so it is a scale step rather
+              than a colour change. */}
+          <h1 className="mb-7 max-w-[760px] font-display font-extrabold uppercase leading-[0.92] text-text-primary">
+            <span className="block text-[clamp(1.5rem,4.2vw,2.5rem)] font-semibold tracking-[0.01em] text-text-secondary">
+              Hazır program değil, kalabalık da değil.
             </span>
-            <span className="block text-[clamp(2.9rem,9vw,5.4rem)]">
-              Hayatını
-              <span className="relative ml-3 inline-block text-primary">
-                dönüştür.
+            <span className="block text-[clamp(2.7rem,8.4vw,5.2rem)]">
+              Seninle{' '}
+              <span className="relative mr-3 inline-block text-primary">
+                birebir
                 <span
                   className="absolute -bottom-1 left-0 h-[6px] w-full rounded-full bg-primary/35"
                   aria-hidden
                 />
               </span>
+              ilgileniyorum.
             </span>
           </h1>
 
-          <p className="mb-9 max-w-[560px] text-base leading-relaxed text-text-secondary sm:text-lg">
-            Biyomekanik temelli kişiselleştirilmiş antrenman tasarımı, milimetrik beslenme stratejileri ve 7/24
-            kesintisiz koç desteğiyle sınırlarını yeniden tanımla.
+          <p className="mb-9 max-w-[580px] text-base leading-relaxed text-text-secondary sm:text-lg">
+            Doğal vücut geliştirme anlayışıyla çalışırım: kür yok, doping yok, kestirme yok. Programını ben
+            yazarım, mesajlarına ben cevap veririm, her ay seninle birebir konuşurum.
           </p>
 
           <div className="mb-10 flex w-full flex-wrap items-center gap-3 sm:w-auto">
@@ -55,73 +66,126 @@ export function Hero() {
               className="w-full sm:w-auto"
               onClick={() => navigateToSection('#paketler', 'paketler')}
             >
-              Hemen Koçluğa Başla
+              Birebir Koçluğa Başla
             </Button>
             <Button
               variant="secondary"
               size="lg"
               className="w-full sm:w-auto"
-              onClick={() => navigateToSection('#paketler', 'paketler')}
+              onClick={() => navigateToSection('#on-degerlendirme', 'on-degerlendirme')}
             >
-              Paketleri İncele
+              Ücretsiz Ön Değerlendirme
             </Button>
           </div>
 
-          <div className="grid w-full max-w-[560px] grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-4">
-            <MicroStat value="500+" label="Aktif sporcu" />
-            <MicroStat value="4.9★" label="Sporcu puanı" accent />
-            <MicroStat value="%100" label="Kişiye özel" />
-            <MicroStat value="7/24" label="Koç iletişimi" />
+          <div className="w-full max-w-[620px]">
+            <div className="grid w-full grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-4">
+              {commitments.map((item) => (
+                <Commitment key={item.label} {...item} />
+              ))}
+            </div>
+            <p className="mt-2 text-[11px] text-text-muted">* 3 ve 6 aylık koçluk paketlerinde.</p>
           </div>
         </div>
 
         <div className="relative lg:col-span-5">
-          {/* The frame is offset rather than centred: a printed plate pinned to the page,
-              with the ember rule behind it doing the work a drop shadow used to. */}
-          <div className="relative mx-auto max-w-[460px]">
-            <div
-              className="absolute -left-3 -top-3 h-full w-full rounded-[28px] border border-primary/40"
-              aria-hidden
-            />
-            <div className="relative overflow-hidden rounded-[28px] border border-border-strong bg-surface shadow-[0_30px_70px_-30px_rgba(0,0,0,0.95)]">
-              <img
-                src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80"
-                alt="S2000 Coaching baş antrenörü"
-                className="h-[520px] w-full object-cover object-top"
-                loading="eager"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/20 to-transparent" />
-
-              <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full border border-border-strong bg-canvas/70 px-3 py-1.5 backdrop-blur-md">
-                <span className="h-2 w-2 animate-pulse-slow rounded-full bg-primary" />
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-text-primary">
-                  Canlı analiz sistemi
-                </span>
-              </div>
-
-              <div className="edge-lit absolute inset-x-4 bottom-4 rounded-2xl bg-surface-elevated/90 p-4 backdrop-blur-xl">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
-                  Hazırlık seviyesi
-                </span>
-                <p className="font-display text-base font-bold uppercase text-text-primary">
-                  Pro hipertrofi &amp; yağ yakımı
-                </p>
-              </div>
-            </div>
-          </div>
+          <CoachChatCard />
         </div>
       </div>
     </section>
   )
 }
 
-function MicroStat({ value, label, accent = false }: { value: string; label: string; accent?: boolean }) {
+function Commitment({ value, label, accent = false }: { value: string; label: string; accent?: boolean }) {
   return (
     <div className="flex flex-col bg-canvas px-4 py-4">
-      <span className={`font-display text-2xl font-extrabold ${accent ? 'text-primary' : 'text-text-primary'}`}>
+      <span className={`font-display text-xl font-extrabold ${accent ? 'text-primary' : 'text-text-primary'}`}>
         {value}
       </span>
       <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">{label}</span>
     </div>
+  )
+}
+
+/**
+ * A sample conversation, labelled as one. It shows what "I look after you" means in practice (a
+ * check-in answered by name, a schedule moved without a fuss) instead of stating it. The people and
+ * numbers in it are invented for the picture and the card says so.
+ */
+function CoachChatCard() {
+  return (
+    <div className="relative mx-auto w-full max-w-[440px]">
+      {/* Offset frame, same device as the rest of the page: a plate pinned to the sheet. */}
+      <div className="absolute -left-3 -top-3 h-full w-full rounded-[28px] border border-primary/40" aria-hidden />
+      <figure
+        className="relative m-0 overflow-hidden rounded-[28px] border border-border-strong bg-surface shadow-[0_30px_70px_-30px_rgba(0,0,0,0.95)]"
+        aria-label="Örnek koç konuşması"
+      >
+        <figcaption className="flex items-center gap-3 border-b border-border bg-surface-elevated px-5 py-4">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary font-display text-sm font-extrabold text-canvas">
+            S2
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-base font-bold text-text-primary">Koçun</span>
+            <span className="flex items-center gap-1.5 text-xs text-text-secondary">
+              <span className="h-2 w-2 animate-pulse-slow rounded-full bg-success motion-reduce:animate-none" aria-hidden />
+              Seninle ilgileniyor
+            </span>
+          </span>
+          <span className="shrink-0 rounded-full border border-border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted">
+            Örnek konuşma
+          </span>
+        </figcaption>
+
+        <div className="flex flex-col gap-3 px-5 py-6">
+          <Bubble from="coach">
+            Bu haftaki check-in&apos;ini inceledim. Belin 1 cm inmiş, uykun da düzelmiş. Böyle devam, sana
+            güveniyorum.
+          </Bubble>
+          <Bubble from="member">Hocam çarşamba akşamı antrenmana yetişemeyeceğim.</Bubble>
+          <Bubble from="coach">
+            Sorun değil, programı perşembeye kaydırdım. Haftalık hacmin aynı kalıyor.
+          </Bubble>
+          <div
+            className="flex w-fit items-center gap-1 rounded-2xl rounded-tl-md bg-surface-high px-4 py-3"
+            aria-hidden
+          >
+            {[0, 1, 2].map((i) => (
+              <span
+                key={i}
+                className="h-2 w-2 animate-pulse rounded-full bg-text-muted motion-reduce:animate-none"
+                style={{ animationDelay: `${i * 220}ms` }}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-px border-t border-border bg-border text-center">
+          <div className="bg-surface-elevated px-4 py-3">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">Her hafta</p>
+            <p className="text-sm font-semibold text-text-primary">Check-in yanıtı</p>
+          </div>
+          <div className="bg-surface-elevated px-4 py-3">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">Her ay</p>
+            <p className="text-sm font-semibold text-text-primary">Birebir görüşme</p>
+          </div>
+        </div>
+      </figure>
+    </div>
+  )
+}
+
+function Bubble({ from, children }: { from: 'coach' | 'member'; children: React.ReactNode }) {
+  const own = from === 'member'
+  return (
+    <p
+      className={`m-0 max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+        own
+          ? 'ml-auto rounded-tr-md bg-primary font-medium text-canvas'
+          : 'rounded-tl-md bg-surface-high text-text-primary'
+      }`}
+    >
+      {children}
+    </p>
   )
 }

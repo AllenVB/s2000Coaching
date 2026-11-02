@@ -106,6 +106,21 @@ export const faqs = [
       'Evet. "Online Koçluk" paketlerimizin tamamında hem kişiye özel antrenman programı hem de gramajlı kalori ve makro beslenme planlaması birlikte eksiksiz olarak sunulur. Yalnızca beslenmesini düzenlemek isteyenler için ayrıca bağımsız beslenme paketlerimiz de vardır.',
   },
   {
+    question: 'Sınırsız WhatsApp desteği nasıl işliyor?',
+    answer:
+      "3 ve 6 aylık koçluk paketlerinde koçunuza WhatsApp'tan yazabileceğiniz mesaj sayısında sınır yoktur. Antrenman, beslenme ya da programınızla ilgili aklınıza takılan her şeyi yazabilirsiniz. Mesajlar koçunuz müsait olduğunda yanıtlanır. Acil bir sağlık sorununuz varsa lütfen önce bir sağlık kuruluşuna başvurun.",
+  },
+  {
+    question: 'Aylık koç görüşmesi nedir?',
+    answer:
+      'Yine 3 ve 6 aylık koçluk paketlerinde her ay koçunuzla birebir görüşürsünüz. Bu görüşmede ölçülerinize, fotoğraflarınıza ve programınıza birlikte bakılır, bir sonraki ay planlanır. Görüşme zamanı karşılıklı belirlenir.',
+  },
+  {
+    question: 'Doğal vücut geliştirme ne demek, kür planlıyor musunuz?',
+    answer:
+      'Programlarımız doğal vücut geliştirme anlayışıyla hazırlanır: antrenman, beslenme, uyku ve düzenli takip. Kür veya doping içeren bir plan hazırlamıyoruz. Hedef, sağlığınızdan ödün vermeden sürdürebileceğiniz bir ilerlemedir.',
+  },
+  {
     question: 'Programım ne kadar sürede teslim edilir?',
     answer:
       'Formunuzu doldurup sistemimize ilettiğiniz andan itibaren en geç 24 ila 48 saat içerisinde baş koçumuz tarafından hazırlanan protokolünüz onaylanır ve dijital kokpitinize yüklenir.',

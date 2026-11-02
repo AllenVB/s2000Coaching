@@ -13,6 +13,8 @@ import { Faq } from '@/components/sections/Faq'
 import { FinalCta } from '@/components/sections/FinalCta'
 import { Hero } from '@/components/sections/Hero'
 import { HowItWorks } from '@/components/sections/HowItWorks'
+import { NaturalPromise } from '@/components/sections/NaturalPromise'
+import { PersonalAttention } from '@/components/sections/PersonalAttention'
 import { Pricing } from '@/components/sections/Pricing'
 import { SuccessStories } from '@/components/sections/SuccessStories'
 import { TrustStats } from '@/components/sections/TrustStats'
@@ -43,6 +45,8 @@ export function LandingPage() {
         <PaymentResultBanner />
         <main>
           <Hero />
+          <PersonalAttention />
+          <NaturalPromise />
           <TrustStats />
           <HowItWorks />
           <AppEcosystem />

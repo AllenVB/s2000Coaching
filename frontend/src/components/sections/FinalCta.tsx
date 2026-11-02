@@ -19,12 +19,12 @@ export function FinalCta() {
               Değişimin ilk adımını bugün at.
             </h2>
             <p className="mt-5 max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base">
-              Daha fazla erteleme. Biyomekanik temelli antrenman protokolü ve kişisel beslenme koçluğu ile
-              hedefine en kestirme yoldan ulaş.
+              Hazır program değil, seninle birebir ilgilenen bir koç. Doğal yoldan, kestirmesiz ama net bir
+              planla başla; gerisini birlikte yürürüz.
             </p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
               <Button size="lg" onClick={() => navigateToSection('#paketler', 'paketler')}>
-                Koçluğa Başla
+                Birebir Koçluğa Başla
               </Button>
               <Button variant="secondary" size="lg" onClick={() => navigateToSection('#sss', 'sss')}>
                 Sorularım Var

@@ -1,6 +1,6 @@
 import { usePackages } from '@/api/packagesApi'
 import { SectionHeading } from '@/components/ui/SectionHeading'
-import { ClockIcon, CreditCardIcon } from '@/components/ui/icons'
+import { ChatIcon, ClockIcon, CreditCardIcon, UsersIcon } from '@/components/ui/icons'
 import { usePaymentCopy } from '@/hooks/usePaymentCopy'
 import { usePricingCategory } from '@/context/PricingCategoryContext'
 import { setSectionHash } from '@/lib/scroll'
@@ -59,6 +59,19 @@ export function Pricing() {
             </div>
           </div>
         </div>
+
+        {category === 'KOCLUK' ? (
+          <div className="mb-8 flex flex-col items-center justify-center gap-3 rounded-2xl border border-primary/30 bg-primary/10 px-5 py-4 text-center sm:flex-row sm:gap-10">
+            <span className="flex items-center gap-2.5 text-sm font-semibold text-text-primary">
+              <ChatIcon className="h-5 w-5 shrink-0 text-primary" />
+              3 ve 6 aylık paketlerde sınırsız WhatsApp desteği
+            </span>
+            <span className="flex items-center gap-2.5 text-sm font-semibold text-text-primary">
+              <UsersIcon className="h-5 w-5 shrink-0 text-primary" />
+              Her ay koçunla birebir görüşme
+            </span>
+          </div>
+        ) : null}
 
         {isLoading ? (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
