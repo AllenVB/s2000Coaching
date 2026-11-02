@@ -9,6 +9,11 @@ söyler. Baştan sona **1–2 saat** sürer (ilk derleme dahil).
 > atlamayın; en çok sorun çıkaran şeyler (e-posta gitmemesi, yedeğin geri yüklenememesi) ancak
 > denenince anlaşılıyor.
 
+>  **Azure'da, öğrenci krediyle mi kuracaksınız?** Sunucuyu açana kadarki Azure'a özgü adımlar
+>  (bölge/KVKK, VM boyutu, NSG, bütçe alarmı ve kredinin bitmesi meselesi)
+>  **[azure-yayin.md](azure-yayin.md)** dosyasındadır. Oradaki 2. adımdan sonra bu rehberin
+>  1. adımından devam edilir.
+
 ## Ne kuruluyor
 
 Üç konteyner, tek bir `docker compose` komutuyla:
