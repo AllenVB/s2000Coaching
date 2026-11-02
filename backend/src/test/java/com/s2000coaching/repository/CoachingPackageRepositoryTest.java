@@ -28,7 +28,22 @@ class CoachingPackageRepositoryTest {
 		assertThat(packages).extracting(p -> p.getPriceMinor()).containsExactly(299000L, 749000L, 1249000L);
 		assertThat(packages).extracting(p -> p.getOriginalPriceMinor()).containsExactly(350000L, 1200000L, 1900000L);
 		assertThat(packages).extracting(p -> p.isFeatured()).containsExactly(false, true, false);
-		assertThat(packages.get(1).getFeatures()).hasSize(5);
+		assertThat(packages.get(1).getFeatures()).hasSize(6);
+	}
+
+	@Test
+	void shouldPromiseUnlimitedWhatsAppAndAMonthlyCallOnlyOnTheThreeAndSixMonthCoachingPackages() {
+		var packages = packageRepository.findByActiveTrueAndCategoryOrderByDisplayOrderAsc(PackageCategory.KOCLUK);
+
+		var oneMonth = packages.get(0).getFeatures().stream().map(f -> f.getLabel()).toList();
+		var threeMonths = packages.get(1).getFeatures().stream().map(f -> f.getLabel()).toList();
+		var sixMonths = packages.get(2).getFeatures().stream().map(f -> f.getLabel()).toList();
+
+		assertThat(threeMonths).contains("Sınırsız WhatsApp desteği", "Her ay koçunla birebir görüşme");
+		assertThat(sixMonths).contains("Sınırsız WhatsApp desteği (öncelikli yanıt)", "Her ay koçunla birebir görüşme");
+		assertThat(oneMonth).noneMatch(label -> label.contains("WhatsApp") || label.contains("birebir görüşme"));
+		// "Hafta içi" would contradict "sınırsız", so the old weekday-only line must be gone.
+		assertThat(threeMonths).noneMatch(label -> label.contains("Hafta içi"));
 	}
 
 	@Test

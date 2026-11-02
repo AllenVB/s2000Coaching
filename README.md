@@ -592,6 +592,15 @@ Herkese açık uçlar `GET /api/site` ve `GET /api/site/legal/{slug}`; üye veri
   `original_price_minor` değişir. Üstü çizili fiyat yoksa (`original = price`) indirim gösterilmez.
 - **WhatsApp:** sağ altta yüzen yeşil düğme; numara **Ayarlar → sosyal bağlantılar → WhatsApp**'tan girilir
   (numara girilmezse düğme görünmez). Tıklayınca hazır bir selamlama metniyle WhatsApp açılır.
+  3 ve 6 aylık koçluk paketleri **sınırsız WhatsApp desteği** ve **her ay koçla birebir görüşme** vaat ettiği için
+  (`050-coaching-personal-attention.yaml`) numara girilmediği sürece sitedeki bu vaat yerine getirilemez.
+  Fiyatlar değişmedi; 3 aylıktaki eski "Hafta içi mesaj desteği" satırı "Sınırsız WhatsApp desteği" oldu.
+- **Giriş sayfası** (`/`): hero koçun ağzından ("Seninle birebir ilgileniyorum") ve etiketli bir **örnek konuşma** kartıyla
+  açılır; hemen altında **Birebir ilgi** (`PersonalAttention`: her gün / hafta / ay / hareket, yalnızca platformda
+  gerçekten olan şeyler) ve **Doğal vücut geliştirme** (`NaturalPromise`: kür ve doping yok) bölümleri durur. Hero
+  rakamları artık sayı değil taahhüttür (1-1, doğal, 48 saat, sınırsız WhatsApp); eski "Son 4 kontenjan" ve "500+ / 4.9★ / 7/24"
+  kaldırıldı çünkü hiçbir veriye bağlı değildi. Vaatlerin yanıt saati gibi ayrıntıları SSS'de yazılıdır; koçun tutabileceği
+  biçimde gözden geçirilmelidir.
 - **Tecrübelerim** ana sayfadan kaldırıldı; yalnızca `/yonetim/tecrubelerim`'de (salt okunur).
 - **Programlar** (`/yonetim/programlar`): aranabilir öğrenci seçimi + Antrenman / Beslenme sekmeleri; hazır şablon,
   şablonu düzenleme ya da sıfırdan oluşturma. Seçim `?uye=` ile adreste kalır.
