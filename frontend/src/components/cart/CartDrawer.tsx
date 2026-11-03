@@ -1,12 +1,29 @@
+import { useNavigate } from 'react-router-dom'
+
 import { Button } from '@/components/ui/Button'
 import { CartIcon, CloseIcon, TrashIcon } from '@/components/ui/icons'
 import { useCart } from '@/context/CartContext'
 import { usePaymentCopy } from '@/hooks/usePaymentCopy'
+import { readMemberSession } from '@/lib/memberSession'
 import { formatMinor } from '@/lib/money'
 
 export function CartDrawer() {
   const { selectedPackage, isDrawerOpen, closeDrawer, removeFromCart, openCheckout } = useCart()
   const payment = usePaymentCopy()
+  const navigate = useNavigate()
+  const isSignedIn = Boolean(readMemberSession())
+
+  // Paying needs an account: the order belongs to a member, so there is somewhere to put the
+  // programme afterwards. Without a session the button opens sign-up instead of the payment
+  // step, and the cart keeps its package so it is still there on the way back.
+  const handlePay = () => {
+    if (!isSignedIn) {
+      closeDrawer()
+      navigate('/giris?kayit=1&devam=odeme')
+      return
+    }
+    openCheckout()
+  }
 
   return (
     <>
@@ -90,9 +107,16 @@ export function CartDrawer() {
                 <span className="text-base text-primary">{formatMinor(selectedPackage.priceMinor)}</span>
               </div>
             </div>
-            <Button className="w-full" onClick={openCheckout}>
-              Ödemeye Geç
+            <Button className="w-full" onClick={handlePay}>
+              {isSignedIn ? 'Ödemeye Geç' : 'Devam Etmek İçin Üye Ol'}
             </Button>
+            {isSignedIn ? null : (
+              <p className="text-center text-[11px] leading-relaxed text-text-muted">
+                Koçluk bir hesaba bağlanır: programın, ölçümlerin ve yazışman orada durur. Üyeliğin
+                varsa <span className="font-semibold text-text-secondary">Giriş Yap</span> sekmesinden
+                girebilirsin.
+              </p>
+            )}
             <div className="text-center text-[11px] text-text-muted">{payment.cartNote}</div>
           </div>
         ) : null}

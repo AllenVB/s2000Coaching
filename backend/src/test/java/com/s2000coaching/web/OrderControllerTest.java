@@ -5,6 +5,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import com.s2000coaching.domain.OrderStatus;
+import com.s2000coaching.domain.Member;
+import com.s2000coaching.exception.UnauthorizedException;
+import com.s2000coaching.service.MemberAuthService;
 import com.s2000coaching.service.OrderService;
 import com.s2000coaching.web.dto.CreateOrderRequest;
 import com.s2000coaching.web.dto.OrderResponse;
@@ -31,6 +34,9 @@ class OrderControllerTest {
 	@MockitoBean
 	private OrderService orderService;
 
+	@MockitoBean
+	private MemberAuthService memberAuthService;
+
 	@Test
 	void shouldReturn201WithCreatedOrderWhenRequestIsValid() {
 		UUID packageId = UUID.randomUUID();
@@ -38,7 +44,9 @@ class OrderControllerTest {
 				packageId, true, null);
 		var response = new OrderResponse("S2K-ABCD1234", "6 Aylık Koçluk", 690000L, OrderStatus.MOCK_PAID,
 				Instant.parse("2026-09-15T10:00:00Z"), com.s2000coaching.domain.PaymentMethod.MOCK, null, null);
-		when(orderService.createOrder(any(), org.mockito.ArgumentMatchers.anyString())).thenReturn(response);
+		when(memberAuthService.requireMember(any())).thenReturn(org.mockito.Mockito.mock(Member.class));
+		when(orderService.createOrder(any(), any(), org.mockito.ArgumentMatchers.anyString()))
+				.thenReturn(response);
 
 		assertThat(mvc.post().uri("/api/orders")
 				.contentType(MediaType.APPLICATION_JSON)
@@ -46,6 +54,22 @@ class OrderControllerTest {
 				.hasStatus(HttpStatus.CREATED)
 				.bodyJson()
 				.extractingPath("$.orderNumber").isEqualTo("S2K-ABCD1234");
+	}
+
+	@Test
+	void shouldReturn401WhenBuyerHasNoAccount() {
+		UUID packageId = UUID.randomUUID();
+		var request = new CreateOrderRequest("Ayşe Yılmaz", "ayse@example.com", "+905551112233", "34, İstanbul",
+				packageId, true, null);
+		when(memberAuthService.requireMember(any()))
+				.thenThrow(new UnauthorizedException("Oturum geçersiz. Tekrar giriş yapın."));
+
+		assertThat(mvc.post().uri("/api/orders")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(jsonMapper.writeValueAsString(request)))
+				.hasStatus(HttpStatus.UNAUTHORIZED);
+
+		org.mockito.Mockito.verifyNoInteractions(orderService);
 	}
 
 	@Test

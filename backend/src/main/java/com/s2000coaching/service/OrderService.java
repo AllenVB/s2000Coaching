@@ -1,6 +1,7 @@
 package com.s2000coaching.service;
 
 import com.s2000coaching.domain.CoachingPackage;
+import com.s2000coaching.domain.Member;
 import com.s2000coaching.domain.Order;
 import com.s2000coaching.domain.OrderStatus;
 import com.s2000coaching.domain.PaymentMethod;
@@ -39,7 +40,7 @@ public class OrderService {
 	}
 
 	@Transactional
-	public OrderResponse createOrder(CreateOrderRequest request, String clientIp) {
+	public OrderResponse createOrder(Member buyer, CreateOrderRequest request, String clientIp) {
 		CoachingPackage coachingPackage = packageService.getActiveOrThrow(request.packageId());
 
 		// A code takes its use in this same transaction: if the order fails below, the use is rolled back with it.
@@ -62,6 +63,10 @@ public class OrderService {
 				OrderStatus.PENDING,
 				request.kvkkConsent(),
 				Instant.now());
+
+		// The buyer is known from their session, so the order has an owner from the start instead
+		// of being matched to a member by e-mail later on.
+		order.setMember(buyer);
 
 		if (coupon != null) {
 			order.setCouponCode(coupon.getCode());
