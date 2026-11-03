@@ -120,9 +120,13 @@ export function Header() {
             ) : null}
           </button>
 
+          {/* `hidden` would lose to the `inline-flex` Button sets on itself — same specificity,
+              and the generated CSS decides, not the order written here. The phone gets the call
+              to action inside the menu, so hiding it is what keeps this row inside a 320px
+              screen; wider than that it comes back. */}
           <Button
             size="md"
-            className="hidden whitespace-nowrap sm:inline-flex"
+            className="whitespace-nowrap max-sm:hidden"
             onClick={() => navigateToSection('#paketler', 'paketler')}
           >
             Koçluğa Başla
