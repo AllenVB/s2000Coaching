@@ -147,7 +147,8 @@ final class TrainingPlanMapper {
 	}
 
 	static SetLogResponse toSetResponse(SetLog setLog) {
-		return new SetLogResponse(setLog.getPlanExercise().getId(), setLog.getSetNumber(), setLog.getReps(),
+		return new SetLogResponse(setLog.getPlanExercise().getId(),
+				setLog.getPlanExercise().getExercise().getName(), setLog.getSetNumber(), setLog.getReps(),
 				setLog.getWeightKg(), setLog.getRpe());
 	}
 }

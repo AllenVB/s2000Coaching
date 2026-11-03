@@ -1,0 +1,114 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+
+import {
+  useMarkNotificationsRead,
+  useMyNotifications,
+  useMyUnreadNotifications,
+} from '@/api/memberNotificationApi'
+import { BellIcon } from '@/components/ui/icons'
+
+/**
+ * The member's notification channel. Their coach's replies arrive here rather than by e-mail, so
+ * this is where the member finds out something was answered; the answer itself is behind the
+ * link, inside their own area.
+ *
+ * <p>Unread state is the server's, not this browser's — a member reads on their phone and their
+ * laptop, and a count that only one device could clear would be wrong on the other.
+ */
+export function MemberNotificationBell() {
+  const [isOpen, setOpen] = useState(false)
+  const { data: badge } = useMyUnreadNotifications()
+  const { data: entries, isLoading } = useMyNotifications(isOpen)
+  const markRead = useMarkNotificationsRead()
+  const panelRef = useRef<HTMLDivElement>(null)
+  const unread = badge?.unread ?? 0
+
+  const handleToggle = () => {
+    const next = !isOpen
+    setOpen(next)
+    // Opening it is reading it; the list is still fetched so the member sees what it was.
+    if (next && unread > 0) {
+      markRead.mutate()
+    }
+  }
+
+  useEffect(() => {
+    if (!isOpen) {
+      return
+    }
+    const onClick = (event: MouseEvent) => {
+      if (!panelRef.current?.contains(event.target as Node)) {
+        setOpen(false)
+      }
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onClick)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onClick)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [isOpen])
+
+  return (
+    <div ref={panelRef} className="relative">
+      <button
+        type="button"
+        onClick={handleToggle}
+        aria-label={unread > 0 ? `Bildirimler (${unread} yeni)` : 'Bildirimler'}
+        aria-expanded={isOpen}
+        className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary"
+      >
+        <BellIcon className="h-4 w-4" />
+        {unread > 0 ? (
+          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold leading-none text-canvas">
+            {unread > 99 ? '99+' : unread}
+          </span>
+        ) : null}
+      </button>
+
+      {isOpen ? (
+        <div className="absolute right-0 top-11 z-50 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
+          <div className="border-b border-border bg-surface-elevated px-4 py-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-text-primary">Bildirimler</p>
+          </div>
+          {isLoading ? (
+            <p className="px-4 py-6 text-center text-xs text-text-muted">Yükleniyor…</p>
+          ) : !entries || entries.length === 0 ? (
+            <p className="px-4 py-6 text-center text-xs italic text-text-muted">Henüz bildirim yok.</p>
+          ) : (
+            <ul className="max-h-[20rem] divide-y divide-border overflow-y-auto">
+              {entries.map((entry) => (
+                <li key={entry.id}>
+                  <Link
+                    to={entry.linkPath}
+                    onClick={() => setOpen(false)}
+                    className="block px-4 py-3 transition-colors hover:bg-surface-elevated"
+                  >
+                    <p className="text-sm text-text-primary">{entry.title}</p>
+                    <p className="mt-0.5 text-[11px] text-text-muted">{relativeTime(entry.createdAt)}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+/** Coarse on purpose: "2 saat önce" is what matters, not the minute. */
+function relativeTime(iso: string): string {
+  const minutes = Math.round((Date.now() - Date.parse(iso)) / 60_000)
+  if (!Number.isFinite(minutes)) return ''
+  if (minutes < 1) return 'şimdi'
+  if (minutes < 60) return `${minutes} dk önce`
+  const hours = Math.round(minutes / 60)
+  if (hours < 24) return `${hours} saat önce`
+  const days = Math.round(hours / 24)
+  return days === 1 ? 'dün' : `${days} gün önce`
+}

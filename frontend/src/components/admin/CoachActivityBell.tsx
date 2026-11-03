@@ -1,0 +1,160 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+
+import { useCoachActivity } from '@/api/coachActivityApi'
+import { BellIcon } from '@/components/ui/icons'
+import { readStoredValue, writeStoredValue } from '@/lib/storage'
+import type { CoachActivity } from '@/types/coachActivity'
+import type { SetLog } from '@/types/training'
+
+const LAST_SEEN_KEY = 's2000.coachActivitySeenAt'
+
+/**
+ * The bell in the management header: what members have entered, newest first, with a count of
+ * what arrived since the coach last opened it.
+ *
+ * <p>"Last opened" lives in this browser rather than on the server, so the count is per-device
+ * and glancing at the panel costs no write. The trade-off is deliberate: signing in on a second
+ * device shows everything as new once, which is better than a counter the coach cannot clear.
+ */
+export function CoachActivityBell() {
+  const { data: activity } = useCoachActivity(25)
+  const [isOpen, setOpen] = useState(false)
+  const [seenAt, setSeenAt] = useState(() => readStoredValue(localStorage, LAST_SEEN_KEY) ?? '')
+  const panelRef = useRef<HTMLDivElement>(null)
+
+  const entries = activity ?? []
+  const unread = useMemo(
+    () => (seenAt ? entries.filter((entry) => entry.recordedAt > seenAt).length : entries.length),
+    [entries, seenAt],
+  )
+
+  // Opening the panel is the act of reading it: the newest entry's own timestamp is stored, not
+  // "now", so an entry that lands while the panel is open still counts as unread afterwards.
+  const handleOpen = () => {
+    const next = !isOpen
+    setOpen(next)
+    if (next && entries.length > 0) {
+      const newest = entries[0]!.recordedAt
+      writeStoredValue(localStorage, LAST_SEEN_KEY, newest)
+      setSeenAt(newest)
+    }
+  }
+
+  // A click anywhere else, or Escape, closes it — it sits over the page.
+  useEffect(() => {
+    if (!isOpen) {
+      return
+    }
+    const onClick = (event: MouseEvent) => {
+      if (!panelRef.current?.contains(event.target as Node)) {
+        setOpen(false)
+      }
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onClick)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onClick)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [isOpen])
+
+  return (
+    <div ref={panelRef} className="relative">
+      <button
+        type="button"
+        onClick={handleOpen}
+        aria-label={unread > 0 ? `Bildirimler (${unread} yeni)` : 'Bildirimler'}
+        aria-expanded={isOpen}
+        className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary"
+      >
+        <BellIcon className="h-4 w-4" />
+        {unread > 0 ? (
+          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold leading-none text-canvas">
+            {unread > 99 ? '99+' : unread}
+          </span>
+        ) : null}
+      </button>
+
+      {isOpen ? (
+        <div className="absolute right-0 top-11 z-50 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
+          <div className="border-b border-border bg-surface-elevated px-4 py-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-text-primary">Son Girilenler</p>
+            <p className="mt-0.5 text-[11px] text-text-muted">Üyelerin kaydettiği antrenmanlar</p>
+          </div>
+          {entries.length === 0 ? (
+            <p className="px-4 py-6 text-center text-xs italic text-text-muted">
+              Henüz kayıt yok.
+            </p>
+          ) : (
+            <ul className="max-h-[22rem] divide-y divide-border overflow-y-auto">
+              {entries.map((entry) => (
+                <li key={entry.id}>
+                  <ActivityRow entry={entry} onNavigate={() => setOpen(false)} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+function ActivityRow({ entry, onNavigate }: { entry: CoachActivity; onNavigate: () => void }) {
+  return (
+    <Link
+      to={`/yonetim/uyeler/${entry.memberId}/antrenman`}
+      onClick={onNavigate}
+      className="block px-4 py-3 transition-colors hover:bg-surface-elevated"
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="truncate text-sm font-semibold text-text-primary">{entry.memberName}</span>
+        <span className="shrink-0 text-[11px] text-text-muted">{relativeTime(entry.recordedAt)}</span>
+      </div>
+      <p className="mt-0.5 truncate text-xs text-text-secondary">
+        {entry.dayName} · {entry.sets.length} set
+      </p>
+      <p className="mt-1 truncate text-[11px] text-text-muted">{summariseSets(entry.sets)}</p>
+    </Link>
+  )
+}
+
+/** "Göğüs 3×10×80 kg · Omuz 3×12×20 kg", cut to what fits one line. */
+function summariseSets(sets: SetLog[]): string {
+  if (sets.length === 0) {
+    return 'Set girilmemiş'
+  }
+  const byExercise = new Map<string, SetLog[]>()
+  for (const set of sets) {
+    const name = set.exerciseName || 'Hareket'
+    const list = byExercise.get(name)
+    if (list) list.push(set)
+    else byExercise.set(name, [set])
+  }
+  return [...byExercise.entries()]
+    .map(([name, rows]) => {
+      const heaviest = rows.reduce(
+        (top, row) => ((row.weightKg ?? 0) > (top.weightKg ?? 0) ? row : top),
+        rows[0]!,
+      )
+      const load = heaviest.weightKg === null ? 'vücut ağırlığı' : `${heaviest.weightKg} kg`
+      return `${name} ${rows.length}×${heaviest.reps}×${load}`
+    })
+    .join(' · ')
+}
+
+/** Coarse on purpose: the exact minute does not matter, "2 saat önce" does. */
+function relativeTime(iso: string): string {
+  const minutes = Math.round((Date.now() - Date.parse(iso)) / 60_000)
+  if (!Number.isFinite(minutes)) return ''
+  if (minutes < 1) return 'şimdi'
+  if (minutes < 60) return `${minutes} dk önce`
+  const hours = Math.round(minutes / 60)
+  if (hours < 24) return `${hours} saat önce`
+  const days = Math.round(hours / 24)
+  return days === 1 ? 'dün' : `${days} gün önce`
+}

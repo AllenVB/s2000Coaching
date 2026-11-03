@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.s2000coaching.domain.CoachingPackage;
+import com.s2000coaching.domain.Member;
 import com.s2000coaching.domain.OrderStatus;
 import com.s2000coaching.domain.PackageCategory;
 import com.s2000coaching.domain.PaymentMethod;
@@ -30,6 +31,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
+
+	/** Buying needs an account; who the buyer is does not change any of the pricing below. */
+	private static final Member BUYER = org.mockito.Mockito.mock(Member.class);
 
 	@Mock
 	private OrderRepository orderRepository;
@@ -68,7 +72,7 @@ class OrderServiceTest {
 
 		var withCode = new CreateOrderRequest("Ayşe Yılmaz", "ayse@example.com", "+905551112233", "34, İstanbul",
 				sixMonthPackage.getId(), true, null, "yaz20");
-		OrderResponse response = service("").createOrder(withCode, "203.0.113.9");
+		OrderResponse response = service("").createOrder(BUYER, withCode, "203.0.113.9");
 
 		assertThat(response.priceMinor()).isEqualTo(552000L);
 	}
@@ -81,7 +85,7 @@ class OrderServiceTest {
 			when(packageService.getActiveOrThrow(sixMonthPackage.getId())).thenReturn(sixMonthPackage);
 			when(orderRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-			OrderResponse response = service("").createOrder(request(null), "203.0.113.9");
+			OrderResponse response = service("").createOrder(BUYER, request(null), "203.0.113.9");
 
 			assertThat(response.status()).isEqualTo(OrderStatus.MOCK_PAID);
 			assertThat(response.paymentMethod()).isEqualTo(PaymentMethod.MOCK);
@@ -99,7 +103,7 @@ class OrderServiceTest {
 			when(packageService.getActiveOrThrow(sixMonthPackage.getId())).thenReturn(sixMonthPackage);
 			when(orderRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-			OrderResponse response = service("TR33 0006 1005 1978 6457 8413 26").createOrder(request(null), "203.0.113.9");
+			OrderResponse response = service("TR33 0006 1005 1978 6457 8413 26").createOrder(BUYER, request(null), "203.0.113.9");
 
 			assertThat(response.status()).isEqualTo(OrderStatus.AWAITING_TRANSFER);
 			assertThat(response.paymentMethod()).isEqualTo(PaymentMethod.IBAN);
@@ -113,7 +117,7 @@ class OrderServiceTest {
 		void shouldRefuseTheMockMethodWhenARealOneIsConfigured() {
 			when(packageService.getActiveOrThrow(sixMonthPackage.getId())).thenReturn(sixMonthPackage);
 
-			assertThatThrownBy(() -> service("TR330006100519786457841326").createOrder(request(PaymentMethod.MOCK), "203.0.113.9"))
+			assertThatThrownBy(() -> service("TR330006100519786457841326").createOrder(BUYER, request(PaymentMethod.MOCK), "203.0.113.9"))
 					.isInstanceOf(BadRequestException.class);
 			verify(orderRepository, never()).save(any());
 		}
@@ -123,7 +127,7 @@ class OrderServiceTest {
 			when(packageService.getActiveOrThrow(sixMonthPackage.getId())).thenReturn(sixMonthPackage);
 			when(orderRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-			service("TR330006100519786457841326").createOrder(request(PaymentMethod.IBAN), "203.0.113.9");
+			service("TR330006100519786457841326").createOrder(BUYER, request(PaymentMethod.IBAN), "203.0.113.9");
 
 			ArgumentCaptor<com.s2000coaching.domain.Order> captor = ArgumentCaptor
 					.forClass(com.s2000coaching.domain.Order.class);

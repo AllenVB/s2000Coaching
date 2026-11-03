@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: 069-reseed-whatsapp-number
+      author: s2000
+      comment: >-
+        The same WhatsApp number as changeset 062, seeded again. 062 only ran once: where a row already
+        existed at that moment it was marked ran and skipped for good, and a number later cleared in the
+        settings page leaves no row behind (clearing a link deletes it), so the site can end up with no
+        WhatsApp button while the coaching packages still promise unlimited WhatsApp support. This checks
+        the condition afresh and fills that gap. Still only inserted when no number is set, so a number
+        the coach entered in the settings page is never overwritten.
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: 0
+            sql: "select count(*) from site_setting where setting_key = 'social.whatsapp'"
+      changes:
+        - insert:
+            tableName: site_setting
+            columns:
+              - column: { name: setting_key, value: "social.whatsapp" }
+              - column: { name: setting_value, value: "https://wa.me/905444530125" }
+              - column: { name: updated_at, valueComputed: "now()" }

@@ -116,7 +116,8 @@ Siteyi gerçek üyeler için bir sunucuda çalıştırmak: **[docs/yayin-rehberi
 (sunucu, alan adı, HTTPS, e-posta, ödeme, yedekleme ve güncelleme adım adım). Üretim yığını
 `deploy/` klasöründedir: `docker-compose.yml`, `Caddyfile` (HTTPS + güvenlik başlıkları), `.env.example`,
 `backup.sh` ve `restore.sh`. Saat dilimi tek bir ayardan gelir: `APP_TIME_ZONE` (varsayılan
-`Europe/Istanbul`; ön yüz için `VITE_APP_TIME_ZONE`).
+`Europe/Istanbul`; ön yüz için `VITE_APP_TIME_ZONE`). Azure'da öğrenci krediyle kuracaksanız sunucuyu
+açana kadarki adımlar **[docs/azure-yayin.md](docs/azure-yayin.md)** dosyasındadır.
 
 ## Üyelik akışı
 

@@ -21,7 +21,8 @@ public record WorkoutLogResponse(
 				log.getPerformedOn(),
 				log.getNote(),
 				log.getSets().stream()
-						.map(set -> new SetLogResponse(set.getPlanExercise().getId(), set.getSetNumber(),
+						.map(set -> new SetLogResponse(set.getPlanExercise().getId(),
+								set.getPlanExercise().getExercise().getName(), set.getSetNumber(),
 								set.getReps(), set.getWeightKg(), set.getRpe()))
 						.toList());
 	}

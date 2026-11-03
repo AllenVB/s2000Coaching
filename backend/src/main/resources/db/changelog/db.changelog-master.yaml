@@ -106,3 +106,7 @@ databaseChangeLog:
       file: db/changelog/049-push-subscription.yaml
   - include:
       file: db/changelog/050-coaching-personal-attention.yaml
+  - include:
+      file: db/changelog/051-whatsapp-number-reseed.yaml
+  - include:
+      file: db/changelog/052-member-notification.yaml

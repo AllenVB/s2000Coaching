@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { MemberLogin } from '@/components/member/MemberLogin'
 import { AdminAuthProvider, useAdminAuth } from '@/context/AdminAuthContext'
@@ -22,8 +22,12 @@ export function LoginPage() {
 
 function LoginScreen() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { session: coachSession } = useAdminAuth()
   const { session: memberSession } = useMemberAuth()
+  // The cart sends a visitor here with `?kayit=1` when they tried to pay without an account,
+  // so they land on the sign-up tab rather than having to find it.
+  const initialStep = searchParams.get('kayit') === '1' ? 'register' : 'login'
 
   // A coach who signs in lands in management; a member in their own area. Both sessions can
   // exist in one browser (the coach checking how a member sees things), and management wins.
@@ -55,7 +59,7 @@ function LoginScreen() {
       </header>
 
       <main className="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        <MemberLogin />
+        <MemberLogin initialStep={initialStep} />
       </main>
     </div>
   )

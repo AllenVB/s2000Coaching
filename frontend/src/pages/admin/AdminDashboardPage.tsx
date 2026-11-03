@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 
 import { useAdminDashboard } from '@/api/adminMembersApi'
 import { AttentionPanel } from '@/components/admin/AttentionPanel'
+import { RecentTrainingPanel } from '@/components/admin/RecentTrainingPanel'
 import { MemberStatusBadge } from '@/components/member/MemberStatusBadge'
 import { PageHeading } from '@/components/ui/PageHeading'
 import { useSignOutOn401 } from '@/hooks/useAdminSession'
@@ -44,6 +45,8 @@ export function AdminDashboardPage() {
           </div>
 
           <AttentionPanel />
+
+          <RecentTrainingPanel />
 
           <MemberCallout
             title="Onay Bekleyen Üyeler"

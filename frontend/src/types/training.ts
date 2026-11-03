@@ -45,6 +45,8 @@ export interface UpsertExerciseInput {
 
 export interface SetLog {
   planExerciseId: string
+  /** The exercise's name, sent with the set so a screen can name it without the plan at hand. */
+  exerciseName: string
   setNumber: number
   reps: number
   weightKg: number | null
