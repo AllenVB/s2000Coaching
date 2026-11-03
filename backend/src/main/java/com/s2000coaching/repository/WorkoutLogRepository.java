@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -38,4 +39,25 @@ public interface WorkoutLogRepository extends JpaRepository<WorkoutLog, UUID> {
 	List<Object[]> latestPerformedOnPerMember();
 
 	long countByPerformedOnGreaterThanEqual(java.time.LocalDate from);
+
+	/**
+	 * The newest sessions of every member, for the coach's activity panel. Ordered by when the
+	 * member last saved, not when the session was first created, so a corrected session comes
+	 * back to the top instead of staying buried where it was. Two steps on purpose: a limit
+	 * cannot be applied to a query that fetches a collection without Hibernate paging the rows
+	 * in memory, so the ids are taken first and the sets loaded for exactly those.
+	 */
+	@Query("select w.id from WorkoutLog w order by w.updatedAt desc")
+	List<UUID> findRecentIds(Pageable pageable);
+
+	@Query("""
+			select distinct w from WorkoutLog w
+			  join fetch w.member
+			  join fetch w.day
+			  left join fetch w.sets s
+			  left join fetch s.planExercise pe
+			  left join fetch pe.exercise
+			where w.id in :ids
+			""")
+	List<WorkoutLog> findAllWithSetsByIdIn(@Param("ids") Collection<UUID> ids);
 }

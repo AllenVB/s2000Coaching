@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
 
 import { useLeads } from '@/api/leadsApi'
+import { CoachActivityBell } from '@/components/admin/CoachActivityBell'
 import { useCoachUnreadMessages } from '@/api/messagesApi'
 
 import { PortalHeader } from '@/components/layout/PortalHeader'
@@ -76,13 +77,16 @@ function AdminAreaShell() {
         eyebrow="Yönetim"
         title={session?.coach.fullName ?? 'Koç Paneli'}
         action={
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="h-9 rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary"
-          >
-            Çıkış Yap
-          </button>
+          <>
+            <CoachActivityBell />
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="h-9 rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary"
+            >
+              Çıkış Yap
+            </button>
+          </>
         }
       />
 
