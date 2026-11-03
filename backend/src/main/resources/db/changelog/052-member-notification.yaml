@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - changeSet:
+      id: 070-create-member-notification-table
+      author: s2000
+      comment: >-
+        The member's notification channel: one row per thing the coach did that the member should know about.
+        It carries only that something happened and where to read it, never the coaching content itself, which
+        stays behind the member's own sign-in. read_at is null until the member opens the panel. Rows go with
+        the member.
+      changes:
+        - createTable:
+            tableName: member_notification
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: member_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_member_notification_member, references: member(id) }
+              - column: { name: title, type: "varchar(200)", constraints: { nullable: false } }
+              - column: { name: link_path, type: "varchar(300)", constraints: { nullable: false } }
+              - column: { name: created_at, type: "timestamp with time zone", constraints: { nullable: false } }
+              - column: { name: read_at, type: "timestamp with time zone" }
+        # The panel always reads one member's rows newest first, and the badge counts the unread ones.
+        - createIndex:
+            tableName: member_notification
+            indexName: idx_member_notification_member_created
+            columns:
+              - column: { name: member_id }
+              - column: { name: created_at }

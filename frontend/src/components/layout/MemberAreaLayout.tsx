@@ -3,6 +3,7 @@ import { Navigate, Outlet } from 'react-router-dom'
 
 import { useMemberLogout } from '@/api/memberAuthApi'
 import { useMyUnreadMessages } from '@/api/messagesApi'
+import { MemberNotificationBell } from '@/components/member/MemberNotificationBell'
 import { PortalHeader } from '@/components/layout/PortalHeader'
 import { PortalSidebarNav, PortalTabBar, type PortalNavItem } from '@/components/layout/PortalNav'
 import { useFlushPendingWorkouts } from '@/api/trainingApi'
@@ -60,14 +61,17 @@ function MemberAreaShell() {
         eyebrow="Üye Alanı"
         title={session.member.fullName}
         action={
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={logout.isPending}
-            className="h-9 rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary disabled:opacity-50"
-          >
-            {logout.isPending ? 'Çıkılıyor…' : 'Çıkış Yap'}
-          </button>
+          <>
+            <MemberNotificationBell />
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={logout.isPending}
+              className="h-9 rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary disabled:opacity-50"
+            >
+              {logout.isPending ? 'Çıkılıyor…' : 'Çıkış Yap'}
+            </button>
+          </>
         }
       />
 
