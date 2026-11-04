@@ -21,7 +21,7 @@ export function WeekTracker({ trainedDates }: { trainedDates: ReadonlySet<string
   const days = DAY_NAMES.map((name, index) => ({ name, date: addDays(week.start, index) }))
   const done = days.filter((day) => trainedDates.has(day.date)).length
   const arrow =
-    'flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary disabled:opacity-30'
+    'flex h-10 w-10 items-center justify-center rounded-lg border border-border text-text-secondary hover:text-text-primary disabled:opacity-30 sm:h-9 sm:w-9'
 
   return (
     <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6" aria-label="Haftalık antrenman takibi">

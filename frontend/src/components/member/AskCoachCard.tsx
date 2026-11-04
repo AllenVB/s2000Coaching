@@ -38,7 +38,7 @@ export function AskCoachCard({ unread = 0 }: { unread?: number }) {
           <li key={question}>
             <Link
               to={`/uye/mesajlar?soru=${encodeURIComponent(question)}`}
-              className="inline-flex rounded-full border border-border bg-surface-elevated px-3.5 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
+              className="inline-flex rounded-full border border-border bg-surface-elevated px-3.5 min-h-10 items-center text-xs sm:min-h-0 sm:py-1.5 font-semibold text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
             >
               {question}
             </Link>

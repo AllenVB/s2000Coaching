@@ -19,7 +19,7 @@ export function PortalHeader({
           <Link
             to="/"
             aria-label="Ana sayfaya dön"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface font-display text-sm font-black tracking-wider text-primary"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface font-display text-sm font-black tracking-wider text-primary sm:h-9 sm:w-9"
           >
             FC
           </Link>
@@ -34,7 +34,7 @@ export function PortalHeader({
         <div className="flex items-center gap-3">
           <Link
             to="/"
-            className="text-xs font-medium text-text-secondary transition-colors hover:text-text-primary"
+            className="inline-flex min-h-10 items-center text-xs font-medium text-text-secondary transition-colors hover:text-text-primary"
           >
             Siteye dön
           </Link>

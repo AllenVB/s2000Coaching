@@ -5,7 +5,7 @@ export function PrintLink() {
   return (
     <Link
       to="/uye/cikti"
-      className="rounded-lg border border-border-strong px-3.5 py-2 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
+      className="inline-flex min-h-10 items-center rounded-lg border border-border-strong px-3.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
     >
       Yazdır / PDF
     </Link>
