@@ -17,7 +17,6 @@ import {
   HomeIcon,
   ReceiptIcon,
   SettingsIcon,
-  StarIcon,
   UsersIcon,
 } from '@/components/ui/icons'
 
@@ -37,13 +36,9 @@ const navItems: PortalNavItem[] = [
   { to: '/yonetim/programlar', label: 'Programlar', icon: DumbbellIcon, group: 'Program' },
   { to: '/yonetim/sablonlar', label: 'Şablonlar', icon: ClipboardIcon, group: 'Program', desktopOnly: true },
   { to: '/yonetim/hareketler', label: 'Hareketler', icon: DumbbellIcon, group: 'Program', desktopOnly: true },
-
-  { to: '/yonetim/hikayeler', label: 'Hikâyeler', icon: StarIcon, group: 'Site İçeriği', desktopOnly: true },
-  { to: '/yonetim/vaka-calismalari', label: 'Vakalar', icon: ChartIcon, group: 'Site İçeriği', desktopOnly: true },
   { to: '/yonetim/tecrubelerim', label: 'Tecrübelerim', icon: ClipboardIcon, group: 'Site İçeriği', desktopOnly: true },
 
   { to: '/yonetim/siparisler', label: 'Siparişler', icon: ReceiptIcon, group: 'Satış', desktopOnly: true },
-  { to: '/yonetim/kodlar', label: 'İndirim Kodları', icon: ReceiptIcon, group: 'Satış', desktopOnly: true },
 
   { to: '/yonetim/ayarlar', label: 'Ayarlar', icon: SettingsIcon, group: 'Site' },
 ]

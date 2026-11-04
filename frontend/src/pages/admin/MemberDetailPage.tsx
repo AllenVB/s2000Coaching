@@ -26,6 +26,7 @@ const tabs = [
   { to: 'analiz', label: 'Analiz' },
   { to: 'form-kontrol', label: 'Form' },
   { to: 'fotograflar', label: 'Fotoğraflar' },
+  { to: 'degisimlerim', label: 'Değişimlerim' },
   { to: 'mesajlar', label: 'Mesajlar' },
   { to: 'notlar', label: 'Notlar' },
 ]

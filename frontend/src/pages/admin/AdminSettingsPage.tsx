@@ -1,3 +1,4 @@
+import { CouponsSection } from '@/components/admin/CouponsSection'
 import { SiteSettingsEditor } from '@/components/admin/SiteSettingsEditor'
 import { PasswordChecklist } from '@/components/ui/PasswordChecklist'
 import { PasswordInput } from '@/components/ui/PasswordInput'
@@ -37,6 +38,8 @@ export function AdminSettingsPage() {
         <PasswordSection />
 
         <MailSection />
+
+        <CouponsSection />
 
         <SiteSettingsEditor />
       </div>

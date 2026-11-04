@@ -9,11 +9,9 @@ import { AdminSettingsPage } from '@/pages/admin/AdminSettingsPage'
 import { MemberDataPage } from '@/pages/admin/MemberDataPage'
 import { ProgramsPage } from '@/pages/admin/ProgramsPage'
 import { BulkAssignPage } from '@/pages/admin/BulkAssignPage'
-import { CouponsPage } from '@/pages/admin/CouponsPage'
 import { LeadsPage } from '@/pages/admin/LeadsPage'
 import { ExperiencePage } from '@/pages/admin/ExperiencePage'
-import { StoriesPage } from '@/pages/admin/StoriesPage'
-import { CaseStudiesPage } from '@/pages/admin/CaseStudiesPage'
+import { MemberChangesTab } from '@/pages/admin/tabs/MemberChangesTab'
 import { ExerciseCatalogPage } from '@/pages/admin/ExerciseCatalogPage'
 import { MemberDetailPage } from '@/pages/admin/MemberDetailPage'
 import { MemberListPage } from '@/pages/admin/MemberListPage'
@@ -97,17 +95,15 @@ export default function App() {
           <Route path="analiz" element={<MemberAnalysisTab />} />
           <Route path="form-kontrol" element={<MemberFormChecksTab />} />
           <Route path="fotograflar" element={<MemberPhotosTab />} />
+          <Route path="degisimlerim" element={<MemberChangesTab />} />
           <Route path="mesajlar" element={<MemberMessagesTab />} />
           <Route path="notlar" element={<MemberNotesTab />} />
         </Route>
         <Route path="mesajlar" element={<AdminMessagesPage />} />
         <Route path="hareketler" element={<ExerciseCatalogPage />} />
         <Route path="sablonlar" element={<PlanTemplatesPage />} />
-        <Route path="vaka-calismalari" element={<CaseStudiesPage />} />
-        <Route path="hikayeler" element={<StoriesPage />} />
         <Route path="tecrubelerim" element={<ExperiencePage />} />
         <Route path="basvurular" element={<LeadsPage />} />
-        <Route path="kodlar" element={<CouponsPage />} />
         <Route path="uye-verileri" element={<MemberDataPage />} />
         <Route path="programlar/toplu" element={<BulkAssignPage />} />
         <Route path="programlar" element={<ProgramsPage />}>

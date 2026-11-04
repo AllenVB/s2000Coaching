@@ -3,12 +3,16 @@ import { useState } from 'react'
 import { useCoupons, useCreateCoupon, useSetCouponActive } from '@/api/couponsApi'
 import { Button } from '@/components/ui/Button'
 import { Field, inputClasses } from '@/components/ui/FormField'
-import { PageHeading } from '@/components/ui/PageHeading'
 import { useSignOutOn401 } from '@/hooks/useAdminSession'
 import { formatDate, todayIso } from '@/lib/date'
 
-/** Discount codes: create one (percentage, optional use limit and last day), switch one on or off. */
-export function CouponsPage() {
+/**
+ * Discount codes, as a section of Ayarlar rather than a page of their own: a list of the codes
+ * there are, and a button that opens the form for a new one (percentage, optional use limit and
+ * last day). The form stays closed until asked for, so settings does not grow a second form
+ * the coach rarely needs.
+ */
+export function CouponsSection() {
   const { data: coupons, isLoading, error } = useCoupons()
   useSignOutOn401(error)
   const create = useCreateCoupon()
@@ -18,6 +22,7 @@ export function CouponsPage() {
   const [maxUses, setMaxUses] = useState('')
   const [expires, setExpires] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
+  const [isFormOpen, setFormOpen] = useState(false)
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
@@ -34,27 +39,44 @@ export function CouponsPage() {
     }
     create.mutate(
       { code: code.trim(), percentOff, maxUses: limit, expiresOn: expires || null },
-      { onSuccess: () => { setCode(''); setMaxUses(''); setExpires('') } },
+      { onSuccess: () => { setCode(''); setMaxUses(''); setExpires(''); setFormOpen(false) } },
     )
   }
 
   return (
-    <>
-      <PageHeading
-        title="İndirim Kodları"
-        description="Ödeme ekranında girilen yüzdelik indirim kodları. Kod büyük/küçük harf fark etmez; kullanım sınırı ve son gün isteğe bağlıdır."
-      />
-      <form onSubmit={submit} className="mb-6 rounded-2xl border border-border bg-surface p-5">
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <Field label="Kod *"><input value={code} onChange={(e) => setCode(e.target.value)} maxLength={40} placeholder="örn. YAZ20" className={`${inputClasses} uppercase`} /></Field>
-          <Field label="İndirim % *"><input value={percent} onChange={(e) => setPercent(e.target.value)} inputMode="numeric" className={inputClasses} /></Field>
-          <Field label="Kullanım sınırı" hint="Boş = sınırsız"><input value={maxUses} onChange={(e) => setMaxUses(e.target.value)} inputMode="numeric" className={inputClasses} /></Field>
-          <Field label="Son gün" hint="Boş = süresiz"><input type="date" value={expires} min={todayIso()} onChange={(e) => setExpires(e.target.value)} className={inputClasses} /></Field>
+    <section className="rounded-2xl border border-border bg-surface p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">İndirim Kodları</h2>
+          <p className="mt-2 text-xs leading-relaxed text-text-secondary">
+            Ödeme ekranında girilen yüzdelik indirim kodları. Kod büyük/küçük harf fark etmez; kullanım
+            sınırı ve son gün isteğe bağlıdır.
+          </p>
         </div>
-        {formError || create.isError ? <p role="alert" className="mt-3 text-xs text-error">{formError ?? create.error?.message}</p> : null}
-        <Button type="submit" className="mt-4" disabled={create.isPending || code.trim().length < 3}>Kod Oluştur</Button>
-      </form>
+        {isFormOpen ? null : (
+          <Button type="button" size="sm" onClick={() => setFormOpen(true)}>
+            İndirim Kuponu Oluştur
+          </Button>
+        )}
+      </div>
 
+      {isFormOpen ? (
+        <form onSubmit={submit} className="mt-4 rounded-xl border border-border bg-surface-elevated p-4">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <Field label="Kod *"><input value={code} onChange={(e) => setCode(e.target.value)} maxLength={40} placeholder="örn. YAZ20" className={`${inputClasses} uppercase`} /></Field>
+            <Field label="İndirim % *"><input value={percent} onChange={(e) => setPercent(e.target.value)} inputMode="numeric" className={inputClasses} /></Field>
+            <Field label="Kullanım sınırı" hint="Boş = sınırsız"><input value={maxUses} onChange={(e) => setMaxUses(e.target.value)} inputMode="numeric" className={inputClasses} /></Field>
+            <Field label="Son gün" hint="Boş = süresiz"><input type="date" value={expires} min={todayIso()} onChange={(e) => setExpires(e.target.value)} className={inputClasses} /></Field>
+          </div>
+          {formError || create.isError ? <p role="alert" className="mt-3 text-xs text-error">{formError ?? create.error?.message}</p> : null}
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button type="submit" disabled={create.isPending || code.trim().length < 3}>Kod Oluştur</Button>
+            <Button type="button" variant="ghost" onClick={() => { setFormOpen(false); setFormError(null) }}>Vazgeç</Button>
+          </div>
+        </form>
+      ) : null}
+
+      <div className="mt-4">
       {isLoading ? (
         <div className="h-20 animate-pulse rounded-2xl border border-border bg-surface" />
       ) : !coupons || coupons.length === 0 ? (
@@ -83,6 +105,7 @@ export function CouponsPage() {
           ))}
         </ul>
       )}
-    </>
+      </div>
+    </section>
   )
 }

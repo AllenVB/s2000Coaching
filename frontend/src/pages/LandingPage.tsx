@@ -16,7 +16,6 @@ import { HowItWorks } from '@/components/sections/HowItWorks'
 import { NaturalPromise } from '@/components/sections/NaturalPromise'
 import { PersonalAttention } from '@/components/sections/PersonalAttention'
 import { Pricing } from '@/components/sections/Pricing'
-import { SuccessStories } from '@/components/sections/SuccessStories'
 import { CartProvider } from '@/context/CartContext'
 import { PricingCategoryProvider } from '@/context/PricingCategoryContext'
 import { navLinks } from '@/data/content'
@@ -50,7 +49,6 @@ export function LandingPage() {
           <AppEcosystem />
           <Pricing />
           <FreeAssessment />
-          <SuccessStories />
           <Faq />
           <FinalCta />
         </main>
