@@ -21,21 +21,31 @@ import {
   UsersIcon,
 } from '@/components/ui/icons'
 
+/**
+ * Management in groups rather than one list of fourteen. The order is the working day: what needs
+ * answering, then the programmes, then the public site, then the money, then settings. The phone
+ * tab bar shows only the five that are not `desktopOnly`, so it stays thumb-sized.
+ */
 const navItems: PortalNavItem[] = [
   { to: '/yonetim', label: 'Panel', icon: HomeIcon, end: true },
-  { to: '/yonetim/uyeler', label: 'Üyeler', icon: UsersIcon },
-  { to: '/yonetim/mesajlar', label: 'Mesajlar', icon: ChatIcon },
-  { to: '/yonetim/programlar', label: 'Programlar', icon: DumbbellIcon },
-  { to: '/yonetim/uye-verileri', label: 'Üye Verileri', icon: ChartIcon },
-  { to: '/yonetim/sablonlar', label: 'Şablonlar', icon: ClipboardIcon },
-  { to: '/yonetim/hareketler', label: 'Hareketler', icon: DumbbellIcon, desktopOnly: true },
-  { to: '/yonetim/vaka-calismalari', label: 'Vakalar', icon: ChartIcon, desktopOnly: true },
-  { to: '/yonetim/hikayeler', label: 'Hikâyeler', icon: StarIcon, desktopOnly: true },
-  { to: '/yonetim/tecrubelerim', label: 'Tecrübelerim', icon: ClipboardIcon, desktopOnly: true },
-  { to: '/yonetim/basvurular', label: 'Başvurular', icon: UsersIcon },
-  { to: '/yonetim/siparisler', label: 'Siparişler', icon: ReceiptIcon },
-  { to: '/yonetim/kodlar', label: 'Kodlar', icon: ReceiptIcon, desktopOnly: true },
-  { to: '/yonetim/ayarlar', label: 'Ayarlar', icon: SettingsIcon },
+
+  { to: '/yonetim/uyeler', label: 'Üyeler', icon: UsersIcon, group: 'Üyeler' },
+  { to: '/yonetim/mesajlar', label: 'Mesajlar', icon: ChatIcon, group: 'Üyeler' },
+  { to: '/yonetim/basvurular', label: 'Başvurular', icon: UsersIcon, group: 'Üyeler', desktopOnly: true },
+  { to: '/yonetim/uye-verileri', label: 'Üye Verileri', icon: ChartIcon, group: 'Üyeler', desktopOnly: true },
+
+  { to: '/yonetim/programlar', label: 'Programlar', icon: DumbbellIcon, group: 'Program' },
+  { to: '/yonetim/sablonlar', label: 'Şablonlar', icon: ClipboardIcon, group: 'Program', desktopOnly: true },
+  { to: '/yonetim/hareketler', label: 'Hareketler', icon: DumbbellIcon, group: 'Program', desktopOnly: true },
+
+  { to: '/yonetim/hikayeler', label: 'Hikâyeler', icon: StarIcon, group: 'Site İçeriği', desktopOnly: true },
+  { to: '/yonetim/vaka-calismalari', label: 'Vakalar', icon: ChartIcon, group: 'Site İçeriği', desktopOnly: true },
+  { to: '/yonetim/tecrubelerim', label: 'Tecrübelerim', icon: ClipboardIcon, group: 'Site İçeriği', desktopOnly: true },
+
+  { to: '/yonetim/siparisler', label: 'Siparişler', icon: ReceiptIcon, group: 'Satış', desktopOnly: true },
+  { to: '/yonetim/kodlar', label: 'İndirim Kodları', icon: ReceiptIcon, group: 'Satış', desktopOnly: true },
+
+  { to: '/yonetim/ayarlar', label: 'Ayarlar', icon: SettingsIcon, group: 'Site' },
 ]
 
 /** Shell for every `/yonetim/*` route: management-key gate, then the section navigation. */

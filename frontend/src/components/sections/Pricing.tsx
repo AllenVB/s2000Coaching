@@ -27,7 +27,7 @@ export function Pricing() {
   }
 
   return (
-    <section id="paketler" className="scroll-mt-24 border-b border-border py-20 sm:py-24">
+    <section id="paketler" className="scroll-mt-24 border-b border-border py-14 sm:py-20">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="mb-12">
           <SectionHeading
@@ -41,7 +41,7 @@ export function Pricing() {
               <button
                 type="button"
                 onClick={() => selectCategory('KOCLUK')}
-                className={`rounded-lg px-6 py-2.5 text-xs font-semibold uppercase tracking-wider transition-all ${
+                className={`flex min-h-11 items-center justify-center rounded-lg px-6 text-xs font-semibold uppercase tracking-wider transition-all ${
                   category === 'KOCLUK' ? 'bg-primary text-canvas' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
@@ -50,7 +50,7 @@ export function Pricing() {
               <button
                 type="button"
                 onClick={() => selectCategory('BESLENME')}
-                className={`rounded-lg px-6 py-2.5 text-xs font-semibold uppercase tracking-wider transition-all ${
+                className={`flex min-h-11 items-center justify-center rounded-lg px-6 text-xs font-semibold uppercase tracking-wider transition-all ${
                   category === 'BESLENME' ? 'bg-primary text-canvas' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
@@ -95,7 +95,7 @@ export function Pricing() {
           </div>
         ) : null}
 
-        <div className="mt-12 flex flex-wrap items-center justify-around gap-6 rounded-2xl bg-surface/50 p-6">
+        <div className="mt-8 flex flex-wrap items-center justify-around gap-6 rounded-2xl bg-surface/50 p-5 sm:mt-12 sm:p-6">
           {trustBadges.map((badge) => {
             const Icon = badgeIcons[badge.icon as keyof typeof badgeIcons]
             return (

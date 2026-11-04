@@ -39,7 +39,7 @@ export function MemberHistoryPage() {
   return (
     <>
       <PageHeading
-        title="Geçmiş"
+        title="Günlük Kayıt"
         description="Yaptığınız antrenmanın tekrar sayılarını, günlük beslenmenizi, adım ve kardiyonuzu buraya girersiniz; geçmiş günleri tarihini seçerek girebilir, düzeltebilirsiniz."
       />
       <SectionTabs label="Kayıt türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />

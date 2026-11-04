@@ -1,11 +1,10 @@
 import { useState, type FormEvent } from 'react'
 
-import { useAdminSiteSettings, useUpdateLegal, useUpdateSocial, useUpdateStats } from '@/api/siteApi'
+import { useAdminSiteSettings, useUpdateLegal, useUpdateSocial } from '@/api/siteApi'
 import { Button } from '@/components/ui/Button'
 import { Field, inputClasses, textareaClasses } from '@/components/ui/FormField'
 import { formatDate } from '@/lib/date'
-import { trustStats } from '@/data/content'
-import type { AdminSiteSettings, LegalDocument, SiteStat } from '@/types/site'
+import type { AdminSiteSettings, LegalDocument } from '@/types/site'
 
 /** What the public site shows, edited without a deployment: social links, home-page figures, legal pages. */
 export function SiteSettingsEditor() {
@@ -25,7 +24,6 @@ export function SiteSettingsEditor() {
   return (
     <>
       <SocialCard settings={data} />
-      <StatsCard settings={data} />
       <LegalCard documents={data.legal} />
     </>
   )
@@ -79,100 +77,6 @@ function SocialCard({ settings }: { settings: AdminSiteSettings }) {
           <Button type="submit" size="sm" disabled={update.isPending}>
             {update.isPending ? 'Kaydediliyor…' : 'Kaydet'}
           </Button>
-          <Status pending={update.isPending} error={update.error} saved={update.isSuccess} />
-        </div>
-      </form>
-    </Card>
-  )
-}
-
-/* ---------- home-page figures ---------- */
-
-const EMPTY_STAT: SiteStat = { label: '', value: '', caption: '', footnote: '', accent: false }
-
-function StatsCard({ settings }: { settings: AdminSiteSettings }) {
-  const update = useUpdateStats()
-  const custom = settings.stats !== null
-  const [stats, setStats] = useState<SiteStat[]>(
-    settings.stats ?? trustStats.map((stat) => ({ ...stat, accent: stat.accent === true })),
-  )
-
-  const change = (index: number, patch: Partial<SiteStat>) =>
-    setStats((current) => current.map((stat, at) => (at === index ? { ...stat, ...patch } : stat)))
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    update.mutate({ stats })
-  }
-
-  const reset = () => {
-    update.mutate(
-      { stats: null },
-      { onSuccess: () => setStats(trustStats.map((stat) => ({ ...stat, accent: stat.accent === true }))) },
-    )
-  }
-
-  return (
-    <Card title="Ana Sayfa Rakamları">
-      <p className="mt-2 text-xs leading-relaxed text-text-secondary">
-        Ana sayfada kahramanın altındaki dört kart. Burada yazdığınız her rakamın doğruluğundan siz
-        sorumlusunuz: sitedeki örnek değerleri gerçek sayılarınızla değiştirin ya da gerekmiyorsa kartları
-        silin.{' '}
-        {custom ? 'Şu an sizin yazdığınız değerler gösteriliyor.' : 'Şu an sitenin hazır (örnek) değerleri gösteriliyor.'}
-      </p>
-      <form className="mt-4 space-y-4" onSubmit={submit}>
-        {stats.map((stat, index) => (
-          <fieldset key={index} className="rounded-xl border border-border bg-surface-elevated p-4">
-            <legend className="px-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">Kart {index + 1}</legend>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <Field label="Başlık">
-                <input value={stat.label} onChange={(event) => change(index, { label: event.target.value })} maxLength={40} className={inputClasses} />
-              </Field>
-              <Field label="Rakam">
-                <input value={stat.value} onChange={(event) => change(index, { value: event.target.value })} maxLength={20} className={inputClasses} />
-              </Field>
-              <Field label="Açıklama">
-                <input value={stat.caption} onChange={(event) => change(index, { caption: event.target.value })} maxLength={60} className={inputClasses} />
-              </Field>
-            </div>
-            <div className="mt-3">
-              <Field label="Alt not">
-                <input value={stat.footnote} onChange={(event) => change(index, { footnote: event.target.value })} maxLength={200} className={inputClasses} />
-              </Field>
-            </div>
-            <div className="mt-3 flex items-center justify-between">
-              <label className="flex items-center gap-2 text-xs text-text-secondary">
-                <input type="checkbox" checked={stat.accent} onChange={(event) => change(index, { accent: event.target.checked })} />
-                Vurgulu (turuncu rakam)
-              </label>
-              <button
-                type="button"
-                onClick={() => setStats((current) => current.filter((_stat, at) => at !== index))}
-                className="text-xs font-semibold text-text-muted transition-colors hover:text-error"
-              >
-                Kartı sil
-              </button>
-            </div>
-          </fieldset>
-        ))}
-        {stats.length === 0 ? (
-          <p className="text-xs text-text-muted">Kart yok: kaydederseniz bu bölüm ana sayfada hiç görünmez.</p>
-        ) : null}
-
-        <div className="flex flex-wrap items-center gap-3">
-          {stats.length < 4 ? (
-            <Button type="button" size="sm" variant="secondary" onClick={() => setStats((current) => [...current, { ...EMPTY_STAT }])}>
-              Kart Ekle
-            </Button>
-          ) : null}
-          <Button type="submit" size="sm" disabled={update.isPending}>
-            {update.isPending ? 'Kaydediliyor…' : 'Kaydet'}
-          </Button>
-          {custom ? (
-            <Button type="button" size="sm" variant="ghost" onClick={reset} disabled={update.isPending}>
-              Hazır değerlere dön
-            </Button>
-          ) : null}
           <Status pending={update.isPending} error={update.error} saved={update.isSuccess} />
         </div>
       </form>

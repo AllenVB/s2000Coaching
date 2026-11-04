@@ -56,7 +56,7 @@ export function FreeAssessment() {
   }
 
   return (
-    <section id="on-degerlendirme" className="scroll-mt-24 border-b border-border py-20 sm:py-24">
+    <section id="on-degerlendirme" className="scroll-mt-24 border-b border-border py-14 sm:py-20">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <span className="mb-3 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.28em] text-primary">
           <span className="h-px w-8 bg-primary" aria-hidden />

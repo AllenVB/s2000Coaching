@@ -35,7 +35,7 @@ export function MemberWorkoutDayPage() {
         </h1>
         <p className="mt-2 text-sm text-text-secondary">
           Programı koçunuz hazırladı. Yaptığınız tekrarları{' '}
-          <Link to="/uye/gecmis" className="font-semibold text-primary hover:underline">
+          <Link to="/uye/gunluk" className="font-semibold text-primary hover:underline">
             Geçmiş
           </Link>{' '}
           sayfasından girersiniz.

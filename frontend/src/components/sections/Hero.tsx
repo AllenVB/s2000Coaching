@@ -14,7 +14,7 @@ export function Hero() {
   return (
     <section
       id="ana-sayfa"
-      className="ember-wash relative scroll-mt-24 overflow-hidden border-b border-border py-16 sm:py-24"
+      className="ember-wash relative scroll-mt-24 overflow-hidden border-b border-border py-12 sm:py-20"
     >
       {/* A faint ruled grid under the wash. It gives the oversized type something to sit on,
           so the headline reads as set on a page rather than floating on black. */}

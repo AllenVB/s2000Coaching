@@ -38,7 +38,7 @@ export function Experience() {
   const activeTopic = activeCategory?.topics.find((topic) => topic.id === activeTopicId) ?? null
 
   return (
-    <section id="tecrubelerim" className="scroll-mt-24 border-b border-border bg-surface/40 py-20 sm:py-24">
+    <section id="tecrubelerim" className="scroll-mt-24 border-b border-border bg-surface/40 py-14 sm:py-20">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="mb-10 mx-auto">
           <SectionHeading
