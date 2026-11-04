@@ -5,7 +5,7 @@ import { navigateToSection } from '@/lib/scroll'
 
 export function AppEcosystem() {
   return (
-    <section className="ember-wash border-b border-border py-20 sm:py-24">
+    <section className="ember-wash border-b border-border py-14 sm:py-20">
       <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
         <div className="lg:col-span-6">
           <div className="aspect-[4/3] overflow-hidden rounded-3xl border border-border-strong bg-surface shadow-[0_30px_70px_-40px_rgba(0,0,0,0.95)]">

@@ -144,7 +144,7 @@ export function Header() {
 
       {isMobileMenuOpen ? (
         <div className="space-y-4 border-b border-border bg-surface px-4 py-6 xl:hidden">
-          <div className="flex flex-col space-y-3">
+          <div className="flex flex-col">
             {navLinks.map((link) => (
               <a
                 key={link.label}
@@ -153,7 +153,7 @@ export function Header() {
                   handleNavLinkClick(event, link)
                   setMobileMenuOpen(false)
                 }}
-                className="py-1 text-sm font-medium text-text-secondary hover:text-text-primary"
+                className="flex min-h-11 items-center text-sm font-medium text-text-secondary hover:text-text-primary"
               >
                 {link.label}
               </a>
@@ -161,14 +161,14 @@ export function Header() {
             <Link
               to="/hesaplayicilar"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-1 text-sm font-medium text-text-secondary hover:text-text-primary"
+              className="flex min-h-11 items-center text-sm font-medium text-text-secondary hover:text-text-primary"
             >
               Hesaplayıcılar
             </Link>
             <Link
               to={accountLink.to}
               onClick={() => setMobileMenuOpen(false)}
-              className="py-1 text-sm font-medium text-primary hover:text-primary-hover"
+              className="flex min-h-11 items-center text-sm font-medium text-primary hover:text-primary-hover"
             >
               {accountLink.label}
             </Link>

@@ -5,7 +5,7 @@ import { navigateToSection } from '@/lib/scroll'
 export function FinalCta() {
   const payment = usePaymentCopy()
   return (
-    <section className="py-20 sm:py-24">
+    <section className="py-14 sm:py-20">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         {/* The page's last word gets the same ember edge as the featured package: the two
             places where the reader is asked to act look like each other. */}

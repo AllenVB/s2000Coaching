@@ -16,9 +16,9 @@ export function SuccessStories() {
   const { data: stories } = usePublishedStories()
 
   return (
-    <section id="basari-hikayeleri" className="scroll-mt-24 border-b border-border py-20 sm:py-24">
+    <section id="basari-hikayeleri" className="scroll-mt-24 border-b border-border py-14 sm:py-20">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        <div className="mb-14 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="mb-8 flex flex-col gap-4 sm:mb-12 md:flex-row md:items-end md:justify-between">
           <SectionHeading align="left" eyebrow="Gerçek Sonuçlar" title="Değişimi Onlar Yaşadı." />
           <p className="max-w-md text-sm text-text-secondary">
             Burada yalnızca öğrencilerimizin kendi onayıyla paylaşılan, gerçek fotoğraf ve hikâyeler yer alır.

@@ -39,9 +39,9 @@ const touchpoints = [
 
 export function PersonalAttention() {
   return (
-    <section id="birebir-ilgi" className="ember-wash scroll-mt-24 border-b border-border py-20 sm:py-24">
+    <section id="birebir-ilgi" className="ember-wash scroll-mt-24 border-b border-border py-14 sm:py-20">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        <div className="mb-14">
+        <div className="mb-8 sm:mb-12">
           <SectionHeading
             align="left"
             eyebrow="Birebir ilgi"
@@ -56,13 +56,13 @@ export function PersonalAttention() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {touchpoints.map(({ cadence, title, text, tier, Icon }) => (
             <article
               key={title}
-              className="flex flex-col rounded-3xl border border-border bg-surface p-7 transition-colors hover:border-primary/40"
+              className="flex flex-col rounded-3xl border border-border bg-surface p-5 transition-colors hover:border-primary/40 sm:p-7"
             >
-              <div className="mb-6 flex items-center justify-between">
+              <div className="mb-4 flex items-center justify-between sm:mb-6">
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/15 text-primary">
                   <Icon className="h-5 w-5" />
                 </span>
@@ -71,7 +71,7 @@ export function PersonalAttention() {
               <h3 className="mb-2 font-display text-xl font-bold uppercase text-text-primary">{title}</h3>
               <p className="flex-1 text-sm leading-relaxed text-text-secondary">{text}</p>
               {tier ? (
-                <span className="mt-5 w-fit rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-primary">
+                <span className="mt-4 w-fit rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-primary">
                   3 ve 6 aylık paketlerde
                 </span>
               ) : null}
@@ -79,7 +79,7 @@ export function PersonalAttention() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-3xl border border-primary/30 bg-primary/10 p-7 sm:p-9 md:flex-row md:items-center">
+        <div className="mt-8 flex flex-col items-start justify-between gap-5 rounded-3xl border border-primary/30 bg-primary/10 p-6 sm:mt-12 sm:gap-6 sm:p-9 md:flex-row md:items-center">
           <p className="max-w-2xl text-balance font-display text-xl font-bold leading-snug text-text-primary sm:text-2xl">
             Programı yazan koç, mesajına cevap veren koç ve ayda bir seninle konuşan koç aynı kişi.
           </p>
