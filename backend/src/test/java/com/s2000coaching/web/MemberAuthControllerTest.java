@@ -113,7 +113,7 @@ class MemberAuthControllerTest {
 	@Test
 	void shouldReturn401WithoutASession() {
 		when(memberAuthService.requireMember(null))
-				.thenThrow(new UnauthorizedException("Oturum bulunamadı. Tekrar giriş yapın."));
+				.thenThrow(new UnauthorizedException("Oturum bulunamadı. Tekrar giriş yap."));
 
 		assertThat(mvc.get().uri("/api/member/me")).hasStatus(HttpStatus.UNAUTHORIZED);
 	}
@@ -155,7 +155,7 @@ class MemberAuthControllerTest {
 	@Test
 	void shouldAnswer403WhenTheAddressIsNotConfirmedYetSoThePageCanAskForTheCode() {
 		when(memberAuthService.login("sporcu@example.com", "gizli-parola"))
-				.thenThrow(new com.s2000coaching.exception.EmailNotVerifiedException("Doğrulayın."));
+				.thenThrow(new com.s2000coaching.exception.EmailNotVerifiedException("Doğrula."));
 
 		assertThat(mvc.post().uri("/api/member/auth/login").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"email\":\"sporcu@example.com\",\"password\":\"gizli-parola\"}"))

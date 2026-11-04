@@ -75,14 +75,14 @@ public class VerificationCodeService {
 			if (since.compareTo(resendCooldown) < 0) {
 				long wait = Math.max(1, resendCooldown.minus(since).toSeconds());
 				throw new TooManyRequestsException(
-						"Yeni kod istemek için " + wait + " saniye bekleyin.");
+						"Yeni kod istemek için " + wait + " saniye bekle.");
 			}
 		});
 
 		if (codeRepository.countByMemberIdAndCreatedAtAfter(memberId, now.minus(Duration.ofHours(1)))
 				>= hourlyLimit) {
 			throw new TooManyRequestsException(
-					"Bu adres için saatlik kod sınırına ulaşıldı. Bir saat sonra tekrar deneyin.");
+					"Bu adres için saatlik kod sınırına ulaşıldı. Bir saat sonra tekrar dene.");
 		}
 	}
 
@@ -122,10 +122,10 @@ public class VerificationCodeService {
 			case OK -> {
 			}
 			case NO_ACTIVE_CODE -> throw new BadRequestException(
-					"Bu hesap için bekleyen bir onay kodu yok. Yeni kod isteyin.");
-			case EXPIRED -> throw new BadRequestException("Onay kodunun süresi doldu. Yeni kod isteyin.");
+					"Bu hesap için bekleyen bir onay kodu yok. Yeni kod iste.");
+			case EXPIRED -> throw new BadRequestException("Onay kodunun süresi doldu. Yeni kod iste.");
 			case TOO_MANY_ATTEMPTS -> throw new BadRequestException(
-					"Çok fazla hatalı deneme yapıldı. Yeni kod isteyin.");
+					"Çok fazla hatalı deneme yapıldı. Yeni kod iste.");
 			case MISMATCH -> throw new BadRequestException("Onay kodu hatalı.");
 		}
 	}

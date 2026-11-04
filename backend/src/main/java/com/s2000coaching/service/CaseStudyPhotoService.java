@@ -74,7 +74,7 @@ public class CaseStudyPhotoService {
 		}
 		if (photoRepository.countByCaseStudyId(studyId) >= maxPerStudy) {
 			throw new BadRequestException(
-					"En fazla %d fotoğraf saklanabilir. Yeni yüklemek için eskilerden silin."
+					"En fazla %d fotoğraf saklanabilir. Yeni yüklemek için eskilerden sil."
 							.formatted(maxPerStudy));
 		}
 

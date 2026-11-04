@@ -260,7 +260,7 @@ public class CaseStudyService {
 				return candidate;
 			}
 		}
-		throw new BadRequestException("Bu başlıktan benzersiz bir adres üretilemedi; başlığı değiştirin.");
+		throw new BadRequestException("Bu başlıktan benzersiz bir adres üretilemedi; başlığı değiştir.");
 	}
 
 	/**

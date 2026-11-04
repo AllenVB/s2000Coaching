@@ -118,7 +118,7 @@ class VerificationCodeServiceTest {
 
 			assertThatThrownBy(() -> verificationCodeService.issueAndSend(member, VerificationPurpose.LOGIN))
 					.isInstanceOf(TooManyRequestsException.class)
-					.hasMessageContaining("saniye bekleyin");
+					.hasMessageContaining("saniye bekle");
 
 			verify(mailSender, never()).sendVerificationCode(any(), any(), any());
 			verify(codeRepository, never()).save(any());

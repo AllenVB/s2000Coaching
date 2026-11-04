@@ -53,7 +53,7 @@ public class FormCheckService implements MemberDataEraser {
 		String canonical = YouTubeLink.parse(request.videoUrl())
 				.map(YouTubeLink.Parsed::canonicalUrl)
 				.orElseThrow(() -> new BadRequestException(
-						"Video bağlantısı bir YouTube bağlantısı olmalı. Videoyu YouTube'a \"Listelenmemiş\" olarak yükleyip bağlantısını yapıştırın."));
+						"Video bağlantısı bir YouTube bağlantısı olmalı. Videoyu YouTube'a \"Listelenmemiş\" olarak yükleyip bağlantısını yapıştır."));
 		FormCheck check = formCheckRepository.save(new FormCheck(UUID.randomUUID(), member,
 				request.exerciseName().trim(), canonical,
 				request.note() == null || request.note().isBlank() ? null : request.note().trim(),
@@ -77,7 +77,7 @@ public class FormCheckService implements MemberDataEraser {
 		FormCheck check = formCheckRepository.findById(id)
 				.orElseThrow(() -> new NotFoundException("Form kontrolü bulunamadı."));
 		check.reply(reply.trim(), Instant.now(clock));
-		memberNotifier.coachReplied(check.getMember(), "form videonuza", "/uye/mesajlar?sekme=form");
+		memberNotifier.coachReplied(check.getMember(), "form videona", "/uye/mesajlar?sekme=form");
 		return FormCheckResponse.from(check);
 	}
 

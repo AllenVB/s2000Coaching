@@ -107,7 +107,7 @@ public class CaseStudyImportService {
 		}
 
 		if (imported == 0 && updated == 0) {
-			throw new BadRequestException("Hiçbir satır okunamadı. Sütun eşlemesini kontrol edin.");
+			throw new BadRequestException("Hiçbir satır okunamadı. Sütun eşlemesini kontrol et.");
 		}
 		return new ImportResultResponse(imported, updated, skipped, first, last, warnings);
 	}
@@ -166,7 +166,7 @@ public class CaseStudyImportService {
 		}
 
 		if (imported == 0 && updated == 0) {
-			throw new BadRequestException("Hiçbir satır okunamadı. Sütun eşlemesini kontrol edin.");
+			throw new BadRequestException("Hiçbir satır okunamadı. Sütun eşlemesini kontrol et.");
 		}
 		return new ImportResultResponse(imported, updated, skipped, first, last, warnings);
 	}

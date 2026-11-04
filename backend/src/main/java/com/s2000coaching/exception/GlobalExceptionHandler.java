@@ -65,7 +65,7 @@ public class GlobalExceptionHandler {
 		log.warn("Veritabanı bütünlük ihlali", ex);
 		return ResponseEntity.status(HttpStatus.CONFLICT)
 				.body(new ApiError(Instant.now(), 409, "Conflict",
-						List.of("Bu kayıt zaten var ya da başka bir kayıtla çakışıyor. Sayfayı yenileyip tekrar deneyin.")));
+						List.of("Bu kayıt zaten var ya da başka bir kayıtla çakışıyor. Sayfayı yenileyip tekrar dene.")));
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
@@ -96,7 +96,7 @@ public class GlobalExceptionHandler {
 		log.error("Fotoğraf deposu hata verdi", ex);
 		return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
 				.body(new ApiError(Instant.now(), 503, "Service Unavailable",
-						List.of("Fotoğraf deposuna şu an erişilemiyor. Lütfen sonra tekrar deneyin.")));
+						List.of("Fotoğraf deposuna şu an erişilemiyor. Lütfen sonra tekrar dene.")));
 	}
 
 	/**

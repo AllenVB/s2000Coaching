@@ -157,22 +157,22 @@ public final class TrainingStatsCalculator {
 
 		if (avgRpe != null && avgRpe.compareTo(HARD_RPE) > 0) {
 			return new Suggestion("HOLD", top,
-					"Son seansı çok zor (ort. RPE %s) olarak işaretlediniz; %s kg ile devam edin%s."
+					"Son seansı çok zor (ort. RPE %s) olarak işaretledin; %s kg ile devam et%s."
 							.formatted(avgRpe.toPlainString(), plain(top), basis));
 		}
 		if (allAtTop && (avgRpe == null || avgRpe.compareTo(EASY_ENOUGH_RPE) <= 0)) {
 			BigDecimal next = top.add(top.compareTo(new BigDecimal("100")) >= 0 ? new BigDecimal("5") : new BigDecimal("2.5"));
 			return new Suggestion("INCREASE", next,
-					"Çalışma setlerinin hepsinde üst hedefi (%d tekrar) yaptınız; sonraki seans %s kg deneyin%s."
+					"Çalışma setlerinin hepsinde üst hedefi (%d tekrar) yaptın; sonraki seans %s kg dene%s."
 							.formatted(max, plain(next), basis));
 		}
 		if (anyBelow) {
 			return new Suggestion("HOLD", top,
-					"Bazı setlerde alt hedefin (%d) altında kaldınız; %s kg ile tekrarı yükseltin%s."
+					"Bazı setlerde alt hedefin (%d) altında kaldın; %s kg ile tekrarı yükselt%s."
 							.formatted(min, plain(top), basis));
 		}
 		return new Suggestion("HOLD", top,
-				"Tekrar aralığındasınız; üst hedefe (%d) ulaşana kadar %s kg ile devam edin%s."
+				"Tekrar aralığındasın; üst hedefe (%d) ulaşana kadar %s kg ile devam et%s."
 						.formatted(max, plain(top), basis));
 	}
 

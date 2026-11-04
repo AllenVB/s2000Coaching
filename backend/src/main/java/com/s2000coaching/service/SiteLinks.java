@@ -33,7 +33,7 @@ final class SiteLinks {
 		}
 		String user = value.startsWith("@") ? value.substring(1) : value;
 		if (!INSTAGRAM_USER.matcher(user).matches()) {
-			throw new BadRequestException("Instagram için bir kullanıcı adı ya da instagram.com adresi yazın.");
+			throw new BadRequestException("Instagram için bir kullanıcı adı ya da instagram.com adresi yaz.");
 		}
 		return "https://www.instagram.com/" + user;
 	}
@@ -61,7 +61,7 @@ final class SiteLinks {
 			digits = "90" + digits;
 		}
 		if (digits.length() < 11 || digits.length() > 15) {
-			throw new BadRequestException("WhatsApp için ülke koduyla bir telefon numarası yazın (örn. +90 555 111 22 33).");
+			throw new BadRequestException("WhatsApp için ülke koduyla bir telefon numarası yaz (örn. +90 555 111 22 33).");
 		}
 		return "https://wa.me/" + digits;
 	}

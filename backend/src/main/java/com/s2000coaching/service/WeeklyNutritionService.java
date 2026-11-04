@@ -87,7 +87,7 @@ public class WeeklyNutritionService implements MemberDataEraser {
 			int fatPercent, int proteinPercent, PhotoUpload photo, boolean removePhoto) {
 		if (!member.hasHealthDataConsent()) {
 			throw new BadRequestException(
-					"Haftalık beslenme girebilmek için sağlık verisi işleme onayını vermeniz gerekiyor.");
+					"Haftalık beslenme girebilmek için sağlık verisi işleme onayını vermen gerekiyor.");
 		}
 		validateWeek(weekStart);
 		validateFigures(calories, carbsPercent, fatPercent, proteinPercent);
@@ -195,7 +195,7 @@ public class WeeklyNutritionService implements MemberDataEraser {
 	private String validatePhoto(PhotoUpload photo) {
 		String type = photo.contentType() == null ? "" : photo.contentType().toLowerCase(Locale.ROOT).trim();
 		if (!ALLOWED_CONTENT_TYPES.contains(type)) {
-			throw new BadRequestException("Yalnızca JPEG, PNG veya WebP fotoğraf yükleyebilirsiniz.");
+			throw new BadRequestException("Yalnızca JPEG, PNG veya WebP fotoğraf yükleyebilirsin.");
 		}
 		if (photo.content().length == 0) {
 			throw new BadRequestException("Fotoğraf dosyası boş.");

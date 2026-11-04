@@ -157,7 +157,7 @@ public class TrainingPlanService {
 	public TrainingPlanResponse activatePlan(UUID planId) {
 		TrainingPlan plan = getPlanOrThrow(planId);
 		if (plan.isTemplate()) {
-			throw new BadRequestException("Şablonlar aktifleştirilemez; önce bir üyeye atayın.");
+			throw new BadRequestException("Şablonlar aktifleştirilemez; önce bir üyeye ata.");
 		}
 		plan.setActive(true);
 		plan.setUpdatedAt(Instant.now());
@@ -303,7 +303,7 @@ public class TrainingPlanService {
 
 		if (entered.stream().allMatch(String::isEmpty)) {
 			if (request.setCount() == null || request.reps() == null || request.reps().isBlank()) {
-				throw new BadRequestException("En az Set 1'in tekrarını girin.");
+				throw new BadRequestException("En az Set 1'in tekrarını gir.");
 			}
 			return new Prescription(request.setCount(), request.reps().trim(), null);
 		}
@@ -315,7 +315,7 @@ public class TrainingPlanService {
 		for (int index = filled; index < entered.size(); index++) {
 			if (!entered.get(index).isEmpty()) {
 				throw new BadRequestException(
-						"Set " + (filled + 1) + " boş ama sonraki setler dolu; setleri baştan sırayla doldurun.");
+						"Set " + (filled + 1) + " boş ama sonraki setler dolu; setleri baştan sırayla doldur.");
 			}
 		}
 		List<String> sets = entered.subList(0, filled);

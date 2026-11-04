@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 073-package-tagline-sen
+      author: s2000
+      comment: >-
+        One package tagline written in the formal "siz" ("yapınızı") is rewritten in "sen", like the rest of the product.
+        It matches the exact old text, so a row that no longer carries it, or one the coach has already reworded, is left
+        alone; 002 itself is untouched because a changeset that has run must not change.
+      changes:
+        - update:
+            tableName: coaching_package
+            columns:
+              - column: { name: tagline, value: "Fiziksel yapını kökten dönüştüren ve alışkanlıkları kalıcı kılan tam periyot." }
+            where: "tagline = 'Fiziksel yapınızı kökten dönüştüren ve alışkanlıkları kalıcı kılan tam periyot.'"

@@ -151,7 +151,7 @@ public class NutritionPlanService {
 	public NutritionPlanResponse activatePlan(UUID planId) {
 		NutritionPlan plan = getPlanOrThrow(planId);
 		if (plan.isTemplate()) {
-			throw new BadRequestException("Şablonlar aktifleştirilemez; önce bir üyeye atayın.");
+			throw new BadRequestException("Şablonlar aktifleştirilemez; önce bir üyeye ata.");
 		}
 		plan.setActive(true);
 		plan.setUpdatedAt(Instant.now());
