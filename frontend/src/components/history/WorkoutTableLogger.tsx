@@ -111,7 +111,6 @@ export function WorkoutTableLogger({
 
 function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number]; date: string; existing: WorkoutLog | undefined }) {
   const save = useSaveWorkoutLog()
-  const columns = Math.max(1, ...day.exercises.map((planExercise) => planExercise.setCount))
 
   const [cells, setCells] = useState<Record<string, Cell[]>>(() => {
     const seeded: Record<string, Cell[]> = {}
@@ -168,67 +167,52 @@ function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number
 
   return (
     <form onSubmit={submit} noValidate className="mt-5">
-      <div className="-mx-2 overflow-x-auto">
-        <table className="w-full border-collapse text-sm" style={{ minWidth: 150 + columns * 92 }}>
-          <thead>
-            <tr className="border-b border-border text-xs font-semibold uppercase tracking-wider text-text-muted">
-              <th scope="col" className="sticky left-0 z-10 bg-surface px-2 py-2 text-left">
-                Egzersiz
-              </th>
-              {Array.from({ length: columns }, (_unused, index) => (
-                <th key={index} scope="col" className="px-1 py-2 text-center">
-                  {index + 1}.set
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {day.exercises.map((planExercise) => (
-              <tr key={planExercise.id} className="border-b border-border/60">
-                <th scope="row" className="sticky left-0 z-10 w-[150px] bg-surface px-2 py-2 text-left align-top font-medium text-text-primary">
-                  {planExercise.exercise.name}
-                </th>
-                {Array.from({ length: columns }, (_unused, index) => {
-                  const cell = cells[planExercise.id]?.[index]
-                  if (!cell) {
-                    return (
-                      <td key={index} className="px-1 py-2 text-center text-text-muted">
-                        —
-                      </td>
-                    )
-                  }
-                  const target = planExercise.setReps?.[index] || planExercise.reps
-                  return (
-                    <td key={index} className="px-1 py-2 align-top">
-                      <input
-                        value={cell.reps}
-                        onChange={(event) => change(planExercise.id, index, { reps: event.target.value })}
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="off"
-                        placeholder={target}
-                        aria-label={`${planExercise.exercise.name} ${index + 1}. set tekrar`}
-                        className="h-10 w-full min-w-[64px] rounded-lg border border-border bg-surface px-2 text-center text-sm text-text-primary focus:border-primary"
-                      />
-                      <input
+      <ul className="divide-y divide-border">
+        {day.exercises.map((planExercise) => (
+          <li key={planExercise.id} className="py-3 first:pt-0 last:pb-0">
+            <h3 className="text-sm font-semibold text-text-primary">{planExercise.exercise.name}</h3>
+            {/* As many columns as fit: three sets side by side on a phone, wrapping rather than scrolling sideways.
+                The old table needed 150px for the name plus 92px a set, so a 390px phone showed two sets and a
+                320px one showed a single set; the rest was behind a scrollbar inside the card. The exercises are a
+                list with dividers, not cards inside the card: the extra frame cost the width for a third column. */}
+            <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-2">
+              {Array.from({ length: planExercise.setCount }, (_unused, index) => {
+                const cell = cells[planExercise.id]?.[index]
+                if (!cell) {
+                  return null
+                }
+                const target = planExercise.setReps?.[index] || planExercise.reps
+                return (
+                  <div key={index}>
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-text-muted">{index + 1}. set</p>
+                    <UnitInput
+                      unit="tekrar"
+                      value={cell.reps}
+                      onChange={(value) => change(planExercise.id, index, { reps: value })}
+                      inputMode="numeric"
+                      placeholder={target}
+                      label={`${planExercise.exercise.name} ${index + 1}. set tekrar`}
+                    />
+                    <div className="mt-1">
+                      <UnitInput
+                        unit="kg"
                         value={cell.weightKg}
-                        onChange={(event) => change(planExercise.id, index, { weightKg: event.target.value })}
-                        type="text"
+                        onChange={(value) => change(planExercise.id, index, { weightKg: value })}
                         inputMode="decimal"
-                        autoComplete="off"
-                        placeholder="kg"
-                        aria-label={`${planExercise.exercise.name} ${index + 1}. set kilo`}
-                        className="mt-1 h-8 w-full min-w-[64px] rounded-lg border border-transparent bg-surface-elevated px-2 text-center text-xs text-text-secondary focus:border-primary"
+                        placeholder="—"
+                        label={`${planExercise.exercise.name} ${index + 1}. set kilo`}
                       />
-                    </td>
-                  )
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="mt-2 text-xs text-text-muted">Kutudaki soluk sayı koçunuzun hedefidir; alttaki küçük kutu isteğe bağlı kiloyu içindir.</p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-text-muted">
+        Üstteki kutuya tekrar sayısını, alttakine isteğe bağlı olarak kiloyu yazın. Soluk sayı koçunuzun hedefidir.
+      </p>
 
       {error ? (
         <p role="alert" className="mt-3 text-xs text-error">
@@ -249,5 +233,45 @@ function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number
         {save.isPending ? 'Kaydediliyor…' : existing ? 'Güncelle' : 'Kaydet'}
       </Button>
     </form>
+  )
+}
+
+/**
+ * One number box with its unit written inside it. The two boxes of a set used to differ — a 40px one for the
+ * repetitions and a 32px, paler one for the weight — which made the weight, the number a coach coaches from,
+ * the smaller and fainter target. They are the same size now, and the unit sits in the box (rather than in a
+ * placeholder, which vanishes as soon as something is typed) so that "which one is this" never has to be guessed.
+ */
+function UnitInput({
+  unit,
+  value,
+  onChange,
+  inputMode,
+  placeholder,
+  label,
+}: {
+  unit: string
+  value: string
+  onChange: (value: string) => void
+  inputMode: 'numeric' | 'decimal'
+  placeholder: string
+  label: string
+}) {
+  return (
+    <div className="flex h-11 items-center rounded-lg border border-border bg-surface transition-colors focus-within:border-primary">
+      <input
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        type="text"
+        inputMode={inputMode}
+        autoComplete="off"
+        placeholder={placeholder}
+        aria-label={label}
+        className="h-full min-w-0 flex-1 rounded-lg bg-transparent px-1.5 text-center text-sm text-text-primary placeholder:text-xs"
+      />
+      <span aria-hidden="true" className="pr-1.5 text-xs text-text-muted">
+        {unit}
+      </span>
+    </div>
   )
 }
