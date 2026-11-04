@@ -7,13 +7,13 @@ export function CheckInSummary({ checkIn }: { checkIn: CheckIn }) {
       {CHECK_IN_SCALES.map((scale) => (
         <span
           key={scale.key}
-          className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11px] text-text-secondary"
+          className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-text-secondary"
         >
           {scale.label} <strong className="text-text-primary">{checkIn[scale.key]}/5</strong>
         </span>
       ))}
       {checkIn.dietAdherencePercent !== null ? (
-        <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11px] text-text-secondary">
+        <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-text-secondary">
           Beslenmeye uyum <strong className="text-text-primary">%{checkIn.dietAdherencePercent}</strong>
         </span>
       ) : null}

@@ -143,7 +143,7 @@ export function ScatterChart({
 
       {active ? (
         <div
-          className="pointer-events-none absolute -translate-x-1/2 -translate-y-full rounded-lg border border-border bg-surface-high px-2.5 py-1.5 text-[11px] shadow-lg"
+          className="pointer-events-none absolute -translate-x-1/2 -translate-y-full rounded-lg border border-border bg-surface-high px-2.5 py-1.5 text-xs shadow-lg"
           style={{ left: `${(active.cx / WIDTH) * 100}%`, top: `${(active.cy / HEIGHT) * 100}%` }}
         >
           <span className="block font-semibold text-text-primary">{active.label}</span>
@@ -154,7 +154,7 @@ export function ScatterChart({
         </div>
       ) : null}
 
-      <figcaption className="mt-2 text-[11px] text-text-muted">
+      <figcaption className="mt-2 text-xs text-text-muted">
         Her nokta bir hafta. Yatay çizginin üstü kilo artışı, altı kilo kaybı.
       </figcaption>
     </figure>

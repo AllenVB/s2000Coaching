@@ -13,7 +13,7 @@ const toneClasses: Record<MemberStatus, string> = {
 export function MemberStatusBadge({ status }: { status: MemberStatus }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${toneClasses[status]}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold uppercase tracking-wide ${toneClasses[status]}`}
     >
       {labels[status]}
     </span>

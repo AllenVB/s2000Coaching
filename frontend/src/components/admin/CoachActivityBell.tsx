@@ -73,7 +73,7 @@ export function CoachActivityBell() {
       >
         <BellIcon className="h-4 w-4" />
         {unread > 0 ? (
-          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold leading-none text-canvas">
+          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1 text-xs font-bold leading-none text-canvas">
             {unread > 99 ? '99+' : unread}
           </span>
         ) : null}
@@ -83,7 +83,7 @@ export function CoachActivityBell() {
         <div className="absolute right-0 top-11 z-50 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
           <div className="border-b border-border bg-surface-elevated px-4 py-3">
             <p className="text-xs font-bold uppercase tracking-wider text-text-primary">Son Girilenler</p>
-            <p className="mt-0.5 text-[11px] text-text-muted">Üyelerin kaydettiği antrenmanlar</p>
+            <p className="mt-0.5 text-xs text-text-muted">Üyelerin kaydettiği antrenmanlar</p>
           </div>
           {entries.length === 0 ? (
             <p className="px-4 py-6 text-center text-xs italic text-text-muted">
@@ -113,12 +113,12 @@ function ActivityRow({ entry, onNavigate }: { entry: CoachActivity; onNavigate: 
     >
       <div className="flex items-baseline justify-between gap-2">
         <span className="truncate text-sm font-semibold text-text-primary">{entry.memberName}</span>
-        <span className="shrink-0 text-[11px] text-text-muted">{relativeTime(entry.recordedAt)}</span>
+        <span className="shrink-0 text-xs text-text-muted">{relativeTime(entry.recordedAt)}</span>
       </div>
       <p className="mt-0.5 truncate text-xs text-text-secondary">
         {entry.dayName} · {entry.sets.length} set
       </p>
-      <p className="mt-1 truncate text-[11px] text-text-muted">{summariseSets(entry.sets)}</p>
+      <p className="mt-1 truncate text-xs text-text-muted">{summariseSets(entry.sets)}</p>
     </Link>
   )
 }

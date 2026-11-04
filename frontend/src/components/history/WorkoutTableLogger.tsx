@@ -88,7 +88,7 @@ export function WorkoutTableLogger({
               key={option.label}
               type="button"
               onClick={() => onChange({ dayId: day.id, date: option.value })}
-              className="h-11 rounded-full border border-border-strong px-3.5 text-[11px] font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
+              className="h-11 rounded-full border border-border-strong px-3.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
             >
               {option.label}
             </button>
@@ -171,7 +171,7 @@ function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number
       <div className="-mx-2 overflow-x-auto">
         <table className="w-full border-collapse text-sm" style={{ minWidth: 150 + columns * 92 }}>
           <thead>
-            <tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+            <tr className="border-b border-border text-xs font-semibold uppercase tracking-wider text-text-muted">
               <th scope="col" className="sticky left-0 z-10 bg-surface px-2 py-2 text-left">
                 Egzersiz
               </th>
@@ -208,7 +208,7 @@ function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number
                         autoComplete="off"
                         placeholder={target}
                         aria-label={`${planExercise.exercise.name} ${index + 1}. set tekrar`}
-                        className="h-10 w-full min-w-[64px] rounded-lg border border-border bg-surface px-2 text-center text-sm text-text-primary focus:border-primary focus:outline-none"
+                        className="h-10 w-full min-w-[64px] rounded-lg border border-border bg-surface px-2 text-center text-sm text-text-primary focus:border-primary"
                       />
                       <input
                         value={cell.weightKg}
@@ -218,7 +218,7 @@ function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number
                         autoComplete="off"
                         placeholder="kg"
                         aria-label={`${planExercise.exercise.name} ${index + 1}. set kilo`}
-                        className="mt-1 h-8 w-full min-w-[64px] rounded-lg border border-transparent bg-surface-elevated px-2 text-center text-xs text-text-secondary focus:border-primary focus:outline-none"
+                        className="mt-1 h-8 w-full min-w-[64px] rounded-lg border border-transparent bg-surface-elevated px-2 text-center text-xs text-text-secondary focus:border-primary"
                       />
                     </td>
                   )
@@ -228,7 +228,7 @@ function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-[11px] text-text-muted">Kutudaki soluk sayı koçunuzun hedefidir; alttaki küçük kutu isteğe bağlı kiloyu içindir.</p>
+      <p className="mt-2 text-xs text-text-muted">Kutudaki soluk sayı koçunuzun hedefidir; alttaki küçük kutu isteğe bağlı kiloyu içindir.</p>
 
       {error ? (
         <p role="alert" className="mt-3 text-xs text-error">

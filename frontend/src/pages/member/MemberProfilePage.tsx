@@ -101,7 +101,7 @@ function ProfileCard({ member, onEdit }: { member: Member; onEdit: () => void })
       </dl>
 
       <div className="mt-5 border-t border-border pt-4">
-        <dt className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+        <dt className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted">
           Spor Geçmişi
         </dt>
         <dd className="whitespace-pre-line text-sm leading-relaxed text-text-secondary">
@@ -234,7 +234,7 @@ function ProfileForm({ member, onDone }: { member: Member; onDone: () => void })
 function ProfileRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
-      <dt className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">{label}</dt>
+      <dt className="text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</dt>
       <dd className="break-all text-right text-sm text-text-primary">{value}</dd>
     </div>
   )

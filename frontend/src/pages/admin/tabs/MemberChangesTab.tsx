@@ -181,14 +181,14 @@ function MemberPhotoPicker({
                 >
                   <ProgressPhotoImage photo={photo} className="aspect-[3/4] w-full" />
                 </button>
-                <p className="mt-1 text-[11px] text-text-muted">{poseName(photo.pose)}</p>
+                <p className="mt-1 text-xs text-text-muted">{poseName(photo.pose)}</p>
                 {photo.id in picked ? (
                   <input
                     value={picked[photo.id]}
                     onChange={(event) => onChange({ ...picked, [photo.id]: event.target.value })}
                     maxLength={60}
                     aria-label="Fotoğraf etiketi"
-                    className={`${inputClasses} mt-1 h-8 text-[11px]`}
+                    className={`${inputClasses} mt-1 h-8 text-xs`}
                   />
                 ) : null}
               </li>
@@ -224,7 +224,7 @@ function StoryCard({ story }: { story: Story }) {
             {story.memberName} · {story.displayName} olarak görünür · {formatDate(story.updatedAt)}
           </p>
         </div>
-        <span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${TONE_CLASSES[status.tone]}`}>
+        <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${TONE_CLASSES[status.tone]}`}>
           {status.label}
         </span>
       </div>
@@ -234,12 +234,12 @@ function StoryCard({ story }: { story: Story }) {
           {story.photos.map((photo) => (
             <li key={photo.id} className="w-24">
               <ProgressPhotoImage photo={photo} className="aspect-[3/4] w-full" />
-              <p className="mt-1 truncate text-[11px] text-text-secondary">{photo.caption}</p>
+              <p className="mt-1 truncate text-xs text-text-secondary">{photo.caption}</p>
               {!locked ? (
                 <button
                   type="button"
                   onClick={() => removePhoto.mutate(photo.id)}
-                  className="text-[11px] text-text-muted underline hover:text-error"
+                  className="text-xs text-text-muted underline hover:text-error"
                 >
                   Çıkar
                 </button>
@@ -267,7 +267,7 @@ function StoryCard({ story }: { story: Story }) {
           <input value={quote} onChange={(e) => setQuote(e.target.value)} className={inputClasses} aria-label="Öğrencinin cümlesi" />
           <textarea value={body} onChange={(e) => setBody(e.target.value)} className={textareaClasses} aria-label="Hikâye" />
           {story.status !== 'DRAFT' ? (
-            <p className="text-[11px] text-warning">
+            <p className="text-xs text-warning">
               Değişiklik kaydedilirse öğrencinin onayı geçersiz olur ve hikâye taslağa döner; yeniden onaya
               göndermeniz gerekir.
             </p>
@@ -286,7 +286,7 @@ function StoryCard({ story }: { story: Story }) {
       )}
 
       {story.consentAt ? (
-        <p className="mb-3 text-[11px] text-success">Öğrenci {formatDate(story.consentAt)} tarihinde onayladı.</p>
+        <p className="mb-3 text-xs text-success">Öğrenci {formatDate(story.consentAt)} tarihinde onayladı.</p>
       ) : null}
 
       <div className="flex flex-wrap gap-2">
@@ -362,7 +362,7 @@ function StoryPhotoAdder({ story }: { story: Story }) {
   const full = story.photos.length >= 6
 
   if (full) {
-    return <p className="mb-3 text-[11px] text-text-muted">Bir hikâyede en fazla 6 fotoğraf olur.</p>
+    return <p className="mb-3 text-xs text-text-muted">Bir hikâyede en fazla 6 fotoğraf olur.</p>
   }
 
   return (
@@ -376,7 +376,7 @@ function StoryPhotoAdder({ story }: { story: Story }) {
             <p className="mb-2 text-xs font-semibold text-text-primary">Cihazımdan</p>
             <div className="flex flex-wrap items-end gap-3">
               <input ref={input} type="file" accept="image/jpeg,image/png" aria-label="Cihazdan fotoğraf seç"
-                className="text-[11px] text-text-secondary" />
+                className="text-xs text-text-secondary" />
               <input type="date" value={takenOn} max={todayIso()} onChange={(e) => setTakenOn(e.target.value)}
                 aria-label="Fotoğraf tarihi" className={`${inputClasses} h-9 w-40`} />
               <input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={60}
@@ -419,7 +419,7 @@ function AddFromGallery({ storyId, memberId, onAdd }: {
     <div>
       {groupPhotosByMonth(photos).map(([month, list]) => (
         <div key={month} className="mb-3">
-          <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-text-secondary">{monthTitle(month)}</p>
+          <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-text-secondary">{monthTitle(month)}</p>
           <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6">
             {list.map((photo) => (
               <li key={photo.id}>
@@ -429,7 +429,7 @@ function AddFromGallery({ storyId, memberId, onAdd }: {
                   className="block w-full overflow-hidden rounded-lg border border-border hover:border-primary">
                   <ProgressPhotoImage photo={photo} className="aspect-[3/4] w-full" />
                 </button>
-                <p className="mt-0.5 truncate text-[10px] text-text-muted">{poseName(photo.pose)}</p>
+                <p className="mt-0.5 truncate text-xs text-text-muted">{poseName(photo.pose)}</p>
               </li>
             ))}
           </ul>

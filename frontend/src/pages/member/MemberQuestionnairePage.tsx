@@ -159,7 +159,7 @@ export function MemberQuestionnairePage() {
         <Button type="submit" disabled={!complete || save.isPending}>
           {save.isPending ? 'Kaydediliyor…' : 'Anketi Kaydet'}
         </Button>
-        {!complete ? <p className="text-[11px] text-text-muted">Göndermek için tüm soruları yanıtlayın.</p> : null}
+        {!complete ? <p className="text-xs text-text-muted">Göndermek için tüm soruları yanıtlayın.</p> : null}
       </form>
     </>
   )

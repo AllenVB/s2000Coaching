@@ -64,7 +64,7 @@ export function MemberNotificationBell() {
       >
         <BellIcon className="h-4 w-4" />
         {unread > 0 ? (
-          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold leading-none text-canvas">
+          <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1 text-xs font-bold leading-none text-canvas">
             {unread > 99 ? '99+' : unread}
           </span>
         ) : null}
@@ -89,7 +89,7 @@ export function MemberNotificationBell() {
                     className="block px-4 py-3 transition-colors hover:bg-surface-elevated"
                   >
                     <p className="text-sm text-text-primary">{entry.title}</p>
-                    <p className="mt-0.5 text-[11px] text-text-muted">{relativeTime(entry.createdAt)}</p>
+                    <p className="mt-0.5 text-xs text-text-muted">{relativeTime(entry.createdAt)}</p>
                   </Link>
                 </li>
               ))}

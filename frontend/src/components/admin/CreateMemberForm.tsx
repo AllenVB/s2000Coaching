@@ -195,7 +195,7 @@ export function CreateMemberForm({
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
-      <dt className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">{label}</dt>
+      <dt className="text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</dt>
       <dd className="break-all text-right text-text-primary">{value}</dd>
     </div>
   )

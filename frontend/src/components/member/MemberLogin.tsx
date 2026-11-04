@@ -83,7 +83,7 @@ export function MemberLogin({ initialStep = 'login' }: { initialStep?: 'login' |
           <ResetForm email={step.email} onBack={() => setStep({ name: 'forgot' })} />
         ) : null}
 
-        <div className="mt-6 flex items-start gap-2 border-t border-border pt-5 text-[11px] leading-relaxed text-text-muted">
+        <div className="mt-6 flex items-start gap-2 border-t border-border pt-5 text-xs leading-relaxed text-text-muted">
           <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
           <span>
             Şifreniz yalnızca özeti alınarak saklanır; koçunuz bile göremez. Kilo, boy ve ölçümler
@@ -171,7 +171,7 @@ function LoginForm({
           {login.isPending ? 'Giriş yapılıyor…' : 'Giriş Yap'}
         </Button>
 
-        <div className="space-y-1.5 text-[11px] leading-relaxed text-text-muted">
+        <div className="space-y-1.5 text-xs leading-relaxed text-text-muted">
           <p>
             <LinkButton onClick={onForgot}>Şifremi unuttum</LinkButton>
           </p>
@@ -305,7 +305,7 @@ function RegisterForm({
               işlenmesini kabul ediyorum.
             </span>
           </label>
-          {errors.acceptedTerms ? <p className="mt-1 text-[11px] text-error">{errors.acceptedTerms.message}</p> : null}
+          {errors.acceptedTerms ? <p className="mt-1 text-xs text-error">{errors.acceptedTerms.message}</p> : null}
         </div>
 
         {registerMember.isError ? (
@@ -317,7 +317,7 @@ function RegisterForm({
         <Button type="submit" className="w-full" disabled={registerMember.isPending}>
           {registerMember.isPending ? 'Hesap oluşturuluyor…' : 'Hesap Oluştur'}
         </Button>
-        <p className="text-center text-[11px] text-text-muted">
+        <p className="text-center text-xs text-text-muted">
           Zaten hesabınız var mı? <LinkButton onClick={onBack}>Giriş yapın</LinkButton>
         </p>
       </form>
@@ -369,11 +369,11 @@ function VerifyEmailForm({ email, onBack }: { email: string; onBack: () => void 
         </Field>
         {verifyCode.isError ? <p role="alert" className="text-xs text-error">{verifyCode.error.message}</p> : null}
         {requestCode.isError ? <p className="text-xs text-error">{requestCode.error.message}</p> : null}
-        {requestCode.isSuccess ? <p className="text-[11px] text-success">Yeni kod gönderildi.</p> : null}
+        {requestCode.isSuccess ? <p className="text-xs text-success">Yeni kod gönderildi.</p> : null}
         <Button type="submit" className="w-full" disabled={verifyCode.isPending}>
           {verifyCode.isPending ? 'Doğrulanıyor…' : 'Doğrula ve Giriş Yap'}
         </Button>
-        <div className="flex items-center justify-between text-[11px]">
+        <div className="flex items-center justify-between text-xs">
           <LinkButton onClick={() => requestCode.mutate({ email })} disabled={requestCode.isPending}>
             {requestCode.isPending ? 'Gönderiliyor…' : 'Kodu tekrar gönder'}
           </LinkButton>
@@ -413,7 +413,7 @@ function ForgotForm({ onCodeSent, onBack }: { onCodeSent: (email: string) => voi
         <Button type="submit" className="w-full" disabled={requestCode.isPending}>
           {requestCode.isPending ? 'Gönderiliyor…' : 'Kod Gönder'}
         </Button>
-        <p className="text-center text-[11px]">
+        <p className="text-center text-xs">
           <button type="button" onClick={onBack} className="font-medium text-text-muted hover:text-text-primary">
             Giriş ekranına dön
           </button>
@@ -467,11 +467,11 @@ function ResetForm({ email, onBack }: { email: string; onBack: () => void }) {
         </div>
         <PasswordChecklist value={watch('newPassword')} />
         {reset.isError ? <p role="alert" className="text-xs text-error">{reset.error.message}</p> : null}
-        {requestCode.isSuccess ? <p className="text-[11px] text-success">Yeni kod gönderildi.</p> : null}
+        {requestCode.isSuccess ? <p className="text-xs text-success">Yeni kod gönderildi.</p> : null}
         <Button type="submit" className="w-full" disabled={reset.isPending}>
           {reset.isPending ? 'Kaydediliyor…' : 'Şifreyi Kaydet ve Giriş Yap'}
         </Button>
-        <div className="flex items-center justify-between text-[11px]">
+        <div className="flex items-center justify-between text-xs">
           <LinkButton onClick={() => requestCode.mutate({ email })} disabled={requestCode.isPending}>
             {requestCode.isPending ? 'Gönderiliyor…' : 'Kodu tekrar gönder'}
           </LinkButton>

@@ -12,7 +12,7 @@ export function SectionHeading({ eyebrow, title, description, align = 'center' }
     <div className={`flex max-w-2xl flex-col gap-4 ${alignClasses}`}>
       {/* The rule beside the eyebrow is the hero's mark repeated: every section opens the
           same way, so the page has a rhythm a reader can feel without naming it. */}
-      <span className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.28em] text-primary">
+      <span className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.28em] text-primary">
         <span className="h-px w-8 bg-primary" aria-hidden />
         {eyebrow}
       </span>

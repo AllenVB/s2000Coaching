@@ -101,7 +101,7 @@ function PhotoGallery({ photos }: { photos: ProgressPhoto[] }) {
               <li key={photo.id}>
                 <ProgressPhotoImage photo={photo} zoomable caption={`${monthLabel(photo.takenOn.slice(0, 7))} · ${poseLabel(photo.pose)}`} className="aspect-[3/4] w-full bg-surface-elevated" />
                 <p className="mt-2 text-xs font-semibold text-text-primary">{poseLabel(photo.pose)}</p>
-                <p className="text-[11px] text-text-muted">{formatDate(photo.takenOn)}</p>
+                <p className="text-xs text-text-muted">{formatDate(photo.takenOn)}</p>
               </li>
             ))}
           </ul>

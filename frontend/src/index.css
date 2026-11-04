@@ -30,7 +30,7 @@
 
   --color-text-primary: #faf4ee;
   --color-text-secondary: #b9a99e;
-  --color-text-muted: #8a7a70;
+  --color-text-muted: #938379;
 
   --color-success: #3ddc84;
   --color-error: #ff5a5a;
@@ -43,6 +43,14 @@
 }
 
 @layer base {
+  /* One keyboard focus ring for everything that can take focus. Before this a field changed its 1px border colour
+     and a button fell back on whatever the browser draws, which on a dark page is easy to lose. The colour follows
+     --color-primary, so on a paper band it is the darker orange that is legible there. */
+  :where(a, button, input, select, textarea, summary, [role='tab'], [tabindex]):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
   html {
     color-scheme: dark;
     scroll-behavior: smooth;
@@ -102,7 +110,11 @@
     background-color: var(--color-paper);
     --color-text-primary: var(--color-ink);
     --color-text-secondary: var(--color-ink-soft);
-    --color-text-muted: #6f5d55;
+    --color-text-muted: #6c5b53;
+    /* The brand orange is 2.5:1 on paper, too faint for a label or a button. A burnt orange of the same
+       hue clears 4.5:1 on every paper surface, and carries a paper-coloured button label at 5.7:1. */
+    --color-primary: #ae3400;
+    --color-primary-hover: #8f2b00;
     --color-surface: #ffffff;
     --color-surface-elevated: var(--color-paper-soft);
     --color-surface-high: #e2d8cc;

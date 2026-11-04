@@ -20,7 +20,7 @@ export function AuthTabs({
 }) {
   return (
     <div
-      className="mb-6 grid rounded-full border border-border bg-canvas p-1 text-[11px] font-semibold uppercase tracking-wide sm:text-xs"
+      className="mb-6 grid rounded-full border border-border bg-canvas p-1 text-xs font-semibold uppercase tracking-wide sm:text-xs"
       style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
     >
       {tabs.map((tab) => (

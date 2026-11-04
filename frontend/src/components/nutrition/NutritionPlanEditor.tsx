@@ -24,7 +24,7 @@ import {
 
 // Cells look like plain text until pointed at, so a filled plan reads like the printed one.
 const cellClasses =
-  'h-9 w-full rounded-md border border-transparent bg-transparent px-2 text-sm text-text-primary transition-colors hover:border-border focus:border-primary focus:bg-surface focus:outline-none'
+  'h-9 w-full rounded-md border border-transparent bg-transparent px-2 text-sm text-text-primary transition-colors hover:border-border focus:border-primary focus:bg-surface'
 // An empty amount is what the coach still has to write, so it stands out.
 const emptyAmountClasses = 'border-dashed !border-primary/50 bg-primary/5 placeholder:text-primary/70'
 
@@ -103,7 +103,7 @@ function BlockSection({
           type="text"
           placeholder={kind === 'SUPPLEMENT' ? 'Örn: Uyumadan önce' : 'Örn: Ara öğün'}
           aria-label={`Yeni ${noun.toLowerCase()} adı`}
-          className="h-9 w-full max-w-xs rounded-lg border border-border bg-surface px-3 text-sm text-text-primary focus:border-primary focus:outline-none"
+          className="h-9 w-full max-w-xs rounded-lg border border-border bg-surface px-3 text-sm text-text-primary focus:border-primary"
         />
         <button
           type="button"
@@ -148,7 +148,7 @@ function BlockTable({ block }: { block: Meal }) {
           onBlur={(event) => rename(event.target.value, event.target)}
           onKeyDown={blurOnEnter}
           aria-label={`${block.name} adı`}
-          className="h-9 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 text-xs font-bold uppercase tracking-wider text-primary hover:border-border focus:border-primary focus:bg-surface focus:outline-none"
+          className="h-9 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 text-xs font-bold uppercase tracking-wider text-primary hover:border-border focus:border-primary focus:bg-surface"
         />
         <button
           type="button"

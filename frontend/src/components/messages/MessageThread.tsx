@@ -96,7 +96,7 @@ export function MessageThread({
               return (
                 <li key={message.id}>
                   {daySeparator ? (
-                    <p className="my-3 text-center text-[10px] font-semibold uppercase tracking-widest text-text-muted">
+                    <p className="my-3 text-center text-xs font-semibold uppercase tracking-widest text-text-muted">
                       {daySeparator}
                     </p>
                   ) : null}
@@ -109,7 +109,7 @@ export function MessageThread({
                       }`}
                     >
                       <p className="whitespace-pre-line text-sm leading-relaxed">{message.body}</p>
-                      <p className="mt-1.5 text-[10px] uppercase tracking-wider text-text-muted">
+                      <p className="mt-1.5 text-xs uppercase tracking-wider text-text-muted">
                         {message.sender === 'COACH' ? 'Koç' : 'Üye'} · {formatDateTime(message.createdAt)}
                         {isMine ? (message.readAt === null ? ' · okunmadı' : ' · okundu') : ''}
                       </p>
@@ -152,7 +152,7 @@ export function MessageThread({
           <Button type="submit" disabled={isSending || body.trim().length === 0}>
             {isSending ? 'Gönderiliyor…' : 'Gönder'}
           </Button>
-          <span className="text-[11px] text-text-muted">
+          <span className="text-xs text-text-muted">
             Ctrl + Enter ile gönder
             {body.length > MAX_LENGTH - 500 ? ` · ${MAX_LENGTH - body.length} karakter kaldı` : ''}
           </span>

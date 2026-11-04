@@ -37,7 +37,7 @@ export function ActivityLog() {
           <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-text-primary">Girdiğim Günler</h2>
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+              <tr className="border-b border-border text-xs font-semibold uppercase tracking-wider text-text-muted">
                 <th className="px-2 py-2 text-left">Tarih</th>
                 <th className="px-2 py-2 text-right">Adım</th>
                 <th className="px-2 py-2 text-right">Kardiyo</th>

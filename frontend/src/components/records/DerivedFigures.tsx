@@ -28,18 +28,18 @@ export function DerivedFigures({
 
   return (
     <div className="mt-4 rounded-xl border border-border bg-surface-elevated p-4" aria-live="polite">
-      <h3 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-text-secondary">
+      <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-text-secondary">
         Otomatik hesaplanan değerler
       </h3>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
         {rows.map(([label, value]) => (
           <div key={label}>
-            <dt className="text-[11px] text-text-muted">{label}</dt>
+            <dt className="text-xs text-text-muted">{label}</dt>
             <dd className="text-sm font-semibold text-text-primary">{value ?? '—'}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-[11px] leading-relaxed text-text-muted">
+      <p className="mt-3 text-xs leading-relaxed text-text-muted">
         Yağ oranı boy, boyun ve bel (kadınlarda kalça) ölçünüzden tahmin edilir; yağsız kütle ve FFMI buna dayanır.
         Ölçüm cihazı değildir, birkaç puan sapabilir. Eksik ölçü varsa ilgili değer “—” görünür.
       </p>

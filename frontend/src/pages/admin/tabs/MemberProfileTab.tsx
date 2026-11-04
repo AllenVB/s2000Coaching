@@ -225,7 +225,7 @@ function MemberOrdersCard({ memberId }: { memberId: string }) {
             </span>
             <span className="flex items-center gap-3">
               <span
-                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${TONE_CLASSES[ORDER_STATUS[order.status].tone]}`}
+                className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${TONE_CLASSES[ORDER_STATUS[order.status].tone]}`}
               >
                 {ORDER_STATUS[order.status].label}
               </span>
@@ -284,7 +284,7 @@ function PendingVerificationCard({ memberId }: { memberId: string }) {
             className={`${inputClasses} w-32 tracking-[0.3em]`}
           />
           {completeRegistration.isError ? (
-            <p className="mt-1 text-[11px] text-error">{completeRegistration.error.message}</p>
+            <p className="mt-1 text-xs text-error">{completeRegistration.error.message}</p>
           ) : null}
         </div>
         <Button type="submit" disabled={completeRegistration.isPending}>
@@ -303,7 +303,7 @@ function PendingVerificationCard({ memberId }: { memberId: string }) {
         </Button>
       </form>
 
-      {resendCode.isError ? <p className="mt-2 text-[11px] text-error">{resendCode.error.message}</p> : null}
+      {resendCode.isError ? <p className="mt-2 text-xs text-error">{resendCode.error.message}</p> : null}
     </section>
   )
 }

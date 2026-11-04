@@ -133,7 +133,7 @@ function ConversationRow({
       <div className="flex items-start justify-between gap-2">
         <span className="truncate text-sm font-semibold text-text-primary">{conversation.fullName}</span>
         {conversation.unreadFromMember > 0 ? (
-          <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-canvas">
+          <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-canvas">
             {conversation.unreadFromMember}
           </span>
         ) : null}
@@ -144,7 +144,7 @@ function ConversationRow({
           : 'Henüz yazışma yok'}
       </p>
       {conversation.lastMessageAt ? (
-        <p className="mt-1 text-[10px] uppercase tracking-wider text-text-muted">
+        <p className="mt-1 text-xs uppercase tracking-wider text-text-muted">
           {formatDateTime(conversation.lastMessageAt)}
         </p>
       ) : null}
@@ -188,7 +188,7 @@ function ConversationPanel({
         <div className="flex items-center gap-2">
           <Link
             to={`/yonetim/uyeler/${memberId}`}
-            className="rounded-full border border-border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary"
+            className="rounded-full border border-border px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary"
           >
             Üye kartı
           </Link>

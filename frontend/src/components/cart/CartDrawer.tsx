@@ -56,11 +56,11 @@ export function CartDrawer() {
             <div className="flex flex-col justify-between rounded-xl border border-border bg-surface-elevated p-4">
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                  <span className="text-xs font-bold uppercase tracking-wider text-primary">
                     {selectedPackage.durationMonths} Ay Protokol
                   </span>
                   <h4 className="mt-0.5 text-sm font-bold leading-snug text-text-primary">{selectedPackage.name}</h4>
-                  <p className="mt-0.5 text-[11px] text-text-secondary">{selectedPackage.tagline}</p>
+                  <p className="mt-0.5 text-xs text-text-secondary">{selectedPackage.tagline}</p>
                 </div>
                 <button
                   onClick={removeFromCart}
@@ -111,13 +111,13 @@ export function CartDrawer() {
               {isSignedIn ? 'Ödemeye Geç' : 'Devam Etmek İçin Üye Ol'}
             </Button>
             {isSignedIn ? null : (
-              <p className="text-center text-[11px] leading-relaxed text-text-muted">
+              <p className="text-center text-xs leading-relaxed text-text-muted">
                 Koçluk bir hesaba bağlanır: programın, ölçümlerin ve yazışman orada durur. Üyeliğin
                 varsa <span className="font-semibold text-text-secondary">Giriş Yap</span> sekmesinden
                 girebilirsin.
               </p>
             )}
-            <div className="text-center text-[11px] text-text-muted">{payment.cartNote}</div>
+            <div className="text-center text-xs text-text-muted">{payment.cartNote}</div>
           </div>
         ) : null}
       </aside>

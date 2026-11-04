@@ -61,7 +61,7 @@ export function ExerciseVideoEditor({ exercise }: { exercise: Exercise }) {
         aria-label={`${exercise.name} video bağlantısı`}
         className={inputClasses}
       />
-      <p className="text-[11px] text-text-muted">
+      <p className="text-xs text-text-muted">
         youtube.com ve youtu.be bağlantıları kabul edilir; başlangıç zamanı (?t=90) korunur.
         Boş bırakıp kaydederseniz video kaldırılır.
       </p>

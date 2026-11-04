@@ -150,7 +150,7 @@ function StatCard({
 }) {
   return (
     <div className="rounded-2xl border border-border bg-surface p-5">
-      <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">{label}</span>
+      <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</span>
       <p
         className={`mt-1.5 font-display text-3xl font-extrabold ${
           tone === 'warning' ? 'text-warning' : 'text-text-primary'

@@ -47,9 +47,9 @@ function FormCheckCard({ memberId, check }: { memberId: string; check: FormCheck
           {check.exerciseName} <span className="text-xs font-normal text-text-muted">· {formatDate(check.createdAt)}</span>
         </p>
         {check.coachReply ? (
-          <span className="text-[11px] font-semibold text-success">Yanıtlandı</span>
+          <span className="text-xs font-semibold text-success">Yanıtlandı</span>
         ) : (
-          <span className="text-[11px] font-semibold text-warning">Yanıt bekliyor</span>
+          <span className="text-xs font-semibold text-warning">Yanıt bekliyor</span>
         )}
       </div>
       <FormCheckVideo check={check} />

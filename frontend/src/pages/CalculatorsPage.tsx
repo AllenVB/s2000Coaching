@@ -196,7 +196,7 @@ export function CalculatorsPage() {
           </Link>
         </section>
 
-        <p className="mt-8 text-[11px] leading-relaxed text-text-muted">
+        <p className="mt-8 text-xs leading-relaxed text-text-muted">
           Bu sayfadaki sonuçlar genel formüllere dayanan tahminlerdir; tıbbi tavsiye değildir. Sağlık sorunun,
           hamileliğin ya da kronik bir hastalığın varsa beslenme ve antrenman değişikliklerinden önce doktoruna
           danış.
@@ -251,7 +251,7 @@ function MacroSection({ calories, weightKg }: { calories: number | null; weightK
             key={split.value}
             type="button"
             onClick={() => apply(split)}
-            className="rounded-full border border-border-strong bg-surface-elevated px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
+            className="rounded-full border border-border-strong bg-surface-elevated px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
           >
             {split.label} ({split.carbsPercent}/{split.fatPercent}/{split.proteinPercent})
           </button>
@@ -277,7 +277,7 @@ function MacroSection({ calories, weightKg }: { calories: number | null; weightK
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[320px] border-collapse text-sm">
             <thead>
-              <tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+              <tr className="border-b border-border text-xs font-semibold uppercase tracking-wider text-text-muted">
                 <th className="py-2 text-left font-semibold" />
                 <th className="py-2 text-right font-semibold">Yüzde</th>
                 <th className="py-2 text-right font-semibold">Gram / gün</th>
@@ -322,7 +322,7 @@ function MacroSection({ calories, weightKg }: { calories: number | null; weightK
 function Result({ label, value, highlight = false }: { label: string; value: string; highlight?: boolean }) {
   return (
     <div className="rounded-xl border border-border bg-surface-elevated p-4">
-      <dt className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">{label}</dt>
+      <dt className="text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</dt>
       <dd className={`mt-1 font-display text-xl font-bold ${highlight ? 'text-primary' : 'text-text-primary'}`}>{value}</dd>
     </div>
   )

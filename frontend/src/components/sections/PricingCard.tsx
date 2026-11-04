@@ -16,7 +16,7 @@ export function PricingCard({ pkg }: { pkg: CoachingPackage }) {
         <div className="ember-wash flex h-full flex-col justify-between rounded-[22px] bg-canvas p-6 sm:p-8">
           <div>
             <div className="mb-3 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-canvas">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-canvas">
                 {pkg.badge}
               </span>
             </div>
@@ -28,7 +28,7 @@ export function PricingCard({ pkg }: { pkg: CoachingPackage }) {
                 <span className="font-display text-3xl font-black text-primary">{formatMinor(pkg.priceMinor)}</span>
                 {hasDiscount ? <span className="text-sm text-text-muted line-through">{formatMinor(pkg.originalPriceMinor)}</span> : null}
                 {discountPercent > 0 ? (
-                  <span className="rounded-full bg-accent-orange/15 px-2 py-0.5 text-[11px] font-bold uppercase text-accent-orange">
+                  <span className="rounded-full bg-accent-orange/15 px-2 py-0.5 text-xs font-bold uppercase text-accent-orange">
                     -%{discountPercent}
                   </span>
                 ) : null}
@@ -56,7 +56,7 @@ export function PricingCard({ pkg }: { pkg: CoachingPackage }) {
   return (
     <div className="flex flex-col justify-between rounded-3xl border border-border bg-surface p-6 transition-colors hover:border-primary/40 sm:p-8">
       <div>
-        <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted">
+        <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-text-muted">
           {pkg.badge}
         </span>
         <h3 className="font-display text-2xl font-bold uppercase text-text-primary">{pkg.name}</h3>

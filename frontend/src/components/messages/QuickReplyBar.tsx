@@ -46,14 +46,14 @@ export function QuickReplyBar({
   return (
     <section className="rounded-2xl border border-border bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[11px] font-semibold uppercase tracking-widest text-text-muted">
+        <h3 className="text-xs font-semibold uppercase tracking-widest text-text-muted">
           Hazır yanıtlar
         </h3>
         {canSaveDraft && !isNaming ? (
           <button
             type="button"
             onClick={() => setIsNaming(true)}
-            className="text-[11px] font-semibold uppercase tracking-wide text-primary hover:underline"
+            className="text-xs font-semibold uppercase tracking-wide text-primary hover:underline"
           >
             Yazdığını kaydet
           </button>

@@ -28,7 +28,7 @@ export function WeekTracker({ trainedDates }: { trainedDates: ReadonlySet<string
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Bu Haftaki Antrenmanlar</h2>
-          <p className="mt-0.5 text-[11px] text-text-muted">
+          <p className="mt-0.5 text-xs text-text-muted">
             {formatWeek(week)} · {done} gün antrenman
           </p>
         </div>
@@ -48,7 +48,7 @@ export function WeekTracker({ trainedDates }: { trainedDates: ReadonlySet<string
           const future = day.date > today
           return (
             <li key={day.date} className="flex flex-col items-center gap-1.5">
-              <span className="text-[11px] font-semibold text-text-secondary">{day.name}</span>
+              <span className="text-xs font-semibold text-text-secondary">{day.name}</span>
               <span
                 role="img"
                 aria-label={`${day.name} ${trained ? 'antrenman yapıldı' : future ? 'henüz gelmedi' : 'antrenman yok'}`}

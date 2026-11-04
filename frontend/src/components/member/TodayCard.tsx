@@ -38,7 +38,7 @@ export function TodayCard() {
     <section className="mt-6 space-y-4" aria-label="Bugün">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-border bg-surface p-5">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">Bugünün Antrenmanı</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted">Bugünün Antrenmanı</h2>
           {!plan ? (
             <p className="mt-2 text-sm text-text-secondary">Koçunuz henüz bir antrenman programı atamadı.</p>
           ) : todaysLog ? (
@@ -56,7 +56,7 @@ export function TodayCard() {
         </div>
 
         <div className="rounded-2xl border border-border bg-surface p-5">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">Bugünün Kalorisi</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted">Bugünün Kalorisi</h2>
           {!nutrition ? (
             <p className="mt-2 text-sm text-text-secondary">Koçunuz henüz bir beslenme programı atamadı.</p>
           ) : !kind ? (

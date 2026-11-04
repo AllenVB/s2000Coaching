@@ -49,7 +49,7 @@ function LoginScreen() {
             </span>
             <span className="flex flex-col leading-none">
               <span className="font-display text-base font-bold uppercase tracking-wider text-text-primary">S2000</span>
-              <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">Coaching</span>
+              <span className="mt-0.5 text-xs font-semibold uppercase tracking-[0.22em] text-primary">Coaching</span>
             </span>
           </Link>
           <Link to="/" className="text-xs font-medium text-text-secondary transition-colors hover:text-text-primary">

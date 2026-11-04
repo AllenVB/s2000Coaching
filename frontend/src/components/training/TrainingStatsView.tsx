@@ -46,7 +46,7 @@ export function TrainingStatsView({ stats }: { stats: TrainingStats }) {
                   <span className="flex items-center gap-2 font-semibold text-text-primary">
                     {exercise.name}
                     {exercise.newRecordInLastSession ? (
-                      <span className="rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-semibold text-success">
+                      <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">
                         Yeni rekor
                       </span>
                     ) : null}

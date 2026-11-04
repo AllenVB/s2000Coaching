@@ -116,7 +116,7 @@ function LegalEditor({ document }: { document: LegalDocument }) {
     <form onSubmit={submit} className="space-y-2 border-t border-border pt-4 first:border-t-0 first:pt-0">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-xs font-bold uppercase tracking-wider text-text-primary">{document.title}</h3>
-        <span className={`text-[11px] ${document.content ? 'text-success' : 'text-text-muted'}`}>
+        <span className={`text-xs ${document.content ? 'text-success' : 'text-text-muted'}`}>
           {document.content
             ? `Yayında${document.updatedAt ? ` · ${formatDate(document.updatedAt)}` : ''}`
             : 'Yayınlanmadı'}

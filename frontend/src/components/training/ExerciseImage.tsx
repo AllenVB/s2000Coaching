@@ -20,7 +20,7 @@ function Picture({ path, headers, name }: { path: string; headers: Record<string
   const { url, error } = useAuthedImage(path, headers)
 
   if (error) {
-    return <p className="rounded-lg border border-error/40 bg-error/10 p-3 text-[11px] text-error">Görsel yüklenemedi: {error.message}</p>
+    return <p className="rounded-lg border border-error/40 bg-error/10 p-3 text-xs text-error">Görsel yüklenemedi: {error.message}</p>
   }
   if (!url) {
     return <div className="h-48 animate-pulse rounded-xl bg-surface-elevated" />
@@ -71,7 +71,7 @@ export function ExerciseImageEditor({ exercise }: { exercise: Exercise }) {
 
   return (
     <div className="mt-3 space-y-2 border-t border-border/60 pt-3">
-      <span className="block text-[11px] font-semibold uppercase tracking-wider text-text-muted">Görsel</span>
+      <span className="block text-xs font-semibold uppercase tracking-wider text-text-muted">Görsel</span>
       {exercise.hasImage ? (
         <div className="max-w-sm">
           <Picture path={imagePath('/api/admin/exercises', exercise)} headers={headers} name={exercise.name} />
@@ -102,7 +102,7 @@ export function ExerciseImageEditor({ exercise }: { exercise: Exercise }) {
             Görseli kaldır
           </button>
         ) : null}
-        <span className="text-[11px] text-text-muted">PNG ya da JPEG · en fazla 8 MB</span>
+        <span className="text-xs text-text-muted">PNG ya da JPEG · en fazla 8 MB</span>
       </div>
       {error ? (
         <p role="alert" className="text-xs text-error">

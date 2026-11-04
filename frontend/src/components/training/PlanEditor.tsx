@@ -78,7 +78,7 @@ export function PlanEditor({ plan }: { plan: TrainingPlan }) {
             <PlusIcon className="h-4 w-4" />
           </button>
         ) : (
-          <span className="text-[11px] text-text-muted">En fazla {MAX_DAYS} gün</span>
+          <span className="text-xs text-text-muted">En fazla {MAX_DAYS} gün</span>
         )}
       </div>
       {addDay.isError ? <p className="text-xs text-error">{addDay.error.message}</p> : null}
@@ -108,7 +108,7 @@ function DayPanel({ day, isOnlyDay }: { day: PlanDay; isOnlyDay: boolean }) {
       <div className="flex items-center justify-between gap-3 border-b border-border bg-surface-elevated px-5 py-3">
         <h3 className="text-sm font-bold uppercase tracking-wider text-primary">{day.name}</h3>
         {isOnlyDay ? (
-          <span className="text-[11px] text-text-muted">Son gün silinemez</span>
+          <span className="text-xs text-text-muted">Son gün silinemez</span>
         ) : (
           <button
             type="button"
@@ -268,7 +268,7 @@ function ExerciseForm({ dayId, planExercise }: { dayId?: string; planExercise?: 
     >
       <div className="flex items-start gap-2">
         <label className="min-w-0 flex-1">
-          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+          <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-muted">
             {isNew ? 'Yeni egzersiz' : 'Egzersiz'}
           </span>
           <input
@@ -336,13 +336,13 @@ function ExerciseForm({ dayId, planExercise }: { dayId?: string; planExercise?: 
                 type="button"
                 onClick={addSet}
                 aria-label="Set ekle"
-                className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border-strong px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary hover:text-primary"
+                className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border-strong px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary hover:text-primary"
               >
                 <PlusIcon className="h-3.5 w-3.5" />
                 Set ekle ({sets.length + 1}.set)
               </button>
             ) : (
-              <span className="text-[11px] text-text-muted">En fazla {MAX_SETS} set</span>
+              <span className="text-xs text-text-muted">En fazla {MAX_SETS} set</span>
             )}
           </div>
 
