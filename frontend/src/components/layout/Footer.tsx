@@ -22,7 +22,6 @@ const programs: (FooterLink & { category: PackageCategory })[] = [
 ]
 const platform: FooterLink[] = [
   { label: 'Nasıl Çalışır?', href: '#nasil-calisir', targetId: 'nasil-calisir' },
-  { label: 'Başarı Hikayeleri', href: '#basari-hikayeleri', targetId: 'basari-hikayeleri' },
   { label: 'Sıkça Sorulan Sorular', href: '#sss', targetId: 'sss' },
   { label: 'Hesaplayıcılar', href: '/hesaplayicilar', targetId: '', to: '/hesaplayicilar' },
 ]

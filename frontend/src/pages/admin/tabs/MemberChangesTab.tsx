@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
 
-import { useMembers } from '@/api/adminMembersApi'
 import { useMemberPhotos } from '@/api/photosApi'
 import {
   useAdminStories,
@@ -16,57 +15,65 @@ import { ProgressPhotoImage } from '@/components/member/ProgressPhotoImage'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Field, inputClasses, textareaClasses } from '@/components/ui/FormField'
-import { PageHeading } from '@/components/ui/PageHeading'
 import { CoachPhotoSourceProvider, StoryCoachPhotoSourceProvider } from '@/context/PhotoSourceContext'
 import { useSignOutOn401 } from '@/hooks/useAdminSession'
 import { formatDate, todayIso } from '@/lib/date'
 import { TONE_CLASSES } from '@/lib/orderStatus'
-import { PHOTO_POSES } from '@/types/member'
+import { useMemberDetail } from '@/pages/admin/MemberDetailPage'
+import { PHOTO_POSES, type Member } from '@/types/member'
 import { STORY_STATUS, type Story } from '@/types/story'
 
 /**
- * Success stories with real photos. The order is fixed on purpose: write it, send it to the
- * member, and only after the member has agreed to exactly that content can it be published.
- * Changing the words or photos afterwards sends it back to a draft.
+ * "Değişimlerim": this member's success stories, with real photos. The order is fixed on purpose:
+ * write it, send it to the member, and only after the member has agreed to exactly that content
+ * can it be published. Changing the words or photos afterwards sends it back to a draft.
+ *
+ * Used to be a page of its own with a member picker on top; it lives on the member now, so the
+ * member is already known and only their stories are listed.
  */
-export function StoriesPage() {
-  const { data: stories, isLoading, isError, error } = useAdminStories()
+export function MemberChangesTab() {
+  const { member } = useMemberDetail()
+  const { data: all, isLoading, isError, error } = useAdminStories()
   useSignOutOn401(error)
+  const stories = all?.filter((story) => story.memberId === member.id)
 
   return (
-    <>
-      <PageHeading
-        title="Başarı Hikâyeleri"
-        description="Öğrencinizin gerçek fotoğraf ve hikâyesi; yalnızca öğrencinin açık onayıyla yayınlanır. Onay, öğrencinin kendi hesabından verilir ve istediği an geri çekilebilir."
-      />
+    <div className="space-y-6">
+      <p className="text-xs leading-relaxed text-text-secondary">
+        Öğrencinin gerçek fotoğraf ve hikâyesi; yalnızca öğrencinin açık onayıyla yayınlanır. Onay,
+        öğrencinin kendi hesabından verilir ve istediği an geri çekilebilir.
+      </p>
 
-      <div className="space-y-6">
-        <NewStoryForm />
+      <NewStoryForm member={member} />
 
-        {isLoading ? (
-          <div className="h-24 animate-pulse rounded-2xl border border-border bg-surface" />
-        ) : isError ? (
-          <p className="text-xs text-error">Yüklenemedi: {error.message}</p>
-        ) : !stories || stories.length === 0 ? (
-          <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
-            Henüz hikâye yok.
-          </p>
-        ) : (
-          stories.map((story) => <StoryCard key={story.id} story={story} />)
-        )}
-      </div>
-    </>
+      {isLoading ? (
+        <div className="h-24 animate-pulse rounded-2xl border border-border bg-surface" />
+      ) : isError ? (
+        <p className="text-xs text-error">Yüklenemedi: {error.message}</p>
+      ) : !stories || stories.length === 0 ? (
+        <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
+          Bu üye için henüz hikâye yok.
+        </p>
+      ) : (
+        stories.map((story) => <StoryCard key={story.id} story={story} />)
+      )}
+    </div>
   )
 }
 
-function NewStoryForm() {
-  const { data: members } = useMembers()
+/** "Ayşe Yılmaz" → "Ayşe Y.": a shortened name is the safer default for a public page. */
+function shortName(fullName: string): string {
+  const [first, ...rest] = fullName.trim().split(/\s+/)
+  return rest.length > 0 ? `${first} ${rest[rest.length - 1][0]}.` : first
+}
+
+function NewStoryForm({ member }: { member: Member }) {
   const createStory = useCreateStory()
-  const [memberId, setMemberId] = useState('')
+  const memberId = member.id
   const [title, setTitle] = useState('')
   const [quote, setQuote] = useState('')
   const [body, setBody] = useState('')
-  const [displayName, setDisplayName] = useState('')
+  const [displayName, setDisplayName] = useState(shortName(member.fullName))
   const [picked, setPicked] = useState<Record<string, string>>({})
 
   const submit = (event: React.FormEvent) => {
@@ -89,39 +96,16 @@ function NewStoryForm() {
     )
   }
 
-  const ready = memberId !== '' && title.trim() !== '' && body.trim() !== '' && displayName.trim() !== '' &&
+  const ready = title.trim() !== '' && body.trim() !== '' && displayName.trim() !== '' &&
     Object.keys(picked).length > 0
 
   return (
     <section className="rounded-2xl border border-border bg-surface p-6">
       <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-text-primary">Yeni Hikâye</h2>
       <form className="space-y-4" onSubmit={submit}>
-        <Field label="Öğrenci *">
-          <select
-            value={memberId}
-            onChange={(event) => {
-              setMemberId(event.target.value)
-              setPicked({})
-              const chosen = members?.find((member) => member.id === event.target.value)
-              if (chosen) {
-                const [first, ...rest] = chosen.fullName.trim().split(/\s+/)
-                setDisplayName(rest.length > 0 ? `${first} ${rest[rest.length - 1][0]}.` : first)
-              }
-            }}
-            className={inputClasses}
-          >
-            <option value="">Seçin…</option>
-            {members?.filter((member) => member.status === 'ACTIVE').map((member) => (
-              <option key={member.id} value={member.id}>{member.fullName}</option>
-            ))}
-          </select>
-        </Field>
-
-        {memberId ? (
-          <CoachPhotoSourceProvider>
-            <MemberPhotoPicker memberId={memberId} picked={picked} onChange={setPicked} />
-          </CoachPhotoSourceProvider>
-        ) : null}
+        <CoachPhotoSourceProvider>
+          <MemberPhotoPicker memberId={memberId} picked={picked} onChange={setPicked} />
+        </CoachPhotoSourceProvider>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Başlık *">
