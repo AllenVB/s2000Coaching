@@ -16,7 +16,7 @@ import { ChartIcon, ChatIcon, DumbbellIcon, HistoryIcon, UserIcon } from '@/comp
 const navItems: PortalNavItem[] = [
   { to: '/uye/programlarim', label: 'Programlarım', icon: DumbbellIcon },
   { to: '/uye/olcumlerim', label: 'Ölçümlerim', icon: ChartIcon },
-  { to: '/uye/gecmis', label: 'Geçmiş', icon: HistoryIcon },
+  { to: '/uye/gunluk', label: 'Günlük Kayıt', icon: HistoryIcon },
   { to: '/uye/mesajlar', label: 'Mesajlar', icon: ChatIcon },
   { to: '/uye/profil', label: 'Profil', icon: UserIcon },
 ]

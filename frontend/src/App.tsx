@@ -65,7 +65,7 @@ export default function App() {
         <Route path="programlarim/antrenman/:dayId" element={<MemberWorkoutDayPage />} />
         <Route path="olcumlerim" element={<MemberMeasurementsPage />} />
         <Route path="anket" element={<MemberQuestionnairePage />} />
-        <Route path="gecmis" element={<MemberHistoryPage />} />
+        <Route path="gunluk" element={<MemberHistoryPage />} />
         <Route path="fotograflar" element={<Navigate to="/uye/olcumlerim?sekme=fotograflar" replace />} />
         <Route path="mesajlar" element={<MemberMessagesPage />} />
         <Route path="profil" element={<MemberProfilePage />} />
@@ -78,6 +78,8 @@ export default function App() {
         <Route path="haftalik" element={<Navigate to="/uye/olcumlerim?sekme=haftalik" replace />} />
         <Route path="form-kontrol" element={<Navigate to="/uye/mesajlar?sekme=form" replace />} />
         <Route path="hikayem" element={<Navigate to="/uye/olcumlerim?sekme=fotograflar" replace />} />
+        {/* "Geçmiş" said archive; the page is where the day is written down. */}
+        <Route path="gecmis" element={<Navigate to="/uye/gunluk" replace />} />
       </Route>
 
       <Route path="/yonetim" element={<AdminAreaLayout />}>
