@@ -32,7 +32,7 @@ export function MemberNotesTab() {
       <section className="rounded-2xl border border-border bg-surface p-6">
         <h2 className="mb-2 text-sm font-bold uppercase tracking-wider text-text-primary">Not Ekle</h2>
         <p className="mb-4 text-xs text-text-secondary">
-          Bu notları yalnızca siz görürsünüz; üye alanında görünmez.
+          Bu notları yalnızca sen görürsün; üye alanında görünmez.
         </p>
         <form className="space-y-3" onSubmit={submit}>
           <textarea
@@ -91,7 +91,7 @@ export function MemberNotesTab() {
           tone="danger"
           isPending={deleteNote.isPending}
           error={deleteNote.isError ? deleteNote.error.message : null}
-          description="Bu notu silmek istediğinize emin misiniz?"
+          description="Bu notu silmek istediğine emin misin?"
           onCancel={() => setDeletingNoteId(null)}
           onConfirm={() =>
             deleteNote.mutate({ noteId: deletingNoteId }, { onSuccess: () => setDeletingNoteId(null) })

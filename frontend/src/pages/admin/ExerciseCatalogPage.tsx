@@ -47,7 +47,7 @@ export function ExerciseCatalogPage() {
     <>
       <PageHeading
         title="Hareketler"
-        description="Planlarda kullanacağınız hareket katalogu. Bir planda kullanılan hareket silinemez."
+        description="Planlarda kullanacağın hareket katalogu. Bir planda kullanılan hareket silinemez."
       />
 
       <div className="space-y-6">
@@ -147,7 +147,7 @@ export function ExerciseCatalogPage() {
           tone="danger"
           isPending={deleteExercise.isPending}
           error={deleteExercise.isError ? deleteExercise.error.message : null}
-          description={`"${deletingExercise.name}" hareketini katalogdan silmek istediğinize emin misiniz?`}
+          description={`"${deletingExercise.name}" hareketini katalogdan silmek istediğine emin misin?`}
           onCancel={() => {
             deleteExercise.reset()
             setDeletingId(null)

@@ -10,7 +10,7 @@ export function HowItWorks() {
             align="left"
             eyebrow="Sistematik Süreç"
             title="Koçluk Süreci Nasıl İlerliyor?"
-            description="Bilimsel metodoloji ve kesintisiz dijital takip ile 4 adımda hedefe odaklanın."
+            description="Bilimsel metodoloji ve kesintisiz dijital takip ile 4 adımda hedefe odaklan."
           />
         </div>
 

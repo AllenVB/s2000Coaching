@@ -62,7 +62,7 @@ class OrderControllerTest {
 		var request = new CreateOrderRequest("Ayşe Yılmaz", "ayse@example.com", "+905551112233", "34, İstanbul",
 				packageId, true, null);
 		when(memberAuthService.requireMember(any()))
-				.thenThrow(new UnauthorizedException("Oturum geçersiz. Tekrar giriş yapın."));
+				.thenThrow(new UnauthorizedException("Oturum geçersiz. Tekrar giriş yap."));
 
 		assertThat(mvc.post().uri("/api/orders")
 				.contentType(MediaType.APPLICATION_JSON)

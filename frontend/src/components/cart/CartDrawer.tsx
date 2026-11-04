@@ -41,7 +41,7 @@ export function CartDrawer() {
         <div className="flex h-[72px] items-center justify-between border-b border-border bg-surface-elevated px-6">
           <div className="flex items-center gap-2">
             <CartIcon className="h-5 w-5 text-primary" />
-            <h3 className="text-sm font-bold uppercase tracking-wider text-text-primary">Sepetiniz</h3>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-text-primary">Sepetin</h3>
           </div>
           <button
             onClick={closeDrawer}
@@ -83,8 +83,8 @@ export function CartDrawer() {
           ) : (
             <div className="flex h-full flex-col items-center justify-center py-16 text-center">
               <CartIcon className="mb-3 h-10 w-10 text-text-muted" />
-              <p className="text-sm font-medium text-text-secondary">Sepetiniz boş.</p>
-              <p className="mt-1 text-xs text-text-muted">Lütfen bir koçluk veya beslenme paketi seçin.</p>
+              <p className="text-sm font-medium text-text-secondary">Sepetin boş.</p>
+              <p className="mt-1 text-xs text-text-muted">Lütfen bir koçluk veya beslenme paketi seç.</p>
             </div>
           )}
         </div>

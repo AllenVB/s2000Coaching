@@ -143,7 +143,7 @@ export function MessageThread({
           onKeyDown={onKeyDown}
           rows={3}
           maxLength={MAX_LENGTH}
-          placeholder="Mesajınızı yazın…"
+          placeholder="Mesajını yaz…"
           aria-label="Mesaj"
           className={textareaClasses}
         />

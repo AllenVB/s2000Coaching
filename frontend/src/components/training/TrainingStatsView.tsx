@@ -29,7 +29,7 @@ export function TrainingStatsView({ stats }: { stats: TrainingStats }) {
         </h2>
         <p className="mb-4 text-xs leading-relaxed text-text-muted">
           Kayıtlı setlerden Epley formülüyle hesaplanır (ağırlık × (1 + tekrar / 30)); yalnızca 12 tekrar ve
-          altındaki, ağırlığı girilmiş setler kullanılır. Gerçek 1 tekrar maksimumunuz değildir.
+          altındaki, ağırlığı girilmiş setler kullanılır. Gerçek 1 tekrar maksimumun değildir.
         </p>
         {withBest.length === 0 ? (
           <p className="text-sm italic text-text-muted">

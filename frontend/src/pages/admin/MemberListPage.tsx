@@ -49,7 +49,7 @@ export function MemberListPage() {
     <>
       <PageHeading
         title="Üyeler"
-        description="Bir üyenin planlarını, ölçümlerini ve notlarını düzenlemek için satırına girin."
+        description="Bir üyenin planlarını, ölçümlerini ve notlarını düzenlemek için satırına gir."
         action={
           <Link to="/yonetim/uyeler/yeni">
             <Button type="button">Yeni Üye</Button>
@@ -96,7 +96,7 @@ export function MemberListPage() {
         </p>
       ) : visible.length === 0 ? (
         <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
-          {members && members.length > 0 ? 'Aramanızla eşleşen üye yok.' : 'Henüz üye eklenmedi.'}
+          {members && members.length > 0 ? 'Aramanla eşleşen üye yok.' : 'Henüz üye eklenmedi.'}
         </p>
       ) : (
         <ul className="space-y-3">

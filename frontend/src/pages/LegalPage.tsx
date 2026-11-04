@@ -59,7 +59,7 @@ export function LegalPage() {
               </>
             ) : (
               <p className="mt-6 rounded-2xl border border-border bg-surface p-6 text-sm leading-relaxed text-text-secondary">
-                Bu metin henüz yayınlanmadı. Sorularınız için koçunuzla iletişime geçebilirsiniz.
+                Bu metin henüz yayınlanmadı. Soruların için koçunla iletişime geçebilirsin.
               </p>
             )}
           </>

@@ -40,7 +40,7 @@ export function DerivedFigures({
         ))}
       </dl>
       <p className="mt-3 text-xs leading-relaxed text-text-muted">
-        Yağ oranı boy, boyun ve bel (kadınlarda kalça) ölçünüzden tahmin edilir; yağsız kütle ve FFMI buna dayanır.
+        Yağ oranı boy, boyun ve bel (kadınlarda kalça) ölçünden tahmin edilir; yağsız kütle ve FFMI buna dayanır.
         Ölçüm cihazı değildir, birkaç puan sapabilir. Eksik ölçü varsa ilgili değer “—” görünür.
       </p>
     </div>

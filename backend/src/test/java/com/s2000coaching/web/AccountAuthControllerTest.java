@@ -63,7 +63,7 @@ class AccountAuthControllerTest {
 
 	@Test
 	void shouldReturn403ForAnUnconfirmedMember() {
-		when(accountAuthService.login(any(), any())).thenThrow(new EmailNotVerifiedException("Doğrulayın."));
+		when(accountAuthService.login(any(), any())).thenThrow(new EmailNotVerifiedException("Doğrula."));
 
 		assertThat(mvc.post().uri("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body("x")))
 				.hasStatus(HttpStatus.FORBIDDEN);

@@ -63,7 +63,7 @@ export function ExerciseVideoEditor({ exercise }: { exercise: Exercise }) {
       />
       <p className="text-xs text-text-muted">
         youtube.com ve youtu.be bağlantıları kabul edilir; başlangıç zamanı (?t=90) korunur.
-        Boş bırakıp kaydederseniz video kaldırılır.
+        Boş bırakıp kaydedersen video kaldırılır.
       </p>
       {updateExercise.isError ? <p className="text-xs text-error">{updateExercise.error.message}</p> : null}
       <div className="flex gap-2">

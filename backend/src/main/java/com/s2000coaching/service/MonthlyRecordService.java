@@ -60,14 +60,14 @@ public class MonthlyRecordService implements MemberDataEraser {
 		requireConsent(member);
 		requireFigures(request);
 		if (request.period() == null) {
-			throw new BadRequestException("Ay seçin.");
+			throw new BadRequestException("Ay seç.");
 		}
 		if (YearMonth.parse(request.period()).isAfter(YearMonth.now(clock))) {
 			throw new BadRequestException("Gelecekteki bir ay için veri girilemez.");
 		}
 		if (recordRepository.findByMemberIdAndPeriod(memberId, request.period()).isPresent()) {
 			throw new ConflictException(label(request.period())
-					+ " için zaten bir kayıt var. Girilen veriler sonradan değiştirilemez; düzeltme gerekiyorsa koçunuza yazın.");
+					+ " için zaten bir kayıt var. Girilen veriler sonradan değiştirilemez; düzeltme gerekiyorsa koçuna yaz.");
 		}
 
 		Instant now = Instant.now();
@@ -110,7 +110,7 @@ public class MonthlyRecordService implements MemberDataEraser {
 
 	private static void requireFigures(UpsertMonthlyRecordRequest request) {
 		if (!request.hasAnyFigure()) {
-			throw new BadRequestException("En az bir değer girin.");
+			throw new BadRequestException("En az bir değer gir.");
 		}
 	}
 

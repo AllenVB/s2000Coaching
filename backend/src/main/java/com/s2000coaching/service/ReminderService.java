@@ -155,7 +155,7 @@ public class ReminderService implements MemberDataEraser {
 		}
 		StringBuilder body = new StringBuilder("Günaydın,\n\n");
 		if (!attention.pendingTransfers().isEmpty()) {
-			body.append(attention.pendingTransfers().size()).append(" havale onayınızı bekliyor:\n");
+			body.append(attention.pendingTransfers().size()).append(" havale onayını bekliyor:\n");
 			attention.pendingTransfers().forEach(order -> body.append("  - ").append(order.customerName())
 					.append(" (").append(order.orderNumber()).append(")\n"));
 			body.append('\n');

@@ -69,7 +69,7 @@ public class CoachAuthService {
 		CoachAccount coach = found.get();
 		if (coach.isLockedAt(now)) {
 			throw new UnauthorizedException(
-					"Çok fazla hatalı deneme yapıldı. Bir süre sonra tekrar deneyin.");
+					"Çok fazla hatalı deneme yapıldı. Bir süre sonra tekrar dene.");
 		}
 
 		if (!passwordEncoder.matches(password, coach.getPasswordHash())) {
@@ -91,11 +91,11 @@ public class CoachAuthService {
 	public CoachAccount requireCoach(String authorizationHeader) {
 		String token = extractToken(authorizationHeader);
 		CoachSession session = sessionRepository.findByTokenHash(Sha256.hex(token))
-				.orElseThrow(() -> new UnauthorizedException("Oturum geçersiz. Tekrar giriş yapın."));
+				.orElseThrow(() -> new UnauthorizedException("Oturum geçersiz. Tekrar giriş yap."));
 
 		if (session.isExpiredAt(Instant.now())) {
 			sessionRepository.delete(session);
-			throw new UnauthorizedException("Oturum süresi doldu. Tekrar giriş yapın.");
+			throw new UnauthorizedException("Oturum süresi doldu. Tekrar giriş yap.");
 		}
 		return session.getCoach();
 	}
@@ -132,11 +132,11 @@ public class CoachAuthService {
 
 	private String extractToken(String authorizationHeader) {
 		if (authorizationHeader == null || !authorizationHeader.startsWith(BEARER_PREFIX)) {
-			throw new UnauthorizedException("Oturum bulunamadı. Tekrar giriş yapın.");
+			throw new UnauthorizedException("Oturum bulunamadı. Tekrar giriş yap.");
 		}
 		String token = authorizationHeader.substring(BEARER_PREFIX.length()).trim();
 		if (token.isEmpty()) {
-			throw new UnauthorizedException("Oturum bulunamadı. Tekrar giriş yapın.");
+			throw new UnauthorizedException("Oturum bulunamadı. Tekrar giriş yap.");
 		}
 		return token;
 	}

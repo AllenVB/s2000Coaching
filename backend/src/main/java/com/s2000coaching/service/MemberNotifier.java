@@ -26,10 +26,10 @@ public class MemberNotifier {
 	}
 
 	/**
-	 * @param what what was answered, in the member's words ("mesajınıza", "form videonuza", …)
+	 * @param what what was answered, in the member's words ("mesajına", "form videona", …)
 	 * @param path where to read it, e.g. {@code /uye/mesajlar}
 	 */
 	public void coachReplied(Member member, String what, String path) {
-		notifications.record(member, "Koçunuz " + what + " yanıt verdi", path);
+		notifications.record(member, "Koçun " + what + " yanıt verdi", path);
 	}
 }

@@ -22,7 +22,7 @@ export function AdminOrdersPage() {
     <>
       <PageHeading
         title="Siparişler"
-        description="Üyeliğe dönüşmemiş siparişler işaretlidir; tek tıkla üye oluşturabilirsiniz."
+        description="Üyeliğe dönüşmemiş siparişler işaretlidir; tek tıkla üye oluşturabilirsin."
       />
 
       {confirmPayment.isError || cancelOrder.isError ? (
@@ -81,7 +81,7 @@ export function AdminOrdersPage() {
                       size="sm"
                       disabled={confirmPayment.isPending}
                       onClick={() => {
-                        if (window.confirm(`${order.customerName} — ${formatMinor(order.priceMinor)} hesabınıza geçti mi? Onaylarsanız ödendi sayılır.`)) {
+                        if (window.confirm(`${order.customerName} — ${formatMinor(order.priceMinor)} hesabına geçti mi? Onaylarsan ödendi sayılır.`)) {
                           confirmPayment.mutate(order.orderNumber)
                         }
                       }}

@@ -25,7 +25,7 @@ public class MailTestService {
 				"""
 				Merhaba,
 
-				Bu bir test e-postasıdır. Bunu okuyabiliyorsanız e-posta ayarlarınız çalışıyor:
+				Bu bir test e-postasıdır. Bunu okuyabiliyorsan e-posta ayarların çalışıyor:
 				üyelere onay ve giriş kodları bu ayarlarla gönderilecek.
 
 				S2000 Coaching

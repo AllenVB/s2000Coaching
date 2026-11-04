@@ -101,7 +101,7 @@ class MonthlyRecordServiceTest {
 				new UpsertMonthlyRecordRequest("2026-10", null, null, null, null, null, null, null, null, null)))
 				.isInstanceOf(BadRequestException.class).hasMessageContaining("En az bir değer");
 		assertThatThrownBy(() -> service.create(member.getId(), table(null, "80", null)))
-				.isInstanceOf(BadRequestException.class).hasMessageContaining("Ay seçin");
+				.isInstanceOf(BadRequestException.class).hasMessageContaining("Ay seç");
 	}
 
 	@Test

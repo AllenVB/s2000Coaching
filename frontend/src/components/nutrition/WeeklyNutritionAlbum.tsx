@@ -72,7 +72,7 @@ export function WeeklyNutritionAlbum({ source }: { source: WeeklyNutritionSource
       {!source.isLoading && !source.error && entries.length === 0 ? (
         <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
           {source.save
-            ? 'Henüz bir hafta eklenmedi. Yukarıdan haftayı seçip ilk kaydınızı oluşturun.'
+            ? 'Henüz bir hafta eklenmedi. Yukarıdan haftayı seçip ilk kaydını oluştur.'
             : 'Üye henüz haftalık beslenme kaydı girmedi.'}
         </p>
       ) : null}
@@ -99,7 +99,7 @@ export function WeeklyNutritionAlbum({ source }: { source: WeeklyNutritionSource
           tone="danger"
           isPending={isDeleting}
           error={deleteError}
-          description={`${formatWeek(deleting.weekStart)} haftasının kaydını ve fotoğrafını silmek istediğinize emin misiniz?`}
+          description={`${formatWeek(deleting.weekStart)} haftasının kaydını ve fotoğrafını silmek istediğine emin misin?`}
           onCancel={() => setDeleting(null)}
           onConfirm={confirmDelete}
         />
@@ -328,11 +328,11 @@ function WeekForm({
     event.preventDefault()
     setError(null)
     if (!caloriesValid || caloriesValue === null) {
-      setError(`Haftalık toplam kaloriyi 1 ile ${formatAmount(MAX_CALORIES)} arasında bir tam sayı olarak girin.`)
+      setError(`Haftalık toplam kaloriyi 1 ile ${formatAmount(MAX_CALORIES)} arasında bir tam sayı olarak gir.`)
       return
     }
     if (!percentsValid) {
-      setError('Karbonhidrat, yağ ve protein yüzdelerini 0 ile 100 arasında tam sayı olarak girin.')
+      setError('Karbonhidrat, yağ ve protein yüzdelerini 0 ile 100 arasında tam sayı olarak gir.')
       return
     }
     if (total !== 100) {
@@ -378,9 +378,9 @@ function WeekForm({
       <div className="mb-5 border-b border-border pb-3">
         <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Haftalık Beslenme</h2>
         <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-          Haftayı (pazartesi–pazar) seçin, o haftanın toplam kalorisini ve karbonhidrat, yağ, protein
-          yüzdelerini girin; yüzdelerin toplamı 100 olmalı. Gramajlar otomatik hesaplanır. Haftaya tek bir
-          fotoğraf ekleyebilirsiniz; yalnızca siz ve koçunuz görür.
+          Haftayı (pazartesi–pazar) seç, o haftanın toplam kalorisini ve karbonhidrat, yağ, protein
+          yüzdelerini gir; yüzdelerin toplamı 100 olmalı. Gramajlar otomatik hesaplanır. Haftaya tek bir
+          fotoğraf ekleyebilirsin; yalnızca sen ve koçun görür.
         </p>
       </div>
 
@@ -397,7 +397,7 @@ function WeekForm({
           </select>
         </Field>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="Ya da bir tarih seçin" hint="Seçtiğiniz günün haftası (pazartesi–pazar) açılır; en fazla 3 yıl geriye.">
+          <Field label="Ya da bir tarih seç" hint="Seçtiğin günün haftası (pazartesi–pazar) açılır; en fazla 3 yıl geriye.">
             <input
               type="date"
               value={weekStart}
@@ -437,7 +437,7 @@ function WeekForm({
           ) : null}
         </div>
         {existing ? (
-          <p className="text-xs text-text-muted">Bu hafta için kayıt var; kaydederseniz güncellenir.</p>
+          <p className="text-xs text-text-muted">Bu hafta için kayıt var; kaydedersen güncellenir.</p>
         ) : null}
 
         <Field label="Haftalık toplam kalori (kcal) *">

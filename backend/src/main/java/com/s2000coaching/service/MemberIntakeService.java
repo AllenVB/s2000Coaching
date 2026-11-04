@@ -43,7 +43,7 @@ public class MemberIntakeService implements MemberDataEraser {
 	public IntakeResponse save(Member member, UpsertIntakeRequest request) {
 		if (!member.hasHealthDataConsent()) {
 			throw new BadRequestException(
-					"Yemek kaydı girebilmek için sağlık verisi işleme onayını vermeniz gerekiyor.");
+					"Yemek kaydı girebilmek için sağlık verisi işleme onayını vermen gerekiyor.");
 		}
 		Instant now = Instant.now();
 		MemberIntake intake = intakeRepository.findByMemberIdAndConsumedOn(member.getId(), request.consumedOn())

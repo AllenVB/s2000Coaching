@@ -38,8 +38,8 @@ public class MemberIdentity {
 	/** {@code email} is already normalised (see {@link MemberService#normalizeEmail}). */
 	public void requireFreeEmail(String email) {
 		if (memberRepository.existsByEmail(email) || coachRepository.existsByEmail(email)) {
-			throw new ConflictException("Bu e-posta adresiyle zaten bir hesap var. Giriş yapın; şifrenizi "
-					+ "bilmiyorsanız \"Şifremi unuttum\"u kullanın.");
+			throw new ConflictException("Bu e-posta adresiyle zaten bir hesap var. Giriş yap; şifreni "
+					+ "bilmiyorsan \"Şifremi unuttum\"u kullan.");
 		}
 	}
 
@@ -52,6 +52,6 @@ public class MemberIdentity {
 			}
 		}
 		// Fifty misses in a row means the five-digit space is nearly full: say so, do not loop.
-		throw new ConflictException("Yeni üye numarası üretilemedi. Lütfen daha sonra tekrar deneyin.");
+		throw new ConflictException("Yeni üye numarası üretilemedi. Lütfen daha sonra tekrar dene.");
 	}
 }

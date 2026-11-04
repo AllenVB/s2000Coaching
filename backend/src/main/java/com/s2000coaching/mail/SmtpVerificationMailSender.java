@@ -47,14 +47,14 @@ public class SmtpVerificationMailSender implements VerificationMailSender {
 
 	private String subjectFor(VerificationPurpose purpose) {
 		return purpose == VerificationPurpose.REGISTRATION
-				? "S2000 Coaching — Üyelik onay kodunuz"
-				: "S2000 Coaching — Giriş kodunuz";
+				? "S2000 Coaching — Üyelik onay kodun"
+				: "S2000 Coaching — Giriş kodun";
 	}
 
 	private String bodyFor(Member member, String code, VerificationPurpose purpose) {
 		String intro = purpose == VerificationPurpose.REGISTRATION
-				? "S2000 Coaching üyeliğiniz oluşturuldu. Üyeliğinizi tamamlamak için aşağıdaki onay kodunu kullanın:"
-				: "S2000 Coaching üye alanına giriş yapmak için aşağıdaki kodu kullanın:";
+				? "S2000 Coaching üyeliğin oluşturuldu. Üyeliğini tamamlamak için aşağıdaki onay kodunu kullan:"
+				: "S2000 Coaching üye alanına giriş yapmak için aşağıdaki kodu kullan:";
 
 		return """
 				Merhaba %s,
@@ -65,7 +65,7 @@ public class SmtpVerificationMailSender implements VerificationMailSender {
 
 				Kod %d dakika boyunca geçerlidir.
 
-				Bu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz.
+				Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin.
 
 				S2000 Coaching
 				""".formatted(member.getFullName(), intro, code, codeTtl.toMinutes());

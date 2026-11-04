@@ -67,7 +67,7 @@ public class MessageService {
 	public MessageResponse sendAsCoach(UUID memberId, String body) {
 		Member member = memberService.requireMember(memberId);
 		MessageResponse sent = send(member, MessageSender.COACH, body);
-		memberNotifier.coachReplied(member, "mesajınıza", "/uye/mesajlar");
+		memberNotifier.coachReplied(member, "mesajına", "/uye/mesajlar");
 		return sent;
 	}
 

@@ -102,7 +102,7 @@ export function AdminMessagesPage() {
             <ConversationPanel conversation={selected} onBack={() => select('')} />
           ) : (
             <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
-              Soldaki listeden bir üye seçin.
+              Soldaki listeden bir üye seç.
             </p>
           )}
         </section>
@@ -206,7 +206,7 @@ function ConversationPanel({
         onSend={(body) => sendMessage.mutate({ body })}
         isSending={sendMessage.isPending}
         sendError={sendMessage.isError ? sendMessage.error.message : null}
-        emptyLabel="Bu üyeyle henüz yazışma yok. İlk mesajı siz yazabilirsiniz."
+        emptyLabel="Bu üyeyle henüz yazışma yok. İlk mesajı sen yazabilirsin."
         quickReplies={templates ?? []}
         onSaveQuickReply={(quickReply) => createTemplate.mutate(quickReply)}
         onDeleteQuickReply={(id) => deleteTemplate.mutate({ templateId: id })}

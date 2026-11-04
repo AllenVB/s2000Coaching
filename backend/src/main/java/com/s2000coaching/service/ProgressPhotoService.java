@@ -75,7 +75,7 @@ public class ProgressPhotoService {
 			byte[] content, String note) {
 		if (!member.hasHealthDataConsent()) {
 			throw new BadRequestException(
-					"Fotoğraf yükleyebilmek için sağlık verisi işleme onayını vermeniz gerekiyor.");
+					"Fotoğraf yükleyebilmek için sağlık verisi işleme onayını vermen gerekiyor.");
 		}
 		if (takenOn.isAfter(LocalDate.now())) {
 			throw new BadRequestException("Çekim tarihi gelecekte olamaz.");
@@ -83,7 +83,7 @@ public class ProgressPhotoService {
 
 		String normalizedType = contentType == null ? "" : contentType.toLowerCase(Locale.ROOT).trim();
 		if (!ALLOWED_CONTENT_TYPES.contains(normalizedType)) {
-			throw new BadRequestException("Yalnızca JPEG, PNG veya WebP fotoğraf yükleyebilirsiniz.");
+			throw new BadRequestException("Yalnızca JPEG, PNG veya WebP fotoğraf yükleyebilirsin.");
 		}
 		if (content.length == 0) {
 			throw new BadRequestException("Fotoğraf dosyası boş.");
@@ -96,11 +96,11 @@ public class ProgressPhotoService {
 		if (photoRepository.existsByMemberIdAndPoseAndTakenOnBetween(member.getId(), pose,
 				month.atDay(1), month.atEndOfMonth())) {
 			throw new BadRequestException(
-					"Bu ay için bu pozun fotoğrafı zaten yüklendi. Değiştirmek için önce mevcut fotoğrafı silin.");
+					"Bu ay için bu pozun fotoğrafı zaten yüklendi. Değiştirmek için önce mevcut fotoğrafı sil.");
 		}
 		if (photoRepository.countByMemberId(member.getId()) >= maxPerMember) {
 			throw new BadRequestException(
-					"En fazla %d fotoğraf saklanabilir. Yeni yüklemek için eskilerden silin."
+					"En fazla %d fotoğraf saklanabilir. Yeni yüklemek için eskilerden sil."
 							.formatted(maxPerMember));
 		}
 

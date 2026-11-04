@@ -81,7 +81,7 @@ function MemberAreaShell() {
 
       {online ? null : (
         <p className="bg-warning/15 px-4 py-2 text-center print:hidden text-xs font-medium text-warning">
-          Çevrimdışısınız — son yüklenen planınız gösteriliyor; kaydettiğiniz antrenmanlar bağlantı gelince gönderilir.
+          Çevrimdışısın — son yüklenen planın gösteriliyor; kaydettiğin antrenmanlar bağlantı gelince gönderilir.
         </p>
       )}
 

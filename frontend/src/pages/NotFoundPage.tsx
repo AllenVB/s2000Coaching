@@ -8,7 +8,7 @@ export function NotFoundPage() {
         Sayfa Bulunamadı
       </h1>
       <p className="mt-3 text-sm text-text-secondary">
-        Aradığınız sayfa taşınmış veya hiç var olmamış olabilir.
+        Aradığın sayfa taşınmış veya hiç var olmamış olabilir.
       </p>
       <Link
         to="/"

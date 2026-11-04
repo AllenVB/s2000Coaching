@@ -37,7 +37,7 @@ export function MemberMeasurementsPage() {
     <>
       <PageHeading
         title="Ölçümlerim"
-        description="Aylık vücut ölçülerinizi, haftalık kilo ile değerlendirmenizi ve gelişim fotoğraflarınızı buradan girersiniz; geçmiş kayıtlarınız altında durur."
+        description="Aylık vücut ölçülerini, haftalık kilo ile değerlendirmeni ve gelişim fotoğraflarını buradan girersin; geçmiş kayıtların altında durur."
       />
       {/* Body figures and weight are health data: nothing is shown or written before the member agrees. */}
       {!member.healthDataConsentAt ? (
@@ -57,8 +57,8 @@ function MonthlyTab({ gender, heightCm }: { gender: Member['gender']; heightCm: 
   return (
     <div className="space-y-4">
       <p className="rounded-xl border border-border bg-surface p-4 text-xs leading-relaxed text-text-secondary">
-        Her ay için bir tablo doldurun. <strong className="text-text-primary">Kaydettiğiniz veriler sonradan değiştirilemez</strong>;
-        kaydetmeden önce doğruluğunu onaylamanız istenir. Geçmiş aylar için de giriş yapabilirsiniz.
+        Her ay için bir tablo doldur. <strong className="text-text-primary">Kaydettiğin veriler sonradan değiştirilemez</strong>;
+        kaydetmeden önce doğruluğunu onaylaman istenir. Geçmiş aylar için de giriş yapabilirsin.
       </p>
       <MonthlyRecordsPanel source={source} immutable gender={gender} profileHeightCm={heightCm} />
     </div>

@@ -46,7 +46,7 @@ public class MeasurementService {
 	public MeasurementResponse save(Member member, UpsertMeasurementRequest request) {
 		if (!member.hasHealthDataConsent()) {
 			throw new BadRequestException(
-					"Ölçüm kaydedebilmek için sağlık verisi işleme onayını vermeniz gerekiyor.");
+					"Ölçüm kaydedebilmek için sağlık verisi işleme onayını vermen gerekiyor.");
 		}
 
 		Instant now = Instant.now();

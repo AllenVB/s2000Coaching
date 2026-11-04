@@ -46,7 +46,7 @@ export function PlanTemplatesPage() {
     <>
       <PageHeading
         title="Plan Şablonları"
-        description="Şablonu bir kez yazın, üyeye atarken kopyalansın. Kopya bağımsızdır: üyenin planında yaptığınız değişiklik şablonu etkilemez."
+        description="Şablonu bir kez yaz, üyeye atarken kopyalansın. Kopya bağımsızdır: üyenin planında yaptığın değişiklik şablonu etkilemez."
       />
 
       <div className="mb-6 flex flex-wrap gap-1.5 border-b border-border pb-3">
@@ -148,7 +148,7 @@ export function PlanTemplatesPage() {
           tone="danger"
           isPending={deletePlan.isPending}
           error={deletePlan.isError ? deletePlan.error.message : null}
-          description={`"${deletingTemplate.name}" şablonunu silmek istediğinize emin misiniz? Üyelere atanmış kopyalar etkilenmez.`}
+          description={`"${deletingTemplate.name}" şablonunu silmek istediğine emin misin? Üyelere atanmış kopyalar etkilenmez.`}
           onCancel={() => setDeletingId(null)}
           onConfirm={() =>
             deletePlan.mutate({ planId: deletingTemplate.id }, { onSuccess: () => setDeletingId(null) })

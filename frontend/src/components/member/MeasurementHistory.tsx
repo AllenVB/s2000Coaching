@@ -100,7 +100,7 @@ export function MeasurementHistory({
           tone="danger"
           isPending={isDeleting}
           error={deleteError ?? null}
-          description="Bu ölçüm kaydını silmek istediğinize emin misiniz?"
+          description="Bu ölçüm kaydını silmek istediğine emin misin?"
           onCancel={() => setDeletingId(null)}
           onConfirm={() => {
             onDelete(deletingId)

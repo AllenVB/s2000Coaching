@@ -40,7 +40,7 @@ public class LeadService {
 		}
 		Instant now = Instant.now(clock);
 		if (!limiter.tryAcquire(clientAddress, now)) {
-			throw new BadRequestException("Çok fazla başvuru gönderdiniz. Lütfen biraz sonra tekrar deneyin.");
+			throw new BadRequestException("Çok fazla başvuru gönderdin. Lütfen biraz sonra tekrar dene.");
 		}
 		leadRepository.save(new Lead(UUID.randomUUID(), request.fullName().trim(), request.phone().trim(),
 				blankToNull(request.email()), request.goal().trim(), blankToNull(request.level()), request.heightCm(),

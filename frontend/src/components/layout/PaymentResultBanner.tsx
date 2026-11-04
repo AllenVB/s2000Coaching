@@ -6,17 +6,17 @@ const MESSAGES: Record<string, { tone: string; text: (order: string | null) => s
   basarili: {
     tone: 'border-success/40 bg-success/10 text-success',
     text: (order) =>
-      `Ödemeniz alındı${order ? ` (sipariş ${order})` : ''}. Teşekkürler! Koçunuz kısa süre içinde sizinle iletişime geçecek.`,
+      `Ödemen alındı${order ? ` (sipariş ${order})` : ''}. Teşekkürler! Koçun kısa süre içinde seninle iletişime geçecek.`,
   },
   basarisiz: {
     tone: 'border-error/40 bg-error/10 text-error',
     text: (order) =>
-      `Ödeme tamamlanamadı${order ? ` (sipariş ${order})` : ''}. Kartınızdan çekim yapılmadı; dilerseniz tekrar deneyebilirsiniz.`,
+      `Ödeme tamamlanamadı${order ? ` (sipariş ${order})` : ''}. Kartından çekim yapılmadı; dilersen tekrar deneyebilirsin.`,
   },
   belirsiz: {
     tone: 'border-warning/40 bg-warning/10 text-warning',
     text: (order) =>
-      `Ödemenizin sonucunu şu an doğrulayamadık${order ? ` (sipariş ${order})` : ''}. Kartınızdan çekim yapıldıysa koçunuz siparişi kontrol edip size dönecek; endişe etmeyin.`,
+      `Ödemenin sonucunu şu an doğrulayamadık${order ? ` (sipariş ${order})` : ''}. Kartından çekim yapıldıysa koçun siparişi kontrol edip sana dönecek; endişe etme.`,
   },
 }
 

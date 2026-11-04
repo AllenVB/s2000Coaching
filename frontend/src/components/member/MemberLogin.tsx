@@ -86,8 +86,8 @@ export function MemberLogin({ initialStep = 'login' }: { initialStep?: 'login' |
         <div className="mt-6 flex items-start gap-2 border-t border-border pt-5 text-xs leading-relaxed text-text-muted">
           <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
           <span>
-            Şifreniz yalnızca özeti alınarak saklanır; koçunuz bile göremez. Kilo, boy ve ölçümler
-            sağlık verisidir: yalnızca siz ve koçunuz erişir.
+            Şifren yalnızca özeti alınarak saklanır; koçun bile göremez. Kilo, boy ve ölçümler
+            sağlık verisidir: yalnızca sen ve koçun erişir.
           </span>
         </div>
       </div>
@@ -152,7 +152,7 @@ function LoginForm({
 
   return (
     <>
-      <Heading title="Giriş Yap" text="E-posta adresiniz ve şifrenizle giriş yapın." />
+      <Heading title="Giriş Yap" text="E-posta adresin ve şifrenle giriş yap." />
       <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)}>
         <Field label="E-Posta Adresi" error={errors.email?.message}>
           <input {...register('email')} type="email" autoComplete="email" className={inputClasses} />
@@ -176,8 +176,8 @@ function LoginForm({
             <LinkButton onClick={onForgot}>Şifremi unuttum</LinkButton>
           </p>
           <p>
-            Koçunuz sizin için hesap açtıysa ve henüz şifreniz yoksa aynı bağlantıdan e-postanıza gelen kodla
-            şifre belirleyin.
+            Koçun senin için hesap açtıysa ve henüz şifren yoksa aynı bağlantıdan e-postana gelen kodla
+            şifre belirle.
           </p>
         </div>
       </form>
@@ -222,7 +222,7 @@ function RegisterForm({
     <>
       <Heading
         title="Hesap Oluştur"
-        text="Bilgilerinizi girin; koçunuz planınızı bu bilgilere göre hazırlar."
+        text="Bilgilerini gir; koçun planını bu bilgilere göre hazırlar."
       />
       <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)}>
         <div className="grid grid-cols-2 gap-3">
@@ -250,7 +250,7 @@ function RegisterForm({
           <Field label="Cinsiyet *" error={errors.gender?.message}>
             <select {...register('gender')} defaultValue="" className={inputClasses}>
               <option value="" disabled>
-                Seçin…
+                Seç…
               </option>
               {GENDERS.map((gender) => (
                 <option key={gender.value} value={gender.value}>
@@ -282,7 +282,7 @@ function RegisterForm({
           <textarea
             {...register('sportsBackground')}
             rows={3}
-            placeholder="Ne kadar süredir, hangi sporları yapıyorsunuz? Yoksa “Yok” yazın."
+            placeholder="Ne kadar süredir, hangi sporları yapıyorsun? Yoksa “Yok” yaz."
             className={textareaClasses}
           />
         </Field>
@@ -318,7 +318,7 @@ function RegisterForm({
           {registerMember.isPending ? 'Hesap oluşturuluyor…' : 'Hesap Oluştur'}
         </Button>
         <p className="text-center text-xs text-text-muted">
-          Zaten hesabınız var mı? <LinkButton onClick={onBack}>Giriş yapın</LinkButton>
+          Zaten hesabın var mı? <LinkButton onClick={onBack}>Giriş yap</LinkButton>
         </p>
       </form>
     </>
@@ -333,7 +333,7 @@ function CodeSentNote({ email }: { email: string }) {
       <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-success" />
       <span>
         <strong className="text-text-primary">{email}</strong> adresine 6 haneli bir kod gönderdik. Kod 15 dakika
-        geçerlidir; gelmediyse spam klasörüne de bakın.
+        geçerlidir; gelmediyse spam klasörüne de bak.
       </span>
     </div>
   )
@@ -351,7 +351,7 @@ function VerifyEmailForm({ email, onBack }: { email: string; onBack: () => void 
 
   return (
     <>
-      <Heading title="E-postanızı Doğrulayın" text="Hesabınız oluşturuldu. Giriş yapmak için adresinizi doğrulayın." />
+      <Heading title="E-postanı Doğrula" text="Hesabın oluşturuldu. Giriş yapmak için adresini doğrula." />
       <CodeSentNote email={email} />
       <form
         className="mt-5 space-y-4"
@@ -400,7 +400,7 @@ function ForgotForm({ onCodeSent, onBack }: { onCodeSent: (email: string) => voi
     <>
       <Heading
         title="Şifre Belirle"
-        text="E-posta adresinizi girin, size tek kullanımlık bir kod gönderelim; kodla yeni şifrenizi seçersiniz."
+        text="E-posta adresini gir, sana tek kullanımlık bir kod gönderelim; kodla yeni şifreni seçersin."
       />
       <form
         className="mt-6 space-y-4"
@@ -439,7 +439,7 @@ function ResetForm({ email, onBack }: { email: string; onBack: () => void }) {
 
   return (
     <>
-      <Heading title="Yeni Şifre" text="Kodu ve yeni şifrenizi girin; giriş yapılır." />
+      <Heading title="Yeni Şifre" text="Kodu ve yeni şifreni gir; giriş yapılır." />
       <CodeSentNote email={email} />
       <form
         className="mt-5 space-y-4"

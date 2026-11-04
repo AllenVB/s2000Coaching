@@ -57,7 +57,7 @@ public class CheckInService implements MemberDataEraser {
 	public CheckInResponse save(Member member, UpsertCheckInRequest request) {
 		if (!member.hasHealthDataConsent()) {
 			throw new BadRequestException(
-					"Haftalık değerlendirme girebilmek için sağlık verisi işleme onayını vermeniz gerekiyor.");
+					"Haftalık değerlendirme girebilmek için sağlık verisi işleme onayını vermen gerekiyor.");
 		}
 		LocalDate week = weekStart(request.weekOf());
 		Instant now = Instant.now(clock);
@@ -73,7 +73,7 @@ public class CheckInService implements MemberDataEraser {
 		CheckIn checkIn = checkInRepository.findById(checkInId)
 				.orElseThrow(() -> new NotFoundException("Değerlendirme bulunamadı."));
 		checkIn.reply(reply.trim(), Instant.now(clock));
-		memberNotifier.coachReplied(checkIn.getMember(), "haftalık değerlendirmenize", "/uye/olcumlerim?sekme=haftalik");
+		memberNotifier.coachReplied(checkIn.getMember(), "haftalık değerlendirmene", "/uye/olcumlerim?sekme=haftalik");
 		return CheckInResponse.from(checkIn);
 	}
 

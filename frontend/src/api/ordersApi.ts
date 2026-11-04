@@ -14,7 +14,7 @@ export function useCreateOrder() {
     mutationFn: (input: CreateOrderInput) => {
       const session = readMemberSession()
       if (!session) {
-        throw new ApiError('Ödeme için giriş yapmanız gerekiyor.', 401)
+        throw new ApiError('Ödeme için giriş yapman gerekiyor.', 401)
       }
       return apiFetch<OrderResponse>('/api/orders', {
         method: 'POST',

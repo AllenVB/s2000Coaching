@@ -51,8 +51,8 @@ export function WorkoutTableLogger({
     <section className="rounded-2xl border border-border bg-surface p-6">
       <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Antrenman Tablosu</h2>
       <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-        Günü ve tarihi seçin; her setin altına yaptığınız tekrar sayısını yazın. Geçmiş bir günü girmek için
-        o tarihi seçin. Aynı gün ve tarihe tekrar kaydederseniz o antrenman güncellenir.
+        Günü ve tarihi seç; her setin altına yaptığın tekrar sayısını yaz. Geçmiş bir günü girmek için
+        o tarihi seç. Aynı gün ve tarihe tekrar kaydedersen o antrenman güncellenir.
       </p>
 
       <div className="mt-4 flex flex-wrap items-end gap-3">
@@ -68,7 +68,7 @@ export function WorkoutTableLogger({
           </Field>
         </div>
         <div className="min-w-[160px] flex-1">
-          <Field label="Hangi tarihte yaptınız?">
+          <Field label="Hangi tarihte yaptın?">
             <input
               type="date"
               value={date}
@@ -98,7 +98,7 @@ export function WorkoutTableLogger({
 
       {existing ? (
         <p className="mt-3 text-xs text-warning">
-          {formatDate(date)} tarihinde bu gün için kayıtlı bir antrenmanınız var; değerler onunla dolu, kaydederseniz
+          {formatDate(date)} tarihinde bu gün için kayıtlı bir antrenmanın var; değerler onunla dolu, kaydedersen
           güncellenir.
         </p>
       ) : null}
@@ -148,14 +148,14 @@ function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number
         const reps = Number(cell.reps)
         const weight = cell.weightKg.trim() === '' ? null : Number(cell.weightKg.replace(',', '.'))
         if (!Number.isInteger(reps) || reps < 0 || reps > 1000 || (weight !== null && !(weight >= 0 && weight <= 999))) {
-          setError(`${planExercise.exercise.name} ${index + 1}. set için geçerli bir tekrar sayısı (ve kilo) yazın.`)
+          setError(`${planExercise.exercise.name} ${index + 1}. set için geçerli bir tekrar sayısı (ve kilo) yaz.`)
           return
         }
         sets.push({ planExerciseId: planExercise.id, setNumber: index + 1, reps, weightKg: weight })
       }
     }
     if (sets.length === 0) {
-      setError('En az bir setin tekrar sayısını yazın.')
+      setError('En az bir setin tekrar sayısını yaz.')
       return
     }
     save.mutate({ dayId: day.id, performedOn: date, note: existing?.note ?? null, sets })
@@ -211,7 +211,7 @@ function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number
         ))}
       </ul>
       <p className="mt-2 text-xs text-text-muted">
-        Üstteki kutuya tekrar sayısını, alttakine isteğe bağlı olarak kiloyu yazın. Soluk sayı koçunuzun hedefidir.
+        Üstteki kutuya tekrar sayısını, alttakine isteğe bağlı olarak kiloyu yaz. Soluk sayı koçunun hedefidir.
       </p>
 
       {error ? (
@@ -222,11 +222,11 @@ function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number
       {save.isError ? <p className="mt-3 text-xs text-error">Kaydedilemedi: {save.error.message}</p> : null}
       {save.isSuccess && 'queued' in save.data ? (
         <p className="mt-3 rounded-xl border border-warning/40 bg-warning/10 p-3.5 text-xs leading-relaxed text-warning">
-          Bağlantı yok: antrenmanınız telefonunuza kaydedildi ve internet gelince otomatik gönderilecek.
+          Bağlantı yok: antrenmanın telefonuna kaydedildi ve internet gelince otomatik gönderilecek.
         </p>
       ) : null}
       {save.isSuccess && !('queued' in save.data) ? (
-        <p className="mt-3 text-xs text-success">Antrenmanınız kaydedildi.</p>
+        <p className="mt-3 text-xs text-success">Antrenmanın kaydedildi.</p>
       ) : null}
 
       <Button type="submit" className="mt-4" disabled={save.isPending}>

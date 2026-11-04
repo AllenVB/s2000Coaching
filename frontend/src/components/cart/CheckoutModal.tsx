@@ -111,8 +111,8 @@ export function CheckoutModal() {
             <div className="flex flex-col items-center px-4 py-12 text-center">
               <h3 className="mb-2 text-2xl font-bold text-text-primary">Ödeme Başlatılamadı</h3>
               <p className="mb-6 max-w-md text-sm leading-relaxed text-text-secondary">
-                Ödeme sayfası şu an açılamadı; kartınızdan herhangi bir çekim yapılmadı. Biraz sonra tekrar deneyin
-                ya da havale / EFT ile ödemeyi seçin.
+                Ödeme sayfası şu an açılamadı; kartından herhangi bir çekim yapılmadı. Biraz sonra tekrar dene
+                ya da havale / EFT ile ödemeyi seç.
               </p>
               <Button onClick={() => createOrder.reset()}>Geri Dön</Button>
             </div>
@@ -122,13 +122,13 @@ export function CheckoutModal() {
             <div className="flex flex-col items-center px-4 py-12 text-center">
               <h3 className="mb-2 text-2xl font-bold text-text-primary">Ödeme Adımına Geçiliyor</h3>
               <p className="mb-2 max-w-md text-sm leading-relaxed text-text-secondary">
-                Sipariş numaranız: <span className="font-mono font-semibold text-text-primary">
+                Sipariş numaran: <span className="font-mono font-semibold text-text-primary">
                   {createOrder.data.orderNumber}
                 </span>
               </p>
               <p className="mb-6 max-w-md text-xs leading-relaxed text-text-secondary">
-                Ödemeyi bankanızın güvenli 3D Secure sayfasında tamamlayacaksınız. Sayfa açılmazsa aşağıdaki
-                düğmeye basın.
+                Ödemeyi bankanın güvenli 3D Secure sayfasında tamamlayacaksın. Sayfa açılmazsa aşağıdaki
+                düğmeye bas.
               </p>
               <a
                 href={createOrder.data.redirectUrl}
@@ -139,10 +139,10 @@ export function CheckoutModal() {
             </div>
           ) : createOrder.isSuccess && createOrder.data.bankTransfer ? (
             <div className="mx-auto max-w-lg px-2 py-8">
-              <h3 className="mb-2 text-center text-2xl font-bold text-text-primary">Siparişiniz Alındı</h3>
+              <h3 className="mb-2 text-center text-2xl font-bold text-text-primary">Siparişin Alındı</h3>
               <p className="mb-5 text-center text-sm text-text-secondary">
-                Ödemeyi aşağıdaki hesaba havale/EFT ile yapın. Açıklama kısmına{' '}
-                <strong className="text-text-primary">sipariş numaranızı</strong> yazmayı unutmayın.
+                Ödemeyi aşağıdaki hesaba havale/EFT ile yap. Açıklama kısmına{' '}
+                <strong className="text-text-primary">sipariş numaranı</strong> yazmayı unutma.
               </p>
               <dl className="space-y-3 rounded-xl border border-border bg-surface-elevated p-5 text-sm">
                 <BankRow label="Alıcı" value={createOrder.data.bankTransfer.accountHolder} />
@@ -154,8 +154,8 @@ export function CheckoutModal() {
                 <BankRow label="Açıklama" value={createOrder.data.orderNumber} mono />
               </dl>
               <p className="mt-4 text-xs leading-relaxed text-text-muted">
-                Ödemeniz hesaba ulaşıp koç tarafından onaylandığında üyeliğiniz başlar ve giriş bilgileriniz
-                e-postanıza gönderilir. Bu genellikle aynı gün içinde olur.
+                Ödemen hesaba ulaşıp koç tarafından onaylandığında üyeliğin başlar ve giriş bilgilerin
+                e-postana gönderilir. Bu genellikle aynı gün içinde olur.
               </p>
               <Button className="mt-6 w-full" onClick={handleFinish}>
                 Anladım, Kapat
@@ -166,15 +166,15 @@ export function CheckoutModal() {
               <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-success/15 text-success">
                 <CheckIcon className="h-7 w-7" />
               </div>
-              <h3 className="mb-2 text-2xl font-bold text-text-primary">Siparişiniz Başarıyla Tamamlandı!</h3>
+              <h3 className="mb-2 text-2xl font-bold text-text-primary">Siparişin Başarıyla Tamamlandı!</h3>
               <p className="mb-2 max-w-md text-sm leading-relaxed text-text-secondary">
-                Sipariş numaranız: <span className="font-mono font-semibold text-text-primary">
+                Sipariş numaran: <span className="font-mono font-semibold text-text-primary">
                   {createOrder.data.orderNumber}
                 </span>
               </p>
               <p className="mb-6 max-w-md text-xs leading-relaxed text-text-secondary">
-                Kaydınız oluşturuldu. E-posta adresinize sporcu analiz formunuz iletilecek. Koçunuz en kısa sürede
-                sizinle iletişime geçecektir.
+                Kaydın oluşturuldu. E-posta adresine sporcu analiz formun iletilecek. Koçun en kısa sürede
+                seninle iletişime geçecektir.
               </p>
               <Button onClick={handleFinish}>Kapat ve Ana Sayfaya Dön</Button>
             </div>
@@ -190,7 +190,7 @@ export function CheckoutModal() {
                       <input
                         {...register('customerName')}
                         type="text"
-                        placeholder="Adınız ve Soyadınız"
+                        placeholder="Adın ve Soyadın"
                         className={inputClasses}
                       />
                     </Field>
@@ -250,8 +250,8 @@ export function CheckoutModal() {
                           ) : null}
                           {option.method === 'IBAN' ? (
                             <span className="block text-text-muted">
-                              Siparişten sonra IBAN bilgisi gösterilir; ödemeniz koç tarafından onaylanınca
-                              üyeliğiniz başlar.
+                              Siparişten sonra IBAN bilgisi gösterilir; ödemen koç tarafından onaylanınca
+                              üyeliğin başlar.
                             </span>
                           ) : null}
                         </span>

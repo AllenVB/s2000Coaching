@@ -27,7 +27,7 @@ export function AppEcosystem() {
             Sana Özel Bir Sistem.
           </h2>
           <p className="mb-8 text-base leading-relaxed text-text-secondary">
-            Akıllı telefon veya tabletinizde çalışan modern sporcu takip altyapısı. Setler, tekrarlar, ağırlık
+            Akıllı telefon veya tabletinde çalışan modern sporcu takip altyapısı. Setler, tekrarlar, ağırlık
             artışları ve gramajlı beslenme tek bir mimaride buluşuyor.
           </p>
 

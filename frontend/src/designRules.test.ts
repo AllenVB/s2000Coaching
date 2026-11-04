@@ -2,6 +2,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
+import { sourceFiles } from '@/testSupport/sourceFiles'
+
 // Read from disk, not imported: the test runner returns an empty string for a stylesheet imported with ?raw.
 const css = readFileSync(new URL('./index.css', import.meta.url), 'utf-8')
 
@@ -74,7 +76,7 @@ describe('text contrast', () => {
 })
 
 describe('type scale', () => {
-  const sources = import.meta.glob<string>('/src/**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true })
+  const sources = sourceFiles()
 
   it('sets no text smaller than 12px', () => {
     // Built from pieces so that this file does not match its own pattern.

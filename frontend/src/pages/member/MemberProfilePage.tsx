@@ -35,7 +35,7 @@ export function MemberProfilePage() {
     <>
       <PageHeading
         title="Profilim"
-        description="Yaş, boy, kilo, telefon ve spor geçmişinizi kendiniz güncelleyebilirsiniz."
+        description="Yaş, boy, kilo, telefon ve spor geçmişini kendin güncelleyebilirsin."
       />
 
       <div className="space-y-6">
@@ -66,8 +66,8 @@ function QuestionnaireCard() {
         <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Başlangıç Anketi</h2>
         <p className="mt-1 text-xs leading-relaxed text-text-secondary">
           {filled
-            ? 'Anketinizi doldurdunuz; durumunuz değişirse yeniden doldurabilirsiniz.'
-            : 'Koçunuzun size uygun ve güvenli bir program yazabilmesi için kısa bir sağlık ve hedef anketi.'}
+            ? 'Anketini doldurdun; durumun değişirse yeniden doldurabilirsin.'
+            : 'Koçunun size uygun ve güvenli bir program yazabilmesi için kısa bir sağlık ve hedef anketi.'}
         </p>
       </div>
       <Link
@@ -150,8 +150,8 @@ function ProfileForm({ member, onDone }: { member: Member; onDone: () => void })
           Bilgilerimi Düzenle
         </h2>
         <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-          Ad soyad, cinsiyet ve e-posta değiştirilemez; değişmesi gerekiyorsa koçunuza bildirin. Bugünkü
-          kilonuzu zamanla izlemek için <span className="text-text-primary">Ölçümler</span> sayfasını kullanın.
+          Ad soyad, cinsiyet ve e-posta değiştirilemez; değişmesi gerekiyorsa koçuna bildir. Bugünkü
+          kilonu zamanla izlemek için <span className="text-text-primary">Ölçümler</span> sayfasını kullan.
         </p>
       </div>
 
@@ -209,7 +209,7 @@ function ProfileForm({ member, onDone }: { member: Member; onDone: () => void })
 
         {updateProfile.isError ? (
           <p className="rounded-xl border border-error/40 bg-error/10 p-3.5 text-xs text-error">
-            Bilgileriniz kaydedilemedi: {updateProfile.error.message}
+            Bilgilerin kaydedilemedi: {updateProfile.error.message}
           </p>
         ) : null}
 
@@ -248,7 +248,7 @@ function RemindersCard({ member }: { member: Member }) {
     <section className="rounded-2xl border border-border bg-surface p-6">
       <h2 className="mb-2 text-sm font-bold uppercase tracking-wider text-text-primary">Hatırlatma E-postaları</h2>
       <p className="mb-4 text-xs leading-relaxed text-text-secondary">
-        Üyelik bitişi, haftalık değerlendirme ve ölçüm hatırlatmaları e-postanıza gelir. Giriş ve onay kodları
+        Üyelik bitişi, haftalık değerlendirme ve ölçüm hatırlatmaları e-postana gelir. Giriş ve onay kodları
         bundan bağımsızdır, her zaman gönderilir.
       </p>
       <label className="flex cursor-pointer items-center gap-2.5 text-sm text-text-primary">
@@ -303,8 +303,8 @@ function PasswordCard({ member }: { member: Member }) {
       </h2>
       <p className="mb-4 text-xs leading-relaxed text-text-secondary">
         {member.hasPassword
-          ? 'Şifrenizi değiştirdiğinizde diğer cihazlardaki oturumlarınız kapanır.'
-          : 'Henüz şifreniz yok; e-posta koduyla giriş yapıyorsunuz. Bir şifre belirlerseniz bundan sonra e-posta ve şifrenizle girebilirsiniz.'}
+          ? 'Şifreni değiştirdiğinde diğer cihazlardaki oturumların kapanır.'
+          : 'Henüz şifren yok; e-posta koduyla giriş yapıyorsun. Bir şifre belirlersen bundan sonra e-posta ve şifrenle girebilirsin.'}
       </p>
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
         {member.hasPassword ? (
@@ -322,7 +322,7 @@ function PasswordCard({ member }: { member: Member }) {
         </div>
         <PasswordChecklist value={watch('newPassword')} />
         {changePassword.isError ? <p role="alert" className="text-xs text-error">{changePassword.error.message}</p> : null}
-        {done ? <p className="text-xs text-success">Şifreniz kaydedildi.</p> : null}
+        {done ? <p className="text-xs text-success">Şifren kaydedildi.</p> : null}
         <Button type="submit" variant="secondary" disabled={changePassword.isPending}>
           {changePassword.isPending ? 'Kaydediliyor…' : member.hasPassword ? 'Şifreyi Değiştir' : 'Şifreyi Kaydet'}
         </Button>

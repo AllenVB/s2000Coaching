@@ -80,7 +80,7 @@ export function MemberTrainingTab() {
         <h2 className="mb-2 text-sm font-bold uppercase tracking-wider text-text-primary">Plan Ata</h2>
         <p className="mb-4 text-xs leading-relaxed text-text-secondary">
           Plan, Gün 1 ile açılır; diğer günleri + simgesiyle (en fazla 7) ve egzersizleri adlarını yazarak
-          siz eklersiniz. İsterseniz bir şablonu kopyalayın. Yeni plan otomatik olarak aktif olur; üye
+          sen eklersin. İstersen bir şablonu kopyala. Yeni plan otomatik olarak aktif olur; üye
           yalnızca aktif planı görür, değiştiremez.
         </p>
         <form className="flex flex-wrap items-end gap-3" onSubmit={submit}>
@@ -220,7 +220,7 @@ export function MemberTrainingTab() {
           tone="danger"
           isPending={deletePlan.isPending}
           error={deletePlan.isError ? deletePlan.error.message : null}
-          description={`"${deletingPlan.name}" planını silmek istediğinize emin misiniz? Bu plana girilmiş antrenman kayıtları da silinir.`}
+          description={`"${deletingPlan.name}" planını silmek istediğine emin misin? Bu plana girilmiş antrenman kayıtları da silinir.`}
           onCancel={() => setDeletingId(null)}
           onConfirm={() =>
             deletePlan.mutate({ planId: deletingPlan.id }, { onSuccess: () => setDeletingId(null) })

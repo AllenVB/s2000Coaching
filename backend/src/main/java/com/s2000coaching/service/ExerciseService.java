@@ -139,7 +139,7 @@ public class ExerciseService {
 		Exercise exercise = getOrThrow(exerciseId);
 		if (planExerciseRepository.existsByExerciseId(exerciseId)) {
 			throw new ConflictException(
-					"Bu hareket en az bir planda kullanılıyor; önce planlardan çıkarın: " + exercise.getName());
+					"Bu hareket en az bir planda kullanılıyor; önce planlardan çıkar: " + exercise.getName());
 		}
 		String imageKey = exercise.getImageKey();
 		exerciseRepository.delete(exercise);
@@ -163,7 +163,7 @@ public class ExerciseService {
 		}
 		String name = exerciseName == null ? "" : exerciseName.trim().replaceAll("\\s+", " ");
 		if (name.isEmpty()) {
-			throw new BadRequestException("Egzersiz adını yazın.");
+			throw new BadRequestException("Egzersiz adını yaz.");
 		}
 		return exerciseRepository.findFirstByNameIgnoreCase(name)
 				.orElseGet(() -> exerciseRepository.save(new Exercise(UUID.randomUUID(), name, null, null, null,

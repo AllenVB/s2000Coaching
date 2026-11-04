@@ -39,7 +39,7 @@ export function WeeklyCheckForm() {
 
     const weightValue = parseFigure(weight)
     if (weightValue === null || weightValue === 'invalid' || weightValue < 30 || weightValue > 300) {
-      setError('Seçtiğiniz haftanın kilosunu 30 ile 300 kg arasında girin.')
+      setError('Seçtiğin haftanın kilosunu 30 ile 300 kg arasında gir.')
       return
     }
     const dietValue = diet.trim() === '' ? null : Number(diet)
@@ -76,12 +76,12 @@ export function WeeklyCheckForm() {
         <div>
           <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Haftalık Takip</h2>
           <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-            Haftalar Pazartesi–Pazar arasıdır. Geçmiş haftaları da girebilirsiniz; gelecek haftalar girilemez.
-            Aynı haftayı tekrar gönderirseniz güncellenir.
+            Haftalar Pazartesi–Pazar arasıdır. Geçmiş haftaları da girebilirsin; gelecek haftalar girilemez.
+            Aynı haftayı tekrar gönderirsen güncellenir.
           </p>
         </div>
 
-        <Field label="Hafta *" hint={alreadySent ? 'Bu hafta daha önce gönderildi; tekrar gönderirseniz güncellenir.' : undefined}>
+        <Field label="Hafta *" hint={alreadySent ? 'Bu hafta daha önce gönderildi; tekrar gönderirsen güncellenir.' : undefined}>
           <select
             value={week.start}
             onChange={(event) => {
@@ -144,7 +144,7 @@ export function WeeklyCheckForm() {
           </fieldset>
         ))}
 
-        <Field label="Beslenmeye uyum (%)" hint="Programı ne kadar uyguladınız? Boş bırakabilirsiniz.">
+        <Field label="Beslenmeye uyum (%)" hint="Programı ne kadar uyguladın? Boş bırakabilirsin.">
           <input
             type="text"
             inputMode="numeric"
@@ -154,7 +154,7 @@ export function WeeklyCheckForm() {
           />
         </Field>
 
-        <Field label="İstek ve şikayetleriniz" hint="Koçunuzun bilmesini istediğiniz her şey: ağrı, zorlandığınız yer, programda değişmesini istedikleriniz, sorular…">
+        <Field label="İstek ve şikayetlerin" hint="Koçunun bilmesini istediğin her şey: ağrı, zorlandığın yer, programda değişmesini istediklerin, sorular…">
           <textarea
             value={wishes}
             onChange={(event) => setWishes(event.target.value)}
@@ -168,7 +168,7 @@ export function WeeklyCheckForm() {
             {error}
           </p>
         ) : null}
-        {sent ? <p className="text-xs text-success">Seçtiğiniz haftanın takibi koçunuza iletildi.</p> : null}
+        {sent ? <p className="text-xs text-success">Seçtiğin haftanın takibi koçuna iletildi.</p> : null}
 
         <Button type="submit" disabled={isSending}>
           {isSending ? 'Gönderiliyor…' : 'Haftayı Gönder'}
@@ -190,11 +190,11 @@ export function WeeklyCheckForm() {
               ) : null}
               {checkIn.coachReply ? (
                 <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5">
-                  <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-primary">Koçunuzun yanıtı</p>
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-primary">Koçunun yanıtı</p>
                   <p className="whitespace-pre-line text-sm leading-relaxed text-text-primary">{checkIn.coachReply}</p>
                 </div>
               ) : (
-                <p className="mt-3 text-xs text-text-muted">Koçunuz henüz yanıtlamadı.</p>
+                <p className="mt-3 text-xs text-text-muted">Koçun henüz yanıtlamadı.</p>
               )}
             </article>
           ))}

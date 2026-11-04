@@ -52,7 +52,7 @@ export function MemberDataPage() {
     <>
       <PageHeading
         title="Üye Verileri"
-        description="Öğrencinin haftalık ve aylık girdiği verileri inceleyin; istediğiniz değerin yanındaki Grafik Oluştur düğmesiyle zaman içindeki değişimini çizin."
+        description="Öğrencinin haftalık ve aylık girdiği verileri incele; istediğin değerin yanındaki Grafik Oluştur düğmesiyle zaman içindeki değişimini çiz."
       />
       <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
         <StudentPicker selectedId={selectedId} onSelect={(id) => setParams({ uye: id }, { replace: true })} />
@@ -61,7 +61,7 @@ export function MemberDataPage() {
             <MemberData key={selectedId} memberId={selectedId} />
           ) : (
             <p className="rounded-2xl border border-dashed border-border-strong p-10 text-center text-sm text-text-muted">
-              {selectedId ? 'Yükleniyor…' : 'Soldan bir öğrenci seçin.'}
+              {selectedId ? 'Yükleniyor…' : 'Soldan bir öğrenci seç.'}
             </p>
           )}
         </section>
@@ -267,7 +267,7 @@ function MemberData({ memberId }: { memberId: string }) {
         <p className="mt-3 text-xs leading-relaxed text-text-muted">
           * Tahmindir: yağ yüzdesi boy, boyun ve bel (kadınlarda kalça) çevresinden US Navy formülüyle hesaplanır;
           ölçüm değildir. Yağsız kütle ve FFMI bundan türediği için aynı belirsizliği taşır.
-          {canEstimate ? '' : ' Bu öğrencinin cinsiyeti kayıtlı olmadığı için tahmin hesaplanamıyor (üye sayfasından girin).'}
+          {canEstimate ? '' : ' Bu öğrencinin cinsiyeti kayıtlı olmadığı için tahmin hesaplanamıyor (üye sayfasından gir).'}
         </p>
       </section>
 

@@ -79,8 +79,8 @@ export function MemberNutritionTab() {
           Beslenme Planı Ata
         </h2>
         <p className="mb-4 text-xs leading-relaxed text-text-secondary">
-          Plan, öğünleri ve supplementleri hazır bir şemayla açılır: besinler yazılıdır, gramajları siz
-          doldurursunuz. İsterseniz bir şablonu kopyalayın ya da tamamen boş başlayın. Yeni plan otomatik
+          Plan, öğünleri ve supplementleri hazır bir şemayla açılır: besinler yazılıdır, gramajları sen
+          doldurursun. İstersen bir şablonu kopyala ya da tamamen boş başla. Yeni plan otomatik
           olarak aktif olur.
         </p>
         <form className="flex flex-wrap items-end gap-3" onSubmit={submit}>
@@ -199,7 +199,7 @@ export function MemberNutritionTab() {
           tone="danger"
           isPending={deletePlan.isPending}
           error={deletePlan.isError ? deletePlan.error.message : null}
-          description={`"${deletingPlan.name}" beslenme planını silmek istediğinize emin misiniz?`}
+          description={`"${deletingPlan.name}" beslenme planını silmek istediğine emin misin?`}
           onCancel={() => setDeletingId(null)}
           onConfirm={() =>
             deletePlan.mutate({ planId: deletingPlan.id }, { onSuccess: () => setDeletingId(null) })

@@ -13,7 +13,7 @@ export function FinalCta() {
           <div className="ember-wash relative flex flex-col items-center overflow-hidden rounded-[30px] bg-canvas p-10 text-center sm:p-16">
             <span className="mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.28em] text-primary">
               <span className="h-px w-8 bg-primary" aria-hidden />
-              Hemen başlayın
+              Hemen başla
             </span>
             <h2 className="max-w-2xl text-balance font-display text-[clamp(1.9rem,4.5vw,3rem)] font-extrabold uppercase leading-[0.98] text-text-primary">
               Değişimin ilk adımını bugün at.

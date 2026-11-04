@@ -31,7 +31,7 @@ export function MemberProgramsPage() {
     <>
       <PageHeading
         title="Programlarım"
-        description="Koçunuzun size atadığı antrenman ve beslenme programları. Buradan yalnızca görüntülenir; yaptıklarınızı Geçmiş sayfasına girersiniz."
+        description="Koçunun size atadığı antrenman ve beslenme programları. Buradan yalnızca görüntülenir; yaptıklarını Geçmiş sayfasına girersin."
         action={<PrintLink />}
       />
       <RenewalNotice />
@@ -57,15 +57,15 @@ function TrainingProgram() {
   if (isError) {
     return (
       <p className="rounded-xl border border-error/40 bg-error/10 p-3.5 text-xs text-error">
-        Programınız yüklenemedi: {error.message}
+        Programın yüklenemedi: {error.message}
       </p>
     )
   }
   if (!plan) {
     return (
       <ComingSoonCard
-        title="Antrenman Programınız Hazırlanıyor"
-        description="Koçunuz programınızı yüklediğinde günler ve hareketler burada listelenecek."
+        title="Antrenman Programın Hazırlanıyor"
+        description="Koçun programını yüklediğinde günler ve hareketler burada listelenecek."
       />
     )
   }
@@ -90,7 +90,7 @@ function TrainingProgram() {
         ))}
         {plan.days.length === 0 ? (
           <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
-            Programınıza henüz gün eklenmedi.
+            Programına henüz gün eklenmedi.
           </p>
         ) : null}
       </div>
@@ -108,15 +108,15 @@ function NutritionProgram() {
   if (isError) {
     return (
       <p className="rounded-xl border border-error/40 bg-error/10 p-3.5 text-xs text-error">
-        Programınız yüklenemedi: {error.message}
+        Programın yüklenemedi: {error.message}
       </p>
     )
   }
   if (!plan) {
     return (
       <ComingSoonCard
-        title="Beslenme Programınız Hazırlanıyor"
-        description="Koçunuz programınızı yüklediğinde makro hedefleriniz ve öğünleriniz burada görünecek."
+        title="Beslenme Programın Hazırlanıyor"
+        description="Koçun programını yüklediğinde makro hedeflerin ve öğünlerin burada görünecek."
       />
     )
   }

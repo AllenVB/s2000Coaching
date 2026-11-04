@@ -96,7 +96,7 @@ export function DailyIntakeLog() {
           tone="danger"
           isPending={remove.isPending}
           error={remove.isError ? remove.error.message : null}
-          description={`${formatDate(deleting.consumedOn)} tarihli beslenme kaydını silmek istediğinize emin misiniz?`}
+          description={`${formatDate(deleting.consumedOn)} tarihli beslenme kaydını silmek istediğine emin misin?`}
           onCancel={() => setDeleting(null)}
           onConfirm={() => remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}
         />
@@ -131,11 +131,11 @@ function IntakeForm({ date, onDate, existing }: { date: string; onDate: (date: s
     const kcal = numberOrNull(calories)
     const [c, f, p, w] = [carbs, fat, protein, water].map(numberOrNull)
     if (dayType === '') {
-      setError('Önce o günün antrenman mı dinlenme günü mü olduğunu seçin.')
+      setError('Önce o günün antrenman mı dinlenme günü mü olduğunu seç.')
       return
     }
     if (kcal === null || kcal === 'invalid' || kcal > 20000) {
-      setError('O gün aldığınız kaloriyi yazın (0 – 20.000).')
+      setError('O gün aldığın kaloriyi yaz (0 – 20.000).')
       return
     }
     if ([c, f, p, w].includes('invalid') || (w !== null && (w as number) > 20)) {
@@ -157,8 +157,8 @@ function IntakeForm({ date, onDate, existing }: { date: string; onDate: (date: s
     <form onSubmit={submit} noValidate className="rounded-2xl border border-border bg-surface p-6">
       <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Günlük Beslenme ve Su</h2>
       <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-        O gün aldığınız toplam kaloriyi, makroları ve içtiğiniz suyu yazın. Geçmiş bir günü girmek için tarihi
-        değiştirin; aynı güne tekrar kaydederseniz o gün güncellenir.
+        O gün aldığın toplam kaloriyi, makroları ve içtiğin suyu yaz. Geçmiş bir günü girmek için tarihi
+        değiştir; aynı güne tekrar kaydedersen o gün güncellenir.
       </p>
       <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
         <Field label="Tarih *">
@@ -170,9 +170,9 @@ function IntakeForm({ date, onDate, existing }: { date: string; onDate: (date: s
             className={inputClasses}
           />
         </Field>
-        <Field label="Gün türü *" hint={dayType === '' && suggested ? 'O gün antrenman kaydınız var.' : 'Kaloriler antrenman ve dinlenme gününe göre değişir.'}>
+        <Field label="Gün türü *" hint={dayType === '' && suggested ? 'O gün antrenman kaydın var.' : 'Kaloriler antrenman ve dinlenme gününe göre değişir.'}>
           <select value={dayType} onChange={(event) => setDayType(event.target.value as IntakeDayType | '')} className={inputClasses}>
-            <option value="">Seçin</option>
+            <option value="">Seç</option>
             {DAY_TYPES.map((type) => (
               <option key={type.value} value={type.value}>{type.label}</option>
             ))}
@@ -207,7 +207,7 @@ function IntakeForm({ date, onDate, existing }: { date: string; onDate: (date: s
           ] : []}
         />
       ) : null}
-      {existing ? <p className="mt-3 text-xs text-warning">Bu tarih için kayıt var; kaydederseniz güncellenir.</p> : null}
+      {existing ? <p className="mt-3 text-xs text-warning">Bu tarih için kayıt var; kaydedersen güncellenir.</p> : null}
       {error ? (
         <p role="alert" className="mt-3 text-xs text-error">
           {error}
@@ -247,7 +247,7 @@ function TargetRemaining({
   if (target === null) {
     return (
       <p className="mt-3 rounded-xl border border-border bg-surface-elevated p-3 text-xs text-text-muted">
-        {dayLabel} için koçunuzun belirlediği bir kalori hedefi yok.
+        {dayLabel} için koçunun belirlediği bir kalori hedefi yok.
       </p>
     )
   }
@@ -258,7 +258,7 @@ function TargetRemaining({
         {dayLabel} hedefi: <strong>{formatAmount(target)} kcal</strong>
         {eaten !== null ? (
           <>
-            {' '}· {fromMacros ? 'makrolarınıza göre' : 'girdiğiniz'} {formatAmount(eaten)} kcal
+            {' '}· {fromMacros ? 'makrolarına göre' : 'girdiğin'} {formatAmount(eaten)} kcal
           </>
         ) : null}
       </p>
@@ -266,10 +266,10 @@ function TargetRemaining({
         <p className={`mt-1 font-semibold ${remaining >= 0 ? 'text-success' : 'text-warning'}`}>
           {remaining >= 0
             ? `Hedefe kalan: ${formatAmount(remaining)} kcal`
-            : `Hedefi ${formatAmount(-remaining)} kcal aştınız`}
+            : `Hedefi ${formatAmount(-remaining)} kcal aştın`}
         </p>
       ) : (
-        <p className="mt-1 text-text-muted">Makrolarınızı ya da kalorinizi yazınca hedefe kalan burada görünür.</p>
+        <p className="mt-1 text-text-muted">Makrolarını ya da kalorini yazınca hedefe kalan burada görünür.</p>
       )}
       {remainingMacros.some(([, goal]) => goal !== null) ? (
         <p className="mt-1 text-text-secondary">

@@ -123,7 +123,7 @@ function DayPanel({ day, isOnlyDay }: { day: PlanDay; isOnlyDay: boolean }) {
 
       <div className="space-y-4 p-5">
         {day.exercises.length === 0 ? (
-          <p className="text-sm italic text-text-muted">Bu güne henüz egzersiz eklenmedi. Aşağıdan ekleyin.</p>
+          <p className="text-sm italic text-text-muted">Bu güne henüz egzersiz eklenmedi. Aşağıdan ekle.</p>
         ) : null}
         {day.exercises.map((planExercise) => (
           <ExerciseForm key={`${planExercise.id}-${exerciseVersion(planExercise)}`} planExercise={planExercise} />
@@ -139,7 +139,7 @@ function DayPanel({ day, isOnlyDay }: { day: PlanDay; isOnlyDay: boolean }) {
           tone="danger"
           isPending={deleteDay.isPending}
           error={deleteDay.isError ? deleteDay.error.message : null}
-          description={`"${day.name}" gününü ve içindeki egzersizleri silmek istediğinize emin misiniz? Bu güne girilmiş antrenman kayıtları da silinir.`}
+          description={`"${day.name}" gününü ve içindeki egzersizleri silmek istediğine emin misin? Bu güne girilmiş antrenman kayıtları da silinir.`}
           onCancel={() => setConfirmingDelete(false)}
           onConfirm={() => deleteDay.mutate({ dayId: day.id }, { onSuccess: () => setConfirmingDelete(false) })}
         />
@@ -206,19 +206,19 @@ function ExerciseForm({ dayId, planExercise }: { dayId?: string; planExercise?: 
 
     const typedName = name.trim()
     if (typedName === '') {
-      setError('Egzersiz adını yazın.')
+      setError('Egzersiz adını yaz.')
       return
     }
     // Empty sets at the end are the ones the coach decided not to add; a gap before a filled one is a mistake.
     const trimmed = sets.map((rep) => rep.trim())
     const last = trimmed.reduce((found, rep, index) => (rep !== '' ? index : found), -1)
     if (last < 0) {
-      setError('En az 1.set için tekrar yazın.')
+      setError('En az 1.set için tekrar yaz.')
       return
     }
     const gap = trimmed.slice(0, last).findIndex((rep) => rep === '')
     if (gap >= 0) {
-      setError(`${gap + 1}.set boş ama sonraki setler dolu; boş seti silin ya da doldurun.`)
+      setError(`${gap + 1}.set boş ama sonraki setler dolu; boş seti sil ya da doldur.`)
       return
     }
     const weightValue = weight.trim() === '' ? null : Number(weight.replace(',', '.'))
@@ -297,7 +297,7 @@ function ExerciseForm({ dayId, planExercise }: { dayId?: string; planExercise?: 
       {tooLong && planExercise ? (
         <p className="mt-3 text-xs text-text-secondary">
           {planExercise.setCount} set × {planExercise.reps} (eski biçim) — düzenlemek için egzersizi silip yeniden
-          ekleyin.
+          ekle.
         </p>
       ) : (
         <>
@@ -404,7 +404,7 @@ function ExerciseForm({ dayId, planExercise }: { dayId?: string; planExercise?: 
           tone="danger"
           isPending={removeExercise.isPending}
           error={removeExercise.isError ? removeExercise.error.message : null}
-          description={`"${planExercise.exercise.name}" egzersizini silmek istediğinize emin misiniz? Bu egzersize girilmiş set kayıtları da silinir.`}
+          description={`"${planExercise.exercise.name}" egzersizini silmek istediğine emin misin? Bu egzersize girilmiş set kayıtları da silinir.`}
           onCancel={() => setConfirmingRemove(false)}
           onConfirm={() =>
             removeExercise.mutate({ planExerciseId: planExercise.id }, { onSuccess: () => setConfirmingRemove(false) })

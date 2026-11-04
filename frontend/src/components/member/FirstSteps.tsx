@@ -30,32 +30,32 @@ export function FirstSteps() {
   const consented = Boolean(member.healthDataConsentAt)
   const steps = [
     {
-      label: 'Sağlık verisi onayını verin',
+      label: 'Sağlık verisi onayını ver',
       hint: 'Ölçü, kilo ve fotoğraf girebilmek için gerekir.',
       done: consented,
       to: '/uye/olcumlerim',
     },
     {
-      label: 'Başlangıç anketini doldurun',
-      hint: 'Koçunuz size güvenli ve uygun bir program yazsın.',
+      label: 'Başlangıç anketini doldur',
+      hint: 'Koçun sana güvenli ve uygun bir program yazsın.',
       done: Boolean(questionnaire.answers),
       to: '/uye/anket',
     },
     {
-      label: 'İlk aylık ölçü tablonuzu girin',
-      hint: 'Boy, kilo ve çevre ölçüleriniz başlangıç noktanız olur.',
+      label: 'İlk aylık ölçü tablonu gir',
+      hint: 'Boy, kilo ve çevre ölçülerin başlangıç noktan olur.',
       done: records.records.length > 0,
       to: '/uye/olcumlerim?sekme=aylik',
     },
     {
-      label: 'İlk haftalık takibinizi gönderin',
-      hint: 'Kilonuz ve haftanın nasıl geçtiği.',
+      label: 'İlk haftalık takibini gönder',
+      hint: 'Kilon ve haftanın nasıl geçtiği.',
       done: checkIns.length > 0,
       to: '/uye/olcumlerim?sekme=haftalik',
     },
     {
-      label: 'Programınızı inceleyin',
-      hint: training || nutrition ? 'Koçunuz programınızı hazırladı.' : 'Koçunuz hazırladığında burada görünecek.',
+      label: 'Programını incele',
+      hint: training || nutrition ? 'Koçun programını hazırladı.' : 'Koçun hazırladığında burada görünecek.',
       done: false,
       waiting: !training && !nutrition,
       to: training ? '/uye/programlarim?sekme=antrenman' : '/uye/programlarim?sekme=beslenme',

@@ -19,7 +19,7 @@ export function AdminDashboardPage() {
     <>
       <PageHeading
         title="Panel"
-        description="Onay bekleyenler ve son siparişler. Üyelerin tamamı için Üyeler sekmesine geçin."
+        description="Onay bekleyenler ve son siparişler. Üyelerin tamamı için Üyeler sekmesine geç."
       />
 
       {isLoading ? (

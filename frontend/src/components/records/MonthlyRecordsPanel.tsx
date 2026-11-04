@@ -103,7 +103,7 @@ export function MonthlyRecordsPanel({
       {!source.isLoading && !source.error && records.length === 0 && editing !== 'new' ? (
         <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
           {immutable
-            ? 'Henüz kayıtlı bir ayınız yok. Yukarıdaki tabloyu doldurup kaydedin.'
+            ? 'Henüz kayıtlı bir ayın yok. Yukarıdaki tabloyu doldurup kaydet.'
             : 'Henüz bir ay eklenmedi. “Yeni Ay Ekle” ile ilk tablonu oluştur.'}
         </p>
       ) : null}
@@ -145,7 +145,7 @@ export function MonthlyRecordsPanel({
           tone="danger"
           isPending={isDeleting}
           error={deleteError}
-          description={`${formatPeriod(deleting.period)} tablosunu silmek istediğinize emin misiniz?`}
+          description={`${formatPeriod(deleting.period)} tablosunu silmek istediğine emin misin?`}
           onCancel={() => setDeleting(null)}
           onConfirm={confirmDelete}
         />
@@ -260,14 +260,14 @@ function RecordForm({
 
     if (!record) {
       if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) {
-        setError('Bir ay seçin.')
+        setError('Bir ay seç.')
         return
       }
       if (existing.some((row) => row.period === period)) {
         setError(
           confirmBeforeSaving
-            ? `${formatPeriod(period)} için zaten kayıt var; kaydedilen veriler değiştirilemez. Düzeltme için koçunuza yazın.`
-            : `${formatPeriod(period)} için zaten bir tablo var; kalem simgesiyle düzenleyin.`,
+            ? `${formatPeriod(period)} için zaten kayıt var; kaydedilen veriler değiştirilemez. Düzeltme için koçuna yaz.`
+            : `${formatPeriod(period)} için zaten bir tablo var; kalem simgesiyle düzenle.`,
         )
         return
       }
@@ -277,13 +277,13 @@ function RecordForm({
     for (const figure of FIGURES) {
       const parsed = parseFigure(values[figure.key])
       if (parsed === 'invalid') {
-        setError(`${figure.label} için geçerli bir sayı girin.`)
+        setError(`${figure.label} için geçerli bir sayı gir.`)
         return
       }
       input[figure.key] = parsed
     }
     if (FIGURES.every((figure) => input[figure.key] === null)) {
-      setError('En az bir değer girin.')
+      setError('En az bir değer gir.')
       return
     }
 
@@ -385,7 +385,7 @@ function RecordForm({
           confirmLabel="Evet, Kaydet"
           isPending={isSaving}
           error={error}
-          description={`${formatPeriod(period)} ayı için girdiğiniz verilerin doğru olduğundan emin misiniz? Kaydedilen veriler sonradan değiştirilemez ve silinemez.`}
+          description={`${formatPeriod(period)} ayı için girdiğin verilerin doğru olduğundan emin misin? Kaydedilen veriler sonradan değiştirilemez ve silinemez.`}
           onCancel={() => setPending(null)}
           onConfirm={() => commit(pending)}
         />

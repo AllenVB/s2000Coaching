@@ -34,9 +34,9 @@ class MemberNotifierTest {
 
 	@Test
 	void shouldTellTheMemberThereIsAnAnswerWithoutQuotingIt() {
-		notifier.coachReplied(member, "mesajınıza", "/uye/mesajlar");
+		notifier.coachReplied(member, "mesajına", "/uye/mesajlar");
 
-		verify(notifications).record(same(member), contains("mesajınıza"), eq("/uye/mesajlar"));
+		verify(notifications).record(same(member), contains("mesajına"), eq("/uye/mesajlar"));
 	}
 
 	/**
@@ -47,9 +47,9 @@ class MemberNotifierTest {
 	void shouldStillNotifyInTheAppWhenReminderMailIsOff() {
 		member.setRemindersEnabled(false);
 
-		notifier.coachReplied(member, "form videonuza", "/uye/mesajlar?sekme=form");
+		notifier.coachReplied(member, "form videona", "/uye/mesajlar?sekme=form");
 
-		verify(notifications).record(same(member), contains("form videonuza"),
+		verify(notifications).record(same(member), contains("form videona"),
 				eq("/uye/mesajlar?sekme=form"));
 	}
 }

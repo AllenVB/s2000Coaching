@@ -43,10 +43,10 @@ public class MemberActivityService implements MemberDataEraser {
 	public ActivityResponse save(Member member, UpsertActivityRequest request) {
 		if (!member.hasHealthDataConsent()) {
 			throw new BadRequestException(
-					"Adım ve kardiyo girebilmek için sağlık verisi işleme onayını vermeniz gerekiyor.");
+					"Adım ve kardiyo girebilmek için sağlık verisi işleme onayını vermen gerekiyor.");
 		}
 		if (request.steps() == null && request.cardioMinutes() == null) {
-			throw new BadRequestException("Adım sayısı ya da kardiyo süresinden en az birini yazın.");
+			throw new BadRequestException("Adım sayısı ya da kardiyo süresinden en az birini yaz.");
 		}
 		Instant now = Instant.now();
 		MemberActivity activity = activityRepository

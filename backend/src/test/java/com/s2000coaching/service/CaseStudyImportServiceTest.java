@@ -202,7 +202,7 @@ class CaseStudyImportServiceTest {
 					,
 					"""), Map.of("measuredOn", 0, "weightKg", 1)))
 					.isInstanceOf(BadRequestException.class)
-					.hasMessageContaining("Sütun eşlemesini kontrol edin");
+					.hasMessageContaining("Sütun eşlemesini kontrol et");
 		}
 	}
 

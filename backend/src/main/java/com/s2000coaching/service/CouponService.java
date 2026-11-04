@@ -50,7 +50,7 @@ public class CouponService {
 	@Transactional(readOnly = true)
 	public CouponDtos.Validation validate(CouponDtos.ValidateRequest request, String clientAddress) {
 		if (!limiter.tryAcquire(clientAddress, Instant.now(clock))) {
-			throw new BadRequestException("Çok fazla deneme yaptınız. Lütfen biraz sonra tekrar deneyin.");
+			throw new BadRequestException("Çok fazla deneme yaptın. Lütfen biraz sonra tekrar dene.");
 		}
 		CoachingPackage pack = packageService.getActiveOrThrow(request.packageId());
 		Coupon coupon = usable(request.code());

@@ -26,7 +26,7 @@ export function FreeAssessment() {
     const height = parseFigure(values.height)
     const weight = parseFigure(values.weight)
     if (values.fullName.trim() === '' || values.phone.trim().length < 7) {
-      setError('Adınızı ve ulaşılabilir bir telefon numarası yazın.')
+      setError('Adını ve ulaşılabilir bir telefon numarası yaz.')
       return
     }
     if (height === 'invalid' || (typeof height === 'number' && (height < 100 || height > 250))) {
@@ -38,7 +38,7 @@ export function FreeAssessment() {
       return
     }
     if (!consent) {
-      setError('Sizinle iletişime geçebilmemiz için onay kutusunu işaretleyin.')
+      setError('Seninle iletişime geçebilmemiz için onay kutusunu işaretle.')
       return
     }
     submit.mutate({
@@ -72,7 +72,7 @@ export function FreeAssessment() {
 
         {submit.isSuccess ? (
           <p role="status" className="mt-8 rounded-2xl border border-success/40 bg-success/10 p-6 text-sm text-success">
-            Başvurun alındı. En kısa sürede verdiğin telefon numarasından sana ulaşacağız.
+            Başvur alındı. En kısa sürede verdiğin telefon numarasından sana ulaşacağız.
           </p>
         ) : (
           <form onSubmit={send} noValidate className="mt-8 space-y-4 rounded-2xl border border-border bg-surface p-6">
@@ -95,7 +95,7 @@ export function FreeAssessment() {
               </Field>
               <Field label="Spor geçmişin">
                 <select value={values.level} onChange={set('level')} className={inputClasses}>
-                  <option value="">Seçin</option>
+                  <option value="">Seç</option>
                   {LEVELS.map((level) => (
                     <option key={level} value={level}>{level}</option>
                   ))}

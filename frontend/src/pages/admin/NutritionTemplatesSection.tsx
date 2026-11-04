@@ -127,7 +127,7 @@ export function NutritionTemplatesSection() {
           tone="danger"
           isPending={deletePlan.isPending}
           error={deletePlan.isError ? deletePlan.error.message : null}
-          description={`"${deletingTemplate.name}" şablonunu silmek istediğinize emin misiniz? Üyelere atanmış kopyalar etkilenmez.`}
+          description={`"${deletingTemplate.name}" şablonunu silmek istediğine emin misin? Üyelere atanmış kopyalar etkilenmez.`}
           onCancel={() => setDeletingId(null)}
           onConfirm={() =>
             deletePlan.mutate({ planId: deletingTemplate.id }, { onSuccess: () => setDeletingId(null) })

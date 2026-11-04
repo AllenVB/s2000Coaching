@@ -126,7 +126,7 @@ public class MemberAuthService {
 
 		Member member = found.get();
 		if (member.isLoginLockedAt(now)) {
-			throw new UnauthorizedException("Çok fazla hatalı deneme yapıldı. Bir süre sonra tekrar deneyin.");
+			throw new UnauthorizedException("Çok fazla hatalı deneme yapıldı. Bir süre sonra tekrar dene.");
 		}
 
 		boolean matches = passwordEncoder.matches(password, member.hasPassword() ? member.getPasswordHash() : decoyHash)
@@ -140,7 +140,7 @@ public class MemberAuthService {
 			// Right password, address never confirmed: the page asks for the code, and requests a
 			// fresh one itself — issuing it here would make this method throw from inside the
 			// transaction it needs to commit.
-			throw new EmailNotVerifiedException("E-posta adresiniz henüz doğrulanmadı. Size gönderilen kodu girin.");
+			throw new EmailNotVerifiedException("E-posta adresin henüz doğrulanmadı. Sana gönderilen kodu gir.");
 		}
 
 		member.registerSuccessfulLogin();
@@ -180,11 +180,11 @@ public class MemberAuthService {
 	public void changePassword(UUID memberId, String authorizationHeader, String currentPassword,
 			String newPassword) {
 		Member member = memberRepository.findById(memberId)
-				.orElseThrow(() -> new UnauthorizedException("Oturum geçersiz. Tekrar giriş yapın."));
+				.orElseThrow(() -> new UnauthorizedException("Oturum geçersiz. Tekrar giriş yap."));
 		Instant now = Instant.now();
 		if (member.hasPassword()) {
 			if (member.isLoginLockedAt(now)) {
-				throw new BadRequestException("Çok fazla hatalı deneme yapıldı. Bir süre sonra tekrar deneyin.");
+				throw new BadRequestException("Çok fazla hatalı deneme yapıldı. Bir süre sonra tekrar dene.");
 			}
 			if (currentPassword == null || !passwordEncoder.matches(currentPassword, member.getPasswordHash())) {
 				member.registerFailedLogin(now, lockoutDuration, MAX_FAILED_LOGINS);
@@ -255,11 +255,11 @@ public class MemberAuthService {
 	public Member requireMember(String authorizationHeader) {
 		String token = extractToken(authorizationHeader);
 		MemberSession session = sessionRepository.findByTokenHash(Sha256.hex(token))
-				.orElseThrow(() -> new UnauthorizedException("Oturum geçersiz. Tekrar giriş yapın."));
+				.orElseThrow(() -> new UnauthorizedException("Oturum geçersiz. Tekrar giriş yap."));
 
 		if (session.isExpiredAt(Instant.now())) {
 			sessionRepository.delete(session);
-			throw new UnauthorizedException("Oturum süresi doldu. Tekrar giriş yapın.");
+			throw new UnauthorizedException("Oturum süresi doldu. Tekrar giriş yap.");
 		}
 		return session.getMember();
 	}
@@ -272,11 +272,11 @@ public class MemberAuthService {
 
 	private String extractToken(String authorizationHeader) {
 		if (authorizationHeader == null || !authorizationHeader.startsWith(BEARER_PREFIX)) {
-			throw new UnauthorizedException("Oturum bulunamadı. Tekrar giriş yapın.");
+			throw new UnauthorizedException("Oturum bulunamadı. Tekrar giriş yap.");
 		}
 		String token = authorizationHeader.substring(BEARER_PREFIX.length()).trim();
 		if (token.isEmpty()) {
-			throw new UnauthorizedException("Oturum bulunamadı. Tekrar giriş yapın.");
+			throw new UnauthorizedException("Oturum bulunamadı. Tekrar giriş yap.");
 		}
 		return token;
 	}

@@ -152,7 +152,7 @@ public class SuccessStoryService implements MemberDataEraser {
 			throw new ConflictException("Yalnızca taslak hikâye üyeye onaya gönderilebilir.");
 		}
 		if (photoRepository.countByStoryId(id) == 0) {
-			throw new BadRequestException("Onaya göndermek için en az bir fotoğraf ekleyin.");
+			throw new BadRequestException("Onaya göndermek için en az bir fotoğraf ekle.");
 		}
 		story.sendForConsent(Instant.now(clock));
 		return coachView(story);
@@ -203,7 +203,7 @@ public class SuccessStoryService implements MemberDataEraser {
 	public StoryResponse consent(Member member, UUID id) {
 		SuccessStory story = ownedBy(member, id);
 		if (story.getStatus() != StoryStatus.AWAITING_CONSENT) {
-			throw new ConflictException("Bu hikâye şu an onayınızı beklemiyor.");
+			throw new ConflictException("Bu hikâye şu an onayını beklemiyor.");
 		}
 		story.consent(CONSENT_TEXT, Instant.now(clock));
 		return StoryResponse.forMember(story, photosOf(id), CONSENT_TEXT);
@@ -213,7 +213,7 @@ public class SuccessStoryService implements MemberDataEraser {
 	public StoryResponse decline(Member member, UUID id) {
 		SuccessStory story = ownedBy(member, id);
 		if (story.getStatus() != StoryStatus.AWAITING_CONSENT) {
-			throw new ConflictException("Bu hikâye şu an onayınızı beklemiyor.");
+			throw new ConflictException("Bu hikâye şu an onayını beklemiyor.");
 		}
 		story.decline(Instant.now(clock));
 		// A "no" means the copies have no reason to exist.
@@ -227,7 +227,7 @@ public class SuccessStoryService implements MemberDataEraser {
 		SuccessStory story = ownedBy(member, id);
 		if (story.getStatus() != StoryStatus.CONSENTED && story.getStatus() != StoryStatus.PUBLISHED
 				&& story.getStatus() != StoryStatus.AWAITING_CONSENT) {
-			throw new ConflictException("Geri çekilecek bir onayınız yok.");
+			throw new ConflictException("Geri çekilecek bir onayın yok.");
 		}
 		story.revoke(Instant.now(clock));
 		deleteAllPhotos(id);
@@ -279,7 +279,7 @@ public class SuccessStoryService implements MemberDataEraser {
 	private SuccessStory editable(UUID id) {
 		SuccessStory story = require(id);
 		if (story.getStatus() == StoryStatus.DECLINED || story.getStatus() == StoryStatus.REVOKED) {
-			throw new ConflictException("Üye bu hikâyeyi reddetti ya da onayını geri çekti; yeni bir hikâye oluşturun.");
+			throw new ConflictException("Üye bu hikâyeyi reddetti ya da onayını geri çekti; yeni bir hikâye oluştur.");
 		}
 		return story;
 	}
