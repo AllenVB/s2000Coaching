@@ -1,0 +1,235 @@
+databaseChangeLog:
+- changeSet:
+    id: 072-fill-training-split-templates
+    author: s2000
+    comment: 'Fills three of the split templates seeded by 071 with the exercises the coach chose: Push Pull Leg, Upper Lower and Torso Limbs. Full Body stays a skeleton, since no exercises were given for it. The exercises are added to the catalogue first where they are not already there (matched without regard to case), so the existing Lat Pulldown and Biceps Curl are reused rather than doubled. Every exercise starts at 3 sets of 8-12: the coach gave names, not sets or reps, so that is a placeholder to be edited like the rest. Upper A and B (and Lower, Torso, Limbs) start with the same list. Only runs while none of these templates has an exercise yet, so nothing the coach has already put in them is touched. 071 itself is left as it was, because a changeset that has run must not change.'
+    preConditions:
+    - onFail: MARK_RAN
+    - sqlCheck:
+        expectedResult: 0
+        sql: select count(*) from training_plan_exercise x join training_plan_day d on d.id = x.day_id join training_plan p on p.id = d.plan_id where p.member_id is null and p.name in ('Push Pull Leg', 'Upper Lower', 'Torso Limbs')
+    changes:
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Incline Press', 'GOGUS', now() where not exists (select 1 from exercise where lower(name) = lower('Incline Press'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Chest Fly', 'GOGUS', now() where not exists (select 1 from exercise where lower(name) = lower('Chest Fly'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Lateral Raise', 'OMUZ', now() where not exists (select 1 from exercise where lower(name) = lower('Lateral Raise'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Shoulder Press', 'OMUZ', now() where not exists (select 1 from exercise where lower(name) = lower('Shoulder Press'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Reverse Fly', 'OMUZ', now() where not exists (select 1 from exercise where lower(name) = lower('Reverse Fly'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Overhead Triceps Extension', 'KOL', now() where not exists (select 1 from exercise where lower(name) = lower('Overhead Triceps Extension'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Pushdown', 'KOL', now() where not exists (select 1 from exercise where lower(name) = lower('Pushdown'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Lat Pulldown', 'SIRT', now() where not exists (select 1 from exercise where lower(name) = lower('Lat Pulldown'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Wide Grip Row Machine', 'SIRT', now() where not exists (select 1 from exercise where lower(name) = lower('Wide Grip Row Machine'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Cable Row', 'SIRT', now() where not exists (select 1 from exercise where lower(name) = lower('Cable Row'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Hyperextension', 'SIRT', now() where not exists (select 1 from exercise where lower(name) = lower('Hyperextension'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Rope Pullover', 'SIRT', now() where not exists (select 1 from exercise where lower(name) = lower('Rope Pullover'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Biceps Curl', 'KOL', now() where not exists (select 1 from exercise where lower(name) = lower('Biceps Curl'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Hammer Curl', 'KOL', now() where not exists (select 1 from exercise where lower(name) = lower('Hammer Curl'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Leg Press', 'BACAK', now() where not exists (select 1 from exercise where lower(name) = lower('Leg Press'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Romanian Deadlift (RDL)', 'BACAK', now() where not exists (select 1 from exercise where lower(name) = lower('Romanian Deadlift (RDL)'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Leg Extension', 'BACAK', now() where not exists (select 1 from exercise where lower(name) = lower('Leg Extension'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Leg Curl', 'BACAK', now() where not exists (select 1 from exercise where lower(name) = lower('Leg Curl'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Abductor', 'BACAK', now() where not exists (select 1 from exercise where lower(name) = lower('Abductor'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Calf Raise', 'BACAK', now() where not exists (select 1 from exercise where lower(name) = lower('Calf Raise'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Leg Raise', 'KARIN', now() where not exists (select 1 from exercise where lower(name) = lower('Leg Raise'))
+    - sql:
+        sql: insert into exercise (id, name, muscle_group, created_at) select gen_random_uuid(), 'Crunch', 'KARIN', now() where not exists (select 1 from exercise where lower(name) = lower('Crunch'))
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Incline Press') order by e.created_at, e.id limit 1), 1, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Push'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Chest Fly') order by e.created_at, e.id limit 1), 2, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Push'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Lateral Raise') order by e.created_at, e.id limit 1), 3, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Push'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Shoulder Press') order by e.created_at, e.id limit 1), 4, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Push'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Reverse Fly') order by e.created_at, e.id limit 1), 5, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Push'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Overhead Triceps Extension') order by e.created_at, e.id limit 1), 6, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Push'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Pushdown') order by e.created_at, e.id limit 1), 7, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Push'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Lat Pulldown') order by e.created_at, e.id limit 1), 1, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Pull'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Wide Grip Row Machine') order by e.created_at, e.id limit 1), 2, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Pull'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Cable Row') order by e.created_at, e.id limit 1), 3, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Pull'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Hyperextension') order by e.created_at, e.id limit 1), 4, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Pull'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Rope Pullover') order by e.created_at, e.id limit 1), 5, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Pull'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Biceps Curl') order by e.created_at, e.id limit 1), 6, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Pull'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Hammer Curl') order by e.created_at, e.id limit 1), 7, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Pull'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Press') order by e.created_at, e.id limit 1), 1, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Leg'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Romanian Deadlift (RDL)') order by e.created_at, e.id limit 1), 2, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Leg'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Extension') order by e.created_at, e.id limit 1), 3, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Leg'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Curl') order by e.created_at, e.id limit 1), 4, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Leg'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Abductor') order by e.created_at, e.id limit 1), 5, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Leg'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Calf Raise') order by e.created_at, e.id limit 1), 6, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Push Pull Leg' and d.name = 'Leg'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Incline Press') order by e.created_at, e.id limit 1), 1, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Lat Pulldown') order by e.created_at, e.id limit 1), 2, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Lateral Raise') order by e.created_at, e.id limit 1), 3, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Wide Grip Row Machine') order by e.created_at, e.id limit 1), 4, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Chest Fly') order by e.created_at, e.id limit 1), 5, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Cable Row') order by e.created_at, e.id limit 1), 6, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Biceps Curl') order by e.created_at, e.id limit 1), 7, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Overhead Triceps Extension') order by e.created_at, e.id limit 1), 8, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Pushdown') order by e.created_at, e.id limit 1), 9, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Romanian Deadlift (RDL)') order by e.created_at, e.id limit 1), 1, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Press') order by e.created_at, e.id limit 1), 2, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Extension') order by e.created_at, e.id limit 1), 3, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Curl') order by e.created_at, e.id limit 1), 4, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Hyperextension') order by e.created_at, e.id limit 1), 5, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Abductor') order by e.created_at, e.id limit 1), 6, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Calf Raise') order by e.created_at, e.id limit 1), 7, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Raise') order by e.created_at, e.id limit 1), 8, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Crunch') order by e.created_at, e.id limit 1), 9, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Incline Press') order by e.created_at, e.id limit 1), 1, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Lat Pulldown') order by e.created_at, e.id limit 1), 2, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Lateral Raise') order by e.created_at, e.id limit 1), 3, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Wide Grip Row Machine') order by e.created_at, e.id limit 1), 4, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Chest Fly') order by e.created_at, e.id limit 1), 5, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Cable Row') order by e.created_at, e.id limit 1), 6, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Biceps Curl') order by e.created_at, e.id limit 1), 7, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Overhead Triceps Extension') order by e.created_at, e.id limit 1), 8, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Pushdown') order by e.created_at, e.id limit 1), 9, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Upper B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Romanian Deadlift (RDL)') order by e.created_at, e.id limit 1), 1, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Press') order by e.created_at, e.id limit 1), 2, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Extension') order by e.created_at, e.id limit 1), 3, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Curl') order by e.created_at, e.id limit 1), 4, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Hyperextension') order by e.created_at, e.id limit 1), 5, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Abductor') order by e.created_at, e.id limit 1), 6, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Calf Raise') order by e.created_at, e.id limit 1), 7, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Raise') order by e.created_at, e.id limit 1), 8, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Crunch') order by e.created_at, e.id limit 1), 9, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Upper Lower' and d.name = 'Lower B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Incline Press') order by e.created_at, e.id limit 1), 1, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Lat Pulldown') order by e.created_at, e.id limit 1), 2, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Shoulder Press') order by e.created_at, e.id limit 1), 3, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Chest Fly') order by e.created_at, e.id limit 1), 4, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Wide Grip Row Machine') order by e.created_at, e.id limit 1), 5, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Lateral Raise') order by e.created_at, e.id limit 1), 6, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Cable Row') order by e.created_at, e.id limit 1), 7, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Rope Pullover') order by e.created_at, e.id limit 1), 8, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Press') order by e.created_at, e.id limit 1), 1, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Romanian Deadlift (RDL)') order by e.created_at, e.id limit 1), 2, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Extension') order by e.created_at, e.id limit 1), 3, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Curl') order by e.created_at, e.id limit 1), 4, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Calf Raise') order by e.created_at, e.id limit 1), 5, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Biceps Curl') order by e.created_at, e.id limit 1), 6, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Hammer Curl') order by e.created_at, e.id limit 1), 7, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Overhead Triceps Extension') order by e.created_at, e.id limit 1), 8, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Pushdown') order by e.created_at, e.id limit 1), 9, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs A'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Incline Press') order by e.created_at, e.id limit 1), 1, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Lat Pulldown') order by e.created_at, e.id limit 1), 2, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Shoulder Press') order by e.created_at, e.id limit 1), 3, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Chest Fly') order by e.created_at, e.id limit 1), 4, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Wide Grip Row Machine') order by e.created_at, e.id limit 1), 5, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Lateral Raise') order by e.created_at, e.id limit 1), 6, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Cable Row') order by e.created_at, e.id limit 1), 7, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Rope Pullover') order by e.created_at, e.id limit 1), 8, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Torso B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Press') order by e.created_at, e.id limit 1), 1, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Romanian Deadlift (RDL)') order by e.created_at, e.id limit 1), 2, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Extension') order by e.created_at, e.id limit 1), 3, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Leg Curl') order by e.created_at, e.id limit 1), 4, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Calf Raise') order by e.created_at, e.id limit 1), 5, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Biceps Curl') order by e.created_at, e.id limit 1), 6, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Hammer Curl') order by e.created_at, e.id limit 1), 7, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Overhead Triceps Extension') order by e.created_at, e.id limit 1), 8, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs B'
+    - sql:
+        sql: insert into training_plan_exercise (id, day_id, exercise_id, display_order, set_count, reps) select gen_random_uuid(), d.id, (select e.id from exercise e where lower(e.name) = lower('Pushdown') order by e.created_at, e.id limit 1), 9, 3, '8-12' from training_plan_day d join training_plan p on p.id = d.plan_id where p.member_id is null and p.name = 'Torso Limbs' and d.name = 'Limbs B'
