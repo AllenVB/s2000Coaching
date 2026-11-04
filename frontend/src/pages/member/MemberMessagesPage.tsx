@@ -65,7 +65,7 @@ export function MemberMessagesPage() {
                 key={topic.label}
                 type="button"
                 onClick={() => setDraft(topic.draft)}
-                className="rounded-full border border-border-strong bg-surface-elevated px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
+                className="rounded-full border border-border-strong bg-surface-elevated px-3.5 min-h-10 text-[11px] sm:min-h-0 sm:py-1.5 font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
               >
                 {topic.label}
               </button>

@@ -69,7 +69,7 @@ export function CoachActivityBell() {
         onClick={handleOpen}
         aria-label={unread > 0 ? `Bildirimler (${unread} yeni)` : 'Bildirimler'}
         aria-expanded={isOpen}
-        className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary"
+        className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary sm:h-9 sm:w-9"
       >
         <BellIcon className="h-4 w-4" />
         {unread > 0 ? (

@@ -87,7 +87,7 @@ function AdminAreaShell() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="h-9 rounded-lg border border-border bg-surface px-3.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary"
+              className="h-10 rounded-lg border border-border bg-surface px-3.5 sm:h-9 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary"
             >
               Çıkış Yap
             </button>

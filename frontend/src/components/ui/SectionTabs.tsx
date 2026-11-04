@@ -24,7 +24,7 @@ export function SectionTabs<T extends string>({
           role="tab"
           aria-selected={value === tab.value}
           onClick={() => onChange(tab.value)}
-          className={`rounded-full px-3 py-2.5 transition-colors ${
+          className={`flex min-h-11 items-center justify-center rounded-full px-3 transition-colors ${
             value === tab.value ? 'bg-primary text-canvas' : 'text-text-secondary hover:text-text-primary'
           }`}
         >
