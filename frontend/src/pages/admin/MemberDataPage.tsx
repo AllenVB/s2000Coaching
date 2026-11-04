@@ -9,6 +9,7 @@ import { useMemberMeasurements } from '@/api/measurementsApi'
 import { useCoachRecordSource } from '@/api/monthlyRecordApi'
 import { useMemberNutritionPlans } from '@/api/nutritionApi'
 import { useMemberPhotos } from '@/api/photosApi'
+import { ProgressSummary } from '@/components/admin/ProgressSummary'
 import { StudentPicker } from '@/components/admin/StudentPicker'
 import { ProgressChart, type ProgressPoint } from '@/components/charts/ProgressChart'
 import { PhotoComparison } from '@/components/member/PhotoComparison'
@@ -219,6 +220,8 @@ function MemberData({ memberId }: { memberId: string }) {
           Üye sayfası →
         </Link>
       </header>
+
+      <ProgressSummary metrics={metrics} />
 
       <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
         <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-text-primary">Aylık Tablolar</h3>
