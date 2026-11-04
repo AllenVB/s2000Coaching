@@ -28,8 +28,15 @@ Bu dosya, sitenin tasarımının hangi sırayla ve neye bakılarak iyileştirild
 - [x] **Faz 0 · Okunabilirlik temeli.** Soluk metin kontrastı (koyu: `#938379`, kağıt bandı: `#6c5b53`); kağıt bandında turuncu
   `#ae3400` (hem yazı hem dolu düğme, tüm zeminlerde ≥4,5:1); 12px altı yazı yok (203 yer); tek görünür odak halkası;
   dar ekranda sekme çubuğu için kısa adlar. Kurallar `src/designRules.test.ts` ile CI'da korunuyor.
-- [ ] **Faz 1 · Akıcılık ve hız.** Sayfaya göre paket bölme; kısa sayfa geçişi (hareket azaltmaya saygılı); iskeletten içeriğe yumuşak
-  geçiş; resimlerde gecikmeli yükleme ve sabit boyut.
+- [x] **Faz 1 · Akıcılık ve hız.** Üye ve yönetim alanı ayrı indirmelere bölündü (`routes/areas.ts`): ana paket 913 → 541 kB
+  (sıkıştırılmış 244 → 162 kB), ziyaretçi 40 sayfanın kodunu indirmiyor. "Giriş Yap" üzerine gelince ve giriş sayfası boştayken iki
+  paket önceden iniyor, tıklama beklemiyor. Sayfa değişiminde 180 ms'lik kısa bir yükselme ve solma var; sistemde "hareketi azalt"
+  açıksa kapalı. Paket yüklenirken iskelet 150 ms sonra görünüyor, hızlı yüklemede hiç görünmüyor. Güncelleme sonrası eski sekmenin
+  kaybolmuş paket adını istemesi bir kez otomatik yenilemeyle çözülüyor (iki kez başarısız olursa döngüye girmeden hata ekranı), son
+  güvenlik ağı olarak `ErrorBoundary` var. *Yapılmayanlar:* resimlerde yapılacak bir şey çıkmadı (ana sayfadaki tek dış resim zaten
+  gecikmeli yükleniyor ve boyutu sabit; diğerleri kimlik doğrulamalı `fetch` ile gelen blob'lar, `loading="lazy"` bir şey
+  kazandırmaz). Sayfa *içindeki* 46 iskeletin içeriğe yumuşak geçişi yapılmadı; Faz 2'de o sayfalara zaten dokunulacak.
+  Mobil Lighthouse ölçülmedi (bu ortamda yok); ölçü olarak paket boyutu kullanıldı.
 - [ ] **Faz 2 · Üye alanı.** "Bugün" odaklı ilk ekran; Profil bölümlere; Günlük Kayıt'ta az dokunuşla giriş (antrenman tablosundaki
   tekrar kutuları şu an 32px, salonda en çok dokunulan yer); yönlendiren boş durumlar; etiketler için adlandırma sözlüğü; ses tonu kararı.
 - [ ] **Faz 3 · Yönetim.** Panel "bugün bekleyenler" tek gelen kutusu; üye listesinde arama/filtre; üye detayı 11 sekme → 5 grup;

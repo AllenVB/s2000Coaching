@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Navigate, Outlet } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
 import { useMemberLogout } from '@/api/memberAuthApi'
 import { useMyUnreadMessages } from '@/api/messagesApi'
@@ -31,6 +31,10 @@ export function MemberAreaLayout() {
 }
 
 function MemberAreaShell() {
+  // The page fades in again whenever the address changes: each member page is a leaf with no nested routes of
+  // its own, so replaying the whole thing is safe.
+  const { pathname } = useLocation()
+  const pageKey = pathname
   const { session, signOut } = useMemberAuth()
   const logout = useMemberLogout()
   const { data: unread } = useMyUnreadMessages()
@@ -88,7 +92,9 @@ function MemberAreaShell() {
           </div>
         </aside>
         <main className="min-w-0 flex-1">
-          <Outlet />
+          <div key={pageKey} className="route-fade">
+            <Outlet />
+          </div>
         </main>
       </div>
 

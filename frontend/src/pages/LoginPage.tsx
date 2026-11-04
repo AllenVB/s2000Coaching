@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { MemberLogin } from '@/components/member/MemberLogin'
 import { AdminAuthProvider, useAdminAuth } from '@/context/AdminAuthContext'
 import { MemberAuthProvider, useMemberAuth } from '@/context/MemberAuthContext'
+import { preloadAreas } from '@/routes/areas'
 
 /**
  * The one way in from the site: "Giriş Yap" for members and the coach alike (the server tells
@@ -28,6 +29,18 @@ function LoginScreen() {
   // The cart sends a visitor here with `?kayit=1` when they tried to pay without an account,
   // so they land on the sign-up tab rather than having to find it.
   const initialStep = searchParams.get('kayit') === '1' ? 'register' : 'login'
+
+  // Whoever opens this page is about to enter one of the two areas, and signing in takes a moment of typing:
+  // that moment is enough to fetch both, so the page after sign-in does not have to wait for its code.
+  useEffect(() => {
+    // Checked by presence, not assumed: Safari on the iPhone has no requestIdleCallback.
+    if ('requestIdleCallback' in window) {
+      const handle = window.requestIdleCallback(preloadAreas)
+      return () => window.cancelIdleCallback(handle)
+    }
+    const handle = setTimeout(preloadAreas, 1500)
+    return () => clearTimeout(handle)
+  }, [])
 
   // A coach who signs in lands in management; a member in their own area. Both sessions can
   // exist in one browser (the coach checking how a member sees things), and management wins.
