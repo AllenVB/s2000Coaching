@@ -110,3 +110,5 @@ databaseChangeLog:
       file: db/changelog/051-whatsapp-number-reseed.yaml
   - include:
       file: db/changelog/052-member-notification.yaml
+  - include:
+      file: db/changelog/053-training-split-templates.yaml
