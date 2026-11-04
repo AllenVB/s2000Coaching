@@ -40,7 +40,7 @@ export function TodayCard() {
         <div className="rounded-2xl border border-border bg-surface p-5">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted">Bugünün Antrenmanı</h2>
           {!plan ? (
-            <p className="mt-2 text-sm text-text-secondary">Koçunuz henüz bir antrenman programı atamadı.</p>
+            <p className="mt-2 text-sm text-text-secondary">Koçun henüz bir antrenman programı atamadı.</p>
           ) : todaysLog ? (
             <p className="mt-2 text-sm font-semibold text-success">✓ {todaysLog.dayName} kaydedildi</p>
           ) : (
@@ -58,7 +58,7 @@ export function TodayCard() {
         <div className="rounded-2xl border border-border bg-surface p-5">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted">Bugünün Kalorisi</h2>
           {!nutrition ? (
-            <p className="mt-2 text-sm text-text-secondary">Koçunuz henüz bir beslenme programı atamadı.</p>
+            <p className="mt-2 text-sm text-text-secondary">Koçun henüz bir beslenme programı atamadı.</p>
           ) : !kind ? (
             <>
               <p className="mt-2 text-sm text-text-primary">
@@ -78,7 +78,7 @@ export function TodayCard() {
                 <p className={`mt-1 text-sm font-semibold ${target - eaten >= 0 ? 'text-success' : 'text-warning'}`}>
                   {target - eaten >= 0
                     ? `Hedefe kalan: ${formatAmount(target - eaten)} kcal`
-                    : `Hedefi ${formatAmount(eaten - target)} kcal aştınız`}
+                    : `Hedefi ${formatAmount(eaten - target)} kcal aştın`}
                 </p>
               ) : (
                 <Link to="/uye/gunluk?sekme=beslenme" className="mt-2 inline-block text-xs font-semibold uppercase tracking-wide text-primary hover:underline">

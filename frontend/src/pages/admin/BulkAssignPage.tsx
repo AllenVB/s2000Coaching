@@ -79,7 +79,7 @@ export function BulkAssignPage() {
     <>
       <PageHeading
         title="Toplu Atama"
-        description="Bir programı birden çok öğrenciye tek seferde verin. Her öğrenci kendi bağımsız kopyasını alır ve bu kopya onun aktif programı olur; önceki aktif programı pasife düşer."
+        description="Bir programı birden çok öğrenciye tek seferde ver. Her öğrenci kendi bağımsız kopyasını alır ve bu kopya onun aktif programı olur; önceki aktif programı pasife düşer."
         action={
           <Link to="/yonetim/programlar" className="text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
             ← Programlar
@@ -105,7 +105,7 @@ export function BulkAssignPage() {
           <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-text-primary">1. Hangi program?</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-xs font-medium text-text-secondary">
-              Başka bir öğrencinin programından almak için öğrenci seçin (isteğe bağlı)
+              Başka bir öğrencinin programından almak için öğrenci seç (isteğe bağlı)
               <select
                 value={sourceMemberId}
                 onChange={(event) => {
@@ -130,7 +130,7 @@ export function BulkAssignPage() {
             <label className="text-xs font-medium text-text-secondary">
               Program
               <select value={planId} onChange={(event) => { setPlanId(event.target.value); setDone(null) }} className={`${inputClasses} mt-1`}>
-                <option value="">Seçin</option>
+                <option value="">Seç</option>
                 {options.map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.label}

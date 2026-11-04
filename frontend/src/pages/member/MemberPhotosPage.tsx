@@ -36,7 +36,7 @@ function PhotosView({ embedded }: { embedded: boolean }) {
       <>
         <PageHeading
           title="Fotoğraflar"
-          description="Gelişim fotoğrafı yükleyebilmek için önce onay vermeniz gerekiyor."
+          description="Gelişim fotoğrafı yükleyebilmek için önce onay vermen gerekiyor."
         />
         <HealthDataConsent />
       </>
@@ -47,12 +47,12 @@ function PhotosView({ embedded }: { embedded: boolean }) {
     <>
       {embedded ? (
         <p className="mb-6 text-xs leading-relaxed text-text-secondary">
-          Tartının göstermediği değişimi gösterirler. Yalnızca siz ve koçunuz görebilir.
+          Tartının göstermediği değişimi gösterirler. Yalnızca sen ve koçun görebilir.
         </p>
       ) : (
         <PageHeading
           title="Fotoğraflar"
-          description="Tartının göstermediği değişimi gösterirler. Yalnızca siz ve koçunuz görebilir."
+          description="Tartının göstermediği değişimi gösterirler. Yalnızca sen ve koçun görebilir."
         />
       )}
 
@@ -74,7 +74,7 @@ function PhotosView({ embedded }: { embedded: boolean }) {
         ) : (
           <ComingSoonCard
             title="Henüz Fotoğraf Yok"
-            description="İlk fotoğrafınız, sonraki her fotoğrafın karşılaştırılacağı başlangıç noktası olacak."
+            description="İlk fotoğrafın, sonraki her fotoğrafın karşılaştırılacağı başlangıç noktası olacak."
           />
         )}
       </div>

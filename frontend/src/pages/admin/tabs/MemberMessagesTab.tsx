@@ -28,7 +28,7 @@ export function MemberMessagesTab() {
         >
           mesaj merkezini
         </Link>{' '}
-        kullanabilirsiniz.
+        kullanabilirsin.
       </p>
       <MessageThread
         messages={messages}

@@ -61,7 +61,7 @@ function MailSection() {
         arasında en az bir dakika, saatte en fazla beş kod.
       </p>
       <p className="mt-2 text-xs leading-relaxed text-text-secondary">
-        İlk üyeyi davet etmeden önce ayarların çalıştığını buradan görün: kendi adresinize bir test e-postası
+        İlk üyeyi davet etmeden önce ayarların çalıştığını buradan gör: kendi adresine bir test e-postası
         gider.
       </p>
 
@@ -79,7 +79,7 @@ function MailSection() {
         {sendTest.isError ? <p className="text-xs text-error">{sendTest.error.message}</p> : null}
         {result?.delivery === 'SENT' ? (
           <p className="text-xs leading-relaxed text-success">
-            E-posta sunucuya iletildi: <strong>{result.to}</strong>. Gelen kutunuza (ve spam klasörüne) bakın;
+            E-posta sunucuya iletildi: <strong>{result.to}</strong>. Gelen kutuna (ve spam klasörüne) bak;
             ulaştıysa ayarlar çalışıyor.
           </p>
         ) : null}
@@ -98,7 +98,7 @@ function MailSection() {
               </>
             ) : null}{' '}
             Kullanıcı adı/parola, sunucu adı, port (<code>MAIL_PORT</code>) ve gerekiyorsa{' '}
-            <code>MAIL_STARTTLS</code> / <code>MAIL_SSL</code> ayarlarını kontrol edin.
+            <code>MAIL_STARTTLS</code> / <code>MAIL_SSL</code> ayarlarını kontrol et.
           </p>
         ) : null}
       </div>
@@ -129,7 +129,7 @@ function PasswordSection() {
       return
     }
     if (!token) {
-      setError('Oturum bulunamadı. Tekrar giriş yapın.')
+      setError('Oturum bulunamadı. Tekrar giriş yap.')
       return
     }
 

@@ -2,14 +2,14 @@ import { isStrongPassword, MAX_PASSWORD_LENGTH, PASSWORD_RULES_MESSAGE } from '@
 import { z } from 'zod'
 
 export const createMemberSchema = z.object({
-  email: z.string().trim().email('Geçerli bir e-posta adresi girin').max(255),
+  email: z.string().trim().email('Geçerli bir e-posta adresi gir').max(255),
   fullName: z.string().trim().min(2, 'Ad soyad en az 2 karakter olmalı').max(160),
   // Optional: a member who signed up on their own was never asked for one.
   phone: z
     .string()
     .trim()
     .max(40)
-    .refine((value) => value === '' || value.length >= 10, { message: 'Geçerli bir telefon numarası girin' }),
+    .refine((value) => value === '' || value.length >= 10, { message: 'Geçerli bir telefon numarası gir' }),
   gender: z.enum(['', 'FEMALE', 'MALE', 'OTHER']),
   age: z
     .string()
@@ -20,12 +20,12 @@ export const createMemberSchema = z.object({
   // Registered with `valueAsNumber`, so an empty input arrives as NaN and fails the
   // number check with the message below.
   heightCm: z
-    .number({ message: 'Boyu santimetre olarak girin' })
+    .number({ message: 'Boyu santimetre olarak gir' })
     .int('Boy tam sayı olmalı')
     .min(100, 'Boy en az 100 cm olmalı')
     .max(250, 'Boy en fazla 250 cm olabilir'),
   weightKg: z
-    .number({ message: 'Kiloyu kilogram olarak girin' })
+    .number({ message: 'Kiloyu kilogram olarak gir' })
     .min(30, 'Kilo en az 30 kg olmalı')
     .max(300, 'Kilo en fazla 300 kg olabilir'),
   sportsBackground: z
@@ -38,7 +38,7 @@ export const createMemberSchema = z.object({
 export type CreateMemberFormValues = z.infer<typeof createMemberSchema>
 
 export const memberEmailSchema = z.object({
-  email: z.string().trim().email('Geçerli bir e-posta adresi girin').max(255),
+  email: z.string().trim().email('Geçerli bir e-posta adresi gir').max(255),
 })
 
 export type MemberEmailFormValues = z.infer<typeof memberEmailSchema>
@@ -53,7 +53,7 @@ export const memberCodeSchema = z.object({
 export type MemberCodeFormValues = z.infer<typeof memberCodeSchema>
 
 const ageField = z
-  .number({ message: 'Yaşınızı girin' })
+  .number({ message: 'Yaşını gir' })
   .int('Yaş tam sayı olmalı')
   .min(14, 'Yaş en az 14 olmalı')
   .max(100, 'Yaş en fazla 100 olabilir')
@@ -64,29 +64,29 @@ const passwordField = z
   .refine((value) => isStrongPassword(value), PASSWORD_RULES_MESSAGE)
 
 export const loginSchema = z.object({
-  email: z.string().trim().email('Geçerli bir e-posta adresi girin').max(255),
-  password: z.string().min(1, 'Şifrenizi girin'),
+  email: z.string().trim().email('Geçerli bir e-posta adresi gir').max(255),
+  password: z.string().min(1, 'Şifreni gir'),
 })
 
 export type LoginFormValues = z.infer<typeof loginSchema>
 
 export const registerSchema = z
   .object({
-    firstName: z.string().trim().min(2, 'Adınızı girin').max(80),
-    lastName: z.string().trim().min(2, 'Soyadınızı girin').max(80),
-    email: z.string().trim().email('Geçerli bir e-posta adresi girin').max(255),
+    firstName: z.string().trim().min(2, 'Adını gir').max(80),
+    lastName: z.string().trim().min(2, 'Soyadını gir').max(80),
+    email: z.string().trim().email('Geçerli bir e-posta adresi gir').max(255),
     age: ageField,
-    gender: z.enum(['FEMALE', 'MALE', 'OTHER'], { message: 'Cinsiyetinizi seçin' }),
+    gender: z.enum(['FEMALE', 'MALE', 'OTHER'], { message: 'Cinsiyetini seç' }),
     heightCm: createMemberSchema.shape.heightCm,
     weightKg: createMemberSchema.shape.weightKg,
     sportsBackground: z
       .string()
       .trim()
-      .min(2, 'Spor geçmişinizi yazın (yoksa "Yok" yazın)')
+      .min(2, 'Spor geçmişini yaz (yoksa "Yok" yaz)')
       .max(5000, 'Spor geçmişi en fazla 5000 karakter olabilir'),
     password: passwordField,
     passwordRepeat: z.string(),
-    acceptedTerms: z.literal(true, { message: 'Devam etmek için aydınlatma metnini kabul etmelisiniz' }),
+    acceptedTerms: z.literal(true, { message: 'Devam etmek için aydınlatma metnini kabul etmelisin' }),
   })
   .refine((values) => values.password === values.passwordRepeat, {
     message: 'Şifreler aynı değil',
@@ -129,7 +129,7 @@ export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>
  * null or a number on submit.
  */
 export const updateMemberSchema = z.object({
-  email: z.string().trim().email('Geçerli bir e-posta adresi girin').max(255),
+  email: z.string().trim().email('Geçerli bir e-posta adresi gir').max(255),
   fullName: createMemberSchema.shape.fullName,
   gender: z.enum(['', 'FEMALE', 'MALE', 'OTHER']),
   age: z

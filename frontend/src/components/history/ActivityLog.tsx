@@ -86,7 +86,7 @@ export function ActivityLog() {
           tone="danger"
           isPending={remove.isPending}
           error={remove.isError ? remove.error.message : null}
-          description={`${formatDate(deleting.performedOn)} tarihli adım/kardiyo kaydını silmek istediğinize emin misiniz?`}
+          description={`${formatDate(deleting.performedOn)} tarihli adım/kardiyo kaydını silmek istediğine emin misin?`}
           onCancel={() => setDeleting(null)}
           onConfirm={() => remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}
         />
@@ -111,7 +111,7 @@ function ActivityForm({ date, onDate, existing }: { date: string; onDate: (date:
       return
     }
     if (stepsValue === null && cardioValue === null) {
-      setError('Adım sayısı ya da kardiyo süresinden en az birini yazın.')
+      setError('Adım sayısı ya da kardiyo süresinden en az birini yaz.')
       return
     }
     save.mutate({ performedOn: date, steps: stepsValue, cardioMinutes: cardioValue })
@@ -121,8 +121,8 @@ function ActivityForm({ date, onDate, existing }: { date: string; onDate: (date:
     <form onSubmit={submit} noValidate className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
       <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Günlük Adım ve Kardiyo</h2>
       <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-        O gün attığınız adım sayısını ve yaptığınız kardiyonun süresini (dakika) yazın. Geçmiş bir günü girmek için
-        tarihi değiştirin; aynı güne tekrar kaydederseniz güncellenir.
+        O gün attığın adım sayısını ve yaptığın kardiyonun süresini (dakika) yaz. Geçmiş bir günü girmek için
+        tarihi değiştir; aynı güne tekrar kaydedersen güncellenir.
       </p>
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label="Tarih *">
@@ -135,7 +135,7 @@ function ActivityForm({ date, onDate, existing }: { date: string; onDate: (date:
           <input value={cardio} onChange={(e) => setCardio(e.target.value)} type="text" inputMode="numeric" autoComplete="off" placeholder="örn. 30" className={inputClasses} />
         </Field>
       </div>
-      {existing ? <p className="mt-3 text-xs text-warning">Bu tarih için kayıt var; kaydederseniz güncellenir.</p> : null}
+      {existing ? <p className="mt-3 text-xs text-warning">Bu tarih için kayıt var; kaydedersen güncellenir.</p> : null}
       {error ? <p role="alert" className="mt-3 text-xs text-error">{error}</p> : null}
       {save.isError ? <p className="mt-3 text-xs text-error">{save.error.message}</p> : null}
       {save.isSuccess ? <p className="mt-3 text-xs text-success">Kaydedildi.</p> : null}

@@ -106,7 +106,7 @@ export function AttentionPanel() {
         )}
         {items.length > SHOWN ? (
           <p className="mt-3 text-xs text-text-muted">
-            ve {items.length - SHOWN} üye daha — Üyeler sekmesinden tümüne ulaşabilirsiniz.
+            ve {items.length - SHOWN} üye daha — Üyeler sekmesinden tümüne ulaşabilirsin.
           </p>
         ) : null}
       </section>

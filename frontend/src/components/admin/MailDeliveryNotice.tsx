@@ -27,11 +27,11 @@ export function MailDeliveryNotice({ delivery, what = 'Onay kodu' }: { delivery:
       className="rounded-lg border border-error/40 bg-error/10 p-3 text-xs leading-relaxed text-error"
     >
       <strong>{what} e-postayla gönderilemedi.</strong> Üye oluşturuldu ama kodu alamadı, giriş yapamaz. E-posta
-      ayarlarını düzeltin (nedeni{' '}
+      ayarlarını düzelt (nedeni{' '}
       <Link to="/yonetim/ayarlar" className="font-semibold underline">
         Ayarlar → Test e-postası
       </Link>{' '}
-      gösterir), sonra &quot;Kodu Tekrar Gönder&quot;e basın.
+      gösterir), sonra &quot;Kodu Tekrar Gönder&quot;e bas.
     </p>
   )
 }

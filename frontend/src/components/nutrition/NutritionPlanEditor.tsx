@@ -48,7 +48,7 @@ export function NutritionPlanEditor({ plan }: { plan: NutritionPlan }) {
 
       <p className={`text-xs ${missing > 0 ? 'text-primary' : 'text-success'}`}>
         {missing > 0
-          ? `${missing} kalemin miktarı henüz boş — turuncu kesikli kutuları doldurun.`
+          ? `${missing} kalemin miktarı henüz boş — turuncu kesikli kutuları doldur.`
           : 'Tüm miktarlar dolu.'}
       </p>
 
@@ -184,7 +184,7 @@ function BlockTable({ block }: { block: Meal }) {
           tone="danger"
           isPending={deleteMeal.isPending}
           error={deleteMeal.isError ? deleteMeal.error.message : null}
-          description={`"${block.name}" bloğunu ve içindeki kalemleri silmek istediğinize emin misiniz?`}
+          description={`"${block.name}" bloğunu ve içindeki kalemleri silmek istediğine emin misin?`}
           onCancel={() => setConfirmingDelete(false)}
           onConfirm={() =>
             deleteMeal.mutate({ mealId: block.id }, { onSuccess: () => setConfirmingDelete(false) })

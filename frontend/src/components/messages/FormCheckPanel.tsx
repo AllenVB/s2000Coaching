@@ -36,12 +36,12 @@ export function FormCheckPanel() {
       <div className="space-y-6">
         <form className="space-y-4 rounded-2xl border border-border bg-surface p-6" onSubmit={submit}>
           <ol className="list-decimal space-y-1 pl-5 text-xs leading-relaxed text-text-secondary">
-            <li>Hareketi yandan ya da önden, tüm vücudunuz görünecek şekilde 1–3 tekrar çekin.</li>
+            <li>Hareketi yandan ya da önden, tüm vücudun görünecek şekilde 1–3 tekrar çek.</li>
             <li>
               Videoyu YouTube'a <strong className="text-text-primary">"Listelenmemiş"</strong> (unlisted) olarak
-              yükleyin — yalnızca bağlantıyı bilen izleyebilir.
+              yükle — yalnızca bağlantıyı bilen izleyebilir.
             </li>
-            <li>Bağlantıyı aşağıya yapıştırın.</li>
+            <li>Bağlantıyı aşağıya yapıştır.</li>
           </ol>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -70,13 +70,13 @@ export function FormCheckPanel() {
             <textarea
               value={note}
               onChange={(event) => setNote(event.target.value)}
-              placeholder="Neye baktırmak istiyorsunuz? Ağırlık, hangi tekrar, nerede zorlanıyorsunuz…"
+              placeholder="Neye baktırmak istiyorsun? Ağırlık, hangi tekrar, nerede zorlanıyorsun…"
               className={textareaClasses}
             />
           </Field>
 
           {create.isError ? <p className="text-xs text-error">{create.error.message}</p> : null}
-          {create.isSuccess ? <p className="text-xs text-success">Videonuz koçunuza iletildi.</p> : null}
+          {create.isSuccess ? <p className="text-xs text-success">Videon koçuna iletildi.</p> : null}
 
           <Button
             type="submit"
@@ -110,12 +110,12 @@ export function FormCheckPanel() {
                 {check.coachReply ? (
                   <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5">
                     <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-primary">
-                      Koçunuzun geri bildirimi
+                      Koçunun geri bildirimi
                     </p>
                     <p className="whitespace-pre-line text-sm leading-relaxed text-text-primary">{check.coachReply}</p>
                   </div>
                 ) : (
-                  <p className="mt-3 text-xs text-text-muted">Koçunuz henüz yanıtlamadı.</p>
+                  <p className="mt-3 text-xs text-text-muted">Koçun henüz yanıtlamadı.</p>
                 )}
               </article>
             ))}

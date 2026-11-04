@@ -65,7 +65,7 @@ function CheckInCard({ memberId, checkIn }: { memberId: string; checkIn: CheckIn
         <textarea
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder="Yanıtınız…"
+          placeholder="Yanıtın…"
           className={textareaClasses}
         />
         {reply.isError ? <p className="text-xs text-error">{reply.error.message}</p> : null}

@@ -38,7 +38,7 @@ export function MemberMessagesPage() {
     <>
       <PageHeading
         title="Mesajlar"
-        description="Koçunuza soru sorun, isteğinizi iletin ya da bir hareketinizin videosunu gönderip geri bildirim alın."
+        description="Koçuna soru sor, isteğini ilet ya da bir hareketinin videosunu gönderip geri bildirim al."
       />
 
       <section className="mb-6 flex items-center gap-4 rounded-2xl border border-primary/30 bg-primary/5 p-5">
@@ -46,11 +46,11 @@ export function MemberMessagesPage() {
           K
         </span>
         <div className="min-w-0">
-          <p className="font-semibold text-text-primary">Koçunuz</p>
+          <p className="font-semibold text-text-primary">Koçun</p>
           <p className="text-xs leading-relaxed text-text-secondary">
             {unread && unread.unread > 0
-              ? `${unread.unread} yeni yanıtınız var.`
-              : 'Yazdıklarınızı koçunuz okuyup buradan yanıtlar.'}
+              ? `${unread.unread} yeni yanıtın var.`
+              : 'Yazdıklarını koçun okuyup buradan yanıtlar.'}
           </p>
         </div>
       </section>
@@ -81,7 +81,7 @@ export function MemberMessagesPage() {
             onSend={(body) => sendMessage.mutate({ body })}
             isSending={sendMessage.isPending}
             sendError={sendMessage.isError ? sendMessage.error.message : null}
-            emptyLabel="Henüz mesaj yok. İlk mesajı siz yazabilirsiniz; yukarıdaki konulardan birine dokunmak başlamayı kolaylaştırır."
+            emptyLabel="Henüz mesaj yok. İlk mesajı sen yazabilirsin; yukarıdaki konulardan birine dokunmak başlamayı kolaylaştırır."
             initialDraft={draft || undefined}
           />
         </>

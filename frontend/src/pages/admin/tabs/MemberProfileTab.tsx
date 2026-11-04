@@ -183,7 +183,7 @@ export function MemberProfileTab() {
           }
           description={
             <>
-              <p className="mb-3">Bu kullanıcıyı silmek istediğinize emin misiniz?</p>
+              <p className="mb-3">Bu kullanıcıyı silmek istediğine emin misin?</p>
               <p className="rounded-xl border border-border bg-surface-elevated p-3.5 text-xs">
                 <strong className="text-text-primary">{member.fullName}</strong>
                 <br />
@@ -263,7 +263,7 @@ function PendingVerificationCard({ memberId }: { memberId: string }) {
     <section className="rounded-2xl border border-warning/40 bg-warning/5 p-6">
       <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Üyelik Onayı Bekleniyor</h2>
       <p className="mt-2 text-xs leading-relaxed text-text-secondary">
-        Üye kodu üye sayfasında kendisi girebilir; kodu size ilettiyse buradan da tamamlayabilirsiniz.
+        Üye kodu üye sayfasında kendisi girebilir; kodu sana ilettiyse buradan da tamamlayabilirsin.
       </p>
       {delivery ? (
         <div className="mt-3">
@@ -321,8 +321,8 @@ function SetPasswordCard({ memberId, hasPassword }: { memberId: string; hasPassw
     <section className="rounded-2xl border border-border bg-surface p-6">
       <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Şifre</h2>
       <p className="mt-2 text-xs leading-relaxed text-text-secondary">
-        {hasPassword ? 'Üyenin şifresi var; göremezsiniz, yalnızca yenisini belirleyebilirsiniz.' : 'Üyenin henüz şifresi yok; e-posta koduyla giriyor.'}{' '}
-        Belirlediğinizde üyenin açık oturumları kapanır; yeni şifreyi ona kendiniz iletin.
+        {hasPassword ? 'Üyenin şifresi var; göremezsin, yalnızca yenisini belirleyebilirsin.' : 'Üyenin henüz şifresi yok; e-posta koduyla giriyor.'}{' '}
+        Belirlediğinde üyenin açık oturumları kapanır; yeni şifreyi ona kendin ilet.
       </p>
       <form
         className="mt-4 flex flex-wrap items-start gap-2"

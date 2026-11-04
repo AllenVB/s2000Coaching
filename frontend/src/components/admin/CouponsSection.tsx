@@ -34,7 +34,7 @@ export function CouponsSection() {
       return
     }
     if (limit !== null && (!Number.isInteger(limit) || limit < 1)) {
-      setFormError('Kullanım sınırı 1 ya da daha büyük bir tam sayı olmalı; sınırsız için boş bırakın.')
+      setFormError('Kullanım sınırı 1 ya da daha büyük bir tam sayı olmalı; sınırsız için boş bırak.')
       return
     }
     create.mutate(

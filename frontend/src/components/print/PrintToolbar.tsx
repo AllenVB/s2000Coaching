@@ -19,8 +19,8 @@ export function PrintToolbar({ backTo, backLabel }: { backTo: string; backLabel:
       </Link>
       <div className="flex flex-wrap items-center gap-3">
         <p className="max-w-md text-xs leading-relaxed text-text-secondary">
-          Açılan pencerede yazıcı olarak <strong>PDF olarak kaydet</strong>&apos;i seçerseniz dosya olarak
-          indirebilirsiniz. Sayfa yatay (A4) basılır.
+          Açılan pencerede yazıcı olarak <strong>PDF olarak kaydet</strong>&apos;i seçersen dosya olarak
+          indirebilirsin. Sayfa yatay (A4) basılır.
         </p>
         <Button type="button" onClick={() => window.print()}>
           Yazdır / PDF

@@ -20,7 +20,7 @@ export function MemberWorkoutDayPage() {
       <>
         <BackLink />
         <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
-          Bu antrenman günü programınızda bulunamadı.
+          Bu antrenman günü programında bulunamadı.
         </p>
       </>
     )
@@ -34,11 +34,11 @@ export function MemberWorkoutDayPage() {
           {day.name}
         </h1>
         <p className="mt-2 text-sm text-text-secondary">
-          Programı koçunuz hazırladı. Yaptığınız tekrarları{' '}
+          Programı koçun hazırladı. Yaptığın tekrarları{' '}
           <Link to="/uye/gunluk" className="font-semibold text-primary hover:underline">
             Geçmiş
           </Link>{' '}
-          sayfasından girersiniz.
+          sayfasından girersin.
         </p>
       </div>
 

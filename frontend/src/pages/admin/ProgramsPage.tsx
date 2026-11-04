@@ -25,7 +25,7 @@ export function ProgramsPage() {
     <>
       <PageHeading
         title="Programlar"
-        description="Öğrenciyi seçin; antrenman ve beslenme programını aynı sayfada, üstteki sekmelerle yazın. Hazır bir şablonu kopyalayıp düzenleyebilir ya da sıfırdan başlayabilirsiniz."
+        description="Öğrenciyi seç; antrenman ve beslenme programını aynı sayfada, üstteki sekmelerle yaz. Hazır bir şablonu kopyalayıp düzenleyebilir ya da sıfırdan başlayabilirsin."
         action={
           <span className="flex gap-4">
             <Link to="/yonetim/programlar/toplu" className="text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
@@ -64,7 +64,7 @@ export function ProgramsPage() {
             </>
           ) : (
             <p className="rounded-2xl border border-dashed border-border-strong p-10 text-center text-sm text-text-muted">
-              {selectedId ? 'Yükleniyor…' : 'Soldan bir öğrenci seçin.'}
+              {selectedId ? 'Yükleniyor…' : 'Soldan bir öğrenci seç.'}
             </p>
           )}
         </section>

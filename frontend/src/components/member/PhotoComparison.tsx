@@ -41,7 +41,7 @@ export function PhotoComparison({ photos }: { photos: ProgressPhoto[] }) {
       <section className="rounded-2xl border border-dashed border-border-strong bg-surface/40 p-5 sm:p-6">
         <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Karşılaştırma</h2>
         <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-          Farklı iki ayda fotoğraf yüklediğinizde, istediğiniz pozları ve ayları seçip yan yana karşılaştırabileceksiniz.
+          Farklı iki ayda fotoğraf yüklediğinde, istediğin pozları ve ayları seçip yan yana karşılaştırabileceksin.
         </p>
       </section>
     )
@@ -61,7 +61,7 @@ export function PhotoComparison({ photos }: { photos: ProgressPhoto[] }) {
       <div className="mb-4 border-b border-border pb-3">
         <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Karşılaştırma</h2>
         <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-          Pozları ve iki ayı seçin. Büyütmek için fotoğrafa dokunun.
+          Pozları ve iki ayı seç. Büyütmek için fotoğrafa dokun.
         </p>
       </div>
 
@@ -103,7 +103,7 @@ export function PhotoComparison({ photos }: { photos: ProgressPhoto[] }) {
       </div>
 
       {poses.length === 0 ? (
-        <p className="mt-5 text-xs text-text-muted">Karşılaştırmak için en az bir poz seçin.</p>
+        <p className="mt-5 text-xs text-text-muted">Karşılaştırmak için en az bir poz seç.</p>
       ) : (
         <div className="mt-5 space-y-5">
           {PHOTO_POSES.filter((p) => poses.includes(p.value)).map(({ value, label }) => (

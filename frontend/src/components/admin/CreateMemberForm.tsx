@@ -171,7 +171,7 @@ export function CreateMemberForm({
           onConfirm={confirmCreate}
           description={
             <>
-              <p className="mb-3">Bu kullanıcıyı oluşturmak istediğinize emin misiniz?</p>
+              <p className="mb-3">Bu kullanıcıyı oluşturmak istediğine emin misin?</p>
               <dl className="space-y-1.5 rounded-xl border border-border bg-surface-elevated p-3.5 text-xs">
                 <SummaryRow label="E-Posta" value={confirming.email} />
                 <SummaryRow label="Ad Soyad" value={confirming.fullName} />
@@ -182,7 +182,7 @@ export function CreateMemberForm({
                 <SummaryRow label="Kilo" value={`${confirming.weightKg} kg`} />
               </dl>
               <p className="mt-3 text-xs text-text-muted">
-                Onayladığınızda bu adrese onay kodu içeren bir e-posta gönderilecek.
+                Onayladığında bu adrese onay kodu içeren bir e-posta gönderilecek.
               </p>
             </>
           }

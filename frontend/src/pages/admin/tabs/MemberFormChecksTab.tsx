@@ -67,7 +67,7 @@ function FormCheckCard({ memberId, check }: { memberId: string; check: FormCheck
         <textarea
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder="Geri bildiriminiz…"
+          placeholder="Geri bildirimin…"
           className={textareaClasses}
         />
         {reply.isError ? <p className="text-xs text-error">{reply.error.message}</p> : null}

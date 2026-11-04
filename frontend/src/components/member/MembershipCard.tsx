@@ -37,8 +37,8 @@ function tone(membership: Membership): string {
 }
 
 export function status(membership: Membership): string {
-  if (membership.daysLeft < 0) return `Süreniz ${-membership.daysLeft} gün önce doldu.`
-  if (membership.daysLeft === 0) return 'Süreniz bugün doluyor.'
+  if (membership.daysLeft < 0) return `Süren ${-membership.daysLeft} gün önce doldu.`
+  if (membership.daysLeft === 0) return 'Süren bugün doluyor.'
   return `${membership.daysLeft} gün kaldı.`
 }
 
@@ -59,7 +59,7 @@ export function RenewalNotice() {
           : 'border-warning/40 bg-warning/10 text-warning'
       }`}
     >
-      {status(current)} Kesintisiz devam etmek için paketinizi yenileyin; kalan günleriniz kaybolmaz, yeni süre bitişin üstüne eklenir.{' '}
+      {status(current)} Kesintisiz devam etmek için paketini yenile; kalan günlerin kaybolmaz, yeni süre bitişin üstüne eklenir.{' '}
       <RenewLink />
     </p>
   )

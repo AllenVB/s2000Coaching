@@ -72,8 +72,8 @@ export function PhotoUploadForm({ photos }: { photos: ProgressPhoto[] }) {
       <div className="mb-5 border-b border-border pb-3">
         <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Aylık Fotoğraflar</h2>
         <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-          Her ay 5 fotoğraf istiyoruz: aynı ışıkta ve mesafede, aynı sırayla. Beşini de seçin, sonra Kaydet'e
-          basın; kaydedilen fotoğraflar değiştirilemez ve silinemez. Fotoğraflarınızı yalnızca siz ve koçunuz görebilir.
+          Her ay 5 fotoğraf istiyoruz: aynı ışıkta ve mesafede, aynı sırayla. Beşini de seç, sonra Kaydet'e
+          bas; kaydedilen fotoğraflar değiştirilemez ve silinemez. Fotoğraflarını yalnızca sen ve koçun görebilir.
         </p>
       </div>
 
@@ -122,7 +122,7 @@ export function PhotoUploadForm({ photos }: { photos: ProgressPhoto[] }) {
               {failure}
             </p>
           ) : null}
-          {saved ? <p className="mt-3 text-xs text-success">Fotoğraflarınız kaydedildi.</p> : null}
+          {saved ? <p className="mt-3 text-xs text-success">Fotoğrafların kaydedildi.</p> : null}
           <Button type="button" className="mt-4" disabled={!complete || upload.isPending} onClick={() => setConfirming(true)}>
             Kaydet
           </Button>
@@ -132,7 +132,7 @@ export function PhotoUploadForm({ photos }: { photos: ProgressPhoto[] }) {
       {confirming ? (
         <ConfirmDialog
           title="Fotoğraflar kaydedilsin mi?"
-          description="Fotoğraflar ayda 1 kez yüklenebilir. Kaydettiğiniz fotoğraflar daha sonra değiştirilemez ve silinemez. Onaylıyor musunuz?"
+          description="Fotoğraflar ayda 1 kez yüklenebilir. Kaydettiğin fotoğraflar daha sonra değiştirilemez ve silinemez. Onaylıyor musun?"
           confirmLabel="Evet, Kaydet"
           isPending={upload.isPending}
           error={null}

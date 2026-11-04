@@ -40,7 +40,7 @@ export function MemberHistoryPage() {
     <>
       <PageHeading
         title="Günlük Kayıt"
-        description="Yaptığınız antrenmanın tekrar sayılarını, günlük beslenmenizi, adım ve kardiyonuzu buraya girersiniz; geçmiş günleri tarihini seçerek girebilir, düzeltebilirsiniz."
+        description="Yaptığın antrenmanın tekrar sayılarını, günlük beslenmeni, adım ve kardiyonu buraya girersin; geçmiş günleri tarihini seçerek girebilir, düzeltebilirsin."
       />
       <SectionTabs label="Kayıt türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />
       {tab === 'antrenman' ? (
@@ -85,7 +85,7 @@ function WorkoutHistory() {
   if (error) {
     return (
       <p className="rounded-xl border border-error/40 bg-error/10 p-3.5 text-xs text-error">
-        Geçmişiniz yüklenemedi: {error.message}
+        Geçmişin yüklenemedi: {error.message}
       </p>
     )
   }
@@ -106,8 +106,8 @@ function WorkoutHistory() {
           <WorkoutTableLogger plan={plan} logs={logs ?? []} dayId={current.dayId} date={current.date} onChange={setTarget} />
         ) : (
           <ComingSoonCard
-            title="Antrenman Programınız Hazırlanıyor"
-            description="Koçunuz programınızı atadığında tekrar sayılarınızı buradaki tabloya girebileceksiniz."
+            title="Antrenman Programın Hazırlanıyor"
+            description="Koçun programını atadığında tekrar sayılarını buradaki tabloya girebileceksin."
           />
         )}
       </div>
@@ -140,7 +140,7 @@ function WorkoutHistory() {
         </>
       ) : (
         <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
-          Henüz kayıtlı antrenmanınız yok. Yukarıdaki tabloyu doldurup kaydedin.
+          Henüz kayıtlı antrenmanın yok. Yukarıdaki tabloyu doldurup kaydet.
         </p>
       )}
 
@@ -151,7 +151,7 @@ function WorkoutHistory() {
           tone="danger"
           isPending={deleteLog.isPending}
           error={deleteLog.isError ? deleteLog.error.message : null}
-          description={`${formatDate(deleting.performedOn)} tarihli "${deleting.dayName}" antrenman kaydını silmek istediğinize emin misiniz? Setleri de silinir.`}
+          description={`${formatDate(deleting.performedOn)} tarihli "${deleting.dayName}" antrenman kaydını silmek istediğine emin misin? Setleri de silinir.`}
           onCancel={() => setDeleting(null)}
           onConfirm={() => deleteLog.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}
         />

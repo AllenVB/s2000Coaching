@@ -37,7 +37,7 @@ export function ProgressSummary({ metrics }: { metrics: SummaryMetric[] }) {
     <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
       <h3 className="text-sm font-bold uppercase tracking-wider text-text-primary">Gelişim Özeti</h3>
       <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-        Her değerin ilk kaydından sonuncusuna değişimi. Ayrıntılı grafik için aşağıdaki listeyi kullanın.
+        Her değerin ilk kaydından sonuncusuna değişimi. Ayrıntılı grafik için aşağıdaki listeyi kullan.
       </p>
 
       {withTrend.length === 0 ? (

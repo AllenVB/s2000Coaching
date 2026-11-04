@@ -10,7 +10,7 @@ export function MemberMonthlyRecordsTab() {
   return (
     <div className="space-y-4">
       <p className="text-xs leading-relaxed text-text-secondary">
-        Üyenin aylık veri tabloları. Üye kendisi girer; isterseniz sizin de ekleyip düzeltmeniz mümkün. Üye sağlık
+        Üyenin aylık veri tabloları. Üye kendisi girer; istersen sen de ekleyip düzeltebilirsin. Üye sağlık
         verisi işleme onayını vermemişse kayıt eklenemez.
       </p>
       <MonthlyRecordsPanel source={source} gender={member.gender} profileHeightCm={member.heightCm} />

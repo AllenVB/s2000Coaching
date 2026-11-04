@@ -120,7 +120,7 @@ function NewStoryForm({ member }: { member: Member }) {
         <Field label="Öğrencinin kendi cümlesi" hint="İsteğe bağlı, kısa. Öğrencinin gerçekten söylediği bir söz olmalı.">
           <input value={quote} onChange={(e) => setQuote(e.target.value)} maxLength={400} className={inputClasses} />
         </Field>
-        <Field label="Hikâye *" hint="Yalnızca gerçek ve öğrencinin onaylayacağı bilgileri yazın.">
+        <Field label="Hikâye *" hint="Yalnızca gerçek ve öğrencinin onaylayacağı bilgileri yaz.">
           <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={5000} className={textareaClasses} />
         </Field>
 
@@ -269,7 +269,7 @@ function StoryCard({ story }: { story: Story }) {
           {story.status !== 'DRAFT' ? (
             <p className="text-xs text-warning">
               Değişiklik kaydedilirse öğrencinin onayı geçersiz olur ve hikâye taslağa döner; yeniden onaya
-              göndermeniz gerekir.
+              göndermen gerekir.
             </p>
           ) : null}
           <div className="flex gap-2">

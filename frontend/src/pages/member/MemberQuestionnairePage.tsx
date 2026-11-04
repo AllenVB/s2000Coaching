@@ -33,7 +33,7 @@ export function MemberQuestionnairePage() {
   if (!member.healthDataConsentAt) {
     return (
       <>
-        <PageHeading title="Başlangıç Anketi" description="Anketi doldurmak için önce onay vermeniz gerekiyor." />
+        <PageHeading title="Başlangıç Anketi" description="Anketi doldurmak için önce onay vermen gerekiyor." />
         <HealthDataConsent />
       </>
     )
@@ -61,15 +61,15 @@ export function MemberQuestionnairePage() {
     <>
       <PageHeading
         title="Başlangıç Anketi"
-        description="Koçunuzun size uygun ve güvenli bir program yazabilmesi için. Yanıtlarınızı yalnızca siz ve koçunuz görür."
+        description="Koçunun size uygun ve güvenli bir program yazabilmesi için. Yanıtlarını yalnızca sen ve koçun görür."
       />
 
       {data.answers ? (
         <p className="mb-4 rounded-xl border border-border bg-surface p-3.5 text-xs text-text-secondary">
-          Anketinizi {formatDate(data.answers.completedAt)} tarihinde doldurdunuz. Değiştirip tekrar
-          gönderebilirsiniz.
+          Anketini {formatDate(data.answers.completedAt)} tarihinde doldurdun. Değiştirip tekrar
+          gönderebilirsin.
           {data.answers.needsMedicalClearance
-            ? ' Bazı sorulara "evet" yanıtı verdiğiniz için programa başlamadan önce doktorunuza danışmanız önerilir.'
+            ? ' Bazı sorulara "evet" yanıtı verdiğin için programa başlamadan önce doktoruna danışmanı öneririz.'
             : ''}
         </p>
       ) : null}
@@ -117,7 +117,7 @@ export function MemberQuestionnairePage() {
         </fieldset>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Field label="Hedefiniz">
+          <Field label="Hedefin">
             <select value={goal} onChange={(e) => setGoal(e.target.value as QuestionnaireGoal)} className={inputClasses}>
               {GOALS.map((option) => (
                 <option key={option.value} value={option.value}>{option.label}</option>
@@ -131,7 +131,7 @@ export function MemberQuestionnairePage() {
               ))}
             </select>
           </Field>
-          <Field label="Nerede antrenman yapacaksınız?">
+          <Field label="Nerede antrenman yapacaksın?">
             <select
               value={equipment}
               onChange={(e) => setEquipment(e.target.value as TrainingEquipment)}
@@ -148,18 +148,18 @@ export function MemberQuestionnairePage() {
           <textarea
             value={injuries}
             onChange={(event) => setInjuries(event.target.value)}
-            placeholder="Varsa yazın: eski sakatlıklar, ameliyatlar, düzenli ağrılar…"
+            placeholder="Varsa yaz: eski sakatlıklar, ameliyatlar, düzenli ağrılar…"
             className={textareaClasses}
           />
         </Field>
 
         {save.isError ? <p className="text-xs text-error">{save.error.message}</p> : null}
-        {save.isSuccess ? <p className="text-xs text-success">Anketiniz kaydedildi.</p> : null}
+        {save.isSuccess ? <p className="text-xs text-success">Anketin kaydedildi.</p> : null}
 
         <Button type="submit" disabled={!complete || save.isPending}>
           {save.isPending ? 'Kaydediliyor…' : 'Anketi Kaydet'}
         </Button>
-        {!complete ? <p className="text-xs text-text-muted">Göndermek için tüm soruları yanıtlayın.</p> : null}
+        {!complete ? <p className="text-xs text-text-muted">Göndermek için tüm soruları yanıtla.</p> : null}
       </form>
     </>
   )

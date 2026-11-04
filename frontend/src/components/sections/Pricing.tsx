@@ -16,7 +16,7 @@ export function Pricing() {
   const payment = usePaymentCopy()
   const trustBadges = [
     { icon: 'credit_card', title: payment.title, caption: payment.caption },
-    { icon: 'schedule', title: '48 Saatte Hazır', caption: 'Form doldurduktan sonra programınız teslim edilir' },
+    { icon: 'schedule', title: '48 Saatte Hazır', caption: 'Form doldurduktan sonra programın teslim edilir' },
   ]
 
   const filtered = packages?.filter((pkg) => pkg.category === category) ?? []
@@ -83,7 +83,7 @@ export function Pricing() {
 
         {isError ? (
           <p className="text-center text-sm text-error">
-            Paketler yüklenemedi. Backend servisinin çalıştığından emin olun.
+            Paketler yüklenemedi. Backend servisinin çalıştığından emin ol.
           </p>
         ) : null}
 

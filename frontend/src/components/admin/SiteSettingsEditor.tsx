@@ -61,7 +61,7 @@ function SocialCard({ settings }: { settings: AdminSiteSettings }) {
   return (
     <Card title="Sosyal Bağlantılar">
       <p className="mt-2 text-xs leading-relaxed text-text-secondary">
-        Sitenin altında yalnızca doldurduklarınız görünür; boş bıraktığınız bağlantı hiç gösterilmez.
+        Sitenin altında yalnızca doldurdukların görünür; boş bıraktığın bağlantı hiç gösterilmez.
       </p>
       <form className="mt-4 max-w-xl space-y-4" onSubmit={submit}>
         <Field label="Instagram" hint="Kullanıcı adı (@s2000coaching) ya da instagram.com adresi">
@@ -91,7 +91,7 @@ function LegalCard({ documents }: { documents: LegalDocument[] }) {
     <Card title="Yasal Sayfalar">
       <p className="mt-2 text-xs leading-relaxed text-text-secondary">
         Sitenin altındaki ve ödeme penceresindeki bağlantılar bu metinleri gösterir. Metni hukuk
-        danışmanınızın onayladığı haliyle yapıştırın; sistem kendi başına bir metin yazmaz. Yazılmamış bir
+        danışmanının onayladığı haliyle yapıştır; sistem kendi başına bir metin yazmaz. Yazılmamış bir
         sayfa ziyaretçiye "henüz yayınlanmadı" der. Metni silip kaydetmek sayfayı yayından kaldırır.
       </p>
       <div className="mt-4 space-y-6">
@@ -128,7 +128,7 @@ function LegalEditor({ document }: { document: LegalDocument }) {
         maxLength={100_000}
         rows={6}
         aria-label={`${document.title} metni`}
-        placeholder="Metni buraya yapıştırın…"
+        placeholder="Metni buraya yapıştır…"
         className={textareaClasses}
       />
       <div className="flex flex-wrap items-center gap-3">
