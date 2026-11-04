@@ -9,7 +9,6 @@ import { AdminSettingsPage } from '@/pages/admin/AdminSettingsPage'
 import { MemberDataPage } from '@/pages/admin/MemberDataPage'
 import { ProgramsPage } from '@/pages/admin/ProgramsPage'
 import { BulkAssignPage } from '@/pages/admin/BulkAssignPage'
-import { CouponsPage } from '@/pages/admin/CouponsPage'
 import { LeadsPage } from '@/pages/admin/LeadsPage'
 import { ExperiencePage } from '@/pages/admin/ExperiencePage'
 import { MemberChangesTab } from '@/pages/admin/tabs/MemberChangesTab'
@@ -105,7 +104,6 @@ export default function App() {
         <Route path="sablonlar" element={<PlanTemplatesPage />} />
         <Route path="tecrubelerim" element={<ExperiencePage />} />
         <Route path="basvurular" element={<LeadsPage />} />
-        <Route path="kodlar" element={<CouponsPage />} />
         <Route path="uye-verileri" element={<MemberDataPage />} />
         <Route path="programlar/toplu" element={<BulkAssignPage />} />
         <Route path="programlar" element={<ProgramsPage />}>

@@ -39,7 +39,6 @@ const navItems: PortalNavItem[] = [
   { to: '/yonetim/tecrubelerim', label: 'Tecrübelerim', icon: ClipboardIcon, group: 'Site İçeriği', desktopOnly: true },
 
   { to: '/yonetim/siparisler', label: 'Siparişler', icon: ReceiptIcon, group: 'Satış', desktopOnly: true },
-  { to: '/yonetim/kodlar', label: 'İndirim Kodları', icon: ReceiptIcon, group: 'Satış', desktopOnly: true },
 
   { to: '/yonetim/ayarlar', label: 'Ayarlar', icon: SettingsIcon, group: 'Site' },
 ]
