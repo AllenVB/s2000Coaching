@@ -16,34 +16,6 @@ export const navLinks: NavLink[] = [
   { label: 'SSS', href: '#sss', targetId: 'sss' },
 ]
 
-export const trustStats = [
-  {
-    label: 'Aktif Topluluk',
-    value: '500+',
-    caption: 'Aktif Öğrenci',
-    footnote: 'Hedef odaklı birebir koçluk alan sporcu kitlesi.',
-  },
-  {
-    label: 'Reçetelenen Protokol',
-    value: '1.200+',
-    caption: 'Hazırlanan Program',
-    footnote: 'Anatomik ve metabolik ihtiyaçlara göre sıfırdan plan.',
-  },
-  {
-    label: 'Doğrulanmış Skor',
-    value: '4.9/5',
-    caption: 'Ortalama Memnuniyet',
-    footnote: 'Haftalık geri bildirim formları puan ortalaması.',
-  },
-  {
-    label: 'Sürdürülebilirlik',
-    value: '%95',
-    caption: 'Devam Oranı',
-    footnote: 'İlk 3 ayını tamamlayıp yıllık sürece geçenler.',
-    accent: true,
-  },
-]
-
 export const howItWorksSteps = [
   {
     step: '01',
