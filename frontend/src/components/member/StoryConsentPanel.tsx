@@ -52,7 +52,7 @@ function StoryDecisionCard({ story }: { story: Story }) {
           {story.photos.map((photo) => (
             <li key={photo.id}>
               <ProgressPhotoImage photo={photo} className="aspect-[3/4] w-full" />
-              <p className="mt-1 text-[11px] text-text-secondary">{photo.caption}</p>
+              <p className="mt-1 text-xs text-text-secondary">{photo.caption}</p>
             </li>
           ))}
         </ul>
@@ -79,7 +79,7 @@ function StoryDecisionCard({ story }: { story: Story }) {
               Kabul etmiyorum
             </Button>
           </div>
-          <p className="text-[11px] text-text-muted">
+          <p className="text-xs text-text-muted">
             "Kabul etmiyorum" dediğinizde fotoğraf kopyaları silinir ve hikâye hiçbir yerde yayınlanmaz.
           </p>
         </div>
@@ -95,7 +95,7 @@ function StoryDecisionCard({ story }: { story: Story }) {
             onClick={() => decide.mutate({ id: story.id, decision: 'revoke' })}>
             Onayımı Geri Çekiyorum
           </Button>
-          <p className="text-[11px] text-text-muted">
+          <p className="text-xs text-text-muted">
             Geri çektiğinizde hikâye hemen yayından kalkar ve fotoğraf kopyaları silinir.
           </p>
         </div>

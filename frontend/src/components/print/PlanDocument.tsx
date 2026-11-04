@@ -33,13 +33,13 @@ export function PlanDocument({
   issuedOn: string
 }) {
   return (
-    <article className="plan-doc mx-auto w-full max-w-[1120px] bg-white p-6 text-[11px] leading-snug text-neutral-900 shadow-xl print:max-w-none print:p-0 print:shadow-none">
+    <article className="plan-doc mx-auto w-full max-w-[1120px] bg-white p-6 text-xs leading-snug text-neutral-900 shadow-xl print:max-w-none print:p-0 print:shadow-none">
       <header className="mb-4 flex items-end justify-between gap-4 border-b-2 border-neutral-900 pb-2">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-orange-700">S2000 Coaching</p>
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-orange-700">S2000 Coaching</p>
           <h1 className="mt-0.5 text-2xl font-extrabold uppercase tracking-tight">{member.fullName}</h1>
         </div>
-        <p className="text-right text-[10px] text-neutral-600">
+        <p className="text-right text-xs text-neutral-600">
           Hazırlanma tarihi
           <br />
           <strong className="text-xs text-neutral-900">{formatDate(issuedOn)}</strong>
@@ -103,7 +103,7 @@ function MemberCard({ member, measurements }: { member: PlanDocumentMember; meas
 
   return (
     <section className="break-inside-avoid rounded border border-neutral-400">
-      <h2 className="border-b border-neutral-400 bg-neutral-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider">
+      <h2 className="border-b border-neutral-400 bg-neutral-100 px-2 py-1 text-xs font-bold uppercase tracking-wider">
         Üye bilgileri
       </h2>
       <dl className="divide-y divide-neutral-200">
@@ -162,7 +162,7 @@ function NutritionSection({
           <MemberCard member={member} measurements={measurements} />
           {targets.length > 0 || plan.waterLiters !== null ? (
             <section className="break-inside-avoid rounded border border-neutral-400">
-              <h2 className="border-b border-neutral-400 bg-neutral-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider">
+              <h2 className="border-b border-neutral-400 bg-neutral-100 px-2 py-1 text-xs font-bold uppercase tracking-wider">
                 Günlük hedefler
               </h2>
               <dl className="divide-y divide-neutral-200">
@@ -192,7 +192,7 @@ function NutritionSection({
           ))}
           {plan.note ? (
             <section className="break-inside-avoid rounded border border-neutral-400 p-2">
-              <h2 className="mb-1 text-[10px] font-bold uppercase tracking-wider">Notlar</h2>
+              <h2 className="mb-1 text-xs font-bold uppercase tracking-wider">Notlar</h2>
               <p className="whitespace-pre-line">{plan.note}</p>
             </section>
           ) : null}
@@ -228,7 +228,7 @@ function BlockTable({ block }: { block: Meal }) {
     <table className="w-full break-inside-avoid border-collapse rounded border border-neutral-400 text-left">
       <thead>
         <tr>
-          <th colSpan={2} className="border-b border-neutral-400 bg-neutral-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider">
+          <th colSpan={2} className="border-b border-neutral-400 bg-neutral-100 px-2 py-1 text-xs font-bold uppercase tracking-wider">
             {block.name}
             {block.timeHint ? <span className="ml-2 font-normal normal-case text-neutral-600">{block.timeHint}</span> : null}
           </th>
@@ -239,7 +239,7 @@ function BlockTable({ block }: { block: Meal }) {
           <tr key={item.id} className="border-b border-neutral-200 last:border-b-0">
             <td className="px-2 py-1">
               {item.name}
-              {item.note ? <span className="block text-[10px] text-neutral-600">{item.note}</span> : null}
+              {item.note ? <span className="block text-xs text-neutral-600">{item.note}</span> : null}
             </td>
             {/* An amount the coach has not written leaves a blank to fill in by hand. */}
             <td className="w-[38%] border-l border-neutral-200 px-2 py-1 text-right font-semibold">
@@ -318,7 +318,7 @@ function DayBlock({ name, note, exercises }: { name: string; note: string | null
     <div className="break-inside-avoid">
       <table className="w-full border-collapse border border-neutral-400 text-left">
         <thead>
-          <tr className="bg-neutral-100 text-[10px] uppercase tracking-wider">
+          <tr className="bg-neutral-100 text-xs uppercase tracking-wider">
             <th className="border-b border-neutral-400 px-2 py-1 text-xs font-bold normal-case tracking-normal" colSpan={2}>
               {name}
             </th>
@@ -338,10 +338,10 @@ function DayBlock({ name, note, exercises }: { name: string; note: string | null
               <tr key={planExercise.id} className="border-b border-neutral-200 last:border-b-0">
                 <td className="px-2 py-1 font-semibold" colSpan={2}>
                   {planExercise.exercise.name}
-                  <span className="ml-1.5 text-[10px] font-normal text-neutral-500">
+                  <span className="ml-1.5 text-xs font-normal text-neutral-500">
                     {muscleGroupLabel(planExercise.exercise.muscleGroup)}
                   </span>
-                  {planExercise.note ? <span className="block text-[10px] font-normal text-neutral-600">{planExercise.note}</span> : null}
+                  {planExercise.note ? <span className="block text-xs font-normal text-neutral-600">{planExercise.note}</span> : null}
                 </td>
                 {overflow ? (
                   <td colSpan={SET_NUMBERS.length} className="border-l border-neutral-200 px-1 py-1 text-center">
@@ -368,7 +368,7 @@ function DayBlock({ name, note, exercises }: { name: string; note: string | null
       {/* Ten empty boxes per exercise: the weight lifted in each of the next sessions, to fill in by hand. */}
       <table className="mt-2 w-full border-collapse border border-neutral-400 text-center">
         <thead>
-          <tr className="bg-neutral-100 text-[9px] uppercase tracking-wide">
+          <tr className="bg-neutral-100 text-xs uppercase tracking-wide">
             <th className="w-[26%] border-b border-neutral-400 px-2 py-1 text-left">Ağırlık takibi (kg)</th>
             {GRID_SESSIONS.map((session) => (
               <th key={session} className="border-b border-l border-neutral-300 px-0.5 py-1">
@@ -403,5 +403,5 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 }
 
 function SubTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-[10px] font-bold uppercase tracking-wider text-neutral-600">{children}</h3>
+  return <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-600">{children}</h3>
 }

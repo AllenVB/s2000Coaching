@@ -24,7 +24,7 @@ export function PortalHeader({
             FC
           </Link>
           <div className="flex flex-col leading-none">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">{eyebrow}</span>
+            <span className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">{eyebrow}</span>
             <span className="mt-1 font-display text-base font-bold uppercase tracking-wider text-text-primary">
               {title}
             </span>

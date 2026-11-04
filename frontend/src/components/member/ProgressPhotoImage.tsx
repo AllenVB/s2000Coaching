@@ -28,7 +28,7 @@ export function ProgressPhotoImage({
   if (error) {
     return (
       <div
-        className={`flex items-center justify-center rounded-xl border border-error/40 bg-error/10 p-4 text-center text-[11px] leading-relaxed text-error ${className}`}
+        className={`flex items-center justify-center rounded-xl border border-error/40 bg-error/10 p-4 text-center text-xs leading-relaxed text-error ${className}`}
       >
         Fotoğraf yüklenemedi: {error.message}
       </div>

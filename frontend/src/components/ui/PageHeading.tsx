@@ -31,7 +31,7 @@ export function ComingSoonCard({ title, description }: { title: string; descript
     <section className="rounded-2xl border border-dashed border-border-strong bg-surface/40 p-6">
       <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">{title}</h2>
       <p className="mt-2 text-sm leading-relaxed text-text-secondary">{description}</p>
-      <p className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-text-muted">Yakında</p>
+      <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-text-muted">Yakında</p>
     </section>
   )
 }

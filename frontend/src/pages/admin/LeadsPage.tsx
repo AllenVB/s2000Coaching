@@ -35,19 +35,19 @@ export function LeadsPage() {
                 <div>
                   <p className="font-semibold text-text-primary">
                     {lead.fullName}
-                    {lead.status === 'NEW' ? <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">Yeni</span> : null}
+                    {lead.status === 'NEW' ? <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-xs font-bold uppercase text-primary">Yeni</span> : null}
                   </p>
                   <p className="mt-0.5 text-xs text-text-muted">{formatDateTime(lead.createdAt)}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <a href={`tel:${lead.phone}`} className="rounded-lg border border-border-strong px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-text-secondary hover:text-text-primary">
+                  <a href={`tel:${lead.phone}`} className="rounded-lg border border-border-strong px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary hover:text-text-primary">
                     Ara
                   </a>
                   <a
                     href={`https://wa.me/${lead.phone.replace(/[^0-9]/g, '').replace(/^0/, '90')}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-lg border border-border-strong px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-text-secondary hover:text-text-primary"
+                    className="rounded-lg border border-border-strong px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary hover:text-text-primary"
                   >
                     WhatsApp
                   </a>
@@ -98,7 +98,7 @@ export function LeadsPage() {
 function Info({ label, value }: { label: string; value: string | null }) {
   return (
     <div>
-      <dt className="text-[11px] text-text-muted">{label}</dt>
+      <dt className="text-xs text-text-muted">{label}</dt>
       <dd className="text-text-primary">{value ?? '—'}</dd>
     </div>
   )

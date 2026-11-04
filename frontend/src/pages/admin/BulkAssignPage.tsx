@@ -162,7 +162,7 @@ export function BulkAssignPage() {
                 <label className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm ${chosen.has(member.id) ? 'border-primary bg-primary/10' : 'border-border'}`}>
                   <input type="checkbox" checked={chosen.has(member.id)} onChange={() => toggle(member.id)} />
                   <span className="min-w-0 truncate text-text-primary">{member.fullName}</span>
-                  <span className="ml-auto text-[11px] text-text-muted">{formatMemberNumber(member.memberNumber)}</span>
+                  <span className="ml-auto text-xs text-text-muted">{formatMemberNumber(member.memberNumber)}</span>
                 </label>
               </li>
             ))}

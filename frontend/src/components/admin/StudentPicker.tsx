@@ -46,7 +46,7 @@ export function StudentPicker({ selectedId, onSelect }: { selectedId: string | u
               }`}
             >
               <span className="block text-sm font-semibold">{candidate.fullName}</span>
-              <span className={`block text-[11px] ${candidate.id === selectedId ? 'text-canvas/80' : 'text-text-muted'}`}>
+              <span className={`block text-xs ${candidate.id === selectedId ? 'text-canvas/80' : 'text-text-muted'}`}>
                 {formatMemberNumber(candidate.memberNumber)} · {candidate.email}
               </span>
             </button>

@@ -14,9 +14,9 @@ import { ChartIcon, ChatIcon, DumbbellIcon, HistoryIcon, UserIcon } from '@/comp
 
 /** Five places, every one on the phone's tab bar too: nothing is hidden on a small screen. */
 const navItems: PortalNavItem[] = [
-  { to: '/uye/programlarim', label: 'Programlarım', icon: DumbbellIcon },
-  { to: '/uye/olcumlerim', label: 'Ölçümlerim', icon: ChartIcon },
-  { to: '/uye/gunluk', label: 'Günlük Kayıt', icon: HistoryIcon },
+  { to: '/uye/programlarim', label: 'Programlarım', shortLabel: 'Program', icon: DumbbellIcon },
+  { to: '/uye/olcumlerim', label: 'Ölçümlerim', shortLabel: 'Ölçüm', icon: ChartIcon },
+  { to: '/uye/gunluk', label: 'Günlük Kayıt', shortLabel: 'Günlük', icon: HistoryIcon },
   { to: '/uye/mesajlar', label: 'Mesajlar', icon: ChatIcon },
   { to: '/uye/profil', label: 'Profil', icon: UserIcon },
 ]

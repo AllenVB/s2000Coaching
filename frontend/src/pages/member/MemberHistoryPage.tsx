@@ -121,7 +121,7 @@ function WorkoutHistory() {
           <div className="space-y-6">
             {months.map(({ month, logs: monthLogs }) => (
               <section key={month}>
-                <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-muted">
                   {formatMonth(month)} · {monthLogs.length} antrenman
                 </h2>
                 <ul className="space-y-2.5">
@@ -176,7 +176,7 @@ function SummaryRow({ logs }: { logs: WorkoutLog[] }) {
 function SummaryCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-border bg-surface p-5">
-      <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">{label}</span>
+      <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</span>
       <p className="mt-1.5 font-display text-2xl font-bold text-text-primary">{value}</p>
     </div>
   )

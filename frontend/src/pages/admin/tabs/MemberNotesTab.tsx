@@ -62,7 +62,7 @@ export function MemberNotesTab() {
           {notes.map((note) => (
             <li key={note.id} className="rounded-2xl border border-border bg-surface p-5">
               <div className="mb-2 flex items-start justify-between gap-4">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
                   {formatDateTime(note.createdAt)}
                 </span>
                 <button

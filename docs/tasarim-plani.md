@@ -1,0 +1,50 @@
+# Tasarım geliştirme planı
+
+Bu dosya, sitenin tasarımının hangi sırayla ve neye bakılarak iyileştirildiğini tutar. Her faz kendi PR'ında,
+önce/sonra ölçümüyle yapılır; bitenlerin yanındaki not, neyin ölçüldüğünü söyler.
+
+## İlkeler
+
+1. **Önce okunabilirlik, sonra süs.** Kalabalık hissinin büyük kısmı bölüm sayısından değil küçük ve soluk yazıdan geliyordu.
+2. **Her ekranın tek ana işi olsun.** Üyede "bugünü kaydet", yönetimde "bugün ne bekliyor".
+3. **Telefonda başla**, masaüstüne büyüt.
+4. **Her adım ölçülebilir ve geri alınabilir.**
+
+## Başlangıçta ölçülenler
+
+| Alan | Bulgu |
+| --- | --- |
+| Performans | Tek paket: 936 kB (250 kB sıkıştırılmış); ziyaretçi yönetim kodunu da indiriyor |
+| Yazı | 203 yerde 9–11px yazı; soluk metin birkaç zeminde WCAG 4,5:1'in altında; açık "kağıt" bantta turuncu yazı 2,55:1 |
+| Odak | Özel odak halkası yok |
+| Geçişler | Sayfalar arası animasyon yok |
+| Ana sayfa | 10 bölüm, 390px'te 14,3 ekran |
+| Üye profili | Tek sayfa 2.033px |
+| Yönetim | Panelde benzer uyarı listeleri, üye detayında 11 sekme, uzun Ayarlar |
+| Dil | Ana sayfa "sen", üye alanı "siz" |
+
+## Fazlar
+
+- [x] **Faz 0 · Okunabilirlik temeli.** Soluk metin kontrastı (koyu: `#938379`, kağıt bandı: `#6c5b53`); kağıt bandında turuncu
+  `#ae3400` (hem yazı hem dolu düğme, tüm zeminlerde ≥4,5:1); 12px altı yazı yok (203 yer); tek görünür odak halkası;
+  dar ekranda sekme çubuğu için kısa adlar. Kurallar `src/designRules.test.ts` ile CI'da korunuyor.
+- [ ] **Faz 1 · Akıcılık ve hız.** Sayfaya göre paket bölme; kısa sayfa geçişi (hareket azaltmaya saygılı); iskeletten içeriğe yumuşak
+  geçiş; resimlerde gecikmeli yükleme ve sabit boyut.
+- [ ] **Faz 2 · Üye alanı.** "Bugün" odaklı ilk ekran; Profil bölümlere; Günlük Kayıt'ta az dokunuşla giriş (antrenman tablosundaki
+  tekrar kutuları şu an 32px, salonda en çok dokunulan yer); yönlendiren boş durumlar; etiketler için adlandırma sözlüğü; ses tonu kararı.
+- [ ] **Faz 3 · Yönetim.** Panel "bugün bekleyenler" tek gelen kutusu; üye listesinde arama/filtre; üye detayı 11 sekme → 5 grup;
+  Ayarlar'da sol bölüm listesi; tablolar telefonda kart.
+- [ ] **Faz 4 · Ana sayfa.** 14,3 ekranı ~10'a indirme; fiyat kartları telefonda kaydırmalı; sabit "Başla" düğmesi. Bölüm
+  birleştirme/silme içerik kararıdır, onay olmadan yapılmaz.
+- [ ] **Faz 5 · Mobil uygulamaya hazırlık (tasarım tarafı).** Çentik ve güvenli alanlar, klavye açılınca form kayması, iOS yükseklik
+  sorunu, ana ekrandan açılışta geri davranışı.
+
+## Yapılmayacaklar
+
+Yeniden markalama, tasarımı baştan yazma, onay olmadan içerik/bölüm silme.
+
+## Açık kararlar
+
+1. Ses tonu: sen mi siz mi? (Öneri: tek ses, "sen".) Faz 2'de sorulacak.
+2. Koyu tema ve açık "kağıt" bantlar marka olarak kalıyor; tek tema. (Varsayım, itiraz edilmedi.)
+3. Ana sayfada birleşebilecek bölümler. Faz 4'te sorulacak.

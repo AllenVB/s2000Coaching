@@ -266,7 +266,7 @@ export function CheckoutModal() {
                       type="checkbox"
                       className="mt-0.5 rounded border-border-strong bg-surface text-primary focus:ring-0"
                     />
-                    <label htmlFor="kvkk-consent" className="text-[11px] leading-tight text-text-muted">
+                    <label htmlFor="kvkk-consent" className="text-xs leading-tight text-text-muted">
                       <a href="/yasal/mesafeli-satis" target="_blank" rel="noopener noreferrer" className="underline hover:text-text-primary">
                         Mesafeli Satış Sözleşmesi
                       </a>{' '}
@@ -277,7 +277,7 @@ export function CheckoutModal() {
                       okudum, kabul ediyorum.
                     </label>
                   </div>
-                  {errors.kvkkConsent ? <p className="text-[11px] text-error">{errors.kvkkConsent.message}</p> : null}
+                  {errors.kvkkConsent ? <p className="text-xs text-error">{errors.kvkkConsent.message}</p> : null}
 
                   {createOrder.isError ? (
                     <p className="text-xs text-error">
@@ -323,7 +323,7 @@ export function CheckoutModal() {
                       <span className="text-lg text-primary">{formatMinor(coupon?.discountedMinor ?? selectedPackage.priceMinor)}</span>
                     </div>
                     <div className="pt-3">
-                      <label htmlFor="coupon-code" className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                      <label htmlFor="coupon-code" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-muted">
                         İndirim kodun var mı?
                       </label>
                       <div className="flex gap-2">
@@ -352,11 +352,11 @@ export function CheckoutModal() {
                           Uygula
                         </Button>
                       </div>
-                      {checkCoupon.isError && !coupon ? <p className="mt-1 text-[11px] text-error">{checkCoupon.error.message}</p> : null}
+                      {checkCoupon.isError && !coupon ? <p className="mt-1 text-xs text-error">{checkCoupon.error.message}</p> : null}
                     </div>
                   </div>
                 </div>
-                <div className="mt-6 space-y-2 border-t border-border pt-6 text-[11px] text-text-muted">
+                <div className="mt-6 space-y-2 border-t border-border pt-6 text-xs text-text-muted">
                   <p className="flex items-center gap-1.5">
                     <CheckIcon className="h-3.5 w-3.5 text-success" /> Anında Sporcu Analiz Formu Gönderimi
                   </p>

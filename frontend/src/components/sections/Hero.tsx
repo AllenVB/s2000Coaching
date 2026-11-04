@@ -27,10 +27,10 @@ export function Hero() {
         <div className="flex flex-col items-start lg:col-span-7">
           <div className="mb-7 flex flex-wrap items-center gap-3">
             <span className="h-px w-10 bg-primary" aria-hidden />
-            <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-primary">
+            <span className="text-xs font-bold uppercase tracking-[0.28em] text-primary">
               Birebir online koçluk
             </span>
-            <span className="rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-primary">
+            <span className="rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-bold uppercase tracking-[0.1em] text-primary">
               Doğal vücut geliştirme
             </span>
           </div>
@@ -84,7 +84,7 @@ export function Hero() {
                 <Commitment key={item.label} {...item} />
               ))}
             </div>
-            <p className="mt-2 text-[11px] text-text-muted">* 3 ve 6 aylık koçluk paketlerinde.</p>
+            <p className="mt-2 text-xs text-text-muted">* 3 ve 6 aylık koçluk paketlerinde.</p>
           </div>
         </div>
 
@@ -102,7 +102,7 @@ function Commitment({ value, label, accent = false }: { value: string; label: st
       <span className={`font-display text-xl font-extrabold ${accent ? 'text-primary' : 'text-text-primary'}`}>
         {value}
       </span>
-      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">{label}</span>
+      <span className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">{label}</span>
     </div>
   )
 }
@@ -132,7 +132,7 @@ function CoachChatCard() {
               Seninle ilgileniyor
             </span>
           </span>
-          <span className="shrink-0 rounded-full border border-border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-text-muted">
+          <span className="shrink-0 rounded-full border border-border px-2.5 py-1 text-xs font-bold uppercase tracking-[0.14em] text-text-muted">
             Örnek konuşma
           </span>
         </figcaption>
@@ -162,11 +162,11 @@ function CoachChatCard() {
 
         <div className="grid grid-cols-2 gap-px border-t border-border bg-border text-center">
           <div className="bg-surface-elevated px-4 py-3">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">Her hafta</p>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-text-muted">Her hafta</p>
             <p className="text-sm font-semibold text-text-primary">Check-in yanıtı</p>
           </div>
           <div className="bg-surface-elevated px-4 py-3">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">Her ay</p>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-text-muted">Her ay</p>
             <p className="text-sm font-semibold text-text-primary">Birebir görüşme</p>
           </div>
         </div>

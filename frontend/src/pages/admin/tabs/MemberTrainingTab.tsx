@@ -128,7 +128,7 @@ export function MemberTrainingTab() {
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">{plan.name}</h2>
                   {plan.active ? (
-                    <span className="inline-flex items-center rounded-full border border-success/40 bg-success/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-success">
+                    <span className="inline-flex items-center rounded-full border border-success/40 bg-success/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-success">
                       Aktif
                     </span>
                   ) : null}

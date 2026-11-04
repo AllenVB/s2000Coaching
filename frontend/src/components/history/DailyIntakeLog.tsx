@@ -40,7 +40,7 @@ export function DailyIntakeLog() {
           <div className="-mx-2 overflow-x-auto">
             <table className="w-full min-w-[520px] border-collapse text-sm">
               <thead>
-                <tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                <tr className="border-b border-border text-xs font-semibold uppercase tracking-wider text-text-muted">
                   <th className="px-2 py-2 text-left">Tarih</th>
                   <th className="px-2 py-2 text-left">Gün</th>
                   <th className="px-2 py-2 text-right">Kalori</th>

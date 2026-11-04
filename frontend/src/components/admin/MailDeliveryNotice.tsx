@@ -9,7 +9,7 @@ import type { MailDelivery } from '@/types/member'
  */
 export function MailDeliveryNotice({ delivery, what = 'Onay kodu' }: { delivery: MailDelivery; what?: string }) {
   if (delivery === 'SENT') {
-    return <p className="text-[11px] text-success">{what} e-postayla gönderildi.</p>
+    return <p className="text-xs text-success">{what} e-postayla gönderildi.</p>
   }
 
   if (delivery === 'NOT_CONFIGURED') {

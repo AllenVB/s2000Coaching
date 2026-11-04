@@ -104,7 +104,7 @@ export function GoalsCard({ member }: { member: Member }) {
                   <div className="h-2.5 overflow-hidden rounded-full bg-surface-elevated">
                     <div className="h-full rounded-full bg-primary" style={{ width: `${weightProgress}%` }} />
                   </div>
-                  <p className="mt-1 text-[11px] text-text-muted">%{weightProgress} tamamlandı</p>
+                  <p className="mt-1 text-xs text-text-muted">%{weightProgress} tamamlandı</p>
                 </div>
               ) : null}
             </div>
@@ -119,7 +119,7 @@ export function GoalsCard({ member }: { member: Member }) {
       )}
 
       <div className="mt-5 border-t border-border pt-4">
-        <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+        <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-muted">
           Rozetler ({badges.filter((badge) => badge.earned).length} / {badges.length})
         </h3>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -130,7 +130,7 @@ export function GoalsCard({ member }: { member: Member }) {
               className={`rounded-xl border p-2.5 text-center ${badge.earned ? 'border-primary/50 bg-primary/10' : 'border-border opacity-45'}`}
             >
               <span className="block text-lg" aria-hidden>{badge.earned ? '🏅' : '🔒'}</span>
-              <span className="block text-[11px] font-semibold text-text-primary">{badge.label}</span>
+              <span className="block text-xs font-semibold text-text-primary">{badge.label}</span>
               <span className="sr-only">{badge.earned ? 'Kazanıldı: ' : 'Kilitli: '}{badge.description}</span>
             </li>
           ))}

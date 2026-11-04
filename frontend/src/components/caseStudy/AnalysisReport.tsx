@@ -440,9 +440,9 @@ function Absent({ reason }: { reason: string }) {
 function Stat({ term, value, hint }: { term: string; value: string; hint?: string }) {
   return (
     <div>
-      <dt className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">{term}</dt>
+      <dt className="text-xs font-semibold uppercase tracking-wider text-text-muted">{term}</dt>
       <dd className="mt-0.5 text-sm font-semibold text-text-primary">{value}</dd>
-      {hint ? <dd className="text-[11px] text-text-muted">{hint}</dd> : null}
+      {hint ? <dd className="text-xs text-text-muted">{hint}</dd> : null}
     </div>
   )
 }

@@ -45,9 +45,9 @@ function CheckInCard({ memberId, checkIn }: { memberId: string; checkIn: CheckIn
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-sm font-semibold text-text-primary">{formatDate(checkIn.weekStart)} haftası</p>
         {checkIn.coachReply ? (
-          <span className="text-[11px] font-semibold text-success">Yanıtlandı</span>
+          <span className="text-xs font-semibold text-success">Yanıtlandı</span>
         ) : (
-          <span className="text-[11px] font-semibold text-warning">Yanıt bekliyor</span>
+          <span className="text-xs font-semibold text-warning">Yanıt bekliyor</span>
         )}
       </div>
       <CheckInSummary checkIn={checkIn} />

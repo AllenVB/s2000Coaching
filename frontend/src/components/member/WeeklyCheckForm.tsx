@@ -177,7 +177,7 @@ export function WeeklyCheckForm() {
 
       {checkIns && checkIns.length > 0 ? (
         <section className="space-y-3">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">Geçmiş Haftalar</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted">Geçmiş Haftalar</h2>
           {checkIns.map((checkIn) => (
             <article key={checkIn.id} className="rounded-2xl border border-border bg-surface p-5">
               <p className="mb-2 text-sm font-semibold text-text-primary">{formatWeek({ start: checkIn.weekStart, end: weekEnd(checkIn.weekStart) })}</p>
@@ -190,11 +190,11 @@ export function WeeklyCheckForm() {
               ) : null}
               {checkIn.coachReply ? (
                 <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5">
-                  <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-primary">Koçunuzun yanıtı</p>
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-primary">Koçunuzun yanıtı</p>
                   <p className="whitespace-pre-line text-sm leading-relaxed text-text-primary">{checkIn.coachReply}</p>
                 </div>
               ) : (
-                <p className="mt-3 text-[11px] text-text-muted">Koçunuz henüz yanıtlamadı.</p>
+                <p className="mt-3 text-xs text-text-muted">Koçunuz henüz yanıtlamadı.</p>
               )}
             </article>
           ))}

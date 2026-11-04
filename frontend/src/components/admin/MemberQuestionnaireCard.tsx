@@ -64,7 +64,7 @@ export function MemberQuestionnaireCard({ memberId }: { memberId: string }) {
 function Item({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">{label}</dt>
+      <dt className="text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</dt>
       <dd className="font-semibold text-text-primary">{value}</dd>
     </div>
   )

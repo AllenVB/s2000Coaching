@@ -53,7 +53,7 @@ export function ProgressSummary({ metrics }: { metrics: SummaryMetric[] }) {
             }
             return (
               <div key={group}>
-                <h4 className="mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted">{group}</h4>
+                <h4 className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-text-muted">{group}</h4>
                 <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {rows.map(({ metric, trend }) => (
                     <li key={metric.key}>
@@ -68,7 +68,7 @@ export function ProgressSummary({ metrics }: { metrics: SummaryMetric[] }) {
       )}
 
       {single > 0 && withTrend.length > 0 ? (
-        <p className="mt-4 text-[11px] text-text-muted">
+        <p className="mt-4 text-xs text-text-muted">
           {single} değerin yalnızca bir kaydı var; gelişim için en az iki kayıt gerekir.
         </p>
       ) : null}
@@ -94,13 +94,13 @@ function TrendCard({ metric, trend }: { metric: SummaryMetric; trend: FigureTren
       </p>
 
       <p className="mt-2 text-xs text-text-secondary">
-        <span aria-hidden="true" className="mr-1 text-[10px]">{arrow}</span>
+        <span aria-hidden="true" className="mr-1 text-xs">{arrow}</span>
         <span className="sr-only">{word}: </span>
         {trend.direction === 'flat'
           ? 'Değişmedi'
           : `${signed(roundTo(trend.change, metric.decimals))}${unit}${trend.percent === null ? '' : ` (${signed(roundTo(trend.percent, 1))}%)`}`}
       </p>
-      <p className="mt-0.5 text-[11px] text-text-muted">
+      <p className="mt-0.5 text-xs text-text-muted">
         {formatAmount(roundTo(trend.first.value, metric.decimals))}
         {unit} → {formatAmount(roundTo(trend.last.value, metric.decimals))}
         {unit} · {spanLabel(trend.days)} · {trend.count} kayıt

@@ -48,16 +48,16 @@ export function AdminOrdersPage() {
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="font-semibold text-text-primary">{order.customerName}</span>
                   <span
-                    className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${TONE_CLASSES[ORDER_STATUS[order.status].tone]}`}
+                    className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold uppercase tracking-wide ${TONE_CLASSES[ORDER_STATUS[order.status].tone]}`}
                   >
                     {ORDER_STATUS[order.status].label}
                   </span>
                   {order.memberId ? (
-                    <span className="inline-flex items-center rounded-full border border-success/40 bg-success/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-success">
+                    <span className="inline-flex items-center rounded-full border border-success/40 bg-success/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-success">
                       Üye
                     </span>
                   ) : (
-                    <span className="inline-flex items-center rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-warning">
+                    <span className="inline-flex items-center rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-warning">
                       Üye değil
                     </span>
                   )}

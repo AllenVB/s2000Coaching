@@ -20,7 +20,7 @@ export function RecentTrainingPanel({ limit = 8 }: { limit?: number }) {
         <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">
           Üyelerin Son Girdiği Antrenmanlar
         </h2>
-        <Link to="/yonetim/uyeler" className="text-[11px] font-medium text-primary hover:underline">
+        <Link to="/yonetim/uyeler" className="text-xs font-medium text-primary hover:underline">
           Üyeler
         </Link>
       </div>
@@ -46,7 +46,7 @@ export function RecentTrainingPanel({ limit = 8 }: { limit?: number }) {
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-semibold text-text-primary">
                     {entry.memberName}
-                    <span className="ml-2 text-[11px] font-normal text-text-muted">#{entry.memberNumber}</span>
+                    <span className="ml-2 text-xs font-normal text-text-muted">#{entry.memberNumber}</span>
                   </span>
                   <span className="text-xs text-text-muted">
                     {entry.dayName} · {formatDate(entry.performedOn)}
@@ -54,7 +54,7 @@ export function RecentTrainingPanel({ limit = 8 }: { limit?: number }) {
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-text-secondary">{describe(entry)}</p>
                 {entry.note ? (
-                  <p className="mt-1 text-[11px] italic text-text-muted">“{entry.note}”</p>
+                  <p className="mt-1 text-xs italic text-text-muted">“{entry.note}”</p>
                 ) : null}
               </Link>
             </li>

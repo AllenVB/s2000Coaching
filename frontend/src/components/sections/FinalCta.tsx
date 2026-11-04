@@ -11,7 +11,7 @@ export function FinalCta() {
             places where the reader is asked to act look like each other. */}
         <div className="mx-auto max-w-4xl rounded-[32px] bg-gradient-to-br from-primary via-primary-deep to-accent-orange p-[2px] shadow-[0_30px_70px_-40px_rgba(255,107,44,0.7)]">
           <div className="ember-wash relative flex flex-col items-center overflow-hidden rounded-[30px] bg-canvas p-10 text-center sm:p-16">
-            <span className="mb-4 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.28em] text-primary">
+            <span className="mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.28em] text-primary">
               <span className="h-px w-8 bg-primary" aria-hidden />
               Hemen başlayın
             </span>

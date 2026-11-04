@@ -17,7 +17,7 @@ import {
 } from '@/types/monthlyRecord'
 
 const INPUT_CLASS =
-  'h-10 w-full rounded-lg border border-border-strong bg-canvas px-3 text-right text-sm text-text-primary outline-none focus:border-primary'
+  'h-10 w-full rounded-lg border border-border-strong bg-canvas px-3 text-right text-sm text-text-primary focus:border-primary'
 
 /**
  * Month-by-month body figures as tables: one table per month, a pencil to change it, a bin to
@@ -329,7 +329,7 @@ function RecordForm({
               value={period}
               max={thisMonth}
               onChange={(event) => setPeriod(event.target.value)}
-              className="h-10 rounded-lg border border-border-strong bg-canvas px-3 text-sm text-text-primary outline-none focus:border-primary"
+              className="h-10 rounded-lg border border-border-strong bg-canvas px-3 text-sm text-text-primary focus:border-primary"
             />
           </label>
         )}

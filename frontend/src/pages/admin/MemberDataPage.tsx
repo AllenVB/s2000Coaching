@@ -231,7 +231,7 @@ function MemberData({ memberId }: { memberId: string }) {
           <div className="-mx-2 overflow-x-auto">
             <table className="w-full min-w-[820px] border-collapse text-sm">
               <thead>
-                <tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                <tr className="border-b border-border text-xs font-semibold uppercase tracking-wider text-text-muted">
                   <th className="px-2 py-2 text-left">Ay</th>
                   {FIGURES.map((figure) => (
                     <th key={figure.key} className="px-2 py-2 text-right">
@@ -264,7 +264,7 @@ function MemberData({ memberId }: { memberId: string }) {
             </table>
           </div>
         )}
-        <p className="mt-3 text-[11px] leading-relaxed text-text-muted">
+        <p className="mt-3 text-xs leading-relaxed text-text-muted">
           * Tahmindir: yağ yüzdesi boy, boyun ve bel (kadınlarda kalça) çevresinden US Navy formülüyle hesaplanır;
           ölçüm değildir. Yağsız kütle ve FFMI bundan türediği için aynı belirsizliği taşır.
           {canEstimate ? '' : ' Bu öğrencinin cinsiyeti kayıtlı olmadığı için tahmin hesaplanamıyor (üye sayfasından girin).'}
@@ -286,7 +286,7 @@ function MemberData({ memberId }: { memberId: string }) {
                     <div className="min-w-0">
                       <span className="text-sm font-semibold text-text-primary">
                         {metric.label}
-                        {metric.estimate ? <span className="ml-1.5 text-[11px] font-normal text-text-muted">tahmin</span> : null}
+                        {metric.estimate ? <span className="ml-1.5 text-xs font-normal text-text-muted">tahmin</span> : null}
                       </span>
                       <span className="block text-xs text-text-muted">
                         {last

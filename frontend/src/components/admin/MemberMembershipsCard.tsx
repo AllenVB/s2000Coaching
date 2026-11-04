@@ -100,7 +100,7 @@ export function MemberMembershipsCard({ memberId }: { memberId: string }) {
         </Button>
       </form>
       {grant.isError ? <p className="mt-2 text-xs text-error">{grant.error.message}</p> : null}
-      <p className="mt-2 text-[11px] text-text-muted">
+      <p className="mt-2 text-xs text-text-muted">
         Yeni dönem, önceki bitmemişse onun bitiminden başlar; erken yenileme gün kaybettirmez.
       </p>
     </section>

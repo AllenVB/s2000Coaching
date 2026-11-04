@@ -70,7 +70,7 @@ function RenewLink() {
   return (
     <Link
       to="/#paketler"
-      className="mt-2 inline-block rounded-lg bg-primary px-3.5 py-2 text-[11px] font-bold uppercase tracking-wide text-canvas hover:bg-primary-hover"
+      className="mt-2 inline-block rounded-lg bg-primary px-3.5 py-2 text-xs font-bold uppercase tracking-wide text-canvas hover:bg-primary-hover"
     >
       Paketi Yenile
     </Link>

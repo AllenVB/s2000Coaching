@@ -16,7 +16,7 @@ export function MacroSummary({ plan, dayType }: { plan: NutritionPlan; dayType: 
       <MacroCell label="Karbonhidrat" unit="g" target={targets.carbsG} actual={totals.carbsG} />
       <MacroCell label="Yağ" unit="g" target={targets.fatG} actual={totals.fatG} />
       {!hasTargets(targets) ? (
-        <p className="col-span-2 text-[11px] text-text-muted sm:col-span-4">
+        <p className="col-span-2 text-xs text-text-muted sm:col-span-4">
           Bu gün türü için makro hedefi girilmemiş; gösterilen değerler öğünlerin toplamıdır.
         </p>
       ) : null}
@@ -40,7 +40,7 @@ function MacroCell({
 
   return (
     <div className="rounded-xl border border-border bg-surface-elevated p-3.5">
-      <span className="block text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+      <span className="block text-xs font-semibold uppercase tracking-wider text-text-muted">
         {label}
       </span>
       <span className="mt-1 block font-display text-xl font-bold text-text-primary">
@@ -48,7 +48,7 @@ function MacroCell({
         {shown !== null ? <span className="ml-1 text-xs font-medium text-text-muted">{unit}</span> : null}
       </span>
       {target !== null && actual > 0 ? (
-        <span className="mt-0.5 block text-[11px] text-text-secondary">
+        <span className="mt-0.5 block text-xs text-text-secondary">
           planlanan {actual} {unit}
         </span>
       ) : null}

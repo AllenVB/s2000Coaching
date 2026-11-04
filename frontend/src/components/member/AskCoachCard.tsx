@@ -24,7 +24,7 @@ export function AskCoachCard({ unread = 0 }: { unread?: number }) {
         {unread > 0 ? (
           <Link
             to="/uye/mesajlar"
-            className="rounded-full bg-primary px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-canvas"
+            className="rounded-full bg-primary px-3 py-1 text-xs font-bold uppercase tracking-wide text-canvas"
           >
             {unread} yeni mesaj
           </Link>

@@ -6,6 +6,12 @@ import type { ComponentType } from 'react'
 export interface PortalNavItem {
   to: string
   label: string
+  /**
+   * The name on the phone's tab bar, when the full one does not fit. Text is never set under 12px, so five
+   * items across 320–390px have 64–78px each; "Programlarım" does not fit that and gets cut, "Program" does.
+   * The sidebar and the page heading keep the full label.
+   */
+  shortLabel?: string
   icon: ComponentType<{ className?: string }>
   /** Only the index route should match on its exact path; the rest match their subtree. */
   end?: boolean
@@ -31,7 +37,7 @@ function NavBadge({ count, className = '' }: { count: number; className?: string
   return (
     <span
       aria-label={`${count} okunmamış`}
-      className={`inline-flex min-w-[18px] items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold leading-[18px] text-canvas ${className}`}
+      className={`inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold leading-5 text-canvas ${className}`}
     >
       {count > 9 ? '9+' : count}
     </span>
@@ -56,7 +62,7 @@ export function PortalSidebarNav({ items }: { items: PortalNavItem[] }) {
         return (
           <div key={to} className="contents">
             {heading ? (
-              <p className="mt-3 px-3.5 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted first:mt-0">
+              <p className="mt-3 px-3.5 pb-1 pt-2 text-xs font-bold uppercase tracking-[0.18em] text-text-muted first:mt-0">
                 {heading}
               </p>
             ) : null}
@@ -120,13 +126,13 @@ export function PortalTabBar({ items }: { items: PortalNavItem[] }) {
       ) : null}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-canvas/95 backdrop-blur-md lg:hidden print:hidden">
         <div className="mx-auto flex max-w-[640px]">
-          {shown.map(({ to, label, icon: Icon, end, badge }) => (
+          {shown.map(({ to, label, shortLabel, icon: Icon, end, badge }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               className={({ isActive }) =>
-                `flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-2.5 text-[9px] font-semibold uppercase tracking-tight transition-colors sm:text-[10px] sm:tracking-wide ${
+                `flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-2.5 text-xs font-semibold tracking-tight transition-colors ${
                   isActive ? 'text-primary' : 'text-text-muted hover:text-text-secondary'
                 }`
               }
@@ -135,7 +141,7 @@ export function PortalTabBar({ items }: { items: PortalNavItem[] }) {
                 <Icon className="h-5 w-5 shrink-0" />
                 {badge ? <NavBadge count={badge} className="absolute -right-2.5 -top-1.5" /> : null}
               </span>
-              <span className="w-full truncate text-center">{label}</span>
+              <span className="w-full truncate text-center">{shortLabel ?? label}</span>
             </NavLink>
           ))}
           {needsSheet ? (
@@ -143,7 +149,7 @@ export function PortalTabBar({ items }: { items: PortalNavItem[] }) {
               type="button"
               onClick={() => setSheetOpen(true)}
               aria-expanded={isSheetOpen}
-              className="flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-2.5 text-[9px] font-semibold uppercase tracking-tight text-text-muted transition-colors hover:text-text-secondary sm:text-[10px] sm:tracking-wide"
+              className="flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-2.5 text-xs font-semibold tracking-tight text-text-muted transition-colors hover:text-text-secondary sm:text-xs"
             >
               <span className="relative">
                 <MoreIcon className="h-5 w-5 shrink-0" />
@@ -201,7 +207,7 @@ function AllDestinationsSheet({ items, onClose }: { items: PortalNavItem[]; onCl
           return (
             <div key={to}>
               {heading ? (
-                <p className="px-1 pb-1 pt-4 text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">
+                <p className="px-1 pb-1 pt-4 text-xs font-bold uppercase tracking-[0.18em] text-text-muted">
                   {heading}
                 </p>
               ) : null}

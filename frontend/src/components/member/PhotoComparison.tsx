@@ -91,7 +91,7 @@ export function PhotoComparison({ photos }: { photos: ProgressPhoto[] }) {
             type="button"
             aria-pressed={poses.includes(value)}
             onClick={() => toggle(value)}
-            className={`h-9 rounded-xl px-3 text-[11px] font-semibold tracking-wide transition-colors ${
+            className={`h-9 rounded-xl px-3 text-xs font-semibold tracking-wide transition-colors ${
               poses.includes(value)
                 ? 'bg-primary text-canvas'
                 : 'border border-border text-text-secondary hover:text-text-primary'
@@ -132,11 +132,11 @@ function Slot({ photo, month, label, caption }: { photo: ProgressPhoto | undefin
           className="aspect-[3/4] w-full bg-surface-elevated"
         />
       ) : (
-        <div className="flex aspect-[3/4] w-full items-center justify-center rounded-xl border border-dashed border-border p-2 text-center text-[11px] text-text-muted">
+        <div className="flex aspect-[3/4] w-full items-center justify-center rounded-xl border border-dashed border-border p-2 text-center text-xs text-text-muted">
           Bu ay bu poz yok
         </div>
       )}
-      <figcaption className="mt-1 text-center text-[11px] text-text-muted">
+      <figcaption className="mt-1 text-center text-xs text-text-muted">
         {caption} · {monthLabel(month)}
       </figcaption>
     </figure>

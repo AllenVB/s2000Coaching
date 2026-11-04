@@ -91,7 +91,7 @@ export function AttentionPanel() {
                     {item.reasons.map((reason) => (
                       <span
                         key={reason.code}
-                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                           SEVERITY_CLASSES[reason.severity] ?? SEVERITY_CLASSES[2]
                         }`}
                       >

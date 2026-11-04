@@ -96,7 +96,7 @@ export function BodyCompositionCalculator({
 function Out({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-border bg-surface-elevated p-4">
-      <dt className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">{label}</dt>
+      <dt className="text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</dt>
       <dd className="mt-1 font-display text-xl font-bold text-text-primary">{value}</dd>
     </div>
   )

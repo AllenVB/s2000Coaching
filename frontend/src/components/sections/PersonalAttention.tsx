@@ -66,12 +66,12 @@ export function PersonalAttention() {
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/15 text-primary">
                   <Icon className="h-5 w-5" />
                 </span>
-                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted">{cadence}</span>
+                <span className="text-xs font-bold uppercase tracking-[0.18em] text-text-muted">{cadence}</span>
               </div>
               <h3 className="mb-2 font-display text-xl font-bold uppercase text-text-primary">{title}</h3>
               <p className="flex-1 text-sm leading-relaxed text-text-secondary">{text}</p>
               {tier ? (
-                <span className="mt-4 w-fit rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-primary">
+                <span className="mt-4 w-fit rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.1em] text-primary">
                   3 ve 6 aylık paketlerde
                 </span>
               ) : null}

@@ -93,7 +93,7 @@ export function PhotoUploadForm({ photos }: { photos: ProgressPhoto[] }) {
                   {index + 1}. {label}
                 </p>
                 {done.has(value) ? (
-                  <p className="mt-1 text-[11px] text-success">Bu ay yüklendi ✓</p>
+                  <p className="mt-1 text-xs text-success">Bu ay yüklendi ✓</p>
                 ) : (
                   <>
                     <input
@@ -101,12 +101,12 @@ export function PhotoUploadForm({ photos }: { photos: ProgressPhoto[] }) {
                       accept={ACCEPTED}
                       aria-label={`${label} fotoğrafı`}
                       onChange={(event) => pick(value, event.target.files?.[0] ?? null)}
-                      className="mt-2 block w-full text-[11px] text-text-secondary file:mr-2 file:h-8 file:cursor-pointer file:rounded-lg file:border-0 file:bg-surface file:px-3 file:text-[11px] file:font-semibold file:uppercase file:tracking-wide file:text-text-primary"
+                      className="mt-2 block w-full text-xs text-text-secondary file:mr-2 file:h-8 file:cursor-pointer file:rounded-lg file:border-0 file:bg-surface file:px-3 file:text-xs file:font-semibold file:uppercase file:tracking-wide file:text-text-primary"
                     />
                     {files[value] ? (
-                      <p className="mt-1 truncate text-[11px] text-text-muted">{files[value]!.name}</p>
+                      <p className="mt-1 truncate text-xs text-text-muted">{files[value]!.name}</p>
                     ) : null}
-                    {errors[value] ? <p className="mt-1 text-[11px] text-error">{errors[value]}</p> : null}
+                    {errors[value] ? <p className="mt-1 text-xs text-error">{errors[value]}</p> : null}
                   </>
                 )}
               </li>

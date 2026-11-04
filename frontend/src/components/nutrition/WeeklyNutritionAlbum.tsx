@@ -173,14 +173,14 @@ function WeekPhoto({ entry, source, label }: { entry: WeeklyNutrition; source: W
 
   if (!entry.hasPhoto) {
     return (
-      <div className="flex h-24 items-center justify-center bg-surface-elevated text-[11px] italic text-text-muted">
+      <div className="flex h-24 items-center justify-center bg-surface-elevated text-xs italic text-text-muted">
         Bu hafta için fotoğraf yok
       </div>
     )
   }
   if (error) {
     return (
-      <div className="flex h-40 items-center justify-center bg-error/10 p-4 text-center text-[11px] text-error">
+      <div className="flex h-40 items-center justify-center bg-error/10 p-4 text-center text-xs text-error">
         Fotoğraf yüklenemedi: {error.message}
       </div>
     )
@@ -203,7 +203,7 @@ function MacroTable({ rows, weeklyKcal, dailyKcal }: { rows: MacroRow[]; weeklyK
   return (
     <table className="w-full border-collapse text-sm">
       <thead>
-        <tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+        <tr className="border-b border-border text-xs font-semibold uppercase tracking-wider text-text-muted">
           <th className="py-2 text-left font-semibold" />
           <th className="py-2 text-right font-semibold">Yüzde</th>
           <th className="py-2 text-right font-semibold">Haftalık</th>
@@ -427,7 +427,7 @@ function WeekForm({
                     key={week}
                     type="button"
                     onClick={() => chooseWeek(week)}
-                    className="rounded-full border border-dashed border-border-strong px-3 py-1.5 text-[11px] font-semibold text-text-secondary transition-colors hover:border-primary hover:text-primary"
+                    className="rounded-full border border-dashed border-border-strong px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:border-primary hover:text-primary"
                   >
                     {formatWeek(week)}
                   </button>
@@ -437,7 +437,7 @@ function WeekForm({
           ) : null}
         </div>
         {existing ? (
-          <p className="text-[11px] text-text-muted">Bu hafta için kayıt var; kaydederseniz güncellenir.</p>
+          <p className="text-xs text-text-muted">Bu hafta için kayıt var; kaydederseniz güncellenir.</p>
         ) : null}
 
         <Field label="Haftalık toplam kalori (kcal) *">

@@ -69,7 +69,7 @@ export function Header() {
             <span className="font-display text-base font-bold uppercase tracking-wider text-text-primary">
               S2000
             </span>
-            <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-primary">
+            <span className="mt-0.5 text-xs font-semibold uppercase tracking-[0.22em] text-primary">
               Coaching
             </span>
           </div>
@@ -114,7 +114,7 @@ export function Header() {
           >
             <CartIcon className="h-5 w-5" />
             {cartCount > 0 ? (
-              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold leading-none text-canvas">
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary px-1 text-xs font-bold leading-none text-canvas">
                 {cartCount}
               </span>
             ) : null}

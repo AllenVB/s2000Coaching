@@ -88,7 +88,7 @@ export function FormCheckPanel() {
 
         {checks && checks.length > 0 ? (
           <section className="space-y-3">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">Gönderdiklerim</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted">Gönderdiklerim</h2>
             {checks.map((check) => (
               <article key={check.id} className="rounded-2xl border border-border bg-surface p-5">
                 <div className="mb-3 flex items-start justify-between gap-3">
@@ -109,13 +109,13 @@ export function FormCheckPanel() {
                 {check.note ? <p className="mt-3 text-xs leading-relaxed text-text-secondary">{check.note}</p> : null}
                 {check.coachReply ? (
                   <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5">
-                    <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-primary">
                       Koçunuzun geri bildirimi
                     </p>
                     <p className="whitespace-pre-line text-sm leading-relaxed text-text-primary">{check.coachReply}</p>
                   </div>
                 ) : (
-                  <p className="mt-3 text-[11px] text-text-muted">Koçunuz henüz yanıtlamadı.</p>
+                  <p className="mt-3 text-xs text-text-muted">Koçunuz henüz yanıtlamadı.</p>
                 )}
               </article>
             ))}

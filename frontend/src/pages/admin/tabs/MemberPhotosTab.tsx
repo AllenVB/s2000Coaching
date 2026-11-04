@@ -72,9 +72,9 @@ function PhotosView() {
               <p className="mt-2 text-xs font-semibold text-text-primary">
                 {formatDate(photo.takenOn)}
               </p>
-              <p className="text-[11px] text-text-muted">{poseLabel(photo.pose)}</p>
+              <p className="text-xs text-text-muted">{poseLabel(photo.pose)}</p>
               {photo.note ? (
-                <p className="mt-1 text-[11px] leading-relaxed text-text-secondary">{photo.note}</p>
+                <p className="mt-1 text-xs leading-relaxed text-text-secondary">{photo.note}</p>
               ) : null}
               <Button
                 type="button"
