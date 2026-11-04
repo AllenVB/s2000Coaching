@@ -13,7 +13,6 @@ import { CouponsPage } from '@/pages/admin/CouponsPage'
 import { LeadsPage } from '@/pages/admin/LeadsPage'
 import { ExperiencePage } from '@/pages/admin/ExperiencePage'
 import { StoriesPage } from '@/pages/admin/StoriesPage'
-import { CaseStudiesPage } from '@/pages/admin/CaseStudiesPage'
 import { ExerciseCatalogPage } from '@/pages/admin/ExerciseCatalogPage'
 import { MemberDetailPage } from '@/pages/admin/MemberDetailPage'
 import { MemberListPage } from '@/pages/admin/MemberListPage'
@@ -103,7 +102,6 @@ export default function App() {
         <Route path="mesajlar" element={<AdminMessagesPage />} />
         <Route path="hareketler" element={<ExerciseCatalogPage />} />
         <Route path="sablonlar" element={<PlanTemplatesPage />} />
-        <Route path="vaka-calismalari" element={<CaseStudiesPage />} />
         <Route path="hikayeler" element={<StoriesPage />} />
         <Route path="tecrubelerim" element={<ExperiencePage />} />
         <Route path="basvurular" element={<LeadsPage />} />

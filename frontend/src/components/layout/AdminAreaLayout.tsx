@@ -39,7 +39,6 @@ const navItems: PortalNavItem[] = [
   { to: '/yonetim/hareketler', label: 'Hareketler', icon: DumbbellIcon, group: 'Program', desktopOnly: true },
 
   { to: '/yonetim/hikayeler', label: 'Hikâyeler', icon: StarIcon, group: 'Site İçeriği', desktopOnly: true },
-  { to: '/yonetim/vaka-calismalari', label: 'Vakalar', icon: ChartIcon, group: 'Site İçeriği', desktopOnly: true },
   { to: '/yonetim/tecrubelerim', label: 'Tecrübelerim', icon: ClipboardIcon, group: 'Site İçeriği', desktopOnly: true },
 
   { to: '/yonetim/siparisler', label: 'Siparişler', icon: ReceiptIcon, group: 'Satış', desktopOnly: true },
