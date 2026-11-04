@@ -34,7 +34,7 @@ export function CartDrawer() {
         }`}
       />
       <aside
-        className={`fixed right-0 top-0 z-50 flex h-full w-full flex-col justify-between border-l border-border bg-surface shadow-2xl transition-transform duration-300 ease-out sm:w-[400px] ${
+        className={`safe-bottom fixed right-0 top-0 z-50 flex h-full w-full flex-col justify-between border-l border-border bg-surface shadow-2xl transition-transform duration-300 ease-out sm:w-[400px] ${
           isDrawerOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >

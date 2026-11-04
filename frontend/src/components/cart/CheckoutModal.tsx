@@ -89,7 +89,7 @@ export function CheckoutModal() {
   const discountAmount = selectedPackage.originalPriceMinor - selectedPackage.priceMinor
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm sm:p-6">
+    <div className="safe-top safe-bottom safe-x fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm sm:p-6">
       <div className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-surface-elevated px-6">
           <div className="flex items-center gap-2">

@@ -20,7 +20,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
       return this.props.children
     }
     return (
-      <div role="alert" className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+      <div role="alert" className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
         <h1 className="font-display text-2xl font-extrabold uppercase text-text-primary">Sayfa açılamadı</h1>
         <p className="max-w-sm text-sm leading-relaxed text-text-secondary">
           Bağlantı kopmuş ya da site yeni güncellenmiş olabilir. Sayfayı yenilemek çoğu zaman çözer.

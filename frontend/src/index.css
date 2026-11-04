@@ -198,3 +198,23 @@
 @media (prefers-reduced-motion: reduce) {
   .route-fade, .route-fallback { animation: none; }
 }
+
+/* iPhone Safari zooms the whole page when a field under 16px takes focus, and does not zoom back out: the layout
+   ends up shifted sideways and the member has to pinch to recover. Every field was 12 or 14px. On a touch screen they
+   are 16px now. It is outside the cascade layers on purpose: an unlayered rule beats the layered utility classes
+   (text-xs, text-sm) without needing !important. Mouse and keyboard keep the compact sizes. A field's placeholder
+   keeps its own size (placeholder:text-xs), so a long target such as "AMRAP" still fits a narrow box. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* The notch and the home indicator. `viewport-fit=cover` lets the page use the whole screen, which also means the
+   top bar, the bottom tab bar and anything pinned to a corner must keep themselves out of the unsafe margins:
+   `env()` is 0 on a screen without them, so these cost nothing there. */
+.safe-top { padding-top: env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+.safe-x { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 
 export function NotFoundPage() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col items-center justify-center px-4 text-center">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center px-4 text-center">
       <span className="font-display text-xs font-bold uppercase tracking-[0.2em] text-primary">404</span>
       <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tight text-text-primary">
         Sayfa Bulunamadı
