@@ -182,3 +182,19 @@
     print-color-adjust: exact;
   }
 }
+
+/* A page arriving: a short rise and fade, so a change of page reads as one thing replacing another rather than a
+   cut. Short enough never to be waited for, and absent for anyone who has asked their system for less motion. */
+@keyframes route-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.route-fade { animation: route-in 180ms ease-out both; }
+
+/* The loading skeleton waits 150ms before it appears, so a fast load never flashes it. */
+@keyframes fallback-in { from { opacity: 0; } to { opacity: 1; } }
+.route-fallback { animation: fallback-in 200ms ease-out 150ms both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .route-fade, .route-fallback { animation: none; }
+}

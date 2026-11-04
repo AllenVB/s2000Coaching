@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Navigate, Outlet } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
 import { useLeads } from '@/api/leadsApi'
 import { CoachActivityBell } from '@/components/admin/CoachActivityBell'
@@ -53,6 +53,11 @@ export function AdminAreaLayout() {
 }
 
 function AdminAreaShell() {
+  // Replays the fade on a change of section, not on every address: a member's page has its tabs as nested routes
+  // (/yonetim/uyeler/:id/antrenman, …), and switching tab must not rebuild the page that holds them. The first
+  // three parts of the path name the section.
+  const { pathname } = useLocation()
+  const pageKey = pathname.split('/').slice(0, 3).join('/')
   const { session, token } = useAdminAuth()
   const handleSignOut = useAdminSignOut()
   const { data: unread } = useCoachUnreadMessages()
@@ -102,7 +107,9 @@ function AdminAreaShell() {
           </div>
         </aside>
         <main className="min-w-0 flex-1">
-          <Outlet />
+          <div key={pageKey} className="route-fade">
+            <Outlet />
+          </div>
         </main>
       </div>
 

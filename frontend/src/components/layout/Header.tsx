@@ -9,6 +9,7 @@ import { CartIcon, CloseIcon, MenuIcon } from '@/components/ui/icons'
 import { readCoachSession } from '@/lib/adminSession'
 import { readMemberSession } from '@/lib/memberSession'
 import { isPlainLeftClick, navigateToSection } from '@/lib/scroll'
+import { preloadAreas } from '@/routes/areas'
 
 /**
  * The one way into the member and management areas. Whoever is signed in already sees where
@@ -100,6 +101,9 @@ export function Header() {
           </Link>
           <Link
             to={accountLink.to}
+            onMouseEnter={preloadAreas}
+            onFocus={preloadAreas}
+            onTouchStart={preloadAreas}
             className="whitespace-nowrap text-sm font-semibold text-text-primary transition-colors hover:text-primary"
           >
             {accountLink.label}
@@ -167,6 +171,9 @@ export function Header() {
             </Link>
             <Link
               to={accountLink.to}
+            onMouseEnter={preloadAreas}
+            onFocus={preloadAreas}
+            onTouchStart={preloadAreas}
               onClick={() => setMobileMenuOpen(false)}
               className="flex min-h-11 items-center text-sm font-medium text-primary hover:text-primary-hover"
             >
