@@ -14,8 +14,8 @@ export function PortalHeader({
 }) {
   return (
     <header className="sticky top-0 z-40 w-full print:hidden border-b border-border bg-canvas/90 backdrop-blur-md">
-      <div className="mx-auto flex min-h-[72px] max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex min-h-[72px] max-w-[1280px] items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-3">
           <Link
             to="/"
             aria-label="Ana sayfaya dön"
@@ -23,18 +23,20 @@ export function PortalHeader({
           >
             FC
           </Link>
-          <div className="flex flex-col leading-none">
-            <span className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">{eyebrow}</span>
-            <span className="mt-1 font-display text-base font-bold uppercase tracking-wider text-text-primary">
+          <div className="flex min-w-0 flex-col leading-none">
+            <span className="truncate text-xs font-semibold uppercase tracking-[0.22em] text-primary">{eyebrow}</span>
+            <span className="mt-1 truncate font-display text-base font-bold uppercase tracking-wider text-text-primary">
               {title}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          {/* Not on a phone: the logo beside the name is the same link, and this one is what pushed the controls onto
+              a second row. `max-sm:hidden` and not `hidden`, because the link sets its own display. */}
           <Link
             to="/"
-            className="inline-flex min-h-10 items-center text-xs font-medium text-text-secondary transition-colors hover:text-text-primary"
+            className="inline-flex min-h-10 items-center text-xs font-medium max-sm:hidden text-text-secondary transition-colors hover:text-text-primary"
           >
             Siteye dön
           </Link>
