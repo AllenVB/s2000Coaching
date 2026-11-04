@@ -45,7 +45,7 @@ export function CartDrawer() {
           </div>
           <button
             onClick={closeDrawer}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary hover:text-text-primary"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary hover:text-text-primary"
           >
             <CloseIcon className="h-4 w-4" />
           </button>

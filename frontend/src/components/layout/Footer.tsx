@@ -86,7 +86,7 @@ export function Footer() {
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-text-primary transition-colors"
+                className="inline-flex min-h-10 items-center transition-colors hover:text-text-primary"
               >
                 {link.label}
               </a>
@@ -115,7 +115,7 @@ function FooterColumn<T extends FooterLink>({
           <Link
             key={item.label}
             to={item.to}
-            className="text-xs text-text-secondary transition-colors hover:text-text-primary"
+            className="inline-flex min-h-10 items-center text-xs text-text-secondary transition-colors hover:text-text-primary"
           >
             {item.label}
           </Link>
@@ -131,7 +131,7 @@ function FooterColumn<T extends FooterLink>({
               navigateToSection(item.href, item.targetId)
             }
           }}
-          className="text-xs text-text-secondary transition-colors hover:text-text-primary"
+          className="inline-flex min-h-10 items-center text-xs text-text-secondary transition-colors hover:text-text-primary"
         >
           {item.label}
         </a>
