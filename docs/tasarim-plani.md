@@ -37,8 +37,11 @@ Bu dosya, sitenin tasarımının hangi sırayla ve neye bakılarak iyileştirild
   gecikmeli yükleniyor ve boyutu sabit; diğerleri kimlik doğrulamalı `fetch` ile gelen blob'lar, `loading="lazy"` bir şey
   kazandırmaz). Sayfa *içindeki* 46 iskeletin içeriğe yumuşak geçişi yapılmadı; Faz 2'de o sayfalara zaten dokunulacak.
   Mobil Lighthouse ölçülmedi (bu ortamda yok); ölçü olarak paket boyutu kullanıldı.
-- [ ] **Faz 2 · Üye alanı.** "Bugün" odaklı ilk ekran; Profil bölümlere; Günlük Kayıt'ta az dokunuşla giriş (antrenman tablosundaki
-  tekrar kutuları şu an 32px, salonda en çok dokunulan yer); yönlendiren boş durumlar; etiketler için adlandırma sözlüğü; ses tonu kararı.
+- [ ] **Faz 2 · Üye alanı.** *Yapıldı:* Günlük Kayıt'ın antrenman tablosu yana kaydırmayan hareket listesine döndü (390px'te tablo 324px'lik
+  kutuda 610px'ti: 2 set görünüyordu, 320–360px'te yalnızca 1); kutular 32 → 44px, tekrar ve kilo aynı boyutta, birim kutunun içinde;
+  üye ve yönetim başlığı telefonda iki satıra sarıyordu (125px), artık tek satır (73px). *Kalan:* "Bugün" odaklı ilk ekran; Profil
+  bölümlere (2.036px); yönlendiren boş durumlar (`EmptyState`/`ErrorState`); etiketler için adlandırma sözlüğü; sayfa içi iskeletlerin
+  içeriğe geçişi; ses tonu kararı (sen/siz).
 - [ ] **Faz 3 · Yönetim.** Panel "bugün bekleyenler" tek gelen kutusu; üye listesinde arama/filtre; üye detayı 11 sekme → 5 grup;
   Ayarlar'da sol bölüm listesi; tablolar telefonda kart.
 - [ ] **Faz 4 · Ana sayfa.** 14,3 ekranı ~10'a indirme; fiyat kartları telefonda kaydırmalı; sabit "Başla" düğmesi. Bölüm
