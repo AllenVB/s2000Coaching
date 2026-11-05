@@ -7,6 +7,7 @@ import { CheckoutModal } from '@/components/cart/CheckoutModal'
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
+import { StickyStartButton } from '@/components/layout/StickyStartButton'
 import { PaymentResultBanner } from '@/components/layout/PaymentResultBanner'
 import { Faq } from '@/components/sections/Faq'
 import { FinalCta } from '@/components/sections/FinalCta'
@@ -52,6 +53,7 @@ export function LandingPage() {
         </main>
         <Footer />
         <WhatsAppButton />
+        <StickyStartButton />
         <CartDrawer />
         <CheckoutModal />
       </PricingCategoryProvider>

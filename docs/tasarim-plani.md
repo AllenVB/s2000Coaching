@@ -42,10 +42,12 @@ Bu dosya, sitenin tasarımının hangi sırayla ve neye bakılarak iyileştirild
   üye ve yönetim başlığı telefonda iki satıra sarıyordu (125px), artık tek satır (73px). *Kalan:* "Bugün" odaklı ilk ekran; Profil
   bölümlere (2.036px); yönlendiren boş durumlar (`EmptyState`/`ErrorState`); etiketler için adlandırma sözlüğü; sayfa içi iskeletlerin
   içeriğe geçişi; ses tonu kararı (sen/siz).
-- [ ] **Faz 3 · Yönetim.** Panel "bugün bekleyenler" tek gelen kutusu; üye listesinde arama/filtre; üye detayı 11 sekme → 5 grup;
-  Ayarlar'da sol bölüm listesi; tablolar telefonda kart.
-- [ ] **Faz 4 · Ana sayfa.** 14,3 ekranı ~10'a indirme; fiyat kartları telefonda kaydırmalı; sabit "Başla" düğmesi. Bölüm
-  birleştirme/silme içerik kararıdır, onay olmadan yapılmaz.
+- [ ] **Faz 3 · Yönetim.** *Yapıldı:* panelde üst üste üç bekleyen listesi tek "Bekleyenler" kartında üç sekme oldu; üye detayının 12 sekmesi
+  4 gruba (Üye, Program, Takip, Gelişim) indi, adresler aynı. Üye listesinde arama ve süzgeç zaten vardı. Ayarlar tek uzun kaydırma yerine dört sekme (Hesap, E-posta, İndirim kodları, Site; adreste `?bolum=`). *Kalan:* tablolar
+  telefonda kart.
+- [ ] **Faz 4 · Ana sayfa.** *Yapıldı:* "Doğal yoldan" bandı ikinci sıraya alındı, ilk dört bölüm koyu/açık/koyu/açık; "Dijital Altyapı"
+  bölümü kaldırıldı; fiyat kartları telefonda yana kaydırmalı; telefonda sabit "Başla" düğmesi. *Kalan:* ekran sayısı hâlâ ~13 (hedef ~10);
+  bölüm birleştirme/silme içerik kararıdır, onay olmadan yapılmaz.
 - [ ] **Faz 5 · Mobil uygulamaya hazırlık (tasarım tarafı).** Çentik ve güvenli alanlar, klavye açılınca form kayması, iOS yükseklik
   sorunu, ana ekrandan açılışta geri davranışı.
 
@@ -55,6 +57,6 @@ Yeniden markalama, tasarımı baştan yazma, onay olmadan içerik/bölüm silme.
 
 ## Açık kararlar
 
-1. Ses tonu: sen mi siz mi? (Öneri: tek ses, "sen".) Faz 2'de sorulacak.
+1. ~~Ses tonu~~ Karar verildi: tek ses, "sen" (Faz 2, merge edildi).
 2. Koyu tema ve açık "kağıt" bantlar marka olarak kalıyor; tek tema. (Varsayım, itiraz edilmedi.)
 3. Ana sayfada birleşebilecek bölümler. Faz 4'te sorulacak.

@@ -88,9 +88,13 @@ export function Pricing() {
         ) : null}
 
         {!isLoading && !isError ? (
-          <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          // On a phone the cards sit side by side and swipe, the next one peeking in from the right; stacked they were
+          // several screens of the same shape. From the small breakpoint up they are the grid they always were.
+          <div className="-mx-4 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
             {filtered.map((pkg) => (
-              <PricingCard key={pkg.id} pkg={pkg} />
+              <div key={pkg.id} className="flex w-[84%] shrink-0 snap-center flex-col [&>*]:flex-1 sm:w-auto sm:shrink">
+                <PricingCard pkg={pkg} />
+              </div>
             ))}
           </div>
         ) : null}
