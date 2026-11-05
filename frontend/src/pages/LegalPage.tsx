@@ -29,7 +29,7 @@ export function LegalPage() {
   const notFound = error instanceof ApiError && error.status === 404
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <SimplePublicHeader />
       <main className="mx-auto w-full max-w-[760px] px-4 py-10 sm:px-6 sm:py-14">
         {isLoading ? <div className="h-40 animate-pulse rounded-2xl border border-border bg-surface" /> : null}

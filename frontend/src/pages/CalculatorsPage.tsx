@@ -58,7 +58,7 @@ export function CalculatorsPage() {
   const isMinor = body !== null && body.ageYears < 18
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <SimplePublicHeader />
       <WhatsAppButton />
 

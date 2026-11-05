@@ -52,7 +52,7 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-canvas/90 backdrop-blur-md">
+    <header className="safe-top safe-x sticky top-0 z-40 w-full border-b border-border bg-canvas/90 backdrop-blur-md">
       <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <a
           href="#ana-sayfa"

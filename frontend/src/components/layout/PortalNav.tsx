@@ -124,7 +124,7 @@ export function PortalTabBar({ items }: { items: PortalNavItem[] }) {
       {isSheetOpen ? (
         <AllDestinationsSheet items={items} onClose={() => setSheetOpen(false)} />
       ) : null}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-canvas/95 backdrop-blur-md lg:hidden print:hidden">
+      <nav className="safe-bottom safe-x fixed inset-x-0 bottom-0 z-40 border-t border-border bg-canvas/95 backdrop-blur-md lg:hidden print:hidden">
         <div className="mx-auto flex max-w-[640px]">
           {shown.map(({ to, label, shortLabel, icon: Icon, end, badge }) => (
             <NavLink
@@ -187,7 +187,7 @@ function AllDestinationsSheet({ items, onClose }: { items: PortalNavItem[]; onCl
   let lastGroup: string | undefined
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-canvas lg:hidden print:hidden">
+    <div className="safe-top safe-bottom safe-x fixed inset-0 z-50 flex flex-col bg-canvas lg:hidden print:hidden">
       <div className="flex min-h-[72px] items-center justify-between border-b border-border px-4">
         <p className="font-display text-base font-bold uppercase tracking-wider text-text-primary">Tüm Bölümler</p>
         <button

@@ -12,6 +12,15 @@ import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { MemberAuthProvider, useMemberAuth } from '@/context/MemberAuthContext'
 import { ChartIcon, ChatIcon, DumbbellIcon, HistoryIcon, UserIcon } from '@/components/ui/icons'
 
+/**
+ * The header shows the first name only. On one line, "Muhammed Ali Yıldırım" is 218px wide and the header has 87–157px
+ * between the logo and the controls on a phone, so the full name was cut at every width; the first name always fits,
+ * and the full name is on Profil.
+ */
+function firstNameOf(fullName: string | undefined): string {
+  return fullName?.trim().split(/\s+/)[0] ?? ''
+}
+
 /** Five places, every one on the phone's tab bar too: nothing is hidden on a small screen. */
 const navItems: PortalNavItem[] = [
   { to: '/uye/programlarim', label: 'Programlarım', shortLabel: 'Program', icon: DumbbellIcon },
@@ -63,7 +72,7 @@ function MemberAreaShell() {
     <>
       <PortalHeader
         eyebrow="Üye Alanı"
-        title={session.member.fullName}
+        title={firstNameOf(session.member.fullName)}
         action={
           <>
             <MemberNotificationBell />
@@ -85,7 +94,7 @@ function MemberAreaShell() {
         </p>
       )}
 
-      <div className="mx-auto flex w-full max-w-[1280px] gap-8 px-4 pb-24 pt-8 sm:px-6 lg:px-8 lg:pb-14 print:max-w-none print:p-0">
+      <div className="mx-auto flex w-full max-w-[1280px] gap-8 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-8 sm:px-6 lg:px-8 lg:pb-14 print:max-w-none print:p-0">
         <aside className="hidden w-56 shrink-0 lg:block print:hidden">
           <div className="sticky top-24 rounded-2xl border border-border bg-surface p-3">
             <PortalSidebarNav items={items} />

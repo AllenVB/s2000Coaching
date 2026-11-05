@@ -53,7 +53,7 @@ function LoginScreen() {
   }, [coachSession, memberSession, navigate])
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-dvh">
       <header className="w-full border-b border-border bg-canvas/90">
         <div className="mx-auto flex min-h-[72px] max-w-[1280px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-3" aria-label="Ana sayfaya dön">

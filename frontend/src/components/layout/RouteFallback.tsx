@@ -5,7 +5,7 @@
  */
 export function RouteFallback() {
   return (
-    <div className="route-fallback min-h-screen" role="status" aria-live="polite" aria-busy="true">
+    <div className="route-fallback min-h-dvh" role="status" aria-live="polite" aria-busy="true">
       <div className="mx-auto max-w-[1280px] px-4 pt-6 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 animate-pulse rounded-lg bg-surface-elevated" />
