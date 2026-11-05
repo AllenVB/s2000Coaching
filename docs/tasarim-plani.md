@@ -39,9 +39,9 @@ Bu dosya, sitenin tasarımının hangi sırayla ve neye bakılarak iyileştirild
   Mobil Lighthouse ölçülmedi (bu ortamda yok); ölçü olarak paket boyutu kullanıldı.
 - [ ] **Faz 2 · Üye alanı.** *Yapıldı:* Günlük Kayıt'ın antrenman tablosu yana kaydırmayan hareket listesine döndü (390px'te tablo 324px'lik
   kutuda 610px'ti: 2 set görünüyordu, 320–360px'te yalnızca 1); kutular 32 → 44px, tekrar ve kilo aynı boyutta, birim kutunun içinde;
-  üye ve yönetim başlığı telefonda iki satıra sarıyordu (125px), artık tek satır (73px). *Kalan:* "Bugün" odaklı ilk ekran; Profil
-  bölümlere (2.036px); yönlendiren boş durumlar (`EmptyState`/`ErrorState`); etiketler için adlandırma sözlüğü; sayfa içi iskeletlerin
-  içeriğe geçişi; ses tonu kararı (sen/siz).
+  üye ve yönetim başlığı telefonda iki satıra sarıyordu (125px), artık tek satır (73px). Profil üç bölüme ayrıldı (Genel, Bildirimler, Güvenlik; adreste `?bolum=`): tek sayfa 2.036px'ten bölüm başına ~1.050px'e indi;
+  Hesabı Sil kartı Güvenlik'te. Kalan "size" biçimleri "sana"ya çevrildi ve testle korunuyor. "Bugün" kartı (`TodayCard`) zaten vardı.
+  *Kalan:* yönlendiren boş durumlar (`EmptyState`/`ErrorState`); etiketler için adlandırma sözlüğü; sayfa içi iskeletlerin içeriğe geçişi.
 - [ ] **Faz 3 · Yönetim.** *Yapıldı:* panelde üst üste üç bekleyen listesi tek "Bekleyenler" kartında üç sekme oldu; üye detayının 12 sekmesi
   4 gruba (Üye, Program, Takip, Gelişim) indi, adresler aynı. Üye listesinde arama ve süzgeç zaten vardı. Ayarlar tek uzun kaydırma yerine dört sekme (Hesap, E-posta, İndirim kodları, Site; adreste `?bolum=`). *Kalan:* tablolar
   telefonda kart.
