@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { useAdminDashboard } from '@/api/adminMembersApi'
@@ -19,7 +20,7 @@ export function AdminDashboardPage() {
     <>
       <PageHeading
         title="Panel"
-        description="Onay bekleyenler ve son siparişler. Üyelerin tamamı için Üyeler sekmesine geç."
+        description="Bugün kimin sana ihtiyacı var: ilgi bekleyenler, bekleyen işler ve son siparişler."
       />
 
       {isLoading ? (
@@ -46,26 +47,20 @@ export function AdminDashboardPage() {
 
           <AttentionPanel />
 
+          <WaitingInbox
+            groups={[
+              { key: 'pending', label: 'Onay bekleyen', emptyLabel: 'Onay bekleyen üye yok.', members: data.pendingMembers, showStatus: true },
+              { key: 'reply', label: 'Cevap bekleyen', emptyLabel: 'Cevap bekleyen mesaj yok.', members: data.awaitingReply },
+              {
+                key: 'stale',
+                label: `${data.staleAfterDays} gündür ölçüm girmeyen`,
+                emptyLabel: 'Takipte gecikme yok.',
+                members: data.staleMembers,
+              },
+            ]}
+          />
+
           <RecentTrainingPanel />
-
-          <MemberCallout
-            title="Onay Bekleyen Üyeler"
-            emptyLabel="Onay bekleyen üye yok."
-            members={data.pendingMembers}
-            showStatus
-          />
-
-          <MemberCallout
-            title="Cevap Bekleyen Mesajlar"
-            emptyLabel="Cevap bekleyen mesaj yok."
-            members={data.awaitingReply}
-          />
-
-          <MemberCallout
-            title={`${data.staleAfterDays} Gündür Ölçüm Girmeyenler`}
-            emptyLabel="Takipte gecikme yok."
-            members={data.staleMembers}
-          />
 
           <section className="rounded-2xl border border-border bg-surface p-6">
             <h2 className="mb-4 border-b border-border pb-3 text-sm font-bold uppercase tracking-wider text-text-primary">
@@ -98,28 +93,44 @@ export function AdminDashboardPage() {
   )
 }
 
-/** A short "these people need you" list; the whole row links into the member's page. */
-function MemberCallout({
-  title,
-  emptyLabel,
-  members,
-  showStatus = false,
-}: {
-  title: string
-  emptyLabel: string
-  members: Member[]
-  showStatus?: boolean
-}) {
+type InboxGroup = { key: string; label: string; emptyLabel: string; members: Member[]; showStatus?: boolean }
+
+/**
+ * Three lists that used to stack ("waiting for approval", "waiting for a reply", "no measurement lately") are one
+ * card with a tab for each, so the panel is one list long instead of three. Opens on the first tab that has someone.
+ */
+function WaitingInbox({ groups }: { groups: InboxGroup[] }) {
+  const firstWithPeople = groups.find((group) => group.members.length > 0)?.key ?? groups[0].key
+  const [chosen, setChosen] = useState<string | null>(null)
+  const active = groups.find((group) => group.key === (chosen ?? firstWithPeople)) ?? groups[0]
+
   return (
-    <section className="rounded-2xl border border-border bg-surface p-6">
-      <h2 className="mb-4 border-b border-border pb-3 text-sm font-bold uppercase tracking-wider text-text-primary">
-        {title}
-      </h2>
-      {members.length === 0 ? (
-        <p className="text-sm italic text-text-muted">{emptyLabel}</p>
+    <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+      <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-text-primary">Bekleyenler</h2>
+      <div role="tablist" aria-label="Bekleyenler" className="mb-4 flex flex-wrap gap-2">
+        {groups.map((group) => {
+          const selected = group.key === active.key
+          return (
+            <button
+              key={group.key}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setChosen(group.key)}
+              className={`min-h-10 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                selected ? 'border-primary bg-primary/15 text-primary' : 'border-border text-text-secondary hover:border-border-strong'
+              }`}
+            >
+              {group.label} ({group.members.length})
+            </button>
+          )
+        })}
+      </div>
+      {active.members.length === 0 ? (
+        <p className="text-sm italic text-text-muted">{active.emptyLabel}</p>
       ) : (
-        <ul className="space-y-2">
-          {members.map((member) => (
+        <ul role="tabpanel" className="space-y-2">
+          {active.members.map((member) => (
             <li key={member.id}>
               <Link
                 to={`/yonetim/uyeler/${member.id}`}
@@ -129,7 +140,7 @@ function MemberCallout({
                   <span className="block font-semibold text-text-primary">{member.fullName}</span>
                   <span className="block break-all text-xs text-text-secondary">{member.email}</span>
                 </span>
-                {showStatus ? <MemberStatusBadge status={member.status} /> : null}
+                {active.showStatus ? <MemberStatusBadge status={member.status} /> : null}
               </Link>
             </li>
           ))}
