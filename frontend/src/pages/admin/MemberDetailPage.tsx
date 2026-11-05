@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useOutletContext, useParams } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useOutletContext, useParams } from 'react-router-dom'
 
 import { useMember } from '@/api/adminMembersApi'
 import { MemberStatusBadge } from '@/components/member/MemberStatusBadge'
@@ -16,25 +16,66 @@ export function useMemberDetail(): MemberDetailContext {
   return useOutletContext<MemberDetailContext>()
 }
 
-const tabs = [
-  { to: '.', label: 'Profil', end: true },
-  { to: 'antrenman', label: 'Antrenman' },
-  { to: 'beslenme', label: 'Beslenme' },
-  { to: 'olcumler', label: 'Ölçümler' },
-  { to: 'aylik-veriler', label: 'Aylık Veriler' },
-  { to: 'haftalik', label: 'Haftalık' },
-  { to: 'analiz', label: 'Analiz' },
-  { to: 'form-kontrol', label: 'Form' },
-  { to: 'fotograflar', label: 'Fotoğraflar' },
-  { to: 'degisimlerim', label: 'Değişimlerim' },
-  { to: 'mesajlar', label: 'Mesajlar' },
-  { to: 'notlar', label: 'Notlar' },
+interface DetailTab {
+  to: string
+  label: string
+  end?: boolean
+}
+
+/**
+ * Twelve tabs in one row wrapped to three lines on a phone. They are now four groups, each opening on its first tab,
+ * with the group's own tabs underneath. The addresses did not change, so links and bookmarks still work.
+ */
+const tabGroups: { label: string; tabs: DetailTab[] }[] = [
+  {
+    label: 'Üye',
+    tabs: [
+      { to: '.', label: 'Profil', end: true },
+      { to: 'mesajlar', label: 'Mesajlar' },
+      { to: 'notlar', label: 'Notlar' },
+    ],
+  },
+  {
+    label: 'Program',
+    tabs: [
+      { to: 'antrenman', label: 'Antrenman' },
+      { to: 'beslenme', label: 'Beslenme' },
+    ],
+  },
+  {
+    label: 'Takip',
+    tabs: [
+      { to: 'olcumler', label: 'Ölçümler' },
+      { to: 'aylik-veriler', label: 'Aylık Veriler' },
+      { to: 'haftalik', label: 'Haftalık' },
+      { to: 'form-kontrol', label: 'Form' },
+    ],
+  },
+  {
+    label: 'Gelişim',
+    tabs: [
+      { to: 'analiz', label: 'Analiz' },
+      { to: 'fotograflar', label: 'Fotoğraflar' },
+      { to: 'degisimlerim', label: 'Değişimlerim' },
+    ],
+  },
 ]
+
+/** The group whose tab matches the address; the first group (Profil) when none does. */
+function activeGroupIndex(pathname: string, memberId: string | undefined): number {
+  const rest = pathname.replace(new RegExp(`^/yonetim/uyeler/${memberId ?? ''}/?`), '').split('/')[0]
+  const index = tabGroups.findIndex((group) =>
+    group.tabs.some((tab) => (tab.to === '.' ? rest === '' : tab.to === rest)),
+  )
+  return index === -1 ? 0 : index
+}
 
 /** Everything the coach does for one member happens under this page. */
 export function MemberDetailPage() {
   const { memberId } = useParams<{ memberId: string }>()
   const { data: member, isLoading, isError, error } = useMember(memberId)
+  const { pathname } = useLocation()
+  const groupIndex = activeGroupIndex(pathname, memberId)
   useSignOutOn401(error)
 
   return (
@@ -77,24 +118,38 @@ export function MemberDetailPage() {
             </div>
           </div>
 
-          <div className="mb-6 flex flex-wrap gap-1.5 border-b border-border pb-3">
-            {tabs.map((tab) => (
-              <NavLink
-                key={tab.label}
-                to={tab.to}
-                end={tab.end}
-                className={({ isActive }) =>
-                  `rounded-lg px-3.5 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${
-                    isActive
-                      ? 'bg-primary text-canvas'
-                      : 'text-text-secondary hover:bg-white/5 hover:text-text-primary'
-                  }`
-                }
-              >
-                {tab.label}
-              </NavLink>
-            ))}
-          </div>
+          <nav aria-label="Üye bölümleri" className="mb-6 space-y-2 border-b border-border pb-3">
+            <div className="grid grid-cols-4 gap-1.5">
+              {tabGroups.map((group, index) => (
+                <Link
+                  key={group.label}
+                  to={group.tabs[0].to}
+                  aria-current={index === groupIndex ? 'true' : undefined}
+                  className={`flex min-h-11 items-center justify-center rounded-lg px-2 text-xs font-bold uppercase tracking-wide transition-colors ${
+                    index === groupIndex ? 'bg-primary text-canvas' : 'bg-white/5 text-text-secondary hover:text-text-primary'
+                  }`}
+                >
+                  {group.label}
+                </Link>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {tabGroups[groupIndex].tabs.map((tab) => (
+                <NavLink
+                  key={tab.label}
+                  to={tab.to}
+                  end={tab.end}
+                  className={({ isActive }) =>
+                    `inline-flex min-h-10 items-center rounded-lg px-3.5 text-xs font-semibold tracking-wide transition-colors ${
+                      isActive ? 'bg-white/10 text-primary' : 'text-text-secondary hover:bg-white/5 hover:text-text-primary'
+                    }`
+                  }
+                >
+                  {tab.label}
+                </NavLink>
+              ))}
+            </div>
+          </nav>
 
           <Outlet context={{ member } satisfies MemberDetailContext} />
         </>
