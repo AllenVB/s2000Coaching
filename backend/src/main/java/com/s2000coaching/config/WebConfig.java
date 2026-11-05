@@ -13,11 +13,14 @@ public class WebConfig implements WebMvcConfigurer {
 
 	private final String[] allowedOrigins;
 	private final CoachAuthService coachAuthService;
+	private final int minClientVersion;
 
 	public WebConfig(@Value("${app.cors.allowed-origins}") String allowedOrigins,
-			@Lazy CoachAuthService coachAuthService) {
+			@Lazy CoachAuthService coachAuthService,
+			@Value("${app.client.min-version:0}") int minClientVersion) {
 		this.allowedOrigins = allowedOrigins.split(",");
 		this.coachAuthService = coachAuthService;
+		this.minClientVersion = minClientVersion;
 	}
 
 	@Override
@@ -29,6 +32,7 @@ public class WebConfig implements WebMvcConfigurer {
 
 	@Override
 	public void addInterceptors(InterceptorRegistry registry) {
+		registry.addInterceptor(new ClientVersionInterceptor(minClientVersion)).addPathPatterns("/api/**");
 		registry.addInterceptor(new CoachAuthInterceptor(coachAuthService))
 				.addPathPatterns("/api/admin/**")
 				// Signing in cannot itself require a session.
