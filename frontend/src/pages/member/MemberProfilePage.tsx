@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { usePushNotifications, useInstallPrompt } from '@/api/pushApi'
 import { useChangeMemberPassword, useSetReminders, useUpdateMyProfile } from '@/api/memberAuthApi'
@@ -24,9 +24,22 @@ import {
 } from '@/schemas/memberSchema'
 import { formatMemberNumber, genderLabel, type Member } from '@/types/member'
 
+const SECTIONS = [
+  { key: 'genel', label: 'Genel' },
+  { key: 'bildirim', label: 'Bildirimler' },
+  { key: 'guvenlik', label: 'Güvenlik' },
+] as const
+
+/**
+ * The profile was one 2,000px scroll of seven cards. Three sections, one at a time: Genel (membership, questionnaire,
+ * the details), Bildirimler (reminders, the app and phone notifications), Güvenlik (password, deleting the account).
+ * The choice is in the address (?bolum=), so a link or a reload lands on the same section.
+ */
 export function MemberProfilePage() {
   const { member } = useMemberProfileSync()
   const [editing, setEditing] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const active = SECTIONS.find((section) => section.key === params.get('bolum'))?.key ?? 'genel'
 
   if (!member) {
     return null
@@ -39,19 +52,49 @@ export function MemberProfilePage() {
         description="Yaş, boy, kilo, telefon ve spor geçmişini kendin güncelleyebilirsin."
       />
 
-      <div className="space-y-6">
-        <MembershipCard />
-        <QuestionnaireCard />
-        {editing ? (
-          <ProfileForm member={member} onDone={() => setEditing(false)} />
-        ) : (
-          <ProfileCard member={member} onEdit={() => setEditing(true)} />
-        )}
-        <RemindersCard member={member} />
-        <AppAndNotificationsCard />
-        {/* Changing the password is rare and consequential, so it sits last. */}
-        <PasswordCard member={member} />
-        <AccountDeletionCard />
+      <div role="tablist" aria-label="Profil bölümleri" className="mb-6 flex flex-wrap gap-2">
+        {SECTIONS.map((section) => (
+          <button
+            key={section.key}
+            type="button"
+            role="tab"
+            aria-selected={section.key === active}
+            onClick={() => setParams(section.key === 'genel' ? {} : { bolum: section.key }, { replace: true })}
+            className={`min-h-11 rounded-full border px-4 text-xs font-semibold transition-colors ${
+              section.key === active
+                ? 'border-primary bg-primary/15 text-primary'
+                : 'border-border text-text-secondary hover:border-border-strong'
+            }`}
+          >
+            {section.label}
+          </button>
+        ))}
+      </div>
+
+      <div role="tabpanel" className="space-y-6">
+        {active === 'genel' ? (
+          <>
+            <MembershipCard />
+            <QuestionnaireCard />
+            {editing ? (
+              <ProfileForm member={member} onDone={() => setEditing(false)} />
+            ) : (
+              <ProfileCard member={member} onEdit={() => setEditing(true)} />
+            )}
+          </>
+        ) : null}
+        {active === 'bildirim' ? (
+          <>
+            <RemindersCard member={member} />
+            <AppAndNotificationsCard />
+          </>
+        ) : null}
+        {active === 'guvenlik' ? (
+          <>
+            <PasswordCard member={member} />
+            <AccountDeletionCard />
+          </>
+        ) : null}
       </div>
     </>
   )
@@ -69,7 +112,7 @@ function QuestionnaireCard() {
         <p className="mt-1 text-xs leading-relaxed text-text-secondary">
           {filled
             ? 'Anketini doldurdun; durumun değişirse yeniden doldurabilirsin.'
-            : 'Koçunun size uygun ve güvenli bir program yazabilmesi için kısa bir sağlık ve hedef anketi.'}
+            : 'Koçunun sana uygun ve güvenli bir program yazabilmesi için kısa bir sağlık ve hedef anketi.'}
         </p>
       </div>
       <Link

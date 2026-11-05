@@ -33,6 +33,12 @@ const SIZ_ENDING = new RegExp(
 /** The pronouns themselves. "size" is left out on purpose: it is also the `size` prop of a component. */
 const SIZ_PRONOUN = new RegExp(`(?<![${LETTER}.\\-_])(?:siz|sizin|sizi|sizden|sizinle|sizce)(?![${LETTER}_\\-])`, 'giu')
 
+/** "size" is the pronoun only when a Turkish word follows it ("size uygun", "size atadığı"); `size` as a prop never is. */
+const SIZE_PRONOUN = new RegExp(
+  `(?<![${LETTER}.\\-_])size\\s+(?:uygun|atadığı|özel|ait|ulaş\\p{L}*|gönder\\p{L}*|yardım\\p{L}*|bilgi|verilen|yazdığı|hazırla\\p{L}*|söyle\\p{L}*)`,
+  'giu',
+)
+
 /** The polite plural commands: "yazın", "girin", "seçin". The "sen" form is the bare stem: "yaz", "gir", "seç". */
 const COMMANDS = [
   'girin', 'seçin', 'yazın', 'yapın', 'doldurun', 'yapıştırın', 'verin', 'inceleyin', 'bakın', 'doğrulayın', 'kullanın',
@@ -63,6 +69,10 @@ describe('tone of voice', () => {
 
   it('never says the pronoun "siz" (sizin, sizi, sizinle)', () => {
     expect(offenders(SIZ_PRONOUN)).toEqual([])
+  })
+
+  it('never says the pronoun "size" ("size uygun", "size atadığı")', () => {
+    expect(offenders(SIZE_PRONOUN)).toEqual([])
   })
 
   it('never gives a polite plural command: "yaz", not "yazın"', () => {

@@ -31,7 +31,7 @@ export function MemberProgramsPage() {
     <>
       <PageHeading
         title="Programlarım"
-        description="Koçunun size atadığı antrenman ve beslenme programları. Buradan yalnızca görüntülenir; yaptıklarını Geçmiş sayfasına girersin."
+        description="Koçunun sana atadığı antrenman ve beslenme programları. Buradan yalnızca görüntülenir; yaptıklarını Geçmiş sayfasına girersin."
         action={<PrintLink />}
       />
       <RenewalNotice />

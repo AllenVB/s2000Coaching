@@ -61,7 +61,7 @@ export function MemberQuestionnairePage() {
     <>
       <PageHeading
         title="Başlangıç Anketi"
-        description="Koçunun size uygun ve güvenli bir program yazabilmesi için. Yanıtlarını yalnızca sen ve koçun görür."
+        description="Koçunun sana uygun ve güvenli bir program yazabilmesi için. Yanıtlarını yalnızca sen ve koçun görür."
       />
 
       {data.answers ? (
