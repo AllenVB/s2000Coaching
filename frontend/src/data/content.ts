@@ -42,29 +42,6 @@ export const howItWorksSteps = [
   },
 ]
 
-export const ecosystemFeatures = [
-  {
-    title: 'Kişiye özel antrenman',
-    description: 'Biyomekanik yapına uygun hareket seçimi ve periyodizasyon.',
-  },
-  {
-    title: 'Haftalık takip',
-    description: 'Kilo, ölçüm ve form fotoğrafları üzerinden periyodik check-in.',
-  },
-  {
-    title: 'Performans analizi',
-    description: 'Ağırlık artışları, RPE değerleri ve hipertrofi hacim telemetrisi.',
-  },
-  {
-    title: 'Program güncellemeleri',
-    description: 'Plato dönemlerini aşmak için gerektiğinde dinamik revizyon.',
-  },
-  {
-    title: 'Koç desteği',
-    description: 'Soruların ve form video analizlerin için doğrudan koç iletişimi.',
-  },
-]
-
 export const faqs = [
   {
     question: 'Programlar gerçekten kişiye özel mi hazırlanıyor?',
