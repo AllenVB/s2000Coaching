@@ -8,7 +8,6 @@ import { WhatsAppButton } from '@/components/layout/WhatsAppButton'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
 import { PaymentResultBanner } from '@/components/layout/PaymentResultBanner'
-import { AppEcosystem } from '@/components/sections/AppEcosystem'
 import { Faq } from '@/components/sections/Faq'
 import { FinalCta } from '@/components/sections/FinalCta'
 import { Hero } from '@/components/sections/Hero'
@@ -43,10 +42,9 @@ export function LandingPage() {
         <PaymentResultBanner />
         <main>
           <Hero />
-          <PersonalAttention />
           <NaturalPromise />
+          <PersonalAttention />
           <HowItWorks />
-          <AppEcosystem />
           <Pricing />
           <FreeAssessment />
           <Faq />
