@@ -33,7 +33,43 @@ export function MeasurementHistory({
         Ölçüm Geçmişi
       </h2>
 
-      <div className="-mx-2 overflow-x-auto">
+      {/* Phone: a card per date, only the measurements that were taken. The table below has too many columns for it. */}
+      <ul className="space-y-3 sm:hidden">
+        {measurements.map((row) => {
+          const taken = MEASURE_FIELDS.filter((field) => row[field.key] !== null)
+          return (
+            <li key={row.id} className="rounded-xl border border-border bg-surface-elevated p-4">
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <span className="font-semibold text-text-primary">{formatDate(row.measuredOn)}</span>
+                {onDelete ? (
+                  <button
+                    type="button"
+                    onClick={() => setDeletingId(row.id)}
+                    aria-label={`${formatDate(row.measuredOn)} ölçümünü sil`}
+                    className="-m-2 flex h-11 w-11 items-center justify-center text-text-muted transition-colors hover:text-error"
+                  >
+                    <TrashIcon className="h-4 w-4" />
+                  </button>
+                ) : null}
+              </div>
+              {taken.length === 0 ? (
+                <p className="text-xs italic text-text-muted">Değer girilmemiş.</p>
+              ) : (
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+                  {taken.map((field) => (
+                    <div key={field.key} className="flex items-baseline justify-between gap-2">
+                      <dt className="text-xs text-text-muted">{field.label}</dt>
+                      <dd className="font-medium text-text-primary">{row[field.key]}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+
+      <div className="-mx-2 overflow-x-auto max-sm:hidden">
         <table className="w-full min-w-[520px] border-collapse text-sm">
           <thead>
             <tr className="border-b border-border text-left">

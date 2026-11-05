@@ -47,14 +47,14 @@ Sıra önem sırasıdır. Hepsi aynı anda değil, kararla tek tek yapılabilir.
    uygulamalarda uygulama içinden silme Apple'ın şartı (doğrulanmalı: App Review 5.1.1(v)) ve Google Play
    için de politika. Ayrıca KVKK'daki silme hakkının doğal karşılığı. **Emek: orta** (uç + onay ekranı +
    silinecek her şeyin dökümü; `MemberDataEraser` kancası zaten her tablo için var).
-2. **CORS: kabuğun kaynağı.** `app.cors.allowed-origins` bir virgüllü liste ve yalnızca `PUBLIC_URL`'e
+2. **CORS: kabuğun kaynağı.** *(Kısmen yapıldı: `deploy/docker-compose.yml` artık `CORS_ALLOWED_ORIGINS` değerini `.env`'den alıyor, örnek `.env.example`'da; kabuğun gerçek adresleri kesinleşince yazılır.)* `app.cors.allowed-origins` bir virgüllü liste ve yalnızca `PUBLIC_URL`'e
    ayarlı. Capacitor kabuğu kendi kaynağından (`https://localhost`, `capacitor://localhost`) istek atar;
    bunlar eklenmezse tüm istekler tarayıcı tarafında reddedilir. **Emek: küçük** (yalnızca yapılandırma).
 3. **Yerel bildirim.** Web Push yalnızca tarayıcıda çalışır; kabuk içinde Android'de FCM, iOS'ta APNs
    gerekir. `PushGateway` arayüzü zaten gönderimi soyutluyor, ama abonelik tablosu Web Push'a özgü
    (`endpoint`, `p256dh`, `auth`). Yerel cihaz jetonu için ikinci bir tür ve ikinci bir `PushGateway`
    gerçeklemesi gerekir. **Emek: orta.**
-4. **API sürüm politikası.** Tüm uçlar sürümsüz (`/api/...`). Web siteyi anında güncellersiniz; mağazadaki
+4. **API sürüm politikası.** *(Yapıldı: mağaza sürümü `VITE_CLIENT_VERSION` ile `X-Client-Version` gönderir; sunucu `MIN_CLIENT_VERSION` altını 426 ile geri çevirir, başlık yoksa web'dir ve geçer. Varsayılan 0: hiçbir şey yapmaz.)* Tüm uçlar sürümsüz (`/api/...`). Web siteyi anında güncellersiniz; mağazadaki
    uygulama ise kullanıcıda haftalarca eski kalabilir. Eski bir uygulamayı kıran bir API değişikliği,
    düzeltilene kadar kullanıcıyı bozuk bir uygulamayla bırakır. Yol değiştirmek (`/api/v1`) şart değil;
    istemci sürümünü bildiren bir başlık ve "çok eski, güncelleyin" diyen bir cevap yeterli. **Emek: küçük**,

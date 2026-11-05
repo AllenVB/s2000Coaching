@@ -1,5 +1,13 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:7001'
 
+/**
+ * A store build (see docs/mobil-uygulama-fizibilite.md) is built with VITE_CLIENT_VERSION set to its build number and
+ * sends it on every request, so the server can turn away a build that is too old (426). The website sets nothing and
+ * sends nothing: no extra header, no extra preflight.
+ */
+const CLIENT_VERSION = import.meta.env.VITE_CLIENT_VERSION as string | undefined
+const versionHeader: Record<string, string> = CLIENT_VERSION ? { 'X-Client-Version': CLIENT_VERSION } : {}
+
 export class ApiError extends Error {
   readonly status: number
 
@@ -15,6 +23,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
     ...init,
     headers: {
       'Content-Type': 'application/json',
+      ...versionHeader,
       ...init?.headers,
     },
   })
@@ -51,7 +60,7 @@ export async function apiUpload<T>(
   headers: Record<string, string>,
   method: 'POST' | 'PUT' = 'POST',
 ): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, { method, headers, body })
+  const response = await fetch(`${API_BASE_URL}${path}`, { method, headers: { ...versionHeader, ...headers }, body })
   if (!response.ok) {
     throw await failureOf(response)
   }
