@@ -43,8 +43,8 @@ Bu dosya, sitenin tasarımının hangi sırayla ve neye bakılarak iyileştirild
   Hesabı Sil kartı Güvenlik'te. Kalan "size" biçimleri "sana"ya çevrildi ve testle korunuyor. "Bugün" kartı (`TodayCard`) zaten vardı.
   *Kalan:* yönlendiren boş durumlar (`EmptyState`/`ErrorState`); etiketler için adlandırma sözlüğü; sayfa içi iskeletlerin içeriğe geçişi.
 - [ ] **Faz 3 · Yönetim.** *Yapıldı:* panelde üst üste üç bekleyen listesi tek "Bekleyenler" kartında üç sekme oldu; üye detayının 12 sekmesi
-  4 gruba (Üye, Program, Takip, Gelişim) indi, adresler aynı. Üye listesinde arama ve süzgeç zaten vardı. Ayarlar tek uzun kaydırma yerine dört sekme (Hesap, E-posta, İndirim kodları, Site; adreste `?bolum=`). Ölçüm geçmişi tablosu telefonda tarih başına karta döndü (masaüstünde tablo). *Kalan:* günlük
-  alım ve aylık veri tabloları (yana kaydırmalı kalıyor).
+  4 gruba (Üye, Program, Takip, Gelişim) indi, adresler aynı. Üye listesinde arama ve süzgeç zaten vardı. Ayarlar tek uzun kaydırma yerine dört sekme (Hesap, E-posta, İndirim kodları, Site; adreste `?bolum=`). Ölçüm geçmişi tablosu telefonda tarih başına karta döndü (masaüstünde tablo). Günlük alım tablosu da telefonda kart. *Kalan:* aylık veri tabloları
+  (yana kaydırmalı kalıyor).
 - [ ] **Faz 4 · Ana sayfa.** *Yapıldı:* "Doğal yoldan" bandı ikinci sıraya alındı, ilk dört bölüm koyu/açık/koyu/açık; "Dijital Altyapı"
   bölümü kaldırıldı; fiyat kartları telefonda yana kaydırmalı; telefonda sabit "Başla" düğmesi. *Kalan:* ekran sayısı hâlâ ~13 (hedef ~10);
   bölüm birleştirme/silme içerik kararıdır, onay olmadan yapılmaz.
