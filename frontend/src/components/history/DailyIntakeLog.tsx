@@ -37,7 +37,57 @@ export function DailyIntakeLog() {
       {intakes && intakes.length > 0 ? (
         <section className="rounded-2xl border border-border bg-surface p-6">
           <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-text-primary">Girdiğim Günler</h2>
-          <div className="-mx-2 overflow-x-auto">
+          {/* Phone: a card per day. The five-column table needs 520px, which a phone does not have. */}
+          <ul className="space-y-3 sm:hidden">
+            {intakes.map((row) => (
+              <li key={row.id} className="rounded-xl border border-border bg-surface-elevated p-4">
+                <div className="mb-2 flex items-baseline justify-between gap-3">
+                  <span className="font-semibold text-text-primary">{formatDate(row.consumedOn)}</span>
+                  <span className="text-xs text-text-muted">
+                    {DAY_TYPES.find((type) => type.value === row.dayType)?.label.replace(' günü', '') ?? ''}
+                  </span>
+                </div>
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <dt className="text-xs text-text-muted">Kalori</dt>
+                    <dd className="font-medium text-text-primary">{formatAmount(row.calories)} kcal</dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <dt className="text-xs text-text-muted">Su</dt>
+                    <dd className="font-medium text-text-primary">
+                      {row.waterLiters !== null ? `${formatAmount(row.waterLiters)} L` : '—'}
+                    </dd>
+                  </div>
+                  <div className="col-span-2 flex items-baseline justify-between gap-2">
+                    <dt className="text-xs text-text-muted">K / Y / P (g)</dt>
+                    <dd className="font-medium text-text-primary">
+                      {[row.carbsG, row.fatG, row.proteinG].map((value) => value ?? '—').join(' / ')}
+                    </dd>
+                  </div>
+                </dl>
+                <div className="mt-2 flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setDate(row.consumedOn)}
+                    aria-label={`${formatDate(row.consumedOn)} kaydını düzenle`}
+                    className="flex min-h-11 items-center px-3 text-xs font-semibold uppercase tracking-wide text-primary"
+                  >
+                    Düzenle
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleting(row)}
+                    aria-label={`${formatDate(row.consumedOn)} kaydını sil`}
+                    className="flex h-11 w-11 items-center justify-center text-text-muted transition-colors hover:text-error"
+                  >
+                    <TrashIcon className="h-4 w-4" />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="-mx-2 overflow-x-auto max-sm:hidden">
             <table className="w-full min-w-[520px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-border text-xs font-semibold uppercase tracking-wider text-text-muted">
