@@ -52,7 +52,7 @@ public class SuccessStoryService implements MemberDataEraser {
 
 	/** Shown to the member next to the story, and stored with their consent. */
 	public static final String CONSENT_TEXT = """
-			Yukarıda gördüğüm hikâyemin, adımın (görünen ad) ve seçilen fotoğraflarımın S2000 Coaching web \
+			Yukarıda gördüğüm hikâyemin, adımın (görünen ad) ve seçilen fotoğraflarımın Süleyman Emre ARLI web \
 			sitesinde herkese açık olarak yayınlanmasına, kendi özgür irademe dayanarak açık rıza veriyorum. \
 			Fotoğraflar vücut görüntümü içerdiği için özel nitelikli kişisel veri sayılır; rızamın yalnızca bu \
 			içerik için geçerli olduğunu, içerik değiştirilirse yeniden onayım istenmesi gerektiğini biliyorum. \

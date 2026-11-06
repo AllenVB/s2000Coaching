@@ -182,7 +182,7 @@ class ReminderServiceTest {
 		when(attentionService.load()).thenReturn(new AttentionResponse(List.of(item), List.of()));
 		var coach = new CoachAccount(UUID.randomUUID(), "koc@example.com", "hash", "Koç", Instant.now());
 		when(coachAccountRepository.findAll()).thenReturn(List.of(coach));
-		when(mailSender.send(eq("koc@example.com"), eq("S2000 günlük özet"), anyString())).thenReturn(true);
+		when(mailSender.send(eq("koc@example.com"), eq("Süleyman Emre ARLI — günlük özet"), anyString())).thenReturn(true);
 
 		assertThat(service(true).run()).isEqualTo(1);
 	}

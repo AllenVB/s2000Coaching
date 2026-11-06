@@ -173,7 +173,7 @@ public class ReminderService implements MemberDataEraser {
 		body.append("\nPanel: ").append(siteUrl).append("/yonetim\n");
 		int sent = 0;
 		for (var coach : coachAccountRepository.findAll()) {
-			if (mailSender.send(coach.getEmail(), "S2000 günlük özet", body.toString())) {
+			if (mailSender.send(coach.getEmail(), "Süleyman Emre ARLI — günlük özet", body.toString())) {
 				sent++;
 			}
 		}

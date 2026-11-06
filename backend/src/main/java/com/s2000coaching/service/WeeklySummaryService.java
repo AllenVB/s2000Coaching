@@ -83,7 +83,7 @@ public class WeeklySummaryService {
 		String body = WeeklySummary.build(numbers());
 		int sent = 0;
 		for (var coach : coachAccountRepository.findAll()) {
-			if (mailSender.send(coach.getEmail(), "S2000 haftalık özet", body)) {
+			if (mailSender.send(coach.getEmail(), "Süleyman Emre ARLI — haftalık özet", body)) {
 				sent++;
 			}
 		}

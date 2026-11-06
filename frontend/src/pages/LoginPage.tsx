@@ -1,9 +1,11 @@
 import { useEffect } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
+import { BrandBadge, Wordmark } from '@/components/layout/Wordmark'
 import { MemberLogin } from '@/components/member/MemberLogin'
 import { AdminAuthProvider, useAdminAuth } from '@/context/AdminAuthContext'
 import { MemberAuthProvider, useMemberAuth } from '@/context/MemberAuthContext'
+import { BRAND_NAME } from '@/lib/brand'
 import { usePageMeta } from '@/lib/pageMeta'
 import { preloadAreas } from '@/routes/areas'
 
@@ -23,7 +25,7 @@ export function LoginPage() {
 }
 
 function LoginScreen() {
-  usePageMeta({ title: 'Giriş Yap — S2000 Coaching', noindex: true })
+  usePageMeta({ title: `Giriş Yap — ${BRAND_NAME}`, noindex: true })
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { session: coachSession } = useAdminAuth()
@@ -59,13 +61,8 @@ function LoginScreen() {
       <header className="w-full border-b border-border bg-canvas/90">
         <div className="mx-auto flex min-h-[72px] max-w-[1280px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-3" aria-label="Ana sayfaya dön">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface font-display text-sm font-black tracking-wider text-primary">
-              FC
-            </span>
-            <span className="flex flex-col leading-none">
-              <span className="font-display text-base font-bold uppercase tracking-wider text-text-primary">S2000</span>
-              <span className="mt-0.5 text-xs font-semibold uppercase tracking-[0.22em] text-primary">Coaching</span>
-            </span>
+            <BrandBadge />
+            <Wordmark />
           </Link>
           <Link to="/" className="inline-flex min-h-10 items-center text-xs font-medium text-text-secondary transition-colors hover:text-text-primary">
             Siteye dön

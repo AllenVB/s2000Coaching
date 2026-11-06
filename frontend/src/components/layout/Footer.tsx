@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 import { usePublicSite } from '@/api/siteApi'
+import { BRAND_INITIALS, BRAND_NAME } from '@/lib/brand'
 import { usePricingCategory } from '@/context/PricingCategoryContext'
 import { isPlainLeftClick, navigateToSection } from '@/lib/scroll'
 import type { PackageCategory } from '@/types/package'
@@ -50,10 +51,10 @@ export function Footer() {
           <div className="flex flex-col">
             <div className="mb-3 flex items-center gap-2">
               <div className="flex h-7 w-7 items-center justify-center rounded border border-border bg-canvas text-xs font-bold text-primary">
-                FC
+                {BRAND_INITIALS}
               </div>
               <span className="font-display text-sm font-bold uppercase tracking-wider text-text-primary">
-                S2000 Coaching
+                {BRAND_NAME}
               </span>
             </div>
             <p className="mb-4 text-xs leading-relaxed text-text-secondary">
@@ -77,7 +78,7 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col items-center justify-between gap-4 pt-8 text-xs text-text-muted sm:flex-row">
-          <span>© 2026 S2000 Coaching. Tüm hakları saklıdır.</span>
+          <span>© 2026 {BRAND_NAME}. Tüm hakları saklıdır.</span>
           <div className="flex items-center gap-6">
             {socials.map((link) => (
               <a

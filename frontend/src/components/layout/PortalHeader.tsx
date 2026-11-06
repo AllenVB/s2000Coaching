@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 
+import { BRAND_INITIALS } from '@/lib/brand'
+
 import type { ReactNode } from 'react'
 
 /** Minimal header for the member and management pages — no landing-page section nav or cart. */
@@ -21,7 +23,7 @@ export function PortalHeader({
             aria-label="Ana sayfaya dön"
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface font-display text-sm font-black tracking-wider text-primary sm:h-9 sm:w-9"
           >
-            FC
+            {BRAND_INITIALS}
           </Link>
           <div className="flex min-w-0 flex-col leading-none">
             <span className="truncate text-xs font-semibold uppercase tracking-[0.22em] text-primary">{eyebrow}</span>

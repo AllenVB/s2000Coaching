@@ -47,14 +47,14 @@ public class SmtpVerificationMailSender implements VerificationMailSender {
 
 	private String subjectFor(VerificationPurpose purpose) {
 		return purpose == VerificationPurpose.REGISTRATION
-				? "S2000 Coaching — Üyelik onay kodun"
-				: "S2000 Coaching — Giriş kodun";
+				? "Süleyman Emre ARLI — Üyelik onay kodun"
+				: "Süleyman Emre ARLI — Giriş kodun";
 	}
 
 	private String bodyFor(Member member, String code, VerificationPurpose purpose) {
 		String intro = purpose == VerificationPurpose.REGISTRATION
-				? "S2000 Coaching üyeliğin oluşturuldu. Üyeliğini tamamlamak için aşağıdaki onay kodunu kullan:"
-				: "S2000 Coaching üye alanına giriş yapmak için aşağıdaki kodu kullan:";
+				? "Üyeliğin oluşturuldu. Üyeliğini tamamlamak için aşağıdaki onay kodunu kullan:"
+				: "Süleyman Emre ARLI üye alanına giriş yapmak için aşağıdaki kodu kullan:";
 
 		return """
 				Merhaba %s,
@@ -67,7 +67,7 @@ public class SmtpVerificationMailSender implements VerificationMailSender {
 
 				Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin.
 
-				S2000 Coaching
+				Süleyman Emre ARLI
 				""".formatted(member.getFullName(), intro, code, codeTtl.toMinutes());
 	}
 }

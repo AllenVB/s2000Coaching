@@ -56,6 +56,11 @@ Bu dosya, sitenin tasarımının hangi sırayla ve neye bakılarak iyileştirild
   kendi sunucumuzdan yazı tipi (dış istek 0). 188 sayfa/genişlik taraması (yatay kayma, konsol hatası, etiket, h1, 40px altı hedef):
   küçük hedefler, adsız düğme, sepet/ödeme penceresinde klavye (Esc, `inert`, `role=dialog`) düzeltildi. Gerçek hesapla görülmedi.
 
+- [x] **Marka adı.** Sitedeki ad "S2000 Coaching" yerine "Süleyman Emre ARLI" (üst bilgi, alt bilgi, sekme başlıkları, arama etiketleri, paylaşım görseli,
+  uygulama simgesi "SA", e-posta konuları ve imzaları, plan çıktısı). Alan adı (s2000coaching.me) ve teknik adlar (oturum anahtarları, önbellek,
+  veritabanı, Docker) bilerek aynı kaldı: değişirse herkes oturumdan düşer. Veritabanında koçun yazdığı metinler (yasal metinler, Site ayarları)
+  koçun Ayarlar → Site ekranından elle güncellenmelidir.
+
 ## Yapılmayacaklar
 
 Yeniden markalama, tasarımı baştan yazma, onay olmadan içerik/bölüm silme.
