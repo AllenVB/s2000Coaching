@@ -28,10 +28,10 @@ export function ProgramsPage() {
         description="Öğrenciyi seç; antrenman ve beslenme programını aynı sayfada, üstteki sekmelerle yaz. Hazır bir şablonu kopyalayıp düzenleyebilir ya da sıfırdan başlayabilirsin."
         action={
           <span className="flex gap-4">
-            <Link to="/yonetim/programlar/toplu" className="text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
+            <Link to="/yonetim/programlar/toplu" className="inline-flex min-h-10 items-center text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
               Toplu atama
             </Link>
-            <Link to="/yonetim/sablonlar" className="text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
+            <Link to="/yonetim/sablonlar" className="inline-flex min-h-10 items-center text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
               Şablonları yönet
             </Link>
           </span>

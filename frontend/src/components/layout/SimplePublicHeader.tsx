@@ -15,10 +15,10 @@ export function SimplePublicHeader() {
           </span>
         </Link>
         <div className="flex items-center gap-4">
-          <Link to="/" className="text-xs font-medium text-text-secondary transition-colors hover:text-text-primary">
+          <Link to="/" className="inline-flex min-h-10 items-center text-xs font-medium text-text-secondary transition-colors hover:text-text-primary">
             Ana sayfa
           </Link>
-          <Link to="/giris" className="text-xs font-semibold text-text-primary transition-colors hover:text-primary">
+          <Link to="/giris" className="inline-flex min-h-10 items-center text-xs font-semibold text-text-primary transition-colors hover:text-primary">
             Giriş Yap
           </Link>
         </div>

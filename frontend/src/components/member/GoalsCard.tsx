@@ -67,7 +67,7 @@ export function GoalsCard({ member }: { member: Member }) {
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Hedeflerim</h2>
         {!editing ? (
-          <button type="button" onClick={() => setEditing(true)} className="text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
+          <button type="button" onClick={() => setEditing(true)} className="inline-flex min-h-10 items-center text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
             {goalWeight === null && member.goalBodyFatPercent === null ? 'Hedef belirle' : 'Düzenle'}
           </button>
         ) : null}

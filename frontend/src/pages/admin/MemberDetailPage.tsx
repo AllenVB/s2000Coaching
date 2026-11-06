@@ -5,6 +5,7 @@ import { MemberStatusBadge } from '@/components/member/MemberStatusBadge'
 import { ArrowLeftIcon } from '@/components/ui/icons'
 import { useSignOutOn401 } from '@/hooks/useAdminSession'
 import { formatDate } from '@/lib/date'
+import { usePageMeta } from '@/lib/pageMeta'
 import type { Member } from '@/types/member'
 
 interface MemberDetailContext {
@@ -75,6 +76,7 @@ export function MemberDetailPage() {
   const { memberId } = useParams<{ memberId: string }>()
   const { data: member, isLoading, isError, error } = useMember(memberId)
   const { pathname } = useLocation()
+  usePageMeta({ title: `${member?.fullName ?? 'Üye'} — S2000 Coaching`, noindex: true })
   const groupIndex = activeGroupIndex(pathname, memberId)
   useSignOutOn401(error)
 
@@ -82,7 +84,7 @@ export function MemberDetailPage() {
     <>
       <Link
         to="/yonetim/uyeler"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted transition-colors hover:text-text-primary"
+        className="mb-4 inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted transition-colors hover:text-text-primary"
       >
         <ArrowLeftIcon className="h-3.5 w-3.5" />
         Üyeler
@@ -105,7 +107,7 @@ export function MemberDetailPage() {
                 <MemberStatusBadge status={member.status} />
                 <Link
                   to="cikti"
-                  className="rounded-lg border border-border-strong px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
+                  className="inline-flex min-h-10 items-center rounded-lg border border-border-strong px-3 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
                 >
                   Plan Çıktısı
                 </Link>

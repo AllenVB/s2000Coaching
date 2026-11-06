@@ -117,7 +117,7 @@ export function DailyIntakeLog() {
                       <button
                         type="button"
                         onClick={() => setDate(row.consumedOn)}
-                        className="mr-3 text-xs font-semibold uppercase tracking-wide text-primary hover:underline"
+                        className="mr-3 inline-flex min-h-10 items-center text-xs font-semibold uppercase tracking-wide text-primary hover:underline"
                         aria-label={`${formatDate(row.consumedOn)} kaydını düzenle`}
                       >
                         Düzenle

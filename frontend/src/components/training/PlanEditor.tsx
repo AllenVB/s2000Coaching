@@ -336,7 +336,7 @@ function ExerciseForm({ dayId, planExercise }: { dayId?: string; planExercise?: 
                 type="button"
                 onClick={addSet}
                 aria-label="Set ekle"
-                className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border-strong px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary hover:text-primary"
+                className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border-strong min-h-10 px-3 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary hover:text-primary"
               >
                 <PlusIcon className="h-3.5 w-3.5" />
                 Set ekle ({sets.length + 1}.set)

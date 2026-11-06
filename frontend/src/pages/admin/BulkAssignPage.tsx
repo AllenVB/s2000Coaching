@@ -81,7 +81,7 @@ export function BulkAssignPage() {
         title="Toplu Atama"
         description="Bir programı birden çok öğrenciye tek seferde ver. Her öğrenci kendi bağımsız kopyasını alır ve bu kopya onun aktif programı olur; önceki aktif programı pasife düşer."
         action={
-          <Link to="/yonetim/programlar" className="text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
+          <Link to="/yonetim/programlar" className="inline-flex min-h-10 items-center text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
             ← Programlar
           </Link>
         }
@@ -95,7 +95,7 @@ export function BulkAssignPage() {
                 key={value}
                 type="button"
                 onClick={() => switchKind(value)}
-                className={`rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wide ${kind === value ? 'bg-primary text-canvas' : 'text-text-secondary hover:text-text-primary'}`}
+                className={`min-h-10 rounded-full px-5 text-xs font-semibold uppercase tracking-wide ${kind === value ? 'bg-primary text-canvas' : 'text-text-secondary hover:text-text-primary'}`}
               >
                 {value === 'antrenman' ? 'Antrenman' : 'Beslenme'}
               </button>
@@ -144,7 +144,7 @@ export function BulkAssignPage() {
         <section className="rounded-2xl border border-border bg-surface p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">2. Kimlere? ({chosen.size} seçili)</h2>
-            <button type="button" onClick={toggleAllVisible} className="text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
+            <button type="button" onClick={toggleAllVisible} className="inline-flex min-h-10 items-center text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
               {allVisibleChosen ? 'Görünenlerin seçimini kaldır' : 'Görünenlerin hepsini seç'}
             </button>
           </div>

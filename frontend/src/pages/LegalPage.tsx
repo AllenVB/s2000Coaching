@@ -1,10 +1,10 @@
-import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { useLegalDocument } from '@/api/siteApi'
 import { SimplePublicHeader } from '@/components/layout/SimplePublicHeader'
 import { ApiError } from '@/lib/api'
 import { formatDate } from '@/lib/date'
+import { usePageMeta } from '@/lib/pageMeta'
 
 /**
  * One of the legal pages (terms, privacy notice, distance-sales contract, refund policy). The text
@@ -15,18 +15,12 @@ export function LegalPage() {
   const { slug = '' } = useParams<{ slug: string }>()
   const { data, isLoading, error } = useLegalDocument(slug)
 
-  useEffect(() => {
-    if (!data) {
-      return
-    }
-    const previous = document.title
-    document.title = `${data.title} — S2000 Coaching`
-    return () => {
-      document.title = previous
-    }
-  }, [data])
-
   const notFound = error instanceof ApiError && error.status === 404
+  usePageMeta({
+    title: data ? `${data.title} — S2000 Coaching` : 'Yasal Metin — S2000 Coaching',
+    path: `/yasal/${slug}`,
+    noindex: notFound,
+  })
 
   return (
     <div className="min-h-dvh">
@@ -65,7 +59,7 @@ export function LegalPage() {
           </>
         ) : null}
 
-        <Link to="/" className="mt-10 inline-block text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
+        <Link to="/" className="mt-10 inline-flex min-h-10 items-center text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
           ← Ana sayfaya dön
         </Link>
       </main>

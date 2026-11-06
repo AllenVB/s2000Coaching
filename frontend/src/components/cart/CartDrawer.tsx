@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/ui/Button'
@@ -25,15 +26,35 @@ export function CartDrawer() {
     openCheckout()
   }
 
+  // Escape closes the drawer, like any dialog.
+  useEffect(() => {
+    if (!isDrawerOpen) {
+      return
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeDrawer()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [isDrawerOpen, closeDrawer])
+
   return (
     <>
       <div
+        aria-hidden
         onClick={closeDrawer}
         className={`fixed inset-0 z-50 bg-black/60 backdrop-blur-sm transition-opacity duration-200 ${
           isDrawerOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       />
+      {/* `inert` while closed: the drawer is only slid out of view, and Tab must not walk into it. */}
       <aside
+        role="dialog"
+        aria-modal={isDrawerOpen}
+        aria-label="Sepet"
+        inert={!isDrawerOpen}
         className={`safe-bottom fixed right-0 top-0 z-50 flex h-full w-full flex-col justify-between border-l border-border bg-surface shadow-2xl transition-transform duration-300 ease-out sm:w-[400px] ${
           isDrawerOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
@@ -45,7 +66,8 @@ export function CartDrawer() {
           </div>
           <button
             onClick={closeDrawer}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary hover:text-text-primary"
+            aria-label="Sepeti kapat"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary hover:text-text-primary"
           >
             <CloseIcon className="h-4 w-4" />
           </button>

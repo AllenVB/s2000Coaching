@@ -4,11 +4,8 @@ import { Route, Routes } from 'react-router-dom'
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary'
 import { RouteFallback } from '@/components/layout/RouteFallback'
 import { LandingPage } from '@/pages/LandingPage'
-import { CalculatorsPage } from '@/pages/CalculatorsPage'
-import { LegalPage } from '@/pages/LegalPage'
-import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
-import { AdminRoutes, MemberRoutes } from '@/routes/areas'
+import { AdminRoutes, CalculatorsPage, LegalPage, LoginPage, MemberRoutes } from '@/routes/areas'
 
 export default function App() {
   return (

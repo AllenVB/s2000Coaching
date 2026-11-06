@@ -50,6 +50,11 @@ Bu dosya, sitenin tasarımının hangi sırayla ve neye bakılarak iyileştirild
   bölüm birleştirme/silme içerik kararıdır, onay olmadan yapılmaz.
 - [ ] **Faz 5 · Mobil uygulamaya hazırlık (tasarım tarafı).** Çentik ve güvenli alanlar, klavye açılınca form kayması, iOS yükseklik
   sorunu, ana ekrandan açılışta geri davranışı.
+- [x] **Faz 6 · Arama görünürlüğü, hız ve erişilebilirlik taraması.** Başlık, açıklama, anahtar sözcükler, canonical, Open Graph/Twitter,
+  JSON-LD, `robots.txt`, `sitemap.xml`, paylaşım görseli; üye/yönetim/giriş `X-Robots-Tag: noindex` (Caddy) ve sayfa başına sekme başlığı.
+  Başlangıç JS+CSS ~174 → ~126 kB (gzip): giriş, hesaplayıcılar, yasal sayfalar ve ödeme penceresi ayrı indirme; Google Fonts yerine
+  kendi sunucumuzdan yazı tipi (dış istek 0). 188 sayfa/genişlik taraması (yatay kayma, konsol hatası, etiket, h1, 40px altı hedef):
+  küçük hedefler, adsız düğme, sepet/ödeme penceresinde klavye (Esc, `inert`, `role=dialog`) düzeltildi. Gerçek hesapla görülmedi.
 
 ## Yapılmayacaklar
 

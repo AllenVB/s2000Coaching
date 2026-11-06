@@ -1,9 +1,8 @@
-import { useEffect } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import { CartDrawer } from '@/components/cart/CartDrawer'
 import { FreeAssessment } from '@/components/sections/FreeAssessment'
-import { CheckoutModal } from '@/components/cart/CheckoutModal'
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
@@ -20,6 +19,8 @@ import { CartProvider } from '@/context/CartContext'
 import { PricingCategoryProvider } from '@/context/PricingCategoryContext'
 import { navLinks } from '@/data/content'
 import { scrollToElementId } from '@/lib/scroll'
+import { CheckoutModal, importCheckoutModal } from '@/routes/areas'
+import { useCart } from '@/context/CartContext'
 
 /** Public marketing site and checkout flow. */
 export function LandingPage() {
@@ -55,8 +56,40 @@ export function LandingPage() {
         <WhatsAppButton />
         <StickyStartButton />
         <CartDrawer />
-        <CheckoutModal />
+        <CheckoutHost />
       </PricingCategoryProvider>
     </CartProvider>
   )
+}
+
+/**
+ * The payment window is its own download. It is fetched while the browser is idle after the page has settled, so by
+ * the time somebody presses "Satın al" it is already here, and it is mounted the first time it opens and kept
+ * (the coupon they typed stays if they close and reopen it).
+ */
+function CheckoutHost() {
+  const { isCheckoutOpen } = useCart()
+  const [opened, setOpened] = useState(false)
+
+  useEffect(() => {
+    if (isCheckoutOpen) {
+      setOpened(true)
+    }
+  }, [isCheckoutOpen])
+
+  useEffect(() => {
+    const load = () => void importCheckoutModal().catch(() => undefined)
+    if ('requestIdleCallback' in window) {
+      const handle = window.requestIdleCallback(load, { timeout: 4000 })
+      return () => window.cancelIdleCallback(handle)
+    }
+    const handle = setTimeout(load, 2500)
+    return () => clearTimeout(handle)
+  }, [])
+
+  return opened || isCheckoutOpen ? (
+    <Suspense fallback={null}>
+      <CheckoutModal />
+    </Suspense>
+  ) : null
 }
