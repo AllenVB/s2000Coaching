@@ -213,7 +213,7 @@ export function CheckoutModal() {
                       <input
                         {...register('email')}
                         type="email"
-                        placeholder="ornek@s2000coaching.com"
+                        placeholder="ornek@eposta.com"
                         className={inputClasses}
                       />
                     </Field>

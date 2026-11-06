@@ -1,4 +1,5 @@
 import { formatDate } from '@/lib/date'
+import { BRAND_NAME } from '@/lib/brand'
 import { MAX_SETS, muscleGroupLabel, type PlanExercise, type TrainingPlan } from '@/types/training'
 import type { Measurement } from '@/types/measurement'
 import { dayTypeLabel, hasTargets, mealsOfDay, splitBlocks, targetsOf, type Meal, type NutritionDayType, type NutritionPlan } from '@/types/nutrition'
@@ -36,7 +37,7 @@ export function PlanDocument({
     <article className="plan-doc mx-auto w-full max-w-[1120px] bg-white p-6 text-xs leading-snug text-neutral-900 shadow-xl print:max-w-none print:p-0 print:shadow-none">
       <header className="mb-4 flex items-end justify-between gap-4 border-b-2 border-neutral-900 pb-2">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-orange-700">S2000 Coaching</p>
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-orange-700">{BRAND_NAME}</p>
           <h1 className="mt-0.5 text-2xl font-extrabold uppercase tracking-tight">{member.fullName}</h1>
         </div>
         <p className="text-right text-xs text-neutral-600">

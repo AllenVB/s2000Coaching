@@ -64,7 +64,7 @@ function SocialCard({ settings }: { settings: AdminSiteSettings }) {
         Sitenin altında yalnızca doldurdukların görünür; boş bıraktığın bağlantı hiç gösterilmez.
       </p>
       <form className="mt-4 max-w-xl space-y-4" onSubmit={submit}>
-        <Field label="Instagram" hint="Kullanıcı adı (@s2000coaching) ya da instagram.com adresi">
+        <Field label="Instagram" hint="Kullanıcı adı (@kullaniciadi) ya da instagram.com adresi">
           <input value={instagram} onChange={(event) => setInstagram(event.target.value)} type="text" autoComplete="off" className={inputClasses} />
         </Field>
         <Field label="YouTube" hint="youtube.com ya da youtu.be adresi">

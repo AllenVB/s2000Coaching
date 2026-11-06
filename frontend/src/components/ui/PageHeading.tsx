@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { BRAND_NAME } from '@/lib/brand'
 import { usePageMeta } from '@/lib/pageMeta'
 
 /** Title row shared by the member and management pages. */
@@ -12,7 +13,7 @@ export function PageHeading({
   description?: string
   action?: ReactNode
 }) {
-  usePageMeta({ title: `${title} — S2000 Coaching`, noindex: true })
+  usePageMeta({ title: `${title} — ${BRAND_NAME}`, noindex: true })
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
       <div>

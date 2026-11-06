@@ -9,6 +9,7 @@ import { CartIcon, CloseIcon, MenuIcon } from '@/components/ui/icons'
 import { readCoachSession } from '@/lib/adminSession'
 import { readMemberSession } from '@/lib/memberSession'
 import { isPlainLeftClick, navigateToSection } from '@/lib/scroll'
+import { BrandBadge, Wordmark } from '@/components/layout/Wordmark'
 import { preloadAreas } from '@/routes/areas'
 
 /**
@@ -63,17 +64,8 @@ export function Header() {
           }}
           className="flex shrink-0 items-center gap-3 rounded-md py-1"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface font-display text-sm font-black tracking-wider text-primary">
-            FC
-          </div>
-          <div className="flex flex-col leading-none">
-            <span className="font-display text-base font-bold uppercase tracking-wider text-text-primary">
-              S2000
-            </span>
-            <span className="mt-0.5 text-xs font-semibold uppercase tracking-[0.22em] text-primary">
-              Coaching
-            </span>
-          </div>
+          <BrandBadge />
+          <Wordmark />
         </a>
 
         {/* The full bar needs xl: nine destinations beside the logo, the cart and the

@@ -17,10 +17,11 @@ import {
   type Sex,
 } from '@/lib/calculators'
 import { formatAmount, macrosOf } from '@/lib/weeklyNutrition'
+import { BRAND_NAME } from '@/lib/brand'
 import { usePageMeta } from '@/lib/pageMeta'
 import { parseFigure } from '@/types/monthlyRecord'
 
-const TITLE = 'Ücretsiz Kalori, Makro ve VKİ Hesaplayıcı — S2000 Coaching'
+const TITLE = `Ücretsiz Kalori, Makro ve VKİ Hesaplayıcı — ${BRAND_NAME}`
 const DESCRIPTION =
   'Günlük kalori ihtiyacını, makro dağılımını ve vücut kitle indeksini ücretsiz hesapla. Girdiğin bilgiler tarayıcından çıkmaz.'
 

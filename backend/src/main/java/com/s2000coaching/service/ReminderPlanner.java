@@ -39,7 +39,7 @@ public final class ReminderPlanner {
 			return due;
 		}
 		String greeting = "Merhaba " + firstName(s.fullName()) + ",\n\n";
-		String signature = "\n\nBu e-postaları Profilim sayfasından kapatabilirsin.\nS2000 Coaching\n" + siteUrl;
+		String signature = "\n\nBu e-postaları Profilim sayfasından kapatabilirsin.\nSüleyman Emre ARLI\n" + siteUrl;
 
 		if (s.membershipEnd() != null) {
 			long left = ChronoUnit.DAYS.between(today, s.membershipEnd());

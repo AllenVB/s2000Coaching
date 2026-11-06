@@ -1,4 +1,4 @@
-/* S2000 Coaching service worker: lets the app open without a connection.
+/* Service worker: lets the app open without a connection.
  *
  * Only the app itself is cached (its HTML shell and built assets). API calls go to another
  * origin and are never touched here: caching them would show one member another's data or a
@@ -70,7 +70,7 @@ self.addEventListener('push', (event) => {
   } catch {
     data = {}
   }
-  const title = typeof data.title === 'string' && data.title ? data.title : 'S2000 Coaching'
+  const title = typeof data.title === 'string' && data.title ? data.title : 'Süleyman Emre ARLI'
   event.waitUntil(
     self.registration.showNotification(title, {
       body: typeof data.body === 'string' ? data.body : '',

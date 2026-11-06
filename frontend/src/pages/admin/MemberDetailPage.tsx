@@ -5,6 +5,7 @@ import { MemberStatusBadge } from '@/components/member/MemberStatusBadge'
 import { ArrowLeftIcon } from '@/components/ui/icons'
 import { useSignOutOn401 } from '@/hooks/useAdminSession'
 import { formatDate } from '@/lib/date'
+import { BRAND_NAME } from '@/lib/brand'
 import { usePageMeta } from '@/lib/pageMeta'
 import type { Member } from '@/types/member'
 
@@ -76,7 +77,7 @@ export function MemberDetailPage() {
   const { memberId } = useParams<{ memberId: string }>()
   const { data: member, isLoading, isError, error } = useMember(memberId)
   const { pathname } = useLocation()
-  usePageMeta({ title: `${member?.fullName ?? 'Üye'} — S2000 Coaching`, noindex: true })
+  usePageMeta({ title: `${member?.fullName ?? 'Üye'} — ${BRAND_NAME}`, noindex: true })
   const groupIndex = activeGroupIndex(pathname, memberId)
   useSignOutOn401(error)
 

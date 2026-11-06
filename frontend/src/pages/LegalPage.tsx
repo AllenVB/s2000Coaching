@@ -4,6 +4,7 @@ import { useLegalDocument } from '@/api/siteApi'
 import { SimplePublicHeader } from '@/components/layout/SimplePublicHeader'
 import { ApiError } from '@/lib/api'
 import { formatDate } from '@/lib/date'
+import { BRAND_NAME } from '@/lib/brand'
 import { usePageMeta } from '@/lib/pageMeta'
 
 /**
@@ -17,7 +18,7 @@ export function LegalPage() {
 
   const notFound = error instanceof ApiError && error.status === 404
   usePageMeta({
-    title: data ? `${data.title} — S2000 Coaching` : 'Yasal Metin — S2000 Coaching',
+    title: data ? `${data.title} — ${BRAND_NAME}` : `Yasal Metin — ${BRAND_NAME}`,
     path: `/yasal/${slug}`,
     noindex: notFound,
   })

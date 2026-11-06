@@ -21,14 +21,14 @@ public class MailTestService {
 	}
 
 	public MailTestResponse sendTo(CoachAccount coach) {
-		MailResult result = mailSender.deliver(coach.getEmail(), "S2000 Coaching — test e-postası",
+		MailResult result = mailSender.deliver(coach.getEmail(), "Süleyman Emre ARLI — test e-postası",
 				"""
 				Merhaba,
 
 				Bu bir test e-postasıdır. Bunu okuyabiliyorsan e-posta ayarların çalışıyor:
 				üyelere onay ve giriş kodları bu ayarlarla gönderilecek.
 
-				S2000 Coaching
+				Süleyman Emre ARLI
 				""");
 		return new MailTestResponse(result.delivery(), coach.getEmail(), result.detail());
 	}

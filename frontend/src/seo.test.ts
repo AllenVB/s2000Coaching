@@ -43,7 +43,13 @@ describe('search and sharing tags in index.html', () => {
     expect(block).toBeTruthy()
     const data = JSON.parse(block as string)
     expect(data['@context']).toBe('https://schema.org')
-    expect(data.name).toBe('S2000 Coaching')
+    expect(data.name).toBe('Süleyman Emre ARLI')
+  })
+
+  it('does not carry the old brand name anywhere a person or a search engine reads it', () => {
+    // The web address (s2000coaching.me) stays; only the name with a space in it is the old brand.
+    expect(html).not.toMatch(/S2000 +Coaching/i)
+    expect(readFileSync(resolve(root, 'public/manifest.webmanifest'), 'utf8')).not.toMatch(/S2000/i)
   })
 
   it('does not depend on Google Fonts any more', () => {
