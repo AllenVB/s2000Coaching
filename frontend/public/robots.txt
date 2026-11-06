@@ -1,0 +1,7 @@
+# The public site is open to everyone. The member and management areas are answered with a noindex header
+# (deploy/Caddyfile) and are not listed below, so a crawler that reaches them is told not to keep them.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://s2000coaching.me/sitemap.xml

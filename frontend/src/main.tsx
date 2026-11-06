@@ -3,6 +3,11 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 
+// The two typefaces are served from this site (hashed, cached for a year), not from Google: one fewer origin to
+// connect to, and no render-blocking stylesheet from elsewhere. Only the Latin and Latin-extended files (Turkish
+// needs the latter: ğ, ş, İ) are downloaded; the browser fetches the others only if a page uses their characters.
+import '@fontsource-variable/bricolage-grotesque/opsz.css'
+import '@fontsource-variable/plus-jakarta-sans/wght.css'
 import App from './App.tsx'
 import './index.css'
 

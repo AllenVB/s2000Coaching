@@ -193,7 +193,7 @@ function LogRow({ log, onEdit, onDelete }: { log: WorkoutLog; onEdit?: () => voi
             <button
               type="button"
               onClick={onEdit}
-              className="font-semibold uppercase tracking-wide text-primary hover:underline"
+              className="inline-flex min-h-10 items-center font-semibold uppercase tracking-wide text-primary hover:underline"
               aria-label={`${formatDate(log.performedOn)} antrenmanını düzenle`}
             >
               Düzenle

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { BodyCompositionCalculator } from '@/components/calculators/BodyCompositionCalculator'
@@ -17,22 +17,19 @@ import {
   type Sex,
 } from '@/lib/calculators'
 import { formatAmount, macrosOf } from '@/lib/weeklyNutrition'
+import { usePageMeta } from '@/lib/pageMeta'
 import { parseFigure } from '@/types/monthlyRecord'
 
 const TITLE = 'Ücretsiz Kalori, Makro ve VKİ Hesaplayıcı — S2000 Coaching'
+const DESCRIPTION =
+  'Günlük kalori ihtiyacını, makro dağılımını ve vücut kitle indeksini ücretsiz hesapla. Girdiğin bilgiler tarayıcından çıkmaz.'
 
 /**
  * Public calculators: daily calories, macro split and body-mass index. Nothing typed here leaves
  * the browser or is stored. The results are textbook estimates, and the page says so.
  */
 export function CalculatorsPage() {
-  useEffect(() => {
-    const previous = document.title
-    document.title = TITLE
-    return () => {
-      document.title = previous
-    }
-  }, [])
+  usePageMeta({ title: TITLE, description: DESCRIPTION, path: '/hesaplayicilar' })
 
   const [sex, setSex] = useState<Sex>('MALE')
   const [age, setAge] = useState('')
@@ -251,7 +248,7 @@ function MacroSection({ calories, weightKg }: { calories: number | null; weightK
             key={split.value}
             type="button"
             onClick={() => apply(split)}
-            className="rounded-full border border-border-strong bg-surface-elevated px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
+            className="min-h-10 rounded-full border border-border-strong bg-surface-elevated px-3.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
           >
             {split.label} ({split.carbsPercent}/{split.fatPercent}/{split.proteinPercent})
           </button>

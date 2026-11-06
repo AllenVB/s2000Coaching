@@ -20,7 +20,7 @@ export function RecentTrainingPanel({ limit = 8 }: { limit?: number }) {
         <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">
           Üyelerin Son Girdiği Antrenmanlar
         </h2>
-        <Link to="/yonetim/uyeler" className="text-xs font-medium text-primary hover:underline">
+        <Link to="/yonetim/uyeler" className="inline-flex min-h-10 items-center text-xs font-medium text-primary hover:underline">
           Üyeler
         </Link>
       </div>

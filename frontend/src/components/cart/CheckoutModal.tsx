@@ -55,6 +55,20 @@ export function CheckoutModal() {
     }
   }, [isCheckoutOpen, reset])
 
+  // Escape closes the window, like any dialog.
+  useEffect(() => {
+    if (!isCheckoutOpen) {
+      return
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeCheckout()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [isCheckoutOpen, closeCheckout])
+
   if (!isCheckoutOpen || !selectedPackage) {
     return null
   }
@@ -90,7 +104,7 @@ export function CheckoutModal() {
 
   return (
     <div className="safe-top safe-bottom safe-x fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm sm:p-6">
-      <div className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-label="Siparişi tamamla" className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-border bg-surface-elevated px-6">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-primary" />
@@ -100,7 +114,8 @@ export function CheckoutModal() {
           </div>
           <button
             onClick={handleClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary hover:text-text-primary"
+            aria-label="Pencereyi kapat"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary hover:text-text-primary"
           >
             <CloseIcon className="h-4 w-4" />
           </button>

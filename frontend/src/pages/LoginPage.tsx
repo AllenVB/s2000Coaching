@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { MemberLogin } from '@/components/member/MemberLogin'
 import { AdminAuthProvider, useAdminAuth } from '@/context/AdminAuthContext'
 import { MemberAuthProvider, useMemberAuth } from '@/context/MemberAuthContext'
+import { usePageMeta } from '@/lib/pageMeta'
 import { preloadAreas } from '@/routes/areas'
 
 /**
@@ -22,6 +23,7 @@ export function LoginPage() {
 }
 
 function LoginScreen() {
+  usePageMeta({ title: 'Giriş Yap — S2000 Coaching', noindex: true })
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { session: coachSession } = useAdminAuth()
@@ -65,7 +67,7 @@ function LoginScreen() {
               <span className="mt-0.5 text-xs font-semibold uppercase tracking-[0.22em] text-primary">Coaching</span>
             </span>
           </Link>
-          <Link to="/" className="text-xs font-medium text-text-secondary transition-colors hover:text-text-primary">
+          <Link to="/" className="inline-flex min-h-10 items-center text-xs font-medium text-text-secondary transition-colors hover:text-text-primary">
             Siteye dön
           </Link>
         </div>

@@ -110,7 +110,7 @@ function LinkButton({ onClick, children, disabled }: { onClick: () => void; chil
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="font-medium text-primary hover:underline disabled:opacity-50"
+      className="inline-flex min-h-10 items-center font-medium text-primary hover:underline disabled:opacity-50"
     >
       {children}
     </button>

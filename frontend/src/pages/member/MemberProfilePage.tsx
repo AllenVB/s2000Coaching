@@ -478,7 +478,7 @@ function AccountDeletionCard() {
             <button
               type="button"
               onClick={() => setConfirming(true)}
-              className="rounded-lg border border-error/50 px-4 py-2 text-xs font-bold uppercase tracking-wide text-error hover:bg-error/10"
+              className="min-h-11 rounded-lg border border-error/50 px-4 text-xs font-bold uppercase tracking-wide text-error hover:bg-error/10"
             >
               Hesabımı sil
             </button>

@@ -427,7 +427,7 @@ function WeekForm({
                     key={week}
                     type="button"
                     onClick={() => chooseWeek(week)}
-                    className="rounded-full border border-dashed border-border-strong px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:border-primary hover:text-primary"
+                    className="rounded-full border border-dashed border-border-strong min-h-10 px-3 text-xs font-semibold text-text-secondary transition-colors hover:border-primary hover:text-primary"
                   >
                     {formatWeek(week)}
                   </button>

@@ -56,7 +56,7 @@ export function PlanTemplatesPage() {
             type="button"
             onClick={() => setTab(value)}
             aria-pressed={tab === value}
-            className={`rounded-lg px-3.5 py-2 text-xs font-semibold uppercase tracking-wide transition-colors ${
+            className={`min-h-10 rounded-lg px-3.5 text-xs font-semibold uppercase tracking-wide transition-colors ${
               tab === value
                 ? 'bg-primary text-canvas'
                 : 'text-text-secondary hover:bg-white/5 hover:text-text-primary'

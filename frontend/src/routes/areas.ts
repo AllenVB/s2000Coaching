@@ -6,6 +6,11 @@ import { lazy } from 'react'
  */
 const importMemberRoutes = () => import('@/routes/MemberRoutes')
 const importAdminRoutes = () => import('@/routes/AdminRoutes')
+const importLoginPage = () => import('@/pages/LoginPage')
+const importCalculatorsPage = () => import('@/pages/CalculatorsPage')
+const importLegalPage = () => import('@/pages/LegalPage')
+/** The payment window: only wanted once somebody presses "Satın al", so the landing page does not carry it. */
+export const importCheckoutModal = () => import('@/components/cart/CheckoutModal')
 
 const RELOAD_KEY = 's2000.staleChunkReload'
 
@@ -44,6 +49,14 @@ export function reloadOnceIfStale<T>(load: () => Promise<T>): () => Promise<T> {
 
 export const MemberRoutes = lazy(reloadOnceIfStale(importMemberRoutes))
 export const AdminRoutes = lazy(reloadOnceIfStale(importAdminRoutes))
+export const LoginPage = lazy(reloadOnceIfStale(() => importLoginPage().then((m) => ({ default: m.LoginPage }))))
+export const CalculatorsPage = lazy(
+  reloadOnceIfStale(() => importCalculatorsPage().then((m) => ({ default: m.CalculatorsPage }))),
+)
+export const LegalPage = lazy(reloadOnceIfStale(() => importLegalPage().then((m) => ({ default: m.LegalPage }))))
+export const CheckoutModal = lazy(
+  reloadOnceIfStale(() => importCheckoutModal().then((m) => ({ default: m.CheckoutModal }))),
+)
 
 /**
  * Starts both downloads without waiting, so that the real navigation finds them already here: on a hover over
@@ -51,6 +64,7 @@ export const AdminRoutes = lazy(reloadOnceIfStale(importAdminRoutes))
  * that fails (offline, say) is nothing to react to, and must never reload a page nobody asked to reload.
  */
 export function preloadAreas(): void {
+  void importLoginPage().catch(() => undefined)
   void importMemberRoutes().catch(() => undefined)
   void importAdminRoutes().catch(() => undefined)
 }

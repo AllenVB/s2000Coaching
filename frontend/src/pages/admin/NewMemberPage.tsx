@@ -17,7 +17,7 @@ export function NewMemberPage() {
     <>
       <Link
         to="/yonetim/uyeler"
-        className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted transition-colors hover:text-text-primary"
+        className="mb-4 inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted transition-colors hover:text-text-primary"
       >
         <ArrowLeftIcon className="h-3.5 w-3.5" />
         Üyeler
