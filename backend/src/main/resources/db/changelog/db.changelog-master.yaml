@@ -116,3 +116,5 @@ databaseChangeLog:
       file: db/changelog/054-training-split-exercises.yaml
   - include:
       file: db/changelog/055-package-tagline-sen.yaml
+  - include:
+      file: db/changelog/056-analytics.yaml

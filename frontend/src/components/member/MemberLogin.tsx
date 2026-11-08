@@ -306,6 +306,9 @@ function RegisterForm({
             </span>
           </label>
           {errors.acceptedTerms ? <p className="mt-1 text-xs text-error">{errors.acceptedTerms.message}</p> : null}
+          <p className="mt-2 text-xs leading-relaxed text-text-muted">
+            Hangi bağlantıdan geldiğin ve yaklaşık şehrin kaydedilir; IP adresin saklanmaz.
+          </p>
         </div>
 
         {registerMember.isError ? (

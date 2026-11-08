@@ -126,6 +126,7 @@ export function FreeAssessment() {
               <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-0.5" />
               Verdiğim bilgilerin, benimle iletişime geçilmesi amacıyla işlenmesini kabul ediyorum.
             </label>
+            <p className="text-xs leading-relaxed text-text-muted">Hangi bağlantıdan geldiğin ve yaklaşık şehrin kaydedilir; IP adresin saklanmaz.</p>
 
             {error || submit.isError ? (
               <p role="alert" className="text-xs text-error">

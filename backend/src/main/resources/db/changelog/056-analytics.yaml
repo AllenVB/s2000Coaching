@@ -1,0 +1,63 @@
+databaseChangeLog:
+  - changeSet:
+      id: 074-create-site-visit
+      author: s2000
+      comment: >-
+        First-party visit statistics for the public site. A row is one page view or one step towards buying. There is
+        no person in it: the visitor is a hash that changes every day (so nobody can be followed from one day to the
+        next), the address of the visitor is never stored (it is used once to look up a country and city, and thrown
+        away), and the member and management areas are not measured at all.
+      changes:
+        - createTable:
+            tableName: site_visit
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: occurred_at, type: "timestamp with time zone", constraints: { nullable: false } }
+              - column: { name: day, type: date, constraints: { nullable: false } }
+              - column: { name: visitor_hash, type: "varchar(32)", constraints: { nullable: false } }
+              - column: { name: event, type: "varchar(24)", constraints: { nullable: false } }
+              - column: { name: path, type: "varchar(200)", constraints: { nullable: false } }
+              - column: { name: referrer_host, type: "varchar(120)" }
+              - column: { name: utm_source, type: "varchar(80)" }
+              - column: { name: utm_medium, type: "varchar(80)" }
+              - column: { name: utm_campaign, type: "varchar(80)" }
+              - column: { name: device, type: "varchar(12)", constraints: { nullable: false } }
+              - column: { name: browser, type: "varchar(24)", constraints: { nullable: false } }
+              - column: { name: country, type: "varchar(2)" }
+              - column: { name: region, type: "varchar(80)" }
+              - column: { name: city, type: "varchar(80)" }
+        - createIndex:
+            tableName: site_visit
+            indexName: idx_site_visit_day
+            columns:
+              - column: { name: day }
+              - column: { name: event }
+  - changeSet:
+      id: 075-create-acquisition
+      author: s2000
+      comment: >-
+        Where a person who gave their details came from: one row per pre-assessment request or sign-up, written when
+        they submit the form. It is the only place a visit is tied to a name, and only because the person has just
+        handed over their own details. subject_id is the lead or member it describes; the member's rows go with the
+        member (MemberDataEraser) and a lead's with the lead.
+      changes:
+        - createTable:
+            tableName: acquisition
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: kind, type: "varchar(8)", constraints: { nullable: false } }
+              - column: { name: subject_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: referrer_host, type: "varchar(120)" }
+              - column: { name: utm_source, type: "varchar(80)" }
+              - column: { name: utm_medium, type: "varchar(80)" }
+              - column: { name: utm_campaign, type: "varchar(80)" }
+              - column: { name: landing_path, type: "varchar(200)" }
+              - column: { name: country, type: "varchar(2)" }
+              - column: { name: region, type: "varchar(80)" }
+              - column: { name: city, type: "varchar(80)" }
+              - column: { name: created_at, type: "timestamp with time zone", constraints: { nullable: false } }
+        - createIndex:
+            tableName: acquisition
+            indexName: idx_acquisition_subject
+            columns:
+              - column: { name: subject_id }
