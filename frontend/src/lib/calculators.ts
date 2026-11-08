@@ -108,3 +108,65 @@ export function bodyMassIndex(heightCm: number, weightKg: number): BodyMassIndex
     healthyRangeKg: [18.5 * meters * meters, 24.9 * meters * meters],
   }
 }
+
+/** Rep counts the one-rep-max formulas hold up for; beyond it, endurance matters as much as strength. */
+export const ONE_REP_MAX_LIMITS = { reps: { min: 1, max: 12 }, weight: { min: 1, max: 700 } } as const
+
+export interface OneRepMax {
+  epley: number
+  brzycki: number
+  lombardi: number
+  /** The mean of the three: no single formula wins at every rep count, and the mean smooths their disagreement. */
+  estimate: number
+}
+
+/**
+ * The heaviest single the lifter could be expected to do, from a set of {@code reps} with {@code weightKg}.
+ * Epley 1985: w(1 + r/30). Brzycki 1993: w·36/(37 − r). Lombardi 1989: w·r^0.10. They agree closely up to about ten
+ * reps and drift apart after it, which is why the page caps the reps at twelve.
+ */
+export function oneRepMax(weightKg: number, reps: number): OneRepMax {
+  const epley = reps === 1 ? weightKg : weightKg * (1 + reps / 30)
+  const brzycki = reps === 1 ? weightKg : (weightKg * 36) / (37 - reps)
+  const lombardi = reps === 1 ? weightKg : weightKg * Math.pow(reps, 0.1)
+  return { epley, brzycki, lombardi, estimate: (epley + brzycki + lombardi) / 3 }
+}
+
+/** Percentages of the one-rep max people train at, with the weight each is and the reps it is usually good for. */
+export const PERCENT_TABLE = [
+  { percent: 95, reps: '1–2' },
+  { percent: 90, reps: '3–4' },
+  { percent: 85, reps: '5–6' },
+  { percent: 80, reps: '7–8' },
+  { percent: 75, reps: '9–10' },
+  { percent: 70, reps: '11–12' },
+  { percent: 65, reps: '13–15' },
+  { percent: 60, reps: '15+' },
+] as const
+
+export interface ProteinGoal {
+  value: string
+  label: string
+  /** grams per kilogram of body weight per day */
+  low: number
+  high: number
+  note: string
+}
+
+/**
+ * Daily protein by purpose. The anchors are the published ones: the recommended intake for a healthy adult is
+ * 0.8 g/kg; for people who exercise, the International Society of Sports Nutrition gives 1.4–2.0 g/kg, strength and
+ * power athletes at 1.6–2.0, endurance athletes at 1.0–1.6, and says more (2.3–3.1 g/kg) may be needed to keep lean
+ * mass while eating in a calorie deficit. The deficit row therefore starts where the general range ends (2.0) and
+ * stops at where the ISSN's deficit range begins (2.3), instead of inventing a number between sources.
+ */
+export const PROTEIN_GOALS: ProteinGoal[] = [
+  { value: 'health', label: 'Genel sağlık (antrenman yok ya da az)', low: 0.8, high: 1.0, note: 'Sağlıklı yetişkin için önerilen alım 0,8 g/kg\'dır.' },
+  { value: 'endurance', label: 'Dayanıklılık (koşu, bisiklet, yüzme)', low: 1.0, high: 1.6, note: 'Dayanıklılık sporcuları için yayımlanan aralık.' },
+  { value: 'muscle', label: 'Kas kazanmak (ağırlık antrenmanı)', low: 1.6, high: 2.0, note: 'Kuvvet ve güç sporcuları için yayımlanan aralık.' },
+  { value: 'cut', label: 'Yağ yakarken kasını korumak (kalori açığı)', low: 2.0, high: 2.3, note: 'Kalori açığında kası korumak için daha fazlası gerekebilir; çok zayıf ve ileri düzey biri için 3,1 g/kg\'a kadar çıkabilir.' },
+]
+
+export function proteinRange(weightKg: number, goal: ProteinGoal): { lowG: number; highG: number } {
+  return { lowG: Math.round(weightKg * goal.low), highG: Math.round(weightKg * goal.high) }
+}
