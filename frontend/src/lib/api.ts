@@ -1,4 +1,5 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:7001'
+import { visitSourceHeader } from '@/lib/analytics'
+import { API_BASE_URL } from '@/lib/apiBase'
 
 /**
  * A store build (see docs/mobil-uygulama-fizibilite.md) is built with VITE_CLIENT_VERSION set to its build number and
@@ -24,6 +25,7 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
     headers: {
       'Content-Type': 'application/json',
       ...versionHeader,
+      ...(path === '/api/leads' || path === '/api/member/auth/register' ? visitSourceHeader() : {}),
       ...init?.headers,
     },
   })

@@ -40,6 +40,7 @@ const navItems: PortalNavItem[] = [
 
   { to: '/yonetim/siparisler', label: 'Siparişler', icon: ReceiptIcon, group: 'Satış', desktopOnly: true },
 
+  { to: '/yonetim/ziyaretciler', label: 'Ziyaretçiler', icon: ChartIcon, group: 'Site' },
   { to: '/yonetim/ayarlar', label: 'Ayarlar', icon: SettingsIcon, group: 'Site' },
 ]
 

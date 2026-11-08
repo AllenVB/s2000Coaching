@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 
+import { trackEvent } from '@/lib/analytics'
 import type { CoachingPackage } from '@/types/package'
 
 interface CartContextValue {
@@ -27,6 +28,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       isDrawerOpen,
       isCheckoutOpen,
       addToCart: (pkg) => {
+        trackEvent('PACKAGE_ADD')
         setSelectedPackage(pkg)
         setDrawerOpen(true)
       },
@@ -34,6 +36,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       openDrawer: () => setDrawerOpen(true),
       closeDrawer: () => setDrawerOpen(false),
       openCheckout: () => {
+        trackEvent('CHECKOUT_OPEN')
         setDrawerOpen(false)
         setCheckoutOpen(true)
       },

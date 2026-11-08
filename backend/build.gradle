@@ -35,6 +35,8 @@ dependencies {
 	implementation 'org.bitbucket.b_c:jose4j:0.7.9'
 	implementation 'org.apache.httpcomponents:httpcore:4.4.16'
 	implementation 'org.apache.httpcomponents:httpclient:4.5.14'
+	// Country and city of a visit, read from a local MaxMind GeoLite2 file when one is configured; nothing is sent anywhere.
+	implementation 'com.maxmind.geoip2:geoip2:4.2.1'
 	runtimeOnly 'org.postgresql:postgresql'
 	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-liquibase-test'

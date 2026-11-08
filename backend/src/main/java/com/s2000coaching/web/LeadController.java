@@ -1,5 +1,7 @@
 package com.s2000coaching.web;
 
+import com.s2000coaching.analytics.AcquisitionService;
+import com.s2000coaching.analytics.VisitSourceRecorder;
 import com.s2000coaching.domain.LeadStatus;
 import com.s2000coaching.service.LeadService;
 import com.s2000coaching.web.dto.CreateLeadRequest;
@@ -23,14 +25,18 @@ import org.springframework.web.bind.annotation.RestController;
 public class LeadController {
 
 	private final LeadService leadService;
+	private final VisitSourceRecorder sources;
+	private final AcquisitionService acquisitions;
 
-	public LeadController(LeadService leadService) {
+	public LeadController(LeadService leadService, VisitSourceRecorder sources, AcquisitionService acquisitions) {
 		this.leadService = leadService;
+		this.sources = sources;
+		this.acquisitions = acquisitions;
 	}
 
 	@PostMapping("/api/leads")
 	public ResponseEntity<Void> submit(@Valid @RequestBody CreateLeadRequest request, HttpServletRequest http) {
-		leadService.submit(request, clientAddress(http));
+		sources.afterLead(leadService.submit(request, clientAddress(http)), http);
 		return ResponseEntity.noContent().build();
 	}
 
@@ -47,6 +53,7 @@ public class LeadController {
 	@DeleteMapping("/api/admin/leads/{id}")
 	public ResponseEntity<Void> delete(@PathVariable UUID id) {
 		leadService.delete(id);
+		acquisitions.forget(id);
 		return ResponseEntity.noContent().build();
 	}
 

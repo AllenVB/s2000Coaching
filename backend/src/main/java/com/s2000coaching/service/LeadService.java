@@ -34,17 +34,20 @@ public class LeadService {
 	}
 
 	@Transactional
-	public void submit(CreateLeadRequest request, String clientAddress) {
+	/** The id of the new request, or null when the honeypot caught a bot and nothing was kept. */
+	public UUID submit(CreateLeadRequest request, String clientAddress) {
 		if (request.website() != null && !request.website().isBlank()) {
-			return;
+			return null;
 		}
 		Instant now = Instant.now(clock);
 		if (!limiter.tryAcquire(clientAddress, now)) {
 			throw new BadRequestException("Çok fazla başvuru gönderdin. Lütfen biraz sonra tekrar dene.");
 		}
-		leadRepository.save(new Lead(UUID.randomUUID(), request.fullName().trim(), request.phone().trim(),
+		UUID id = UUID.randomUUID();
+		leadRepository.save(new Lead(id, request.fullName().trim(), request.phone().trim(),
 				blankToNull(request.email()), request.goal().trim(), blankToNull(request.level()), request.heightCm(),
 				request.weightKg(), blankToNull(request.note()), now));
+		return id;
 	}
 
 	@Transactional(readOnly = true)

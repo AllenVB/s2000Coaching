@@ -42,6 +42,10 @@ class MemberAuthControllerTest {
 	@MockitoBean
 	private MemberAuthService memberAuthService;
 
+	/** Sign-up records where the person came from through this; unused by these cases. */
+	@MockitoBean
+	private com.s2000coaching.analytics.VisitSourceRecorder visitSourceRecorder;
+
 	/** MemberController records health-data consent through this; unused by these cases. */
 	@MockitoBean
 	private MemberService memberService;
