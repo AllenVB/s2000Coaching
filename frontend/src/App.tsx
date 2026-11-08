@@ -6,7 +6,7 @@ import { RouteFallback } from '@/components/layout/RouteFallback'
 import { LandingPage } from '@/pages/LandingPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { trackEvent, trackPageView } from '@/lib/analytics'
-import { AdminRoutes, CalculatorsPage, LegalPage, LoginPage, MemberRoutes } from '@/routes/areas'
+import { AdminRoutes, CalculatorsPage, LegalPage, LoginPage, MemberRoutes, OneRepMaxPage, ProteinPage } from '@/routes/areas'
 
 /**
  * Counts the public pages, and the moment the packages come into view (the first step towards buying). Renders
@@ -52,6 +52,8 @@ export default function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/giris" element={<LoginPage />} />
           <Route path="/hesaplayicilar" element={<CalculatorsPage />} />
+          <Route path="/hesaplayicilar/1rm" element={<OneRepMaxPage />} />
+          <Route path="/hesaplayicilar/protein" element={<ProteinPage />} />
           <Route path="/yasal/:slug" element={<LegalPage />} />
 
           <Route path="/uye/*" element={<MemberRoutes />} />

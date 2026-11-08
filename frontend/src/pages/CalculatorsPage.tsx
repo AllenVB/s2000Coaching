@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { CALCULATOR_LINKS } from '@/components/calculators/CalculatorFrame'
 import { BodyCompositionCalculator } from '@/components/calculators/BodyCompositionCalculator'
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton'
 import { SimplePublicHeader } from '@/components/layout/SimplePublicHeader'
@@ -182,6 +183,22 @@ export function CalculatorsPage() {
             <Hint />
           )}
         </section>
+
+        <nav aria-label="Diğer hesaplayıcılar" className="mt-10">
+          <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-text-primary">Antrenman için</h2>
+          <ul className="flex flex-wrap gap-2">
+            {CALCULATOR_LINKS.filter((link) => link.to !== '/hesaplayicilar').map((link) => (
+              <li key={link.to}>
+                <Link
+                  to={link.to}
+                  className="inline-flex min-h-10 items-center rounded-full border border-border-strong bg-surface-elevated px-4 text-xs font-semibold text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <section className="mt-10 rounded-2xl border border-primary/40 bg-primary/5 p-6 text-center">
           <h2 className="font-display text-xl font-extrabold uppercase text-text-primary">Rakamlar bir başlangıç</h2>
