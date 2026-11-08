@@ -101,6 +101,10 @@ app:
     # Daily at 09:00 Istanbul time. Does nothing while spring.mail.host is not set.
     enabled: ${REMINDERS_ENABLED:true}
     cron: ${REMINDERS_CRON:0 0 9 * * *}
+  retention:
+    # Daily at 10:30 Istanbul time: in-app nudges for paying members who went quiet, and last month's summary on the 1st-3rd.
+    enabled: ${RETENTION_ENABLED:true}
+    cron: ${RETENTION_CRON:0 30 10 * * *}
   payment:
     # With an IBAN and account holder set, checkout offers bank transfer and the development
     # mock disappears: an order then waits as AWAITING_TRANSFER until the coach confirms the
