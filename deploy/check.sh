@@ -114,6 +114,8 @@ check_live() {
   [ "$code" = "200" ] && ok "Ana sayfa 200 dönüyor" || bad "Ana sayfa $code döndü (sertifika alınamamış ya da yığın çalışmıyor olabilir)"
   code="$(curl -sS -o /dev/null -m 15 -w '%{http_code}' "$URL/api/site" 2>/dev/null || echo 000)"
   [ "$code" = "200" ] && ok "/api/site 200 dönüyor (web sunucusu backend'e ulaşıyor)" || bad "/api/site $code döndü"
+  code="$(curl -sS -o /dev/null -m 15 -w '%{http_code}' "$URL/api/health" 2>/dev/null || echo 000)"
+  [ "$code" = "200" ] && ok "/api/health 200 dönüyor (veritabanı yanıt veriyor; erişilebilirlik izleyicisi bu adrese baksın)" || bad "/api/health $code döndü (veritabanına ulaşılamıyor olabilir)"
   code="$(curl -sS -o /dev/null -m 15 -w '%{http_code}' "$URL/uye/yok-boyle-bir-sayfa" 2>/dev/null || echo 000)"
   [ "$code" = "200" ] && ok "Uygulama içi adresler (SPA) açılıyor" || warn "/uye/... adresi $code döndü: sayfa yenilenince 404 olabilir"
 
@@ -142,6 +144,29 @@ check_live() {
   echo "$headers" | grep -qi '^strict-transport-security:' && ok "HSTS başlığı var" || warn "Strict-Transport-Security başlığı yok"
   echo "$headers" | grep -qi '^x-content-type-options: *nosniff' && ok "X-Content-Type-Options: nosniff var" || warn "X-Content-Type-Options başlığı yok"
   echo "$headers" | grep -qi '^server:.*\(tomcat\|spring\)' && warn "Sunucu başlığı yazılım adını sızdırıyor" || ok "Sunucu başlığı yazılım ayrıntısı vermiyor"
+
+  check_backups
+}
+
+# Backups are the one thing nobody notices missing until the day they are needed: say so while it can still be fixed.
+check_backups() {
+  echo
+  echo "Yedekler"
+  local dir newest age_days
+  dir="$(env_value BACKUP_DIR)"; dir="${dir:-/var/backups/s2000}"
+  newest="$(ls -t "$dir"/db-*.dump 2>/dev/null | head -n 1 || true)"
+  if [ -z "$newest" ]; then
+    bad "$dir içinde yedek yok. deploy/backup.sh çalıştırın ve cron'a ekleyin (docs/yayin-rehberi.md, bölüm 8)"
+  else
+    age_days=$(( ( $(date +%s) - $(stat -c %Y "$newest") ) / 86400 ))
+    if [ "$age_days" -le 2 ]; then ok "En yeni yedek $age_days gün önce: $(basename "$newest")"; else warn "En yeni yedek $age_days günlük: cron çalışmıyor olabilir"; fi
+  fi
+  if [ -n "$(env_value BACKUP_COPY_CMD)" ]; then
+    ok "Yedek sunucu dışına kopyalanıyor (BACKUP_COPY_CMD tanımlı; çalıştığını ara sıra uzak tarafta kontrol edin)"
+  else
+    warn "Yedek yalnızca bu sunucuda duruyor (BACKUP_COPY_CMD boş): sunucu giderse yedek de gider"
+  fi
+  crontab -l 2>/dev/null | grep -q 'backup.sh' && ok "Her gece yedek için cron kaydı var" || warn "backup.sh için cron kaydı bulunamadı (root'un crontab'ında aranır)"
 }
 
 if [ "$MODE" = "pre" ]; then
