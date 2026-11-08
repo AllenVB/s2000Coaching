@@ -244,7 +244,22 @@ koç girişi çalıştı.
 
 ## 9. Güncelleme
 
-Yeni bir sürümü yayına alırken:
+Yeni bir sürümü yayına alırken tek komut yeter:
+
+```bash
+cd /opt/s2000
+deploy/update.sh
+```
+
+Sırayla: yedek alır, yeni kodu çeker (depo sahibi kullanıcı olarak; root olarak çalıştırsanız bile), yığını yeniden
+derler, backend sağlıklı olana kadar bekler (en çok 3 dakika), `deploy/check.sh post` çalıştırır ve önceki ile yeni
+sürümü yazar. Bir adım başarısız olursa orada durur ve siteyi olduğu gibi bırakır. Azure'da Cloud Shell'den:
+
+```bash
+az vm run-command invoke -g s2000-rg -n s2000-vm --command-id RunShellScript --scripts "/opt/s2000/deploy/update.sh"
+```
+
+Elle yapmak isterseniz:
 
 ```bash
 cd /opt/s2000
@@ -259,7 +274,7 @@ Veritabanı değişiklikleri backend açılırken kendiliğinden uygulanır. Bir
 
 ## 10. Her gün bakılacak şeyler
 
-- **Erişilebilirlik izleme.** Ücretsiz bir servis (ör. UptimeRobot) `https://ornek.com` adresine bakıp site düşünce size e-posta atsın.
+- **Erişilebilirlik izleme.** Ücretsiz bir servis (ör. UptimeRobot) `https://ornek.com/api/health` adresine bakıp site ya da veritabanı düşünce size e-posta atsın (adres veritabanına gerçekten sorar; düşükken 503 döner).
 - **Disk.** `df -h` ile ara sıra bakın; fotoğraflar ve yedekler büyür. Dolarsa veritabanı yazamaz.
 - **Günlükler.** `docker compose -f deploy/docker-compose.yml logs --tail 200 backend`. Günlük dosyaları otomatik döner (5 × 10 MB).
 - **Sertifika.** Caddy kendisi yeniler; yeter ki **80 ve 443 portları açık kalsın** (80 de gerekli, doğrulama için).
