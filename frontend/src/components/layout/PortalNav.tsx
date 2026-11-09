@@ -8,7 +8,7 @@ export interface PortalNavItem {
   label: string
   /**
    * The name on the phone's tab bar, when the full one does not fit. Text is never set under 12px, so five
-   * items across 320–390px have 64–78px each; "Programlarım" does not fit that and gets cut, "Program" does.
+   * items across 320–390px have 64–78px each; "Programlarım" did not fit that and got cut, "Program" did.
    * The sidebar and the page heading keep the full label.
    */
   shortLabel?: string
@@ -67,6 +67,7 @@ export function PortalSidebarNav({ items }: { items: PortalNavItem[] }) {
               </p>
             ) : null}
             <NavLink
+              viewTransition
               to={to}
               end={end}
               className={({ isActive }) =>
@@ -89,7 +90,7 @@ export function PortalSidebarNav({ items }: { items: PortalNavItem[] }) {
 }
 
 /** How many destinations fit across a phone before the targets stop being thumb-sized. */
-const PHONE_SLOTS = 4
+const PHONE_SLOTS = 6
 
 /**
  * Bottom tab bar for phones. Members open this in the gym, so the targets are full-height
@@ -104,7 +105,7 @@ export function PortalTabBar({ items }: { items: PortalNavItem[] }) {
   const inBar = items.filter((item) => !item.desktopOnly)
   // The sheet is needed as soon as anything would be left out of the row — either because it is
   // marked desktopOnly, or because the row itself is full.
-  const needsSheet = items.length > inBar.length || inBar.length > PHONE_SLOTS + 1
+  const needsSheet = items.length > inBar.length || inBar.length > PHONE_SLOTS
   const shown = needsSheet ? inBar.slice(0, PHONE_SLOTS) : inBar
 
   // The sheet covers the page; Escape closes it, as does arriving somewhere new.
@@ -128,6 +129,7 @@ export function PortalTabBar({ items }: { items: PortalNavItem[] }) {
         <div className="mx-auto flex max-w-[640px]">
           {shown.map(({ to, label, shortLabel, icon: Icon, end, badge }) => (
             <NavLink
+              viewTransition
               key={to}
               to={to}
               end={end}
@@ -212,6 +214,7 @@ function AllDestinationsSheet({ items, onClose }: { items: PortalNavItem[]; onCl
                 </p>
               ) : null}
               <NavLink
+                viewTransition
                 to={to}
                 end={end}
                 onClick={onClose}

@@ -35,7 +35,7 @@ export function useMemberNutritionPlans(memberId: string) {
       apiFetch<NutritionPlan[]>(`/api/admin/members/${memberId}/nutrition-plans`, {
         headers: adminHeaders(token!),
       }),
-    enabled: Boolean(token),
+    enabled: Boolean(token) && memberId !== '',
   })
 }
 
@@ -127,6 +127,22 @@ export function useDeleteNutritionPlan() {
       apiFetch<void>(`/api/admin/nutrition-plans/${planId}`, {
         method: 'DELETE',
         headers: adminHeaders(token!),
+      }),
+    onSuccess: invalidate,
+  })
+}
+
+/** Saves a drag-and-drop rearrangement: every meal block in order, each with its foods in order. */
+export function useArrangeNutritionPlan() {
+  const { token } = useAdminAuth()
+  const invalidate = useInvalidateNutrition()
+
+  return useMutation({
+    mutationFn: ({ planId, meals }: { planId: string; meals: { mealId: string; itemIds: string[] }[] }) =>
+      apiFetch<NutritionPlan>(`/api/admin/nutrition-plans/${planId}/layout`, {
+        method: 'PUT',
+        headers: adminHeaders(token!),
+        body: JSON.stringify({ meals }),
       }),
     onSuccess: invalidate,
   })

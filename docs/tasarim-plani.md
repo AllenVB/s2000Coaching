@@ -60,6 +60,15 @@ Bu dosya, sitenin tasarımının hangi sırayla ve neye bakılarak iyileştirild
   uygulama simgesi "SA", e-posta konuları ve imzaları, plan çıktısı). Alan adı (s2000coaching.me) ve teknik adlar (oturum anahtarları, önbellek,
   veritabanı, Docker) bilerek aynı kaldı: değişirse herkes oturumdan düşer. Veritabanında koçun yazdığı metinler (yasal metinler, Site ayarları)
   koçun Ayarlar → Site ekranından elle güncellenmelidir.
+- [x] **Sadeleştirme · Planlar, sürükle bırak, PDF.** Yönetim 6 sayfa: Panel, Öğrenciler (liste + toplu veriler), Planlar (antrenman, beslenme,
+  kardiyo şablonları + hareket kataloğu), Mesajlar, Satış (başvurular, siparişler, kuponlar), Site (ziyaretçiler, içerik, hesap). Öğrenci
+  dosyası: Özet (dikkat, aktif planlar, son 30 gün, ölçümler, haftalık takip, mesaj ve not kısa yolları, üyelik, anket), Planlar, Takip,
+  İletişim, Bilgiler. Üye 5 sayfa: Planlarım (Antrenman / Beslenme / Kardiyo), Ölçümlerim, Günlük, Mesajlar, Profil. Eski adresler yeni yerlere
+  yönleniyor (`/yonetim/uyeler/...`, `/uye/programlarim`, çıktı sayfaları). Planlar sürükle bırakla kuruluyor: gün/öğün ve hareket/besin
+  tutma yerinden taşınıyor, günler arasında da; klavyeyle (Boşluk, oklar) ve telefonda çalışıyor, sıra sunucuya tek parça gidiyor. Kardiyo
+  planı yeni (şablon, öğrenciye kopya, aktif plan). Basılı çıktı sayfaları yerine PDF: tarayıcıda üretiliyor (Inter, Türkçe harfler),
+  telefonda paylaşım menüsüyle, masaüstünde indirme olarak; jsPDF yalnızca indirirken yükleniyor. Menü geçişlerinde kısa çapraz solma
+  (View Transitions, destekleyen tarayıcıda), öğrenci dosyasında sekme içeriği soluyor; "hareketi azalt" açıksa ikisi de kapalı.
 
 ## Yapılmayacaklar
 

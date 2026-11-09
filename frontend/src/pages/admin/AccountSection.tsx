@@ -1,13 +1,9 @@
-import { CouponsSection } from '@/components/admin/CouponsSection'
-import { SiteSettingsEditor } from '@/components/admin/SiteSettingsEditor'
 import { PasswordChecklist } from '@/components/ui/PasswordChecklist'
 import { PasswordInput } from '@/components/ui/PasswordInput'
 import { isStrongPassword } from '@/lib/password'
 import { useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
 
 import { useChangeCoachPassword, useSendTestMail } from '@/api/coachAuthApi'
-import { PageHeading } from '@/components/ui/PageHeading'
 import { Field, inputClasses } from '@/components/ui/FormField'
 import { useAdminAuth } from '@/context/AdminAuthContext'
 import { useAdminSignOut } from '@/hooks/useAdminSession'
@@ -15,68 +11,25 @@ import { Button } from '@/components/ui/Button'
 
 const MIN_PASSWORD_LENGTH = 10
 
-const SECTIONS = [
-  { key: 'hesap', label: 'Hesap' },
-  { key: 'eposta', label: 'E-posta' },
-  { key: 'indirim', label: 'İndirim kodları' },
-  { key: 'site', label: 'Site' },
-] as const
-
-/**
- * Five long cards in one scroll hid the one the coach came for. One section at a time, chosen by a row of tabs;
- * the choice lives in the address (?bolum=) so a reload or a shared link lands on the same section.
- */
-export function AdminSettingsPage() {
+/** "Hesap": how management is entered and left, the coach's password, and a check that e-mail really goes out. */
+export function AccountSection() {
   const signOut = useAdminSignOut()
-  const [params, setParams] = useSearchParams()
-  const active = SECTIONS.find((section) => section.key === params.get('bolum'))?.key ?? 'hesap'
 
   return (
-    <>
-      <PageHeading title="Ayarlar" description="Hesabın, e-posta, indirim kodları ve site metinleri." />
-
-      <div role="tablist" aria-label="Ayar bölümleri" className="mb-6 flex flex-wrap gap-2">
-        {SECTIONS.map((section) => (
-          <button
-            key={section.key}
-            type="button"
-            role="tab"
-            aria-selected={section.key === active}
-            onClick={() => setParams(section.key === 'hesap' ? {} : { bolum: section.key }, { replace: true })}
-            className={`min-h-10 rounded-full border px-4 text-xs font-semibold transition-colors ${
-              section.key === active
-                ? 'border-primary bg-primary/15 text-primary'
-                : 'border-border text-text-secondary hover:border-border-strong'
-            }`}
-          >
-            {section.label}
-          </button>
-        ))}
-      </div>
-
-      <div role="tabpanel" className="space-y-6">
-        {active === 'hesap' ? (
-          <>
-            <section className="rounded-2xl border border-border bg-surface p-6">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Yönetim Erişimi</h2>
-              <p className="mt-2 text-xs leading-relaxed text-text-secondary">
-                Giriş koç hesabıyla yapılır; şifreler bcrypt ile özetlenerek saklanır. İlk hesap sunucuda{' '}
-                <code className="text-text-primary">ADMIN_EMAIL</code> ve{' '}
-                <code className="text-text-primary">ADMIN_PASSWORD</code> ile oluşturulur; mevcut bir hesap asla
-                üzerine yazılmaz. Oturum bu sekmede saklanır ve çıkışta sunucu tarafında da iptal edilir.
-              </p>
-              <Button type="button" variant="secondary" className="mt-4" onClick={signOut}>
-                Oturumu Kapat
-              </Button>
-            </section>
-            <PasswordSection />
-          </>
-        ) : null}
-        {active === 'eposta' ? <MailSection /> : null}
-        {active === 'indirim' ? <CouponsSection /> : null}
-        {active === 'site' ? <SiteSettingsEditor /> : null}
-      </div>
-    </>
+    <div className="space-y-6">
+      <section className="rounded-2xl border border-border bg-surface p-6">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Yönetim Erişimi</h2>
+        <p className="mt-2 text-xs leading-relaxed text-text-secondary">
+          Giriş koç hesabıyla yapılır; şifreler bcrypt ile özetlenerek saklanır. Oturum bu sekmede saklanır ve çıkışta sunucu
+          tarafında da iptal edilir.
+        </p>
+        <Button type="button" variant="secondary" className="mt-4" onClick={signOut}>
+          Oturumu Kapat
+        </Button>
+      </section>
+      <PasswordSection />
+      <MailSection />
+    </div>
   )
 }
 

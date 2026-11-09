@@ -9,7 +9,7 @@ import { formatAmount } from '@/lib/weeklyNutrition'
 import { targetsOf } from '@/types/nutrition'
 
 /**
- * The top of Programlarım: what today asks of the member. Whether today's workout is logged and which day of
+ * The top of Planlarım: what today asks of the member. Whether today's workout is logged and which day of
  * the programme comes next, today's calorie target for the kind of day they chose and how much of it is left,
  * and the week's seven circles. Everything is read from what they already entered; nothing is stored here.
  */

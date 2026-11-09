@@ -107,7 +107,7 @@ class ReminderServiceTest {
 	void shouldNotifyThePhoneAndRecordItEvenWithoutAMailServer() {
 		oneMemberWithAMembershipEndingInAWeek(false);
 		when(pushService.enabled()).thenReturn(true);
-		when(pushService.notify(eq(member), anyString(), anyString(), eq("/uye/programlarim"))).thenReturn(true);
+		when(pushService.notify(eq(member), anyString(), anyString(), eq("/uye/planlarim"))).thenReturn(true);
 
 		assertThat(service(true).run()).isEqualTo(1);
 

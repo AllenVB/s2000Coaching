@@ -28,7 +28,7 @@ export function MailDeliveryNotice({ delivery, what = 'Onay kodu' }: { delivery:
     >
       <strong>{what} e-postayla gönderilemedi.</strong> Üye oluşturuldu ama kodu alamadı, giriş yapamaz. E-posta
       ayarlarını düzelt (nedeni{' '}
-      <Link to="/yonetim/ayarlar" className="font-semibold underline">
+      <Link to="/yonetim/site?bolum=hesap" className="font-semibold underline">
         Ayarlar → Test e-postası
       </Link>{' '}
       gösterir), sonra &quot;Kodu Tekrar Gönder&quot;e bas.

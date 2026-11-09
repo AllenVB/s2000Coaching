@@ -179,7 +179,7 @@ export function MemberProfileTab() {
           error={deleteMember.isError ? deleteMember.error.message : null}
           onCancel={() => setConfirmingDelete(false)}
           onConfirm={() =>
-            deleteMember.mutate({ memberId: member.id }, { onSuccess: () => navigate('/yonetim/uyeler') })
+            deleteMember.mutate({ memberId: member.id }, { onSuccess: () => navigate('/yonetim/ogrenciler') })
           }
           description={
             <>

@@ -12,7 +12,7 @@ import { formatMinor } from '@/lib/money'
  * Checkout does not create a member, so this page is where a buyer becomes one: the convert
  * action carries the order's details into the member form instead of retyping them.
  */
-export function AdminOrdersPage() {
+export function AdminOrdersPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { data: orders, isLoading, isError, error } = useOrders()
   useSignOutOn401(error)
   const confirmPayment = useConfirmPayment()
@@ -20,10 +20,12 @@ export function AdminOrdersPage() {
 
   return (
     <>
-      <PageHeading
-        title="Siparişler"
-        description="Üyeliğe dönüşmemiş siparişler işaretlidir; tek tıkla üye oluşturabilirsin."
-      />
+      {embedded ? null : (
+        <PageHeading
+          title="Siparişler"
+          description="Üyeliğe dönüşmemiş siparişler işaretlidir; tek tıkla üye oluşturabilirsin."
+        />
+      )}
 
       {confirmPayment.isError || cancelOrder.isError ? (
         <p className="mb-3 text-xs text-error">
@@ -100,13 +102,13 @@ export function AdminOrdersPage() {
                   </>
                 ) : null}
                 {order.memberId ? (
-                  <Link to={`/yonetim/uyeler/${order.memberId}`}>
+                  <Link to={`/yonetim/ogrenciler/${order.memberId}`}>
                     <Button type="button" size="sm" variant="secondary">
                       Üyeyi Aç
                     </Button>
                   </Link>
                 ) : (
-                  <Link to={`/yonetim/uyeler/yeni?siparis=${order.orderNumber}`}>
+                  <Link to={`/yonetim/ogrenciler/yeni?siparis=${order.orderNumber}`}>
                     <Button type="button" size="sm">
                       Üyeye Dönüştür
                     </Button>

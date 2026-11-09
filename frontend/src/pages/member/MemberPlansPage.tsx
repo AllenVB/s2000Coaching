@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
+import { useMyCardioPlan } from '@/api/cardioApi'
 import { useMyNutritionPlan } from '@/api/nutritionApi'
 import { useMyTrainingPlan } from '@/api/trainingApi'
+import { CardioPlanView } from '@/components/cardio/CardioPlanView'
 import { FirstSteps } from '@/components/member/FirstSteps'
 import { GoalsCard } from '@/components/member/GoalsCard'
 import { MonthSummaryCard } from '@/components/member/MonthSummaryCard'
@@ -12,7 +14,8 @@ import { DayTypeTabs } from '@/components/nutrition/DayTypeTabs'
 import { MacroSummary } from '@/components/nutrition/MacroSummary'
 import { NutritionTable } from '@/components/nutrition/NutritionTable'
 import { useMemberProfileSync } from '@/hooks/useMemberProfileSync'
-import { PrintLink } from '@/components/print/PrintLink'
+import { PdfButton } from '@/components/plans/PdfButton'
+import { usePlanDownload } from '@/lib/pdf/usePlanDownload'
 import { ComingSoonCard, PageHeading } from '@/components/ui/PageHeading'
 import { SectionTabs, tabFromParam } from '@/components/ui/SectionTabs'
 import { dayTypeLabel, type NutritionDayType } from '@/types/nutrition'
@@ -20,32 +23,41 @@ import { dayTypeLabel, type NutritionDayType } from '@/types/nutrition'
 const TABS = [
   { value: 'antrenman', label: 'Antrenman' },
   { value: 'beslenme', label: 'Beslenme' },
+  { value: 'kardiyo', label: 'Kardiyo' },
 ] as const
 
-/** "Programlarım": the training and nutrition programmes the coach assigned. The member only reads them. */
-export function MemberProgramsPage() {
+/** "Planlarım": the training, nutrition and cardio plans the coach assigned, one tab each. The member only reads them. */
+export function MemberPlansPage() {
   const { member } = useMemberProfileSync()
   const [params, setParams] = useSearchParams()
   const tab = tabFromParam(params.get('sekme'), [...TABS])
+  const { data: training } = useMyTrainingPlan()
+  const { data: nutrition } = useMyNutritionPlan()
+  const { data: cardio } = useMyCardioPlan()
+  const download = usePlanDownload(member?.fullName ?? null)
+  const hasPlan = Boolean(training || nutrition || cardio)
 
   return (
     <>
       <PageHeading
-        title="Programlarım"
-        description="Koçunun sana atadığı antrenman ve beslenme programları. Buradan yalnızca görüntülenir; yaptıklarını Geçmiş sayfasına girersin."
-        action={<PrintLink />}
+        title="Planlarım"
+        description="Koçunun hazırladığı antrenman, beslenme ve kardiyo planların. Yaptıklarını Günlük'e yazarsın."
+        action={hasPlan ? <PdfButton onDownload={() => download({ training, nutrition, cardio })} /> : null}
       />
       <RenewalNotice />
       <div className="mt-6">
         <FirstSteps />
       </div>
       {member?.healthDataConsentAt ? <TodayCard /> : null}
+      {/* The plans come before the look back: they are what this page is opened for. */}
+      <div className="mt-6">
+        <SectionTabs label="Plan türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />
+        {tab === 'antrenman' ? <TrainingProgram /> : null}
+        {tab === 'beslenme' ? <NutritionProgram /> : null}
+        {tab === 'kardiyo' ? <CardioProgram /> : null}
+      </div>
       {member?.healthDataConsentAt ? <MonthSummaryCard /> : null}
       {member?.healthDataConsentAt ? <GoalsCard member={member} /> : null}
-      <div className="mt-6">
-        <SectionTabs label="Program türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />
-        {tab === 'antrenman' ? <TrainingProgram /> : <NutritionProgram />}
-      </div>
     </>
   )
 }
@@ -59,7 +71,7 @@ function TrainingProgram() {
   if (isError) {
     return (
       <p className="rounded-xl border border-error/40 bg-error/10 p-3.5 text-xs text-error">
-        Programın yüklenemedi: {error.message}
+        Planın yüklenemedi: {error.message}
       </p>
     )
   }
@@ -80,7 +92,7 @@ function TrainingProgram() {
         {plan.days.map((day) => (
           <Link
             key={day.id}
-            to={`/uye/programlarim/antrenman/${day.id}`}
+            to={`/uye/planlarim/antrenman/${day.id}`}
             className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-white/20"
           >
             <span className="min-w-0">
@@ -110,7 +122,7 @@ function NutritionProgram() {
   if (isError) {
     return (
       <p className="rounded-xl border border-error/40 bg-error/10 p-3.5 text-xs text-error">
-        Programın yüklenemedi: {error.message}
+        Planın yüklenemedi: {error.message}
       </p>
     )
   }
@@ -139,4 +151,28 @@ function NutritionProgram() {
       <NutritionTable plan={plan} dayType={dayType} />
     </div>
   )
+}
+
+function CardioProgram() {
+  const { data: plan, isLoading, isError, error } = useMyCardioPlan()
+
+  if (isLoading) {
+    return <div className="h-40 animate-pulse rounded-2xl border border-border bg-surface" />
+  }
+  if (isError) {
+    return (
+      <p className="rounded-xl border border-error/40 bg-error/10 p-3.5 text-xs text-error">
+        Kardiyo planın yüklenemedi: {error.message}
+      </p>
+    )
+  }
+  if (!plan) {
+    return (
+      <ComingSoonCard
+        title="Kardiyo Planın Hazırlanıyor"
+        description="Koçun kardiyo planını eklediğinde günler, süreler ve tempo burada görünecek."
+      />
+    )
+  }
+  return <CardioPlanView plan={plan} />
 }

@@ -62,7 +62,7 @@ public final class RetentionPlanner {
 		if (today.getDayOfMonth() <= SUMMARY_WINDOW_DAYS && s.lastWorkout() != null
 				&& !s.lastWorkout().isBefore(previous.atDay(1))) {
 			due.add(new Nudge("MONTHLY_SUMMARY", previous.toString(), "Geçen ayın özeti hazır: antrenman ve ölçümlerine bak.",
-					"/uye/programlarim"));
+					"/uye/planlarim"));
 		}
 		return due;
 	}

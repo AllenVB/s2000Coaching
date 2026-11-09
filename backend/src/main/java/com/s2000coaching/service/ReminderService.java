@@ -144,7 +144,7 @@ public class ReminderService implements MemberDataEraser {
 		return switch (kind) {
 			case "WEEKLY_CHECKIN" -> "/uye/olcumlerim?sekme=haftalik";
 			case "MEASUREMENT", "MONTHLY_RECORD" -> "/uye/olcumlerim?sekme=aylik";
-			default -> "/uye/programlarim";
+			default -> "/uye/planlarim";
 		};
 	}
 

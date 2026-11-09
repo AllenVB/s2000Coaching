@@ -1,7 +1,11 @@
-import { useRef, useState } from 'react'
+import { DndContext, MeasuringStrategy, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
+import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   useAddMeal,
+  useArrangeNutritionPlan,
   useAddMealItem,
   useDeleteMeal,
   useDeleteMealItem,
@@ -9,6 +13,9 @@ import {
   useUpdateMealItem,
 } from '@/api/nutritionApi'
 import { DayTypeTabs } from '@/components/nutrition/DayTypeTabs'
+import { moveColumn, moveItem, sameBoard, type Board } from '@/components/plans/boardLayout'
+import { DragHandle, PlanDragOverlay } from '@/components/plans/DragParts'
+import { columnsAndItems, useLiveDragOver, usePlanSensors } from '@/components/plans/dnd'
 import { PlanTargetsForm } from '@/components/nutrition/PlanTargetsForm'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { PlusIcon, TrashIcon } from '@/components/ui/icons'
@@ -52,25 +59,93 @@ export function NutritionPlanEditor({ plan }: { plan: NutritionPlan }) {
           : 'Tüm miktarlar dolu.'}
       </p>
 
-      <BlockSection title="Beslenme Programı" kind="MEAL" blocks={meals} planId={plan.id} dayType={dayType} />
-      <BlockSection title="Supplement Planı" kind="SUPPLEMENT" blocks={supplements} planId={plan.id} dayType={dayType} />
+      <BlockSection title="Beslenme Programı" kind="MEAL" blocks={meals} plan={plan} dayType={dayType} />
+      <BlockSection title="Supplement Planı" kind="SUPPLEMENT" blocks={supplements} plan={plan} dayType={dayType} />
     </div>
   )
+}
+
+/**
+ * The whole plan's arrangement with one section (say, the training day's meals) replaced by `section`: blocks of other
+ * sections keep their places, and the section's blocks take the positions its blocks held before, in the new order.
+ */
+export function fullMealLayout(plan: NutritionPlan, section: Board): { mealId: string; itemIds: string[] }[] {
+  const ordered = [...plan.meals].sort((a, b) => a.displayOrder - b.displayOrder)
+  const inSection = new Set(section.map((column) => column.id))
+  const items = new Map(section.map((column) => [column.id, column.items]))
+  const queue = section.map((column) => column.id)
+  return ordered.map((meal) => {
+    const mealId = inSection.has(meal.id) ? (queue.shift() ?? meal.id) : meal.id
+    return {
+      mealId,
+      itemIds:
+        items.get(mealId) ?? [...meal.items].sort((a, b) => a.displayOrder - b.displayOrder).map((item) => item.id),
+    }
+  })
+}
+
+function boardOfBlocks(blocks: Meal[]): Board {
+  return blocks.map((block) => ({
+    id: block.id,
+    items: [...block.items].sort((a, b) => a.displayOrder - b.displayOrder).map((item) => item.id),
+  }))
 }
 
 function BlockSection({
   title,
   kind,
   blocks,
-  planId,
+  plan,
   dayType,
 }: {
   title: string
   kind: MealKind
   blocks: Meal[]
-  planId: string
+  plan: NutritionPlan
   dayType: NutritionDayType
 }) {
+  const planId = plan.id
+  const arrange = useArrangeNutritionPlan()
+  const sensors = usePlanSensors()
+  const serverBoard = useMemo(() => boardOfBlocks(blocks), [blocks])
+  const [board, setBoard] = useState<Board>(serverBoard)
+  const [active, setActive] = useState<{ id: string; kind: 'column' | 'item' } | null>(null)
+
+  useEffect(() => {
+    if (!active) {
+      setBoard(serverBoard)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serverBoard])
+
+  const blocksById = useMemo(() => new Map(blocks.map((block) => [block.id, block])), [blocks])
+  const itemsById = useMemo(() => new Map(blocks.flatMap((block) => block.items).map((item) => [item.id, item])), [blocks])
+
+  const onDragStart = (event: DragStartEvent) =>
+    setActive({ id: String(event.active.id), kind: event.active.data.current?.kind === 'column' ? 'column' : 'item' })
+
+  // A food follows the pointer from block to block while it is held.
+  const onDragOver = useLiveDragOver(board, setBoard)
+
+  const onDragEnd = (event: DragEndEvent) => {
+    const kindOfDrag = active?.kind
+    setActive(null)
+    if (!event.over) {
+      setBoard(serverBoard)
+      return
+    }
+    const next =
+      kindOfDrag === 'column'
+        ? moveColumn(board, String(event.active.id), String(event.over.id))
+        : moveItem(board, String(event.active.id), String(event.over.id))
+    setBoard(next)
+    if (!sameBoard(next, serverBoard)) {
+      arrange.mutate({ planId, meals: fullMealLayout(plan, next) }, { onError: () => setBoard(serverBoard) })
+    }
+  }
+
+  const activeItem = active?.kind === 'item' ? itemsById.get(active.id) : undefined
+  const activeBlock = active?.kind === 'column' ? blocksById.get(active.id) : undefined
   const addMeal = useAddMeal()
   const [name, setName] = useState('')
   const noun = kind === 'SUPPLEMENT' ? 'Supplement Bloğu' : 'Öğün'
@@ -86,9 +161,44 @@ function BlockSection({
     <section className="space-y-4">
       <h3 className="text-sm font-bold uppercase tracking-wider text-text-primary">{title}</h3>
 
-      {blocks.map((block) => (
-        <BlockTable key={block.id} block={block} />
-      ))}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={columnsAndItems}
+        measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+        onDragStart={onDragStart}
+        onDragOver={onDragOver}
+        onDragEnd={onDragEnd}
+        onDragCancel={() => {
+          setActive(null)
+          setBoard(serverBoard)
+        }}
+      >
+        <SortableContext items={board.map((column) => column.id)} strategy={verticalListSortingStrategy}>
+          {board.map((column) => {
+            const block = blocksById.get(column.id)
+            return block ? (
+              <BlockTable
+                key={block.id}
+                block={block}
+                items={column.items.map((id) => itemsById.get(id)).filter((item): item is MealItem => Boolean(item))}
+              />
+            ) : null
+          })}
+        </SortableContext>
+        <PlanDragOverlay>
+          {activeItem ? (
+            <div className="rounded-xl border border-primary bg-surface-elevated px-4 py-2.5 text-sm text-text-primary shadow-2xl">
+              {activeItem.name} {activeItem.amount ? <span className="text-text-secondary">· {activeItem.amount}</span> : null}
+            </div>
+          ) : null}
+          {activeBlock ? (
+            <div className="rounded-2xl border border-primary bg-surface-elevated px-4 py-3 text-xs font-bold uppercase tracking-wider text-primary shadow-2xl">
+              {activeBlock.name}
+            </div>
+          ) : null}
+        </PlanDragOverlay>
+      </DndContext>
+      {arrange.isError ? <p role="alert" className="text-xs text-error">Sıralama kaydedilemedi: {arrange.error.message}</p> : null}
 
       <div className="flex flex-wrap items-center gap-2">
         <input
@@ -121,7 +231,10 @@ function BlockSection({
   )
 }
 
-function BlockTable({ block }: { block: Meal }) {
+function BlockTable({ block, items }: { block: Meal; items: MealItem[] }) {
+  // An empty block shows no rows, so a food dropped on it lands on the block itself.
+  const sortable = useSortable({ id: block.id, data: { kind: 'column', closed: items.length === 0 } })
+  const style = { transform: CSS.Translate.toString(sortable.transform), transition: sortable.transition }
   const updateMeal = useUpdateMeal()
   const deleteMeal = useDeleteMeal()
   const [isConfirmingDelete, setConfirmingDelete] = useState(false)
@@ -141,8 +254,18 @@ function BlockTable({ block }: { block: Meal }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-surface">
-      <div className="flex items-center justify-between gap-3 border-b border-border bg-surface-elevated px-3 py-1.5">
+    <div
+      ref={sortable.setNodeRef}
+      style={style}
+      className={`overflow-hidden rounded-2xl border bg-surface ${sortable.isDragging ? 'border-primary opacity-40' : 'border-border'}`}
+    >
+      <div className="flex items-center justify-between gap-1 border-b border-border bg-surface-elevated px-1 py-1">
+        <DragHandle
+          label={`${block.name} bloğunu taşı`}
+          attributes={sortable.attributes}
+          listeners={sortable.listeners}
+          setActivatorNodeRef={sortable.setActivatorNodeRef}
+        />
         <input
           defaultValue={block.name}
           onBlur={(event) => rename(event.target.value, event.target)}
@@ -163,17 +286,27 @@ function BlockTable({ block }: { block: Meal }) {
       <table className="w-full border-collapse">
         <thead className="sr-only">
           <tr>
+            <th scope="col">Taşı</th>
             <th scope="col">Besin</th>
             <th scope="col">Miktar</th>
             <th scope="col">İşlem</th>
           </tr>
         </thead>
-        <tbody>
-          {block.items.map((item) => (
-            <ItemRow key={item.id} item={item} />
-          ))}
-          <AddItemRow mealId={block.id} />
-        </tbody>
+        <SortableContext id={block.id} items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>
+          <tbody>
+            {items.map((item) => (
+              <ItemRow key={item.id} item={item} />
+            ))}
+            {items.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="px-4 py-3 text-xs text-text-muted">
+                  Boş blok: aşağıdan ekle ya da başka bir bloktan sürükle.
+                </td>
+              </tr>
+            ) : null}
+            <AddItemRow mealId={block.id} />
+          </tbody>
+        </SortableContext>
       </table>
       {updateMeal.isError ? <p className="px-4 pb-3 text-xs text-error">{updateMeal.error.message}</p> : null}
 
@@ -196,6 +329,8 @@ function BlockTable({ block }: { block: Meal }) {
 }
 
 function ItemRow({ item }: { item: MealItem }) {
+  const sortable = useSortable({ id: item.id, data: { kind: 'item' } })
+  const style = { transform: CSS.Translate.toString(sortable.transform), transition: sortable.transition }
   const update = useUpdateMealItem()
   const remove = useDeleteMealItem()
   const nameRef = useRef<HTMLInputElement>(null)
@@ -231,7 +366,19 @@ function ItemRow({ item }: { item: MealItem }) {
 
   return (
     <>
-      <tr className="border-t border-border/60 first:border-t-0">
+      <tr
+        ref={sortable.setNodeRef}
+        style={style}
+        className={`border-t border-border/60 first:border-t-0 ${sortable.isDragging ? 'opacity-30' : ''}`}
+      >
+        <td className="w-9 py-1 pl-1">
+          <DragHandle
+            label={`${item.name} kalemini taşı`}
+            attributes={sortable.attributes}
+            listeners={sortable.listeners}
+            setActivatorNodeRef={sortable.setActivatorNodeRef}
+          />
+        </td>
         <td className="w-3/5 px-2 py-1">
           <input
             ref={nameRef}
@@ -270,7 +417,7 @@ function ItemRow({ item }: { item: MealItem }) {
       </tr>
       {update.isError || remove.isError ? (
         <tr>
-          <td colSpan={3} className="px-4 pb-2 text-xs text-error">
+          <td colSpan={4} className="px-4 pb-2 text-xs text-error">
             {(update.error ?? remove.error)?.message}
           </td>
         </tr>
@@ -316,6 +463,7 @@ function AddItemRow({ mealId }: { mealId: string }) {
   return (
     <>
       <tr className="border-t border-dashed border-border bg-surface-elevated/40">
+        <td className="w-9" />
         <td className="w-3/5 px-2 py-1">
           <input
             ref={nameRef}
@@ -342,7 +490,7 @@ function AddItemRow({ mealId }: { mealId: string }) {
             onClick={add}
             disabled={addItem.isPending}
             aria-label="Besin ekle"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-canvas transition-colors hover:bg-primary-hover disabled:opacity-50"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-canvas transition-colors hover:bg-primary-hover disabled:opacity-50"
           >
             <PlusIcon className="h-4 w-4" />
           </button>
@@ -350,7 +498,7 @@ function AddItemRow({ mealId }: { mealId: string }) {
       </tr>
       {addItem.isError ? (
         <tr>
-          <td colSpan={3} className="px-4 pb-2 text-xs text-error">
+          <td colSpan={4} className="px-4 pb-2 text-xs text-error">
             {addItem.error.message}
           </td>
         </tr>

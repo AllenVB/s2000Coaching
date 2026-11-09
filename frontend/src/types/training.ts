@@ -174,3 +174,18 @@ export interface WeekVolume {
   sets: number
   volumeKg: number
 }
+
+/** "4 × 8-10 · 80 kg · 90 sn" — how a line of a programme is read. */
+export function prescriptionOf(exercise: PlanExercise): string {
+  const perSet = exercise.setReps ?? []
+  let sets: string
+  if (perSet.length > 0) {
+    sets = perSet.every((rep) => rep === perSet[0]) ? `${perSet.length} × ${perSet[0]}` : perSet.join(' / ')
+  } else {
+    sets = `${exercise.setCount} × ${exercise.reps}`
+  }
+  const parts = [sets]
+  if (exercise.targetWeightKg != null) parts.push(`${String(exercise.targetWeightKg).replace('.', ',')} kg`)
+  if (exercise.restSeconds != null) parts.push(`${exercise.restSeconds} sn`)
+  return parts.join(' · ')
+}

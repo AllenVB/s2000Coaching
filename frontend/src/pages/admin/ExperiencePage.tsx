@@ -6,13 +6,15 @@ import { PageHeading } from '@/components/ui/PageHeading'
  * they were on the site. It is read-only for now; the content is still the seeded text and the coach
  * will rewrite it.
  */
-export function ExperiencePage() {
+export function ExperiencePage({ embedded = false }: { embedded?: boolean } = {}) {
   return (
     <>
-      <PageHeading
-        title="Tecrübelerim"
-        description="Ana sayfadan kaldırıldı; yalnızca yönetim panelinde görünür. İçeriği daha sonra düzenlenecek."
-      />
+      {embedded ? null : (
+        <PageHeading
+          title="Tecrübelerim"
+          description="Ana sayfadan kaldırıldı; yalnızca yönetim panelinde görünür. İçeriği daha sonra düzenlenecek."
+        />
+      )}
       <div className="overflow-hidden rounded-2xl border border-border">
         <Experience />
       </div>

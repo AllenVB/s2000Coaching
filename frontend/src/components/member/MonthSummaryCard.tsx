@@ -7,7 +7,7 @@ import { summariseMonth } from '@/lib/memberMonth'
 import { formatAmount } from '@/lib/weeklyNutrition'
 
 /**
- * "Son 30 gün" on Programlarım: what the member did lately, in their own numbers, so that progress is visible to
+ * "Son 30 gün" on Planlarım: what the member did lately, in their own numbers, so that progress is visible to
  * them and not only to the coach. Read from what they already logged; nothing is stored here.
  */
 export function MonthSummaryCard() {

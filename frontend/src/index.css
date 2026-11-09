@@ -153,17 +153,6 @@
   }
 }
 
-/* The plan sheet: its own landscape A4 page, black on white whatever the screen theme is.
-   Named so that printing any other page keeps the browser's default paper. */
-@page plan {
-  size: A4 landscape;
-  margin: 10mm;
-}
-
-.plan-doc {
-  page: plan;
-}
-
 @media print {
   /* The site declares a dark colour scheme, and the browser paints the page margins in that
      scheme's canvas colour — a dark frame around a white sheet — unless it is switched back. */
@@ -176,11 +165,6 @@
     background: #fff !important;
   }
 
-  /* Table shading and the orange rule are part of the sheet, not decoration to be saved ink on. */
-  .plan-doc {
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
 }
 
 /* A page arriving: a short rise and fade, so a change of page reads as one thing replacing another rather than a
@@ -191,12 +175,27 @@
 }
 .route-fade { animation: route-in 180ms ease-out both; }
 
+/* A tab inside a page (a student's file) changes only its content: a plain fade, no rise, as the page itself stays. */
+@keyframes tab-in { from { opacity: 0; } to { opacity: 1; } }
+.tab-fade { animation: tab-in 140ms ease-out both; }
+
+/* Moving between the sections of the menu cross-fades the whole view where the browser can (Chrome, Safari 18, and
+   the app's web view), so the page being left fades out instead of vanishing. Kept short: it holds input meanwhile. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+
 /* The loading skeleton waits 150ms before it appears, so a fast load never flashes it. */
 @keyframes fallback-in { from { opacity: 0; } to { opacity: 1; } }
 .route-fallback { animation: fallback-in 200ms ease-out 150ms both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .route-fade, .route-fallback { animation: none; }
+  .route-fade, .route-fallback, .tab-fade { animation: none; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }
 
 /* iPhone Safari zooms the whole page when a field under 16px takes focus, and does not zoom back out: the layout

@@ -118,3 +118,5 @@ databaseChangeLog:
       file: db/changelog/055-package-tagline-sen.yaml
   - include:
       file: db/changelog/056-analytics.yaml
+  - include:
+      file: db/changelog/057-cardio-plan.yaml

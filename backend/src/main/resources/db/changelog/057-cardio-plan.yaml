@@ -1,0 +1,139 @@
+databaseChangeLog:
+  - changeSet:
+      id: 076-create-cardio-plan
+      author: s2000
+      comment: >-
+        Cardio plans, the third kind of plan beside training and nutrition, the same shape as they are: a plan with no
+        member is a template the coach copies onto members, and a member has at most one active plan. A plan is an
+        ordered list of sessions (when, what, how long, how hard). Rows go with the member (MemberDataEraser).
+      changes:
+        - createTable:
+            tableName: cardio_plan
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: member_id
+                  type: uuid
+                  constraints: { foreignKeyName: fk_cardio_plan_member, references: member(id) }
+              - column: { name: name, type: "varchar(120)", constraints: { nullable: false } }
+              - column: { name: note, type: text }
+              - column: { name: active, type: boolean, constraints: { nullable: false } }
+              - column: { name: created_at, type: "timestamp with time zone", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "timestamp with time zone", constraints: { nullable: false } }
+        - createIndex:
+            tableName: cardio_plan
+            indexName: idx_cardio_plan_member
+            columns:
+              - column: { name: member_id }
+        - createTable:
+            tableName: cardio_session
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: plan_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_cardio_session_plan
+                    references: cardio_plan(id)
+                    deleteCascade: true
+              - column: { name: display_order, type: int, constraints: { nullable: false } }
+              - column: { name: day_label, type: "varchar(40)" }
+              - column: { name: activity, type: "varchar(80)", constraints: { nullable: false } }
+              - column: { name: duration_minutes, type: int }
+              - column: { name: intensity, type: "varchar(12)" }
+              - column: { name: target, type: "varchar(120)" }
+              - column: { name: note, type: text }
+        - createIndex:
+            tableName: cardio_session
+            indexName: idx_cardio_session_plan
+            columns:
+              - column: { name: plan_id }
+  - changeSet:
+      id: 077-seed-cardio-templates
+      author: s2000
+      comment: >-
+        Two starting templates so the coach does not begin from an empty page: steady low-intensity work three days a
+        week, and a mix with one interval session. They are ordinary templates: the coach edits or deletes them.
+      changes:
+        - insert:
+            tableName: cardio_plan
+            columns:
+              - column: { name: id, value: "6b1e9a2c-0c3f-4d6e-9a51-1f2c3d4e5a01" }
+              - column: { name: name, value: "Düşük yoğunluk (LISS) · Haftada 3 gün" }
+              - column: { name: note, value: "Konuşabileceğin bir tempoda. Antrenman günlerinde ağırlıktan sonra ya da ayrı bir saatte yapılabilir." }
+              - column: { name: active, valueBoolean: false }
+              - column: { name: created_at, valueComputed: now() }
+              - column: { name: updated_at, valueComputed: now() }
+        - insert:
+            tableName: cardio_session
+            columns:
+              - column: { name: id, value: "6b1e9a2c-0c3f-4d6e-9a51-1f2c3d4e5b01" }
+              - column: { name: plan_id, value: "6b1e9a2c-0c3f-4d6e-9a51-1f2c3d4e5a01" }
+              - column: { name: display_order, valueNumeric: 1 }
+              - column: { name: day_label, value: "Pazartesi" }
+              - column: { name: activity, value: "Eğimli yürüyüş" }
+              - column: { name: duration_minutes, valueNumeric: 30 }
+              - column: { name: intensity, value: "HAFIF" }
+              - column: { name: target, value: "Konuşabileceğin tempo" }
+        - insert:
+            tableName: cardio_session
+            columns:
+              - column: { name: id, value: "6b1e9a2c-0c3f-4d6e-9a51-1f2c3d4e5b02" }
+              - column: { name: plan_id, value: "6b1e9a2c-0c3f-4d6e-9a51-1f2c3d4e5a01" }
+              - column: { name: display_order, valueNumeric: 2 }
+              - column: { name: day_label, value: "Çarşamba" }
+              - column: { name: activity, value: "Bisiklet" }
+              - column: { name: duration_minutes, valueNumeric: 30 }
+              - column: { name: intensity, value: "HAFIF" }
+              - column: { name: target, value: "Konuşabileceğin tempo" }
+        - insert:
+            tableName: cardio_session
+            columns:
+              - column: { name: id, value: "6b1e9a2c-0c3f-4d6e-9a51-1f2c3d4e5b03" }
+              - column: { name: plan_id, value: "6b1e9a2c-0c3f-4d6e-9a51-1f2c3d4e5a01" }
+              - column: { name: display_order, valueNumeric: 3 }
+              - column: { name: day_label, value: "Cumartesi" }
+              - column: { name: activity, value: "Yürüyüş" }
+              - column: { name: duration_minutes, valueNumeric: 45 }
+              - column: { name: intensity, value: "HAFIF" }
+        - insert:
+            tableName: cardio_plan
+            columns:
+              - column: { name: id, value: "6b1e9a2c-0c3f-4d6e-9a51-1f2c3d4e5a02" }
+              - column: { name: name, value: "Karma · 2 gün sabit tempo + 1 gün interval" }
+              - column: { name: note, value: "İnterval gününde ısınma ve soğumayı atlama." }
+              - column: { name: active, valueBoolean: false }
+              - column: { name: created_at, valueComputed: now() }
+              - column: { name: updated_at, valueComputed: now() }
+        - insert:
+            tableName: cardio_session
+            columns:
+              - column: { name: id, value: "6b1e9a2c-0c3f-4d6e-9a51-1f2c3d4e5b04" }
+              - column: { name: plan_id, value: "6b1e9a2c-0c3f-4d6e-9a51-1f2c3d4e5a02" }
+              - column: { name: display_order, valueNumeric: 1 }
+              - column: { name: day_label, value: "Salı" }
+              - column: { name: activity, value: "Eğimli yürüyüş" }
+              - column: { name: duration_minutes, valueNumeric: 35 }
+              - column: { name: intensity, value: "ORTA" }
+        - insert:
+            tableName: cardio_session
+            columns:
+              - column: { name: id, value: "6b1e9a2c-0c3f-4d6e-9a51-1f2c3d4e5b05" }
+              - column: { name: plan_id, value: "6b1e9a2c-0c3f-4d6e-9a51-1f2c3d4e5a02" }
+              - column: { name: display_order, valueNumeric: 2 }
+              - column: { name: day_label, value: "Perşembe" }
+              - column: { name: activity, value: "Bisiklet interval" }
+              - column: { name: duration_minutes, valueNumeric: 20 }
+              - column: { name: intensity, value: "YUKSEK" }
+              - column: { name: target, value: "30 sn hızlı / 90 sn yavaş × 8" }
+        - insert:
+            tableName: cardio_session
+            columns:
+              - column: { name: id, value: "6b1e9a2c-0c3f-4d6e-9a51-1f2c3d4e5b06" }
+              - column: { name: plan_id, value: "6b1e9a2c-0c3f-4d6e-9a51-1f2c3d4e5a02" }
+              - column: { name: display_order, valueNumeric: 3 }
+              - column: { name: day_label, value: "Pazar" }
+              - column: { name: activity, value: "Yürüyüş" }
+              - column: { name: duration_minutes, valueNumeric: 45 }
+              - column: { name: intensity, value: "HAFIF" }

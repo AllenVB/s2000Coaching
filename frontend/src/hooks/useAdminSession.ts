@@ -17,6 +17,8 @@ const ADMIN_QUERY_KEYS = [
   'admin-member-orders',
   'admin-plan-templates',
   'admin-nutrition-templates',
+  'admin-member-cardio-plans',
+  'admin-cardio-templates',
   'admin-exercises',
   'admin-orders',
   'admin-order',

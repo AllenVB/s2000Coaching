@@ -12,7 +12,7 @@ import { useSignOutOn401 } from '@/hooks/useAdminSession'
 import { MUSCLE_GROUPS, muscleGroupLabel, type MuscleGroup } from '@/types/training'
 
 /** The catalogue every plan draws from — written once, reused across members. */
-export function ExerciseCatalogPage() {
+export function ExerciseCatalogPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { data: exercises, isLoading, isError, error } = useExercises()
   useSignOutOn401(error)
 
@@ -45,10 +45,12 @@ export function ExerciseCatalogPage() {
 
   return (
     <>
-      <PageHeading
-        title="Hareketler"
-        description="Planlarda kullanacağın hareket katalogu. Bir planda kullanılan hareket silinemez."
-      />
+      {embedded ? null : (
+        <PageHeading
+          title="Hareketler"
+          description="Planlarda kullanacağın hareket katalogu. Bir planda kullanılan hareket silinemez."
+        />
+      )}
 
       <div className="space-y-6">
         <section className="rounded-2xl border border-border bg-surface p-6">

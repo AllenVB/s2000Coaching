@@ -16,7 +16,7 @@ export function NewMemberPage() {
   return (
     <>
       <Link
-        to="/yonetim/uyeler"
+        to="/yonetim/ogrenciler"
         className="mb-4 inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted transition-colors hover:text-text-primary"
       >
         <ArrowLeftIcon className="h-3.5 w-3.5" />
@@ -24,7 +24,7 @@ export function NewMemberPage() {
       </Link>
 
       <PageHeading
-        title="Yeni Üye"
+        title="Yeni Öğrenci"
         description="Üye oluşturulduğunda e-posta adresine onay kodu gönderilir; üyelik kod doğrulanınca tamamlanır."
       />
 
@@ -47,7 +47,7 @@ export function NewMemberPage() {
         // The delivery rides along in the navigation state, so the member's page can say the
         // invitation did not go out instead of looking like everything worked.
         onCreated={(member, inviteDelivery) =>
-          navigate(`/yonetim/uyeler/${member.id}`, { state: { inviteDelivery } })
+          navigate(`/yonetim/ogrenciler/${member.id}`, { state: { inviteDelivery } })
         }
       />
     </>
