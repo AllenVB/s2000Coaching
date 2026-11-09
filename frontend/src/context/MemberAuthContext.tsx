@@ -1,5 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 
+import { forgetMemberQueries } from '@/lib/memberQueries'
 import { clearMemberSession, readMemberSession, storeMemberSession } from '@/lib/memberSession'
 import type { Member, MemberSession } from '@/types/member'
 
@@ -16,15 +18,24 @@ const MemberAuthContext = createContext<MemberAuthContextValue | null>(null)
 export function MemberAuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<MemberSession | null>(() => readMemberSession())
 
-  const signIn = useCallback((next: MemberSession) => {
-    storeMemberSession(next)
-    setSession(next)
-  }, [])
+  const queryClient = useQueryClient()
 
+  // Whatever was cached belonged to the member signed in before (or to nobody): a new sign-in starts clean.
+  const signIn = useCallback(
+    (next: MemberSession) => {
+      forgetMemberQueries(queryClient)
+      storeMemberSession(next)
+      setSession(next)
+    },
+    [queryClient],
+  )
+
+  // Signing out, by hand or because the session ran out, leaves nothing of this member behind for the next person.
   const signOut = useCallback(() => {
     clearMemberSession()
     setSession(null)
-  }, [])
+    forgetMemberQueries(queryClient)
+  }, [queryClient])
 
   const updateMember = useCallback((member: Member) => {
     setSession((current) => {
