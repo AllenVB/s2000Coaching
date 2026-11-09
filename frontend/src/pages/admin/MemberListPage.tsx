@@ -18,7 +18,7 @@ const filters: { value: StatusFilter; label: string }[] = [
   { value: 'PENDING_VERIFICATION', label: 'Onay bekleyen' },
 ]
 
-export function MemberListPage() {
+export function MemberListPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { data: members, isLoading, isError, error } = useMembers()
   useSignOutOn401(error)
 
@@ -47,15 +47,17 @@ export function MemberListPage() {
 
   return (
     <>
-      <PageHeading
-        title="Üyeler"
-        description="Bir üyenin planlarını, ölçümlerini ve notlarını düzenlemek için satırına gir."
-        action={
-          <Link to="/yonetim/uyeler/yeni">
-            <Button type="button">Yeni Üye</Button>
-          </Link>
-        }
-      />
+      {embedded ? null : (
+        <PageHeading
+          title="Üyeler"
+          description="Bir üyenin planlarını, ölçümlerini ve notlarını düzenlemek için satırına gir."
+          action={
+            <Link to="/yonetim/ogrenciler/yeni">
+              <Button type="button">Yeni öğrenci</Button>
+            </Link>
+          }
+        />
+      )}
 
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <input
@@ -103,7 +105,7 @@ export function MemberListPage() {
           {visible.map((member) => (
             <li key={member.id}>
               <Link
-                to={`/yonetim/uyeler/${member.id}`}
+                to={`/yonetim/ogrenciler/${member.id}`}
                 className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-4 transition-colors hover:border-white/20 sm:p-5"
               >
                 <span className="min-w-0">

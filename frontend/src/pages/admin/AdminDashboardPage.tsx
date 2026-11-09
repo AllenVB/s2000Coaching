@@ -133,7 +133,7 @@ function WaitingInbox({ groups }: { groups: InboxGroup[] }) {
           {active.members.map((member) => (
             <li key={member.id}>
               <Link
-                to={`/yonetim/uyeler/${member.id}`}
+                to={`/yonetim/ogrenciler/${member.id}`}
                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface-elevated px-4 py-3 transition-colors hover:border-white/20"
               >
                 <span className="min-w-0">

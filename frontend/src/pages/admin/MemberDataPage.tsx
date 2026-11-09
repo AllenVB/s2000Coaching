@@ -43,17 +43,19 @@ const monthStart = (period: string) => `${period}-01`
  * right under the row. Body fat, lean mass, FFMI and the shoulder/waist ratio are worked out from the
  * monthly tape measurements (see `lib/bodyMetrics`) and are labelled as estimates.
  */
-export function MemberDataPage() {
+export function MemberDataPage({ embedded = false }: { embedded?: boolean } = {}) {
   const [params, setParams] = useSearchParams()
   const selectedId = params.get('uye') ?? undefined
   const { data: member } = useMember(selectedId)
 
   return (
     <>
-      <PageHeading
-        title="Üye Verileri"
-        description="Öğrencinin haftalık ve aylık girdiği verileri incele; istediğin değerin yanındaki Grafik Oluştur düğmesiyle zaman içindeki değişimini çiz."
-      />
+      {embedded ? null : (
+        <PageHeading
+          title="Üye Verileri"
+          description="Öğrencinin haftalık ve aylık girdiği verileri incele; istediğin değerin yanındaki Grafik Oluştur düğmesiyle zaman içindeki değişimini çiz."
+        />
+      )}
       <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
         <StudentPicker selectedId={selectedId} onSelect={(id) => setParams({ uye: id }, { replace: true })} />
         <section className="min-w-0">
@@ -216,7 +218,7 @@ function MemberData({ memberId }: { memberId: string }) {
     <div className="space-y-6">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-bold text-text-primary">{member.fullName}</h2>
-        <Link to={`/yonetim/uyeler/${member.id}`} className="text-xs text-text-muted hover:text-primary">
+        <Link to={`/yonetim/ogrenciler/${member.id}`} className="text-xs text-text-muted hover:text-primary">
           Üye sayfası →
         </Link>
       </header>

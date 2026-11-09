@@ -107,7 +107,7 @@ export function CoachActivityBell() {
 function ActivityRow({ entry, onNavigate }: { entry: CoachActivity; onNavigate: () => void }) {
   return (
     <Link
-      to={`/yonetim/uyeler/${entry.memberId}/antrenman`}
+      to={`/yonetim/ogrenciler/${entry.memberId}/antrenmanlar`}
       onClick={onNavigate}
       className="block px-4 py-3 transition-colors hover:bg-surface-elevated"
     >

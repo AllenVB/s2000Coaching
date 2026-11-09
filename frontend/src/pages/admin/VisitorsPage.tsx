@@ -27,7 +27,7 @@ function countryName(code: string): string {
  * anonymous counting (no names, no addresses: see lib/analytics.ts); the people in the second half are only those who
  * filled in a form or signed up themselves, with where they came from.
  */
-export function VisitorsPage() {
+export function VisitorsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const [days, setDays] = useState<(typeof PERIODS)[number]>(30)
   const { data, isLoading, isError, error } = useAnalyticsSummary(days)
   const people = useAcquisitions()
@@ -35,10 +35,12 @@ export function VisitorsPage() {
 
   return (
     <>
-      <PageHeading
-        title="Ziyaretçiler"
-        description="Sitene kaç kişi geliyor, nereden geliyor, paketlere ulaşıyor mu. İsim ve iletişim bilgisi yalnızca formu kendisi dolduranlar için görünür."
-      />
+      {embedded ? null : (
+        <PageHeading
+          title="Ziyaretçiler"
+          description="Sitene kaç kişi geliyor, nereden geliyor, paketlere ulaşıyor mu. İsim ve iletişim bilgisi yalnızca formu kendisi dolduranlar için görünür."
+        />
+      )}
 
       <div role="tablist" aria-label="Dönem" className="mb-6 flex flex-wrap gap-2">
         {PERIODS.map((period) => (
@@ -214,7 +216,7 @@ function PeopleCard({ people, loading }: { people: Acquisition[] | undefined; lo
           {people.map((person) => (
             <li key={person.id}>
               <Link
-                to={person.kind === 'MEMBER' ? `/yonetim/uyeler/${person.subjectId}` : '/yonetim/basvurular'}
+                to={person.kind === 'MEMBER' ? `/yonetim/ogrenciler/${person.subjectId}` : '/yonetim/satis'}
                 className="block rounded-xl border border-border bg-surface-elevated px-4 py-3 transition-colors hover:border-white/20"
               >
                 <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">

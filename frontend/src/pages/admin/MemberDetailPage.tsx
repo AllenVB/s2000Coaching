@@ -7,7 +7,7 @@ import { useSignOutOn401 } from '@/hooks/useAdminSession'
 import { formatDate } from '@/lib/date'
 import { BRAND_NAME } from '@/lib/brand'
 import { usePageMeta } from '@/lib/pageMeta'
-import type { Member } from '@/types/member'
+import { formatMemberNumber, type Member } from '@/types/member'
 
 interface MemberDetailContext {
   member: Member
@@ -25,51 +25,53 @@ interface DetailTab {
 }
 
 /**
- * Twelve tabs in one row wrapped to three lines on a phone. They are now four groups, each opening on its first tab,
- * with the group's own tabs underneath. The addresses did not change, so links and bookmarks still work.
+ * A student's file in five parts. "Özet" is everything at a glance and the place a revision starts; "Planlar" holds
+ * the three plans with their editors; "Takip" is what the student logged and how the numbers move; "İletişim" is the
+ * conversation and the coach's own notes; "Bilgiler" the profile, membership and account.
  */
 const tabGroups: { label: string; tabs: DetailTab[] }[] = [
+  { label: 'Özet', tabs: [{ to: '.', label: 'Özet', end: true }] },
+  { label: 'Planlar', tabs: [{ to: 'planlar', label: 'Planlar' }] },
   {
-    label: 'Üye',
+    label: 'Takip',
     tabs: [
-      { to: '.', label: 'Profil', end: true },
+      { to: 'antrenmanlar', label: 'Antrenmanlar' },
+      { to: 'beslenme-kayitlari', label: 'Beslenme' },
+      { to: 'olcumler', label: 'Ölçümler' },
+      { to: 'aylik-veriler', label: 'Aylık' },
+      { to: 'haftalik', label: 'Haftalık' },
+      { to: 'fotograflar', label: 'Fotoğraflar' },
+      { to: 'form-kontrol', label: 'Form' },
+      { to: 'analiz', label: 'Analiz' },
+      { to: 'degisimlerim', label: 'Değişimler' },
+    ],
+  },
+  {
+    label: 'İletişim',
+    tabs: [
       { to: 'mesajlar', label: 'Mesajlar' },
       { to: 'notlar', label: 'Notlar' },
     ],
   },
-  {
-    label: 'Program',
-    tabs: [
-      { to: 'antrenman', label: 'Antrenman' },
-      { to: 'beslenme', label: 'Beslenme' },
-    ],
-  },
-  {
-    label: 'Takip',
-    tabs: [
-      { to: 'olcumler', label: 'Ölçümler' },
-      { to: 'aylik-veriler', label: 'Aylık Veriler' },
-      { to: 'haftalik', label: 'Haftalık' },
-      { to: 'form-kontrol', label: 'Form' },
-    ],
-  },
-  {
-    label: 'Gelişim',
-    tabs: [
-      { to: 'analiz', label: 'Analiz' },
-      { to: 'fotograflar', label: 'Fotoğraflar' },
-      { to: 'degisimlerim', label: 'Değişimlerim' },
-    ],
-  },
+  { label: 'Bilgiler', tabs: [{ to: 'bilgiler', label: 'Bilgiler' }] },
 ]
 
-/** The group whose tab matches the address; the first group (Profil) when none does. */
+/** The group whose tab matches the address; the first group (Özet) when none does. */
 function activeGroupIndex(pathname: string, memberId: string | undefined): number {
-  const rest = pathname.replace(new RegExp(`^/yonetim/uyeler/${memberId ?? ''}/?`), '').split('/')[0]
+  const rest = pathname.replace(new RegExp(`^/yonetim/ogrenciler/${memberId ?? ''}/?`), '').split('/')[0]
   const index = tabGroups.findIndex((group) =>
     group.tabs.some((tab) => (tab.to === '.' ? rest === '' : tab.to === rest)),
   )
   return index === -1 ? 0 : index
+}
+
+/** Digits of a phone number as WhatsApp's links want them, Turkish numbers written locally made international. */
+function whatsappNumber(phone: string): string | null {
+  const digits = phone.replace(/\D/g, '')
+  if (digits.length < 10) return null
+  if (digits.startsWith('90')) return digits
+  if (digits.startsWith('0')) return `9${digits}`
+  return digits.length === 10 ? `90${digits}` : digits
 }
 
 /** Everything the coach does for one member happens under this page. */
@@ -84,11 +86,11 @@ export function MemberDetailPage() {
   return (
     <>
       <Link
-        to="/yonetim/uyeler"
-        className="mb-4 inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted transition-colors hover:text-text-primary"
+        to="/yonetim/ogrenciler"
+        className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-text-muted transition-colors hover:text-text-primary"
       >
         <ArrowLeftIcon className="h-3.5 w-3.5" />
-        Üyeler
+        Öğrenciler
       </Link>
 
       {isLoading ? (
@@ -99,36 +101,59 @@ export function MemberDetailPage() {
         </p>
       ) : member ? (
         <>
-          <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+          <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="font-display text-2xl font-extrabold uppercase tracking-tight text-text-primary sm:text-3xl">
                   {member.fullName}
                 </h1>
                 <MemberStatusBadge status={member.status} />
-                <Link
-                  to="cikti"
-                  className="inline-flex min-h-10 items-center rounded-lg border border-border-strong px-3 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
-                >
-                  Plan Çıktısı
-                </Link>
               </div>
-              <p className="mt-2 break-all text-sm text-text-secondary">{member.email}</p>
-              <p className="mt-0.5 text-xs text-text-muted">
-                {member.phone ? `${member.phone} · ` : ''}Kayıt: {formatDate(member.createdAt)}
-                {member.verifiedAt ? ` · Onay: ${formatDate(member.verifiedAt)}` : ''}
+              <p className="mt-1 text-xs text-text-muted">
+                {formatMemberNumber(member.memberNumber)} · Kayıt: {formatDate(member.createdAt)}
+                {member.age ? ` · ${member.age} yaş` : ''}
+                {member.heightCm ? ` · ${member.heightCm} cm` : ''}
+                {member.weightKg ? ` · ${String(member.weightKg).replace('.', ',')} kg` : ''}
               </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <a href={`mailto:${member.email}`} className="inline-flex min-h-10 items-center rounded-full border border-border px-3 text-xs text-text-secondary hover:border-border-strong hover:text-text-primary">
+                  {member.email}
+                </a>
+                {member.phone ? (
+                  <a href={`tel:${member.phone}`} className="inline-flex min-h-10 items-center rounded-full border border-border px-3 text-xs text-text-secondary hover:border-border-strong hover:text-text-primary">
+                    {member.phone}
+                  </a>
+                ) : null}
+                {member.phone && whatsappNumber(member.phone) ? (
+                  <a
+                    href={`https://wa.me/${whatsappNumber(member.phone)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-10 items-center rounded-full border border-success/40 px-3 text-xs font-semibold text-success hover:bg-success/10"
+                  >
+                    WhatsApp
+                  </a>
+                ) : null}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link to="mesajlar" className="inline-flex min-h-10 items-center rounded-full border border-border-strong px-4 text-xs font-semibold uppercase tracking-wide text-text-primary hover:border-primary/60">
+                Mesaj yaz
+              </Link>
+              <Link to="planlar" className="inline-flex min-h-10 items-center rounded-full bg-primary px-4 text-xs font-bold uppercase tracking-wide text-canvas hover:bg-primary-hover">
+                Planları düzenle
+              </Link>
             </div>
           </div>
 
           <nav aria-label="Üye bölümleri" className="mb-6 space-y-2 border-b border-border pb-3">
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="grid grid-cols-5 gap-1">
               {tabGroups.map((group, index) => (
                 <Link
                   key={group.label}
                   to={group.tabs[0].to}
                   aria-current={index === groupIndex ? 'true' : undefined}
-                  className={`flex min-h-11 items-center justify-center rounded-lg px-2 text-xs font-bold uppercase tracking-wide transition-colors ${
+                  className={`flex min-h-11 items-center justify-center rounded-lg px-1 text-xs font-bold tracking-wide transition-colors sm:uppercase ${
                     index === groupIndex ? 'bg-primary text-canvas' : 'bg-white/5 text-text-secondary hover:text-text-primary'
                   }`}
                 >
@@ -136,14 +161,15 @@ export function MemberDetailPage() {
                 </Link>
               ))}
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            {tabGroups[groupIndex].tabs.length > 1 ? (
+            <div className="-mx-1 flex gap-1 overflow-x-auto px-1">
               {tabGroups[groupIndex].tabs.map((tab) => (
                 <NavLink
                   key={tab.label}
                   to={tab.to}
                   end={tab.end}
                   className={({ isActive }) =>
-                    `inline-flex min-h-10 items-center rounded-lg px-3.5 text-xs font-semibold tracking-wide transition-colors ${
+                    `inline-flex min-h-10 shrink-0 items-center rounded-lg px-3.5 text-xs font-semibold tracking-wide transition-colors ${
                       isActive ? 'bg-white/10 text-primary' : 'text-text-secondary hover:bg-white/5 hover:text-text-primary'
                     }`
                   }
@@ -152,9 +178,12 @@ export function MemberDetailPage() {
                 </NavLink>
               ))}
             </div>
+            ) : null}
           </nav>
 
-          <Outlet context={{ member } satisfies MemberDetailContext} />
+          <div key={pathname} className="tab-fade">
+            <Outlet context={{ member } satisfies MemberDetailContext} />
+          </div>
         </>
       ) : null}
     </>

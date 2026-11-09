@@ -57,7 +57,7 @@ export function AttentionPanel() {
                 </span>
                 <span className="flex items-center gap-3">
                   <span className="font-semibold text-primary">{formatMinor(order.priceMinor)}</span>
-                  <Link to="/yonetim/siparisler" className="text-xs font-semibold text-accent-orange hover:underline">
+                  <Link to="/yonetim/satis?bolum=siparisler" className="text-xs font-semibold text-accent-orange hover:underline">
                     Onayla →
                   </Link>
                 </span>
@@ -83,7 +83,7 @@ export function AttentionPanel() {
             {items.slice(0, SHOWN).map((item) => (
               <li key={item.memberId}>
                 <Link
-                  to={`/yonetim/uyeler/${item.memberId}`}
+                  to={`/yonetim/ogrenciler/${item.memberId}`}
                   className="block rounded-xl border border-border bg-surface-elevated px-4 py-3 transition-colors hover:border-white/20"
                 >
                   <span className="block font-semibold text-text-primary">{item.fullName}</span>

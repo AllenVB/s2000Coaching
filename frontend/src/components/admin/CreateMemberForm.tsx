@@ -64,7 +64,7 @@ export function CreateMemberForm({
   return (
     <section className="rounded-2xl border border-border bg-surface p-6">
       <div className="mb-5 border-b border-border pb-3">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Yeni Üye Ekle</h2>
+        <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Yeni Öğrenci Ekle</h2>
         <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
           Üye oluşturulduğunda e-posta adresine 6 haneli bir onay kodu gönderilir. Üyelik, bu kod
           doğrulandığında tamamlanır.

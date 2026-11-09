@@ -23,7 +23,7 @@ function firstNameOf(fullName: string | undefined): string {
 
 /** Five places, every one on the phone's tab bar too: nothing is hidden on a small screen. */
 const navItems: PortalNavItem[] = [
-  { to: '/uye/programlarim', label: 'Programlarım', shortLabel: 'Program', icon: DumbbellIcon },
+  { to: '/uye/planlarim', label: 'Planlarım', shortLabel: 'Planlar', icon: DumbbellIcon },
   { to: '/uye/olcumlerim', label: 'Ölçümlerim', shortLabel: 'Ölçüm', icon: ChartIcon },
   { to: '/uye/gunluk', label: 'Günlük Kayıt', shortLabel: 'Günlük', icon: HistoryIcon },
   { to: '/uye/mesajlar', label: 'Mesajlar', icon: ChatIcon },

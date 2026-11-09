@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 
 import { MemberAreaLayout } from '@/components/layout/MemberAreaLayout'
 import { MemberHistoryPage } from '@/pages/member/MemberHistoryPage'
@@ -6,9 +6,8 @@ import { MemberQuestionnairePage } from '@/pages/member/MemberQuestionnairePage'
 import { MemberMeasurementsPage } from '@/pages/member/MemberMeasurementsPage'
 import { MemberMessagesPage } from '@/pages/member/MemberMessagesPage'
 import { MemberWorkoutDayPage } from '@/pages/member/MemberWorkoutDayPage'
-import { MemberProgramsPage } from '@/pages/member/MemberProgramsPage'
+import { MemberPlansPage } from '@/pages/member/MemberPlansPage'
 import { MemberProfilePage } from '@/pages/member/MemberProfilePage'
-import { MemberPrintPage } from '@/pages/member/MemberPrintPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 /**
@@ -19,19 +18,22 @@ export default function MemberRoutes() {
   return (
     <Routes>
       <Route path="/" element={<MemberAreaLayout />}>
-        <Route index element={<Navigate to="/uye/programlarim" replace />} />
-        <Route path="programlarim" element={<MemberProgramsPage />} />
-        <Route path="programlarim/antrenman/:dayId" element={<MemberWorkoutDayPage />} />
+        <Route index element={<Navigate to="/uye/planlarim" replace />} />
+        <Route path="planlarim" element={<MemberPlansPage />} />
+        <Route path="planlarim/antrenman/:dayId" element={<MemberWorkoutDayPage />} />
         <Route path="olcumlerim" element={<MemberMeasurementsPage />} />
         <Route path="anket" element={<MemberQuestionnairePage />} />
         <Route path="gunluk" element={<MemberHistoryPage />} />
         <Route path="fotograflar" element={<Navigate to="/uye/olcumlerim?sekme=fotograflar" replace />} />
         <Route path="mesajlar" element={<MemberMessagesPage />} />
         <Route path="profil" element={<MemberProfilePage />} />
-        <Route path="cikti" element={<MemberPrintPage />} />
-        {/* Addresses from before the member area was reorganised (bookmarks, old e-mails). */}
-        <Route path="antrenman" element={<Navigate to="/uye/programlarim?sekme=antrenman" replace />} />
-        <Route path="beslenme" element={<Navigate to="/uye/programlarim?sekme=beslenme" replace />} />
+        {/* Addresses from before the member area was reorganised (bookmarks, old e-mails, notifications). */}
+        <Route path="programlarim" element={<KeepQueryRedirect to="/uye/planlarim" />} />
+        {/* The print page gave way to the PDF on Planlarım. */}
+        <Route path="cikti" element={<Navigate to="/uye/planlarim" replace />} />
+        <Route path="programlarim/antrenman/:dayId" element={<OldWorkoutDayRedirect />} />
+        <Route path="antrenman" element={<Navigate to="/uye/planlarim?sekme=antrenman" replace />} />
+        <Route path="beslenme" element={<Navigate to="/uye/planlarim?sekme=beslenme" replace />} />
         <Route path="olcumler" element={<Navigate to="/uye/olcumlerim?sekme=haftalik" replace />} />
         <Route path="verilerim" element={<Navigate to="/uye/olcumlerim?sekme=aylik" replace />} />
         <Route path="haftalik" element={<Navigate to="/uye/olcumlerim?sekme=haftalik" replace />} />
@@ -44,4 +46,15 @@ export default function MemberRoutes() {
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
+}
+
+/** "Programlarım" became "Planlarım"; the tab in the address comes along. */
+function KeepQueryRedirect({ to }: { to: string }) {
+  const { search } = useLocation()
+  return <Navigate to={`${to}${search}`} replace />
+}
+
+function OldWorkoutDayRedirect() {
+  const { dayId } = useParams()
+  return <Navigate to={`/uye/planlarim/antrenman/${dayId ?? ''}`} replace />
 }

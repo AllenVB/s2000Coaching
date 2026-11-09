@@ -144,7 +144,7 @@ export function useMemberPlans(memberId: string) {
       apiFetch<TrainingPlan[]>(`/api/admin/members/${memberId}/training-plans`, {
         headers: adminHeaders(token!),
       }),
-    enabled: Boolean(token),
+    enabled: Boolean(token) && memberId !== '',
   })
 }
 
@@ -254,6 +254,37 @@ export function useAddPlanDay() {
         method: 'POST',
         headers: adminHeaders(token!),
         body: JSON.stringify({ name }),
+      }),
+    onSuccess: invalidate,
+  })
+}
+
+export function useRenamePlanDay() {
+  const { token } = useAdminAuth()
+  const invalidate = useInvalidatePlans()
+
+  return useMutation({
+    mutationFn: ({ dayId, name, note }: { dayId: string; name: string; note?: string | null }) =>
+      apiFetch<TrainingPlan>(`/api/admin/training-plan-days/${dayId}`, {
+        method: 'PUT',
+        headers: adminHeaders(token!),
+        body: JSON.stringify({ name, note: note ?? null }),
+      }),
+    onSuccess: invalidate,
+  })
+}
+
+/** Saves a drag-and-drop rearrangement: every day in order, each with its exercises in order. */
+export function useArrangeTrainingPlan() {
+  const { token } = useAdminAuth()
+  const invalidate = useInvalidatePlans()
+
+  return useMutation({
+    mutationFn: ({ planId, days }: { planId: string; days: { dayId: string; exerciseIds: string[] }[] }) =>
+      apiFetch<TrainingPlan>(`/api/admin/training-plans/${planId}/layout`, {
+        method: 'PUT',
+        headers: adminHeaders(token!),
+        body: JSON.stringify({ days }),
       }),
     onSuccess: invalidate,
   })

@@ -7,7 +7,7 @@ import { useSignOutOn401 } from '@/hooks/useAdminSession'
 import { formatDateTime } from '@/lib/date'
 
 /** Free pre-assessment requests from the home page: who to call back, what they want, and who is done. */
-export function LeadsPage() {
+export function LeadsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { data: leads, isLoading, isError, error } = useLeads()
   useSignOutOn401(error)
   const setStatus = useSetLeadStatus()
@@ -17,10 +17,12 @@ export function LeadsPage() {
 
   return (
     <>
-      <PageHeading
-        title="Başvurular"
-        description={`Ana sayfadaki ücretsiz ön değerlendirme formundan gelenler. ${open > 0 ? `${open} yeni başvuru dönüş bekliyor.` : 'Dönüş bekleyen başvuru yok.'}`}
-      />
+      {embedded ? null : (
+        <PageHeading
+          title="Başvurular"
+          description={`Ana sayfadaki ücretsiz ön değerlendirme formundan gelenler. ${open > 0 ? `${open} yeni başvuru dönüş bekliyor.` : 'Dönüş bekleyen başvuru yok.'}`}
+        />
+      )}
       {isLoading ? (
         <div className="h-24 animate-pulse rounded-2xl border border-border bg-surface" />
       ) : isError ? (

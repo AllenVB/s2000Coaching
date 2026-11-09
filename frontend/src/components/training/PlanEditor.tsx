@@ -1,91 +1,189 @@
-import { useState } from 'react'
+import { DndContext, MeasuringStrategy, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
+import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { useEffect, useMemo, useState } from 'react'
 
 import {
   useAddPlanDay,
   useAddPlanExercise,
+  useArrangeTrainingPlan,
   useDeletePlanDay,
   useDeletePlanExercise,
-  useUpdatePlanExercise,
+  useExercises,
+  useRenamePlanDay,
 } from '@/api/trainingApi'
-import { ExerciseImageEditor } from '@/components/training/ExerciseImage'
-import { ExerciseVideoEditor } from '@/components/training/ExerciseVideoEditor'
-import { Button } from '@/components/ui/Button'
+import { moveColumn, moveItem, sameBoard, type Board } from '@/components/plans/boardLayout'
+import { DragHandle, PlanDragOverlay } from '@/components/plans/DragParts'
+import { columnsAndItems, useLiveDragOver, usePlanSensors } from '@/components/plans/dnd'
+import { ExerciseForm, exerciseVersion } from '@/components/training/ExerciseForm'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { inputClasses } from '@/components/ui/FormField'
-import { PlusIcon, TrashIcon } from '@/components/ui/icons'
-import { MAX_DAYS, MAX_SETS, type PlanDay, type PlanExercise, type TrainingPlan } from '@/types/training'
+import { ChevronDownIcon, PencilIcon, PlusIcon, TrashIcon } from '@/components/ui/icons'
+import { MAX_DAYS, MAX_SETS, prescriptionOf, type PlanDay, type PlanExercise, type TrainingPlan } from '@/types/training'
 
 /**
- * The programme as the coach builds it: "Gün 1" is there from the start and selected, the other
- * days come one at a time with the "+" (up to seven), and the selected day shows its exercises and
- * a form for the next one. An exercise is a name the coach types and its sets: "1.set" is there
- * already, a second "+" adds more (up to ten), and it can be saved with just the first.
+ * The training plan as cards, one per day, built by dragging: an exercise moves up or down its day or into another
+ * day by its handle, and a day moves by the handle in its header. Each exercise is one line ("4 × 8-10 · 80 kg"), and
+ * the pencil opens the full form for that line only. A new exercise is one line too: a name (the catalogue is
+ * suggested), how many sets, how many reps, Enter. Every change is saved straight away; a rearrangement is sent whole,
+ * so the server either takes all of it or none.
  */
 export function PlanEditor({ plan }: { plan: TrainingPlan }) {
+  const arrange = useArrangeTrainingPlan()
   const addDay = useAddPlanDay()
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const sensors = usePlanSensors()
+  const serverBoard = useMemo(() => boardOf(plan), [plan])
+  const [board, setBoard] = useState<Board>(serverBoard)
+  const [active, setActive] = useState<{ id: string; kind: 'column' | 'item' } | null>(null)
+  const [folded, setFolded] = useState<Set<string>>(new Set())
 
-  // Whatever was selected may be gone (deleted) or not there yet; fall back to the first day.
-  const selected = plan.days.find((day) => day.id === selectedId) ?? plan.days[0]
-  const canAddDay = plan.days.length < MAX_DAYS
+  // What the server holds wins whenever it changes, except in the middle of a drag.
+  useEffect(() => {
+    if (!active) {
+      setBoard(serverBoard)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serverBoard])
 
-  const add = () => {
-    if (!canAddDay || addDay.isPending) {
+  const days = useMemo(() => new Map(plan.days.map((day) => [day.id, day])), [plan.days])
+  const exercises = useMemo(
+    () => new Map(plan.days.flatMap((day) => day.exercises).map((exercise) => [exercise.id, exercise])),
+    [plan.days],
+  )
+
+  const commit = (next: Board) => {
+    setBoard(next)
+    if (sameBoard(next, serverBoard)) {
       return
     }
-    addDay.mutate(
-      { planId: plan.id, name: nextDayName(plan.days) },
-      {
-        onSuccess: (updated) => {
-          // The new day is the last one; open it so its first exercise can be typed straight away.
-          const newest = [...updated.days].sort((a, b) => b.dayOrder - a.dayOrder)[0]
-          if (newest) {
-            setSelectedId(newest.id)
-          }
-        },
-      },
+    arrange.mutate(
+      { planId: plan.id, days: next.map((column) => ({ dayId: column.id, exerciseIds: column.items })) },
+      { onError: () => setBoard(serverBoard) },
     )
   }
 
-  return (
-    <div className="space-y-4" data-training-editor>
-      <div role="tablist" aria-label="Antrenman günleri" className="flex flex-wrap items-center gap-2">
-        {plan.days.map((day) => (
-          <button
-            key={day.id}
-            type="button"
-            role="tab"
-            aria-selected={selected?.id === day.id}
-            onClick={() => setSelectedId(day.id)}
-            className={`h-9 rounded-full border px-4 text-xs font-semibold uppercase tracking-wide transition-colors ${
-              selected?.id === day.id
-                ? 'border-primary bg-primary text-canvas'
-                : 'border-border-strong bg-surface-elevated text-text-secondary hover:border-primary/60 hover:text-text-primary'
-            }`}
-          >
-            {day.name}
-          </button>
-        ))}
-        {canAddDay ? (
-          <button
-            type="button"
-            onClick={add}
-            disabled={addDay.isPending}
-            aria-label={`${nextDayName(plan.days)} ekle`}
-            title={`${nextDayName(plan.days)} ekle`}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-dashed border-border-strong text-text-primary transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
-          >
-            <PlusIcon className="h-4 w-4" />
-          </button>
-        ) : (
-          <span className="text-xs text-text-muted">En fazla {MAX_DAYS} gün</span>
-        )}
-      </div>
-      {addDay.isError ? <p className="text-xs text-error">{addDay.error.message}</p> : null}
+  const onDragStart = (event: DragStartEvent) => {
+    const kind = event.active.data.current?.kind === 'column' ? 'column' : 'item'
+    setActive({ id: String(event.active.id), kind })
+  }
 
-      {selected ? <DayPanel key={selected.id} day={selected} isOnlyDay={plan.days.length <= 1} /> : null}
+  // An exercise follows the pointer from day to day while it is held, so the gap opens where it will land.
+  const onDragOver = useLiveDragOver(board, setBoard)
+
+  const onDragEnd = (event: DragEndEvent) => {
+    const kind = active?.kind
+    setActive(null)
+    if (!event.over) {
+      setBoard(serverBoard)
+      return
+    }
+    const next =
+      kind === 'column'
+        ? moveColumn(board, String(event.active.id), String(event.over.id))
+        : moveItem(board, String(event.active.id), String(event.over.id))
+    commit(next)
+  }
+
+  const toggle = (dayId: string) =>
+    setFolded((current) => {
+      const next = new Set(current)
+      if (!next.delete(dayId)) next.add(dayId)
+      return next
+    })
+  const allFolded = plan.days.length > 0 && plan.days.every((day) => folded.has(day.id))
+
+  const canAddDay = plan.days.length < MAX_DAYS
+  const activeExercise = active?.kind === 'item' ? exercises.get(active.id) : undefined
+  const activeDay = active?.kind === 'column' ? days.get(active.id) : undefined
+
+  return (
+    <div className="space-y-3" data-training-editor>
+      {plan.days.length > 1 ? (
+        <div className="flex items-center justify-between gap-3 px-1">
+          <p className="text-xs text-text-muted">
+            {plan.days.length} gün · {exercises.size} hareket · sürükleyerek sırala
+          </p>
+          <button
+            type="button"
+            onClick={() => setFolded(allFolded ? new Set() : new Set(plan.days.map((day) => day.id)))}
+            className="inline-flex h-9 shrink-0 items-center rounded-full border border-border px-3 text-xs font-semibold text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
+          >
+            {allFolded ? 'Tümünü aç' : 'Tümünü daralt'}
+          </button>
+        </div>
+      ) : null}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={columnsAndItems}
+        measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+        onDragStart={onDragStart}
+        onDragOver={onDragOver}
+        onDragEnd={onDragEnd}
+        onDragCancel={() => {
+          setActive(null)
+          setBoard(serverBoard)
+        }}
+      >
+        <SortableContext items={board.map((column) => column.id)} strategy={verticalListSortingStrategy}>
+          {board.map((column) => {
+            const day = days.get(column.id)
+            if (!day) {
+              return null
+            }
+            return (
+              <DayCard
+                key={day.id}
+                day={day}
+                exercises={column.items.map((id) => exercises.get(id)).filter((item): item is PlanExercise => Boolean(item))}
+                folded={folded.has(day.id)}
+                onToggle={() => toggle(day.id)}
+                isOnlyDay={plan.days.length <= 1}
+              />
+            )
+          })}
+        </SortableContext>
+        <PlanDragOverlay>
+          {activeExercise ? <ExerciseLine exercise={activeExercise} floating /> : null}
+          {activeDay ? (
+            <div className="rounded-2xl border border-primary bg-surface-elevated px-4 py-3 text-sm font-bold uppercase tracking-wider text-primary shadow-2xl">
+              {activeDay.name}
+            </div>
+          ) : null}
+        </PlanDragOverlay>
+      </DndContext>
+
+      {arrange.isError ? (
+        <p role="alert" className="text-xs text-error">
+          Sıralama kaydedilemedi: {arrange.error.message}
+        </p>
+      ) : null}
+
+      {canAddDay ? (
+        <button
+          type="button"
+          disabled={addDay.isPending}
+          onClick={() => addDay.mutate({ planId: plan.id, name: nextDayName(plan.days) })}
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border-strong text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
+        >
+          <PlusIcon className="h-4 w-4" />
+          {nextDayName(plan.days)} ekle
+        </button>
+      ) : (
+        <p className="text-center text-xs text-text-muted">En fazla {MAX_DAYS} gün</p>
+      )}
+      {addDay.isError ? <p className="text-xs text-error">{addDay.error.message}</p> : null}
     </div>
   )
+}
+
+/** The plan as the server holds it: days in order, exercises in order. */
+export function boardOf(plan: TrainingPlan): Board {
+  return [...plan.days]
+    .sort((a, b) => a.dayOrder - b.dayOrder)
+    .map((day) => ({
+      id: day.id,
+      items: [...day.exercises].sort((a, b) => a.displayOrder - b.displayOrder).map((exercise) => exercise.id),
+    }))
 }
 
 /** The first "Gün N" (N from 1 to 7) that no day of the plan carries yet. */
@@ -99,47 +197,121 @@ function nextDayName(days: PlanDay[]): string {
   return `Gün ${days.length + 1}`
 }
 
-function DayPanel({ day, isOnlyDay }: { day: PlanDay; isOnlyDay: boolean }) {
+function DayCard({
+  day,
+  exercises,
+  folded,
+  onToggle,
+  isOnlyDay,
+}: {
+  day: PlanDay
+  exercises: PlanExercise[]
+  folded: boolean
+  onToggle: () => void
+  isOnlyDay: boolean
+}) {
+  // A folded or empty day shows no rows, so an exercise dropped on it lands on the day itself (at its end).
+  const sortable = useSortable({ id: day.id, data: { kind: 'column', closed: folded || exercises.length === 0 } })
+  const rename = useRenamePlanDay()
   const deleteDay = useDeletePlanDay()
-  const [isConfirmingDelete, setConfirmingDelete] = useState(false)
+  const [renaming, setRenaming] = useState(false)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+
+  const style = { transform: CSS.Translate.toString(sortable.transform), transition: sortable.transition }
+
+  const saveName = (value: string) => {
+    setRenaming(false)
+    const name = value.trim()
+    if (name && name !== day.name) {
+      rename.mutate({ dayId: day.id, name, note: day.note })
+    }
+  }
 
   return (
-    <section className="rounded-2xl border border-border bg-surface">
-      <div className="flex items-center justify-between gap-3 border-b border-border bg-surface-elevated px-5 py-3">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-primary">{day.name}</h3>
-        {isOnlyDay ? (
-          <span className="text-xs text-text-muted">Son gün silinemez</span>
+    <section
+      ref={sortable.setNodeRef}
+      style={style}
+      className={`rounded-2xl border bg-surface transition-shadow ${sortable.isDragging ? 'border-primary opacity-40' : 'border-border'} ${
+        sortable.isOver ? 'ring-1 ring-primary/50' : ''
+      }`}
+    >
+      <header className="flex items-center gap-1 border-b border-border bg-surface-elevated px-2 py-1">
+        <DragHandle
+          label={`${day.name} gününü taşı`}
+          attributes={sortable.attributes}
+          listeners={sortable.listeners}
+          setActivatorNodeRef={sortable.setActivatorNodeRef}
+        />
+        {renaming ? (
+          <input
+            autoFocus
+            defaultValue={day.name}
+            maxLength={60}
+            aria-label="Gün adı"
+            onBlur={(event) => saveName(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') event.currentTarget.blur()
+              if (event.key === 'Escape') setRenaming(false)
+            }}
+            className={`${inputClasses} h-10 flex-1`}
+          />
         ) : (
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={!folded}
+            className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left"
+          >
+            <span className="truncate text-sm font-bold uppercase tracking-wider text-primary">{day.name}</span>
+            <span className="shrink-0 text-xs text-text-muted">{exercises.length} hareket</span>
+            <ChevronDownIcon className={`ml-auto h-4 w-4 shrink-0 text-text-muted transition-transform ${folded ? '-rotate-90' : ''}`} />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setRenaming(true)}
+          aria-label={`${day.name} adını değiştir`}
+          className="flex h-11 w-10 shrink-0 items-center justify-center rounded-lg text-text-muted hover:bg-white/5 hover:text-text-primary"
+        >
+          <PencilIcon className="h-4 w-4" />
+        </button>
+        {!isOnlyDay ? (
           <button
             type="button"
             onClick={() => setConfirmingDelete(true)}
             aria-label={`${day.name} gününü sil`}
-            className="text-text-muted transition-colors hover:text-error"
+            className="flex h-11 w-10 shrink-0 items-center justify-center rounded-lg text-text-muted hover:bg-white/5 hover:text-error"
           >
             <TrashIcon className="h-4 w-4" />
           </button>
-        )}
-      </div>
-
-      <div className="space-y-4 p-5">
-        {day.exercises.length === 0 ? (
-          <p className="text-sm italic text-text-muted">Bu güne henüz egzersiz eklenmedi. Aşağıdan ekle.</p>
         ) : null}
-        {day.exercises.map((planExercise) => (
-          <ExerciseForm key={`${planExercise.id}-${exerciseVersion(planExercise)}`} planExercise={planExercise} />
-        ))}
+      </header>
 
-        <ExerciseForm dayId={day.id} />
-      </div>
+      {folded ? null : (
+        <div className="p-2 sm:p-3">
+          <SortableContext id={day.id} items={exercises.map((exercise) => exercise.id)} strategy={verticalListSortingStrategy}>
+            <ul className="space-y-1.5">
+              {exercises.map((exercise) => (
+                <SortableExercise key={`${exercise.id}-${exerciseVersion(exercise)}`} exercise={exercise} />
+              ))}
+            </ul>
+          </SortableContext>
+          {exercises.length === 0 ? (
+            <p className="px-2 py-3 text-xs text-text-muted">Bu gün boş. Aşağıdan bir hareket ekle ya da başka bir günden sürükle.</p>
+          ) : null}
+          <QuickAddExercise dayId={day.id} />
+        </div>
+      )}
+      {rename.isError ? <p className="px-4 pb-2 text-xs text-error">{rename.error.message}</p> : null}
 
-      {isConfirmingDelete ? (
+      {confirmingDelete ? (
         <ConfirmDialog
           title="Günü Sil"
           confirmLabel="Evet, Sil"
           tone="danger"
           isPending={deleteDay.isPending}
           error={deleteDay.isError ? deleteDay.error.message : null}
-          description={`"${day.name}" gününü ve içindeki egzersizleri silmek istediğine emin misin? Bu güne girilmiş antrenman kayıtları da silinir.`}
+          description={`"${day.name}" gününü ve içindeki hareketleri silmek istediğine emin misin? Bu güne girilmiş antrenman kayıtları da silinir.`}
           onCancel={() => setConfirmingDelete(false)}
           onConfirm={() => deleteDay.mutate({ dayId: day.id }, { onSuccess: () => setConfirmingDelete(false) })}
         />
@@ -148,268 +320,177 @@ function DayPanel({ day, isOnlyDay }: { day: PlanDay; isOnlyDay: boolean }) {
   )
 }
 
-/** Changes whenever the saved prescription does, so a saved form restarts from what the server now holds. */
-function exerciseVersion(planExercise: PlanExercise): string {
-  return [
-    planExercise.exercise.name,
-    (planExercise.setReps ?? []).join('|'),
-    planExercise.reps,
-    planExercise.setCount,
-    planExercise.targetWeightKg,
-    planExercise.restSeconds,
-    planExercise.note,
-  ].join('~')
-}
-
-/**
- * What the set boxes start with. One written per set shows as it was; one written the older way
- * (a count and a single free-text reps) shows that text in each of its sets, which is what
- * "3 × 8-10" means. A brand new exercise starts with one empty set: "1.set".
- */
-function initialSets(planExercise: PlanExercise | undefined): string[] {
-  if (!planExercise) {
-    return ['']
-  }
-  const perSet = planExercise.setReps ?? []
-  if (perSet.length > 0) {
-    return perSet
-  }
-  return Array.from({ length: Math.max(1, planExercise.setCount) }, () => planExercise.reps)
-}
-
-/** Saved by the exercise form: either a new exercise for `dayId` or a change to `planExercise`. */
-function ExerciseForm({ dayId, planExercise }: { dayId?: string; planExercise?: PlanExercise }) {
-  const addExercise = useAddPlanExercise()
-  const updateExercise = useUpdatePlanExercise()
-  const removeExercise = useDeletePlanExercise()
-
-  const [name, setName] = useState(planExercise?.exercise.name ?? '')
-  const [sets, setSets] = useState<string[]>(() => initialSets(planExercise))
-  const [weight, setWeight] = useState(planExercise?.targetWeightKg != null ? String(planExercise.targetWeightKg) : '')
-  const [rest, setRest] = useState(planExercise?.restSeconds != null ? String(planExercise.restSeconds) : '')
-  const [note, setNote] = useState(planExercise?.note ?? '')
-  const [error, setError] = useState<string | null>(null)
-  const [isConfirmingRemove, setConfirmingRemove] = useState(false)
-
-  // An exercise written in the older style with more sets than there are boxes for cannot be
-  // edited here without losing sets, so it can only be removed.
-  const tooLong = planExercise !== undefined && sets.length > MAX_SETS
-  const isPending = addExercise.isPending || updateExercise.isPending
-
-  const setRep = (index: number, value: string) => setSets((current) => current.map((rep, at) => (at === index ? value : rep)))
-  const addSet = () => setSets((current) => (current.length < MAX_SETS ? [...current, ''] : current))
-  const removeSet = (index: number) => setSets((current) => current.filter((_rep, at) => at !== index))
-
-  const save = (event: React.FormEvent) => {
-    event.preventDefault()
-    setError(null)
-
-    const typedName = name.trim()
-    if (typedName === '') {
-      setError('Egzersiz adını yaz.')
-      return
-    }
-    // Empty sets at the end are the ones the coach decided not to add; a gap before a filled one is a mistake.
-    const trimmed = sets.map((rep) => rep.trim())
-    const last = trimmed.reduce((found, rep, index) => (rep !== '' ? index : found), -1)
-    if (last < 0) {
-      setError('En az 1.set için tekrar yaz.')
-      return
-    }
-    const gap = trimmed.slice(0, last).findIndex((rep) => rep === '')
-    if (gap >= 0) {
-      setError(`${gap + 1}.set boş ama sonraki setler dolu; boş seti sil ya da doldur.`)
-      return
-    }
-    const weightValue = weight.trim() === '' ? null : Number(weight.replace(',', '.'))
-    const restValue = rest.trim() === '' ? null : Number(rest)
-    if ((weightValue !== null && !(weightValue >= 0)) || (restValue !== null && !(restValue >= 0))) {
-      setError('Hedef kg ve dinlenme saniyesi 0 ya da daha büyük bir sayı olmalı.')
-      return
-    }
-
-    const input = {
-      // The same name keeps the catalogue entry (and its video) by id; a new name finds or makes one.
-      ...(planExercise && typedName === planExercise.exercise.name
-        ? { exerciseId: planExercise.exercise.id }
-        : { exerciseName: typedName }),
-      setReps: trimmed.slice(0, last + 1),
-      targetWeightKg: weightValue,
-      restSeconds: restValue,
-      note: note.trim() || null,
-    }
-
-    if (planExercise) {
-      updateExercise.mutate({ planExerciseId: planExercise.id, input }, { onError: (failure) => setError(failure.message) })
-    } else if (dayId) {
-      addExercise.mutate(
-        { dayId, input },
-        {
-          onSuccess: () => {
-            setName('')
-            setSets([''])
-            setWeight('')
-            setRest('')
-            setNote('')
-          },
-          onError: (failure) => setError(failure.message),
-        },
-      )
-    }
-  }
-
-  const isNew = planExercise === undefined
+function SortableExercise({ exercise }: { exercise: PlanExercise }) {
+  const sortable = useSortable({ id: exercise.id, data: { kind: 'item' } })
+  const remove = useDeletePlanExercise()
+  const [editing, setEditing] = useState(false)
+  const [confirmingRemove, setConfirmingRemove] = useState(false)
+  const style = { transform: CSS.Translate.toString(sortable.transform), transition: sortable.transition }
 
   return (
-    <form
-      onSubmit={save}
-      noValidate
-      className={`rounded-xl border p-4 ${isNew ? 'border-dashed border-primary/50 bg-primary/5' : 'border-border bg-surface-elevated/50'}`}
-    >
-      <div className="flex items-start gap-2">
-        <label className="min-w-0 flex-1">
-          <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-muted">
-            {isNew ? 'Yeni egzersiz' : 'Egzersiz'}
-          </span>
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            type="text"
-            maxLength={120}
-            placeholder="Egzersiz adı (örn. Incline Dumbbell Press)"
-            aria-label={isNew ? 'Yeni egzersiz adı' : 'Egzersiz adı'}
-            className={inputClasses}
-            disabled={tooLong}
+    <li ref={sortable.setNodeRef} style={style} className={sortable.isDragging ? 'opacity-30' : ''}>
+      <ExerciseLine
+        exercise={exercise}
+        handle={
+          <DragHandle
+            label={`${exercise.exercise.name} hareketini taşı`}
+            attributes={sortable.attributes}
+            listeners={sortable.listeners}
+            setActivatorNodeRef={sortable.setActivatorNodeRef}
           />
-        </label>
-        {planExercise ? (
-          <button
-            type="button"
-            onClick={() => setConfirmingRemove(true)}
-            aria-label={`${planExercise.exercise.name} egzersizini sil`}
-            className="mt-6 text-text-muted transition-colors hover:text-error"
-          >
-            <TrashIcon className="h-4 w-4" />
-          </button>
-        ) : null}
-      </div>
-
-      {tooLong && planExercise ? (
-        <p className="mt-3 text-xs text-text-secondary">
-          {planExercise.setCount} set × {planExercise.reps} (eski biçim) — düzenlemek için egzersizi silip yeniden
-          ekle.
-        </p>
-      ) : (
-        <>
-          <ul className="mt-3 space-y-2">
-            {sets.map((rep, index) => (
-              <li key={index} className="flex items-center gap-2">
-                <span className="w-14 shrink-0 text-xs font-semibold text-text-secondary">{index + 1}.set</span>
-                <input
-                  value={rep}
-                  onChange={(event) => setRep(index, event.target.value)}
-                  type="text"
-                  maxLength={16}
-                  placeholder="Tekrar (örn. 8-10)"
-                  aria-label={`${name.trim() || 'Egzersiz'} ${index + 1}.set tekrar`}
-                  className={`${inputClasses} min-w-0 flex-1`}
-                />
-                {index > 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => removeSet(index)}
-                    aria-label={`${index + 1}.seti sil`}
-                    className="text-text-muted transition-colors hover:text-error"
-                  >
-                    <TrashIcon className="h-4 w-4" />
-                  </button>
-                ) : (
-                  <span className="w-4" />
-                )}
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-2">
-            {sets.length < MAX_SETS ? (
-              <button
-                type="button"
-                onClick={addSet}
-                aria-label="Set ekle"
-                className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-border-strong min-h-10 px-3 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary hover:text-primary"
-              >
-                <PlusIcon className="h-3.5 w-3.5" />
-                Set ekle ({sets.length + 1}.set)
-              </button>
-            ) : (
-              <span className="text-xs text-text-muted">En fazla {MAX_SETS} set</span>
-            )}
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-[110px_130px_1fr]">
-            <input
-              value={weight}
-              onChange={(event) => setWeight(event.target.value)}
-              type="text"
-              inputMode="decimal"
-              placeholder="Hedef kg"
-              aria-label="Hedef kilo"
-              className={inputClasses}
-            />
-            <input
-              value={rest}
-              onChange={(event) => setRest(event.target.value)}
-              type="text"
-              inputMode="numeric"
-              placeholder="Dinlenme sn"
-              aria-label="Dinlenme saniyesi"
-              className={inputClasses}
-            />
-            <input
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-              type="text"
-              maxLength={2000}
-              placeholder="Not (üye görür)"
-              aria-label="Egzersiz notu"
-              className={`${inputClasses} col-span-2 sm:col-span-1`}
-            />
-          </div>
-
-          {error ? (
-            <p role="alert" className="mt-3 text-xs text-error">
-              {error}
-            </p>
-          ) : null}
-
-          <div className="mt-4">
-            <Button type="submit" size="sm" disabled={isPending}>
-              {isPending ? 'Kaydediliyor…' : isNew ? 'Egzersizi Kaydet' : 'Güncelle'}
-            </Button>
-          </div>
-        </>
-      )}
-
-      {planExercise ? (
-        <>
-          <ExerciseVideoEditor exercise={planExercise.exercise} />
-          <ExerciseImageEditor exercise={planExercise.exercise} />
-        </>
+        }
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setEditing((current) => !current)}
+              aria-expanded={editing}
+              aria-label={`${exercise.exercise.name} hareketini düzenle`}
+              className={`flex h-11 w-10 items-center justify-center rounded-lg hover:bg-white/5 ${editing ? 'text-primary' : 'text-text-muted hover:text-text-primary'}`}
+            >
+              <PencilIcon className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmingRemove(true)}
+              aria-label={`${exercise.exercise.name} hareketini sil`}
+              className="flex h-11 w-10 items-center justify-center rounded-lg text-text-muted hover:bg-white/5 hover:text-error"
+            >
+              <TrashIcon className="h-4 w-4" />
+            </button>
+          </>
+        }
+      />
+      {editing ? (
+        <div className="mt-1.5">
+          <ExerciseForm planExercise={exercise} onDone={() => setEditing(false)} />
+        </div>
       ) : null}
-
-      {isConfirmingRemove && planExercise ? (
+      {confirmingRemove ? (
         <ConfirmDialog
-          title="Egzersizi Sil"
+          title="Hareketi Sil"
           confirmLabel="Evet, Sil"
           tone="danger"
-          isPending={removeExercise.isPending}
-          error={removeExercise.isError ? removeExercise.error.message : null}
-          description={`"${planExercise.exercise.name}" egzersizini silmek istediğine emin misin? Bu egzersize girilmiş set kayıtları da silinir.`}
+          isPending={remove.isPending}
+          error={remove.isError ? remove.error.message : null}
+          description={`"${exercise.exercise.name}" hareketini silmek istediğine emin misin? Bu harekete girilmiş set kayıtları da silinir.`}
           onCancel={() => setConfirmingRemove(false)}
-          onConfirm={() =>
-            removeExercise.mutate({ planExerciseId: planExercise.id }, { onSuccess: () => setConfirmingRemove(false) })
-          }
+          onConfirm={() => remove.mutate({ planExerciseId: exercise.id }, { onSuccess: () => setConfirmingRemove(false) })}
         />
+      ) : null}
+    </li>
+  )
+}
+
+function ExerciseLine({
+  exercise,
+  handle,
+  actions,
+  floating = false,
+}: {
+  exercise: PlanExercise
+  handle?: React.ReactNode
+  actions?: React.ReactNode
+  floating?: boolean
+}) {
+  return (
+    <div
+      className={`flex items-center gap-1 rounded-xl border bg-surface-elevated pr-1 ${
+        floating ? 'border-primary shadow-2xl' : 'border-border'
+      } ${handle ? '' : 'pl-3'}`}
+    >
+      {handle}
+      <div className="min-w-0 flex-1 py-2">
+        <p className="truncate text-sm font-semibold text-text-primary">{exercise.exercise.name}</p>
+        <p className="truncate text-xs text-text-secondary">{prescriptionOf(exercise)}</p>
+      </div>
+      {actions}
+    </div>
+  )
+}
+
+/** One line: name (the catalogue is suggested), sets, reps, Enter. The details come later from the pencil. */
+function QuickAddExercise({ dayId }: { dayId: string }) {
+  const add = useAddPlanExercise()
+  const { data: catalogue } = useExercises()
+  const [name, setName] = useState('')
+  const [sets, setSets] = useState('3')
+  const [reps, setReps] = useState('10')
+  const [error, setError] = useState<string | null>(null)
+  const listId = `katalog-${dayId}`
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault()
+    setError(null)
+    const typed = name.trim()
+    const count = Number(sets)
+    if (!typed) {
+      setError('Hareket adını yaz.')
+      return
+    }
+    if (!Number.isInteger(count) || count < 1 || count > MAX_SETS) {
+      setError(`Set sayısı 1 ile ${MAX_SETS} arasında olmalı.`)
+      return
+    }
+    if (!reps.trim()) {
+      setError('Tekrar yaz (örn. 8-10).')
+      return
+    }
+    add.mutate(
+      { dayId, input: { exerciseName: typed, setReps: Array.from({ length: count }, () => reps.trim()), targetWeightKg: null, restSeconds: null, note: null } },
+      {
+        onSuccess: () => setName(''),
+        onError: (failure) => setError(failure.message),
+      },
+    )
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="mt-2 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-2">
+      <div className="grid grid-cols-[72px_minmax(0,1fr)_auto] gap-1.5 sm:grid-cols-[minmax(0,1fr)_72px_96px_auto]">
+        <input
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          list={listId}
+          maxLength={120}
+          placeholder="Hareket ekle…"
+          aria-label="Eklenecek hareket"
+          className={`${inputClasses} col-span-3 sm:col-span-1`}
+        />
+        <datalist id={listId}>
+          {(catalogue ?? []).map((entry) => (
+            <option key={entry.id} value={entry.name} />
+          ))}
+        </datalist>
+        <input
+          value={sets}
+          onChange={(event) => setSets(event.target.value)}
+          inputMode="numeric"
+          maxLength={2}
+          aria-label="Set sayısı"
+          className={inputClasses}
+        />
+        <input
+          value={reps}
+          onChange={(event) => setReps(event.target.value)}
+          maxLength={16}
+          aria-label="Tekrar"
+          className={inputClasses}
+        />
+        <button
+          type="submit"
+          disabled={add.isPending}
+          className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-bold uppercase tracking-wide text-canvas hover:bg-primary-hover disabled:opacity-50"
+        >
+          <PlusIcon className="h-4 w-4" />
+          Ekle
+        </button>
+      </div>
+      <p className="mt-1 px-1 text-xs text-text-muted">Set × tekrar; kilo, dinlenme ve not için ekledikten sonra kaleme bas.</p>
+      {error ? (
+        <p role="alert" className="mt-1 px-1 text-xs text-error">
+          {error}
+        </p>
       ) : null}
     </form>
   )

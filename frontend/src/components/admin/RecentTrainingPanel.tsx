@@ -20,7 +20,7 @@ export function RecentTrainingPanel({ limit = 8 }: { limit?: number }) {
         <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">
           Üyelerin Son Girdiği Antrenmanlar
         </h2>
-        <Link to="/yonetim/uyeler" className="inline-flex min-h-10 items-center text-xs font-medium text-primary hover:underline">
+        <Link to="/yonetim/ogrenciler" className="inline-flex min-h-10 items-center text-xs font-medium text-primary hover:underline">
           Üyeler
         </Link>
       </div>
@@ -40,7 +40,7 @@ export function RecentTrainingPanel({ limit = 8 }: { limit?: number }) {
           {entries.map((entry) => (
             <li key={entry.id}>
               <Link
-                to={`/yonetim/uyeler/${entry.memberId}/antrenman`}
+                to={`/yonetim/ogrenciler/${entry.memberId}/antrenmanlar`}
                 className="block rounded-xl border border-border bg-surface-elevated px-4 py-3 transition-colors hover:border-primary/40"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">

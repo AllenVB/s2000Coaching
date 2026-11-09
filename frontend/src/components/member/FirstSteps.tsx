@@ -54,11 +54,11 @@ export function FirstSteps() {
       to: '/uye/olcumlerim?sekme=haftalik',
     },
     {
-      label: 'Programını incele',
-      hint: training || nutrition ? 'Koçun programını hazırladı.' : 'Koçun hazırladığında burada görünecek.',
+      label: 'Planını incele',
+      hint: training || nutrition ? 'Koçun planını hazırladı.' : 'Koçun hazırladığında burada görünecek.',
       done: false,
       waiting: !training && !nutrition,
-      to: training ? '/uye/programlarim?sekme=antrenman' : '/uye/programlarim?sekme=beslenme',
+      to: training ? '/uye/planlarim?sekme=antrenman' : '/uye/planlarim?sekme=beslenme',
     },
   ]
   // The last step cannot be "done" from data (reading is not recorded); it counts once the plan exists.

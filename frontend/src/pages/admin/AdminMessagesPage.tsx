@@ -187,7 +187,7 @@ function ConversationPanel({
         </div>
         <div className="flex items-center gap-2">
           <Link
-            to={`/yonetim/uyeler/${memberId}`}
+            to={`/yonetim/ogrenciler/${memberId}`}
             className="rounded-full border border-border px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary"
           >
             Üye kartı

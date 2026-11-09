@@ -9,39 +9,19 @@ import { PortalHeader } from '@/components/layout/PortalHeader'
 import { PortalSidebarNav, PortalTabBar, type PortalNavItem } from '@/components/layout/PortalNav'
 import { AdminAuthProvider, useAdminAuth } from '@/context/AdminAuthContext'
 import { useAdminSignOut } from '@/hooks/useAdminSession'
-import {
-  ChartIcon,
-  ChatIcon,
-  ClipboardIcon,
-  DumbbellIcon,
-  HomeIcon,
-  ReceiptIcon,
-  SettingsIcon,
-  UsersIcon,
-} from '@/components/ui/icons'
+import { ChatIcon, DumbbellIcon, GlobeIcon, HomeIcon, ReceiptIcon, UsersIcon } from '@/components/ui/icons'
 
 /**
- * Management in groups rather than one list of fourteen. The order is the working day: what needs
- * answering, then the programmes, then the public site, then the money, then settings. The phone
- * tab bar shows only the five that are not `desktopOnly`, so it stays thumb-sized.
+ * Management in six pages, the order of a working day: what is waiting, the students, the plans, the conversations,
+ * the sales, the site. Every page fits the phone's tab bar, so nothing hides behind a "more" button.
  */
 const navItems: PortalNavItem[] = [
   { to: '/yonetim', label: 'Panel', icon: HomeIcon, end: true },
-
-  { to: '/yonetim/uyeler', label: 'Üyeler', icon: UsersIcon, group: 'Üyeler' },
-  { to: '/yonetim/mesajlar', label: 'Mesajlar', icon: ChatIcon, group: 'Üyeler' },
-  { to: '/yonetim/basvurular', label: 'Başvurular', icon: UsersIcon, group: 'Üyeler', desktopOnly: true },
-  { to: '/yonetim/uye-verileri', label: 'Üye Verileri', icon: ChartIcon, group: 'Üyeler', desktopOnly: true },
-
-  { to: '/yonetim/programlar', label: 'Programlar', shortLabel: 'Program', icon: DumbbellIcon, group: 'Program' },
-  { to: '/yonetim/sablonlar', label: 'Şablonlar', icon: ClipboardIcon, group: 'Program', desktopOnly: true },
-  { to: '/yonetim/hareketler', label: 'Hareketler', icon: DumbbellIcon, group: 'Program', desktopOnly: true },
-  { to: '/yonetim/tecrubelerim', label: 'Tecrübelerim', icon: ClipboardIcon, group: 'Site İçeriği', desktopOnly: true },
-
-  { to: '/yonetim/siparisler', label: 'Siparişler', icon: ReceiptIcon, group: 'Satış', desktopOnly: true },
-
-  { to: '/yonetim/ziyaretciler', label: 'Ziyaretçiler', icon: ChartIcon, group: 'Site' },
-  { to: '/yonetim/ayarlar', label: 'Ayarlar', icon: SettingsIcon, group: 'Site' },
+  { to: '/yonetim/ogrenciler', label: 'Öğrenciler', shortLabel: 'Öğrenci', icon: UsersIcon },
+  { to: '/yonetim/planlar', label: 'Planlar', shortLabel: 'Plan', icon: DumbbellIcon },
+  { to: '/yonetim/mesajlar', label: 'Mesajlar', shortLabel: 'Mesaj', icon: ChatIcon },
+  { to: '/yonetim/satis', label: 'Satış', icon: ReceiptIcon },
+  { to: '/yonetim/site', label: 'Site', icon: GlobeIcon },
 ]
 
 /** Shell for every `/yonetim/*` route: management-key gate, then the section navigation. */
@@ -55,7 +35,7 @@ export function AdminAreaLayout() {
 
 function AdminAreaShell() {
   // Replays the fade on a change of section, not on every address: a member's page has its tabs as nested routes
-  // (/yonetim/uyeler/:id/antrenman, …), and switching tab must not rebuild the page that holds them. The first
+  // (/yonetim/ogrenciler/:id/planlar, …), and switching tab must not rebuild the page that holds them. The first
   // three parts of the path name the section.
   const { pathname } = useLocation()
   const pageKey = pathname.split('/').slice(0, 3).join('/')
@@ -70,7 +50,7 @@ function AdminAreaShell() {
       navItems.map((item) =>
         item.to === '/yonetim/mesajlar'
           ? { ...item, badge: unread?.unread ?? 0 }
-          : item.to === '/yonetim/basvurular'
+          : item.to === '/yonetim/satis'
             ? { ...item, badge: newLeads }
             : item,
       ),
