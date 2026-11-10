@@ -199,6 +199,8 @@ deploy/backup.sh
 ```
 
 **Aynı sunucudaki yedek yedek değildir.** Sunucu bozulursa, silinirse ya da hesabınız kapanırsa o da gider.
+Sunucu Azure'daysa hazır kurulum var: [azure-yayin.md, 6. adım](azure-yayin.md#6-gece-yedeği-ve-sunucu-dışına-kopya-azure-storage)
+gece yedeğini, Azure Storage'a kopyayı ve haftalık geri yükleme testini tek komutla kurar.
 Yedek klasörünü düzenli olarak **başka bir yere** kopyalayın: örneğin başka bir sağlayıcıdaki depolama alanına
 [`restic`](https://restic.net) ile (şifreli, tekrar eden yedeği kendisi yönetir) ya da `rclone`/`rsync` ile.
 Dosyalarda sağlık verisi olduğu için **şifreli** saklayın ve erişimi kısıtlayın.
