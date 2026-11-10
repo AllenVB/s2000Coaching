@@ -122,4 +122,71 @@ devam edin. Yayına almadan önce 7. adımdaki denemeleri ve `deploy/check.sh pr
 sonrasında `deploy/check.sh post` kontrolünü çalıştırın.
 
 Yedekleme (8. adım) Azure'da **daha da önemlidir**: kredi bitip kaynaklar durduğunda elinizde kalan tek
-şey yedektir. `deploy/backup.sh` çıktısını sunucunun dışına da kopyalayın.
+şey yedektir. Bunun hazır kurulumu aşağıdaki 6. adımda.
+
+## 6. Gece yedeği ve sunucu dışına kopya (Azure Storage)
+
+Hedef: her gece 03:30'da (Türkiye saati) veritabanı ve fotoğraflar yedeklensin, kopyası sunucudan **ayrı** bir
+Azure Storage hesabına gitsin; haftada bir de yedeğin gerçekten geri yüklenebildiği denensin.
+
+**Sunucuda anahtar ya da şifre durmaz.** Sanal makineye Azure'un "yönetilen kimliği" verilir ve bu kimlik yalnızca
+yedek kapsayıcısına yazabilir. Kapsayıcı herkese kapalıdır; Azure dosyaları diskte kendiliğinden şifreler.
+Depolama hesabı sunucuyla aynı bölgede açılır, yani veri yeni bir ülkeye gitmez (bölge konusu için yukarıdaki
+avukat notuna bakın). Yedekler Azure'da 30 gün tutulur; yanlışlıkla silinen bir dosya 14 gün daha geri alınabilir.
+Maliyet: birkaç GB için ayda 1 €'nun altında.
+
+**a) Azure tarafını hazırlayın** (Azure Portal'daki Cloud Shell'de, Bash; bir kez):
+
+```bash
+RG=s2000-rg
+VM=s2000-vm
+LOC=$(az vm show -g $RG -n $VM --query location -o tsv)
+SA=s2000yedek$(openssl rand -hex 3)
+az storage account create -g $RG -n $SA -l $LOC --sku Standard_LRS --kind StorageV2 \
+  --min-tls-version TLS1_2 --allow-blob-public-access false --https-only true -o none
+az storage container-rm create -g $RG --storage-account $SA -n yedekler --public-access off -o none
+az storage account blob-service-properties update -g $RG --account-name $SA \
+  --enable-delete-retention true --delete-retention-days 14 -o none
+az storage account management-policy create -g $RG --account-name $SA -o none --policy \
+  '{"rules":[{"enabled":true,"name":"eski-yedekleri-sil","type":"Lifecycle","definition":{"actions":{"baseBlob":{"delete":{"daysAfterModificationGreaterThan":30}}},"filters":{"blobTypes":["blockBlob"],"prefixMatch":["yedekler/"]}}}]}'
+az vm identity assign -g $RG -n $VM -o none
+PID=$(az vm show -g $RG -n $VM --query identity.principalId -o tsv)
+SCOPE="$(az storage account show -g $RG -n $SA --query id -o tsv)/blobServices/default/containers/yedekler"
+az role assignment create --assignee-object-id $PID --assignee-principal-type ServicePrincipal \
+  --role "Storage Blob Data Contributor" --scope "$SCOPE" -o none
+echo "YEDEK ADRESİ: https://$SA.blob.core.windows.net/yedekler"
+```
+
+En sonda yazan **YEDEK ADRESİ**'ni not edin. Yetkinin Azure'da yayılması 5–10 dakika sürebilir; b) adımına
+ondan sonra geçin.
+
+**b) Sunucuyu kurun** (aynı Cloud Shell'de; `ADRES` yerine a) adımındaki adresi yazın):
+
+```bash
+az vm run-command invoke -g s2000-rg -n s2000-vm --command-id RunShellScript --scripts "/opt/s2000/deploy/update.sh > /var/log/s2000-update.log 2>&1 && /opt/s2000/deploy/setup-backups.sh ADRES; echo EXIT=\$?"
+```
+
+`deploy/setup-backups.sh` azcopy'yi kurar, adresi `deploy/.env`'e yazar (`BACKUP_AZURE_URL`, `BACKUP_COPY_CMD`),
+gece yedeğini ve haftalık geri yükleme testini root'un crontab'ına ekler (önceki satırları değiştirir, başka
+işlere dokunmaz) ve hemen bir yedek alıp Azure'a gönderir. Çıktının sonunda `Off-site copy written: …` ve
+`EXIT=0` görmelisiniz. Tekrar çalıştırmak güvenlidir. Sonra `deploy/check.sh post` yedek bölümünde iki uyarının
+da gittiğini gösterir.
+
+Yetki henüz yayılmadıysa kopya `403` ile başarısız olur ve betik bunu söyler; birkaç dakika sonra b) adımını
+tekrarlayın.
+
+**Geri almak gerekirse:** sunucu ayaktaysa, Azure'daki bir yedeği sunucuya indirip 8. adımdaki gibi geri yükleyin
+(`ADRES` ve tarih kendi yedeğinizinki):
+
+```bash
+cd /var/backups/s2000
+AZCOPY_AUTO_LOGIN_TYPE=MSI azcopy copy "ADRES/db-20261110-003000.dump" .
+AZCOPY_AUTO_LOGIN_TYPE=MSI azcopy copy "ADRES/photos-20261110-003000.tar.gz" .
+/opt/s2000/deploy/restore.sh db-20261110-003000.dump photos-20261110-003000.tar.gz
+```
+
+Sunucu tamamen gittiyse dosyaları Azure Portal'dan indirin (Depolama hesabı → Kapsayıcılar → `yedekler`), yeni
+sunucuya kopyalayın ve aynı `restore.sh` komutunu çalıştırın.
+
+Ben bu betikleri sahte bir azcopy ve crontab ile denedim (adres denetimi, `.env` yazımı, cron satırları, başka
+cron işlerinin korunması, kopya hatasında betiğin durması). Gerçek Azure hesabıyla bu ortamda denenmedi.
