@@ -1,6 +1,7 @@
 # S2000 Coaching
 
 Birebir danışanlarımla ilgilendiğim, doğal sporcular için koçluk sitesi.
+s2000
 
 Online fitness & beslenme koçluğu tanıtım sitesi, sipariş akışı, üye alanı ve yönetim paneli. `stitch_fitcoach_premium_platform/` ve
 `stitch_fitcoach_premium_platform (1)/` altındaki iki Stitch tasarımının birleştirilmiş halidir (bkz. bu
