@@ -122,3 +122,5 @@ databaseChangeLog:
       file: db/changelog/057-cardio-plan.yaml
   - include:
       file: db/changelog/058-mobile-app.yaml
+  - include:
+      file: db/changelog/059-plan-history.yaml

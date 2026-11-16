@@ -69,6 +69,10 @@ Bu dosya, sitenin tasarımının hangi sırayla ve neye bakılarak iyileştirild
   planı yeni (şablon, öğrenciye kopya, aktif plan). Basılı çıktı sayfaları yerine PDF: tarayıcıda üretiliyor (Inter, Türkçe harfler),
   telefonda paylaşım menüsüyle, masaüstünde indirme olarak; jsPDF yalnızca indirirken yükleniyor. Menü geçişlerinde kısa çapraz solma
   (View Transitions, destekleyen tarayıcıda), öğrenci dosyasında sekme içeriği soluyor; "hareketi azalt" açıksa ikisi de kapalı.
+- [x] **Koçun zamanı.** Haftalık değerlendirme kartında haftanın sayıları (plana göre antrenman, kilo ve değişimi, yemek kaydı,
+  adım, kardiyo) ve "Özeti yanıta ekle" ile yanıtın ilk taslağı. Plan geçmişi: her plan değiştiği her günün sonundaki hâliyle
+  saklanıyor (plan başına son 90 gün), "Geçmiş" düğmesi o günleri salt okunur gösteriyor. Hızlı revize: antrenmanda tüm
+  ağırlıklar ±2,5 kg, +%5 ya da deload için −%10 (yarım kiloya yuvarlanır); beslenmede ±100/200 kcal (fark karbonhidrattan).
 
 ## Yapılmayacaklar
 

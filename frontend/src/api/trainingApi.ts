@@ -290,6 +290,22 @@ export function useArrangeTrainingPlan() {
   })
 }
 
+/** Quick revise: every target weight of the plan up or down at once, by kilos or by a percentage. */
+export function useAdjustPlanWeights() {
+  const { token } = useAdminAuth()
+  const invalidate = useInvalidatePlans()
+
+  return useMutation({
+    mutationFn: ({ planId, deltaKg, percent }: { planId: string; deltaKg?: number; percent?: number }) =>
+      apiFetch<TrainingPlan>(`/api/admin/training-plans/${planId}/weights`, {
+        method: 'PUT',
+        headers: adminHeaders(token!),
+        body: JSON.stringify({ deltaKg: deltaKg ?? null, percent: percent ?? null }),
+      }),
+    onSuccess: invalidate,
+  })
+}
+
 export function useDeletePlanDay() {
   const { token } = useAdminAuth()
   const invalidate = useInvalidatePlans()

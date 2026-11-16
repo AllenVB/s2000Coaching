@@ -59,6 +59,7 @@ export function TrainingPlans({ memberId, onDownload }: PlanScope) {
 
   return (
     <PlansPanel<TrainingPlan>
+      historyKind="TRAINING"
       noun="antrenman"
       memberId={memberId}
       plans={source.data}
@@ -101,6 +102,7 @@ export function NutritionPlans({ memberId, onDownload }: PlanScope) {
 
   return (
     <PlansPanel<NutritionPlan>
+      historyKind="NUTRITION"
       noun="beslenme"
       memberId={memberId}
       plans={source.data}
@@ -156,6 +158,7 @@ export function CardioPlans({ memberId, onDownload }: PlanScope) {
 
   return (
     <PlansPanel
+      historyKind="CARDIO"
       noun="kardiyo"
       memberId={memberId}
       plans={source.data}

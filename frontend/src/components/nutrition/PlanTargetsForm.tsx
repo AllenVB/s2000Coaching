@@ -62,6 +62,28 @@ export function PlanTargetsForm({ plan, dayType }: { plan: NutritionPlan; dayTyp
         <NumberField label="Yağ (g)" value={fat} onChange={setFat} min={0} max={500} />
         <NumberField label="Su (litre, her iki gün)" value={water} onChange={setWater} min={0} max={20} step={0.5} />
       </div>
+      {/* Quick revise: a usual step either way; the carbohydrates take up the difference (4 kcal a gram). Saved with
+          the button below like any other edit. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs text-text-muted">Hızlı ayar:</span>
+        {[-200, -100, 100, 200].map((kcal) => (
+          <button
+            key={kcal}
+            type="button"
+            onClick={() => {
+              const current = toNumber(calories)
+              if (current != null) setCalories(String(current + kcal))
+              const grams = toNumber(carbs)
+              if (grams != null) setCarbs(String(Math.max(0, Math.round(grams + kcal / 4))))
+            }}
+            disabled={toNumber(calories) == null}
+            className="min-h-9 rounded-full border border-border px-3 text-xs font-semibold text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary disabled:opacity-40"
+          >
+            {kcal > 0 ? '+' : '−'}
+            {Math.abs(kcal)} kcal
+          </button>
+        ))}
+      </div>
       <label className="block">
         <span className="mb-1.5 block text-xs font-medium text-text-secondary">
           Plan notu (üyenin planın başında göreceği açıklamalar)

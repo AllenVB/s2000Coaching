@@ -33,7 +33,7 @@ class MemberDeletionCoverageTest {
 	 */
 	private static final Set<String> COVERED = Set.of(
 			"check_in", "coach_note", "customer_order", "form_check", "measurement", "member_activity",
-			"cardio_plan", "device_token", "member_intake", "member_notification", "member_questionnaire", "member_session",
+			"cardio_plan", "device_token", "plan_snapshot", "member_intake", "member_notification", "member_questionnaire", "member_session",
 			"member_verification_code", "membership", "message", "monthly_record", "nutrition_plan",
 			"progress_photo", "push_subscription", "reminder_log", "success_story", "training_plan",
 			"weekly_nutrition", "workout_log");

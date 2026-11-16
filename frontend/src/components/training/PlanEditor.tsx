@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import {
   useAddPlanDay,
+  useAdjustPlanWeights,
   useAddPlanExercise,
   useArrangeTrainingPlan,
   useDeletePlanDay,
@@ -91,6 +92,7 @@ export function PlanEditor({ plan }: { plan: TrainingPlan }) {
       return next
     })
   const allFolded = plan.days.length > 0 && plan.days.every((day) => folded.has(day.id))
+  const hasWeights = plan.days.some((day) => day.exercises.some((exercise) => exercise.targetWeightKg != null))
 
   const canAddDay = plan.days.length < MAX_DAYS
   const activeExercise = active?.kind === 'item' ? exercises.get(active.id) : undefined
@@ -152,6 +154,8 @@ export function PlanEditor({ plan }: { plan: TrainingPlan }) {
         </PlanDragOverlay>
       </DndContext>
 
+      {hasWeights ? <WeightShortcuts planId={plan.id} /> : null}
+
       {arrange.isError ? (
         <p role="alert" className="text-xs text-error">
           Sıralama kaydedilemedi: {arrange.error.message}
@@ -172,6 +176,37 @@ export function PlanEditor({ plan }: { plan: TrainingPlan }) {
         <p className="text-center text-xs text-text-muted">En fazla {MAX_DAYS} gün</p>
       )}
       {addDay.isError ? <p className="text-xs text-error">{addDay.error.message}</p> : null}
+    </div>
+  )
+}
+
+/**
+ * Quick revise for a new block: every target weight in the plan at once, rounded to half kilos on the server.
+ * Exercises without a weight are left as they are.
+ */
+function WeightShortcuts({ planId }: { planId: string }) {
+  const adjust = useAdjustPlanWeights()
+  const options: { label: string; change: { deltaKg?: number; percent?: number } }[] = [
+    { label: '−2,5 kg', change: { deltaKg: -2.5 } },
+    { label: '+2,5 kg', change: { deltaKg: 2.5 } },
+    { label: '+%5', change: { percent: 5 } },
+    { label: '−%10 (deload)', change: { percent: -10 } },
+  ]
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-surface px-3 py-2">
+      <span className="text-xs text-text-muted">Tüm ağırlıklar:</span>
+      {options.map((option) => (
+        <button
+          key={option.label}
+          type="button"
+          disabled={adjust.isPending}
+          onClick={() => adjust.mutate({ planId, ...option.change })}
+          className="min-h-9 rounded-full border border-border px-3 text-xs font-semibold text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary disabled:opacity-40"
+        >
+          {option.label}
+        </button>
+      ))}
+      {adjust.isError ? <span className="text-xs text-error">{adjust.error.message}</span> : null}
     </div>
   )
 }

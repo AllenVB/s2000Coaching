@@ -58,6 +58,36 @@ public class PlanLayoutService {
 		this.mealItems = mealItems;
 	}
 
+	/**
+	 * Quick revise: every target weight in the plan up or down at once, by kilos or by a percentage, rounded to the
+	 * nearest half kilo (what a gym's plates allow). Exercises without a target weight are left alone.
+	 */
+	@Transactional
+	public TrainingPlanResponse adjustWeights(UUID planId, java.math.BigDecimal deltaKg, Integer percent) {
+		if ((deltaKg == null) == (percent == null)) {
+			throw new BadRequestException("Ya kilo ya da yüzde olarak bir değişiklik gönder.");
+		}
+		TrainingPlan plan = trainingPlans.findById(planId).orElseThrow(() -> new NotFoundException("Program bulunamadı."));
+		for (TrainingPlanDay day : plan.getDays()) {
+			for (TrainingPlanExercise exercise : day.getExercises()) {
+				if (exercise.getTargetWeightKg() != null) {
+					exercise.setTargetWeightKg(adjustWeight(exercise.getTargetWeightKg(), deltaKg, percent));
+				}
+			}
+		}
+		plan.setUpdatedAt(Instant.now());
+		return TrainingPlanMapper.toResponse(plan);
+	}
+
+	static java.math.BigDecimal adjustWeight(java.math.BigDecimal weight, java.math.BigDecimal deltaKg, Integer percent) {
+		java.math.BigDecimal value = percent != null
+				? weight.multiply(java.math.BigDecimal.valueOf(100L + percent)).divide(java.math.BigDecimal.valueOf(100))
+				: weight.add(deltaKg);
+		java.math.BigDecimal halves = value.multiply(java.math.BigDecimal.TWO).setScale(0, java.math.RoundingMode.HALF_UP);
+		java.math.BigDecimal rounded = halves.divide(java.math.BigDecimal.TWO).setScale(1, java.math.RoundingMode.UNNECESSARY);
+		return rounded.signum() < 0 ? java.math.BigDecimal.ZERO.setScale(1) : rounded;
+	}
+
 	@Transactional
 	public TrainingPlanResponse arrangeTraining(UUID planId, PlanLayoutRequest request) {
 		TrainingPlan plan = trainingPlans.findById(planId).orElseThrow(() -> new NotFoundException("Program bulunamadı."));

@@ -6,6 +6,8 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { inputClasses } from '@/components/ui/FormField'
 import { DownloadIcon, PencilIcon, PlusIcon, TrashIcon, UsersIcon } from '@/components/ui/icons'
 import { formatMemberNumber } from '@/types/member'
+import type { PlanKind } from '@/api/planHistoryApi'
+import { PlanHistoryDialog } from '@/components/plans/PlanHistoryDialog'
 
 /** What every kind of plan (training, nutrition, cardio) offers the panel. */
 export interface PlanLike {
@@ -33,6 +35,8 @@ export interface PlansPanelProps<P extends PlanLike> {
   remove: (plan: P) => Promise<unknown>
   assign: (plan: P, memberIds: string[]) => Promise<{ assigned: number }>
   download?: (plan: P) => Promise<void>
+  /** Which kind of plan this is, for its "Geçmiş" (history) view. */
+  historyKind: PlanKind
   editor: (plan: P) => ReactNode
 }
 
@@ -48,6 +52,7 @@ export function PlansPanel<P extends PlanLike>(props: PlansPanelProps<P>) {
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [assigning, setAssigning] = useState(false)
   const [renaming, setRenaming] = useState(false)
+  const [showingHistory, setShowingHistory] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
 
@@ -174,6 +179,9 @@ export function PlansPanel<P extends PlanLike>(props: PlansPanelProps<P>) {
                   PDF
                 </Button>
               ) : null}
+              <Button type="button" size="sm" variant="secondary" onClick={() => setShowingHistory(true)}>
+                Geçmiş
+              </Button>
               <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => setAssigning(true)}>
                 <UsersIcon className="h-4 w-4" />
                 Öğrencilere ver
@@ -215,6 +223,9 @@ export function PlansPanel<P extends PlanLike>(props: PlansPanelProps<P>) {
         />
       ) : null}
 
+      {showingHistory && selected ? (
+        <PlanHistoryDialog planId={selected.id} kind={props.historyKind} onClose={() => setShowingHistory(false)} />
+      ) : null}
       {assigning && selected ? (
         <AssignDialog
           planName={selected.name}
