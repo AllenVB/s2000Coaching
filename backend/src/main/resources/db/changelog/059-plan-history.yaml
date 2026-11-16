@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 080-create-plan-snapshot
+      author: s2000
+      comment: >-
+        Plan history: how each training, nutrition and cardio plan looked at the end of every day it was changed, so the
+        coach can see what a member was given last month. One row per plan per day (the day's last state), the plan as
+        the API returns it (JSON). No foreign key to the plan, so the history outlives a deleted plan; the member's rows
+        go with the member (MemberDataEraser).
+      changes:
+        - createTable:
+            tableName: plan_snapshot
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: kind, type: "varchar(12)", constraints: { nullable: false } }
+              - column: { name: plan_id, type: uuid, constraints: { nullable: false } }
+              - column:
+                  name: member_id
+                  type: uuid
+                  constraints: { foreignKeyName: fk_plan_snapshot_member, references: member(id) }
+              - column: { name: plan_name, type: "varchar(160)", constraints: { nullable: false } }
+              - column: { name: taken_on, type: date, constraints: { nullable: false } }
+              - column: { name: content, type: text, constraints: { nullable: false } }
+              - column: { name: updated_at, type: "timestamp with time zone", constraints: { nullable: false } }
+        - addUniqueConstraint:
+            tableName: plan_snapshot
+            columnNames: plan_id, taken_on
+            constraintName: uq_plan_snapshot_plan_day
+        - createIndex:
+            tableName: plan_snapshot
+            indexName: idx_plan_snapshot_member
+            columns:
+              - column: { name: member_id }
