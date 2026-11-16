@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useMyTrainingPlan } from '@/api/trainingApi'
 import { MemberExerciseImage } from '@/components/training/ExerciseImage'
 import { ExerciseVideo } from '@/components/training/ExerciseVideo'
+import { ExerciseProgressLine } from '@/components/training/ExerciseProgressLine'
 import { RestTimer } from '@/components/training/RestTimer'
 import { ArrowLeftIcon } from '@/components/ui/icons'
 
@@ -54,6 +55,8 @@ export function MemberWorkoutDayPage() {
 
             <MemberExerciseImage exercise={planExercise.exercise} />
 
+            <ExerciseProgressLine history={planExercise.weightHistory} />
+
             {planExercise.note ? (
               <p className="mb-3 text-xs leading-relaxed text-text-secondary">{planExercise.note}</p>
             ) : null}
@@ -75,7 +78,7 @@ export function MemberWorkoutDayPage() {
 
             {planExercise.restSeconds ? (
               <div className="mt-3">
-                <RestTimer seconds={planExercise.restSeconds} />
+                <RestTimer seconds={planExercise.restSeconds} exerciseName={planExercise.exercise.name} />
               </div>
             ) : null}
           </section>
