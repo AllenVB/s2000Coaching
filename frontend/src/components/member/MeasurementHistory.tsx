@@ -22,7 +22,10 @@ export function MeasurementHistory({
   if (measurements.length === 0) {
     return (
       <section className="rounded-2xl border border-border bg-surface p-6">
-        <p className="text-sm italic text-text-muted">Henüz ölçüm kaydı yok.</p>
+        <p className="text-sm text-text-secondary">
+          Henüz ölçüm yok. İlk ölçümünü yukarıdan gir: haftada bir, aynı gün sabah aç karnına tartılmak en tutarlı sonucu
+          verir. İki ölçümden sonra grafik çizilir.
+        </p>
       </section>
     )
   }

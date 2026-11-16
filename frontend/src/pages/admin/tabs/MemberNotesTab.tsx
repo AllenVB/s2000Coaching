@@ -80,7 +80,7 @@ export function MemberNotesTab() {
         </ul>
       ) : (
         <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
-          Bu üye için henüz not eklenmedi.
+          Henüz not yok. Notları yalnız sen görürsün: sakatlık, tercih, hedef gibi akılda tutman gerekenleri yaz.
         </p>
       )}
 

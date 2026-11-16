@@ -77,6 +77,10 @@ Bu dosya, sitenin tasarımının hangi sırayla ve neye bakılarak iyileştirild
   ağırlığın küçük çizgisi ve "40 kg → 45 kg (+5 kg)". Dinlenme sayacı bitince sesli uyarı; uygulamada telefon kilitliyken de
   bildirim ("Dinlenme bitti · Sıradaki set: …"). Hatırlatmalar (haftalık takip, ölçüm, aylık veri, üyelik) zaten vardı;
   uygulamanın bildirimleriyle artık telefona da gidiyor.
+- [x] **Boş ekranlar.** "Henüz yok" diyen ekranlar artık bir sonraki adımı söylüyor: plan yokken anket ve yemek kaydı,
+  ölçüm yokken nasıl tartılacağı, koç tarafında öğrenci listesi, haftalık takip, antrenman kayıtları ve notlar. Ana sayfa
+  8 bölüm (Giriş, Doğal yoldan, Birebir ilgi, Nasıl çalışır, Paketler, Ücretsiz değerlendirme, SSS, Son çağrı); daha
+  kısaltmak içerik kararı, koçun onayını bekliyor.
 
 ## Yapılmayacaklar
 

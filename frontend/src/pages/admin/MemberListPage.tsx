@@ -98,7 +98,7 @@ export function MemberListPage({ embedded = false }: { embedded?: boolean } = {}
         </p>
       ) : visible.length === 0 ? (
         <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
-          {members && members.length > 0 ? 'Aramanla eşleşen üye yok.' : 'Henüz üye eklenmedi.'}
+          {members && members.length > 0 ? 'Aramanla eşleşen öğrenci yok.' : 'Henüz öğrenci yok. "Yeni öğrenci" ile ekle; siteden kayıt olanlar da buraya kendiliğinden düşer.'}
         </p>
       ) : (
         <ul className="space-y-3">
