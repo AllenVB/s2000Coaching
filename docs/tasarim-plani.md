@@ -73,6 +73,10 @@ Bu dosya, sitenin tasarımının hangi sırayla ve neye bakılarak iyileştirild
   adım, kardiyo) ve "Özeti yanıta ekle" ile yanıtın ilk taslağı. Plan geçmişi: her plan değiştiği her günün sonundaki hâliyle
   saklanıyor (plan başına son 90 gün), "Geçmiş" düğmesi o günleri salt okunur gösteriyor. Hızlı revize: antrenmanda tüm
   ağırlıklar ±2,5 kg, +%5 ya da deload için −%10 (yarım kiloya yuvarlanır); beslenmede ±100/200 kcal (fark karbonhidrattan).
+- [x] **Üyeyi tutma.** Antrenman gününde her hareketin altında üyenin kendi ilerlemesi: son antrenmanlardaki en yüksek
+  ağırlığın küçük çizgisi ve "40 kg → 45 kg (+5 kg)". Dinlenme sayacı bitince sesli uyarı; uygulamada telefon kilitliyken de
+  bildirim ("Dinlenme bitti · Sıradaki set: …"). Hatırlatmalar (haftalık takip, ölçüm, aylık veri, üyelik) zaten vardı;
+  uygulamanın bildirimleriyle artık telefona da gidiyor.
 
 ## Yapılmayacaklar
 
