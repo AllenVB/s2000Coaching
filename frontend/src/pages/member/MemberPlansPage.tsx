@@ -104,7 +104,7 @@ function TrainingProgram() {
         ))}
         {plan.days.length === 0 ? (
           <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
-            Programına henüz gün eklenmedi.
+            Koçun bu plana henüz gün eklemedi; eklediğinde burada görünür.
           </p>
         ) : null}
       </div>

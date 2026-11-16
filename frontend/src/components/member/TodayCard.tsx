@@ -40,7 +40,12 @@ export function TodayCard() {
         <div className="rounded-2xl border border-border bg-surface p-5">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted">Bugünün Antrenmanı</h2>
           {!plan ? (
-            <p className="mt-2 text-sm text-text-secondary">Koçun henüz bir antrenman programı atamadı.</p>
+            <>
+              <p className="mt-2 text-sm text-text-secondary">Koçun antrenman planını hazırlıyor; hazır olunca burada görünür.</p>
+              <Link to="/uye/anket" className="mt-2 inline-block text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
+                Bu arada başlangıç anketini doldur →
+              </Link>
+            </>
           ) : todaysLog ? (
             <p className="mt-2 text-sm font-semibold text-success">✓ {todaysLog.dayName} kaydedildi</p>
           ) : (
@@ -58,7 +63,12 @@ export function TodayCard() {
         <div className="rounded-2xl border border-border bg-surface p-5">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted">Bugünün Kalorisi</h2>
           {!nutrition ? (
-            <p className="mt-2 text-sm text-text-secondary">Koçun henüz bir beslenme programı atamadı.</p>
+            <>
+              <p className="mt-2 text-sm text-text-secondary">Koçun beslenme planını hazırlıyor.</p>
+              <Link to="/uye/gunluk?sekme=beslenme" className="mt-2 inline-block text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
+                Bu arada yediklerini yazmaya başla →
+              </Link>
+            </>
           ) : !kind ? (
             <>
               <p className="mt-2 text-sm text-text-primary">

@@ -31,7 +31,7 @@ export function MemberCheckInsTab() {
   if (!checkIns || checkIns.length === 0) {
     return (
       <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
-        Üye henüz haftalık değerlendirme göndermedi.
+        Henüz haftalık değerlendirme göndermedi. Hatırlatma kendiliğinden gidiyor; istersen Mesajlar'dan da sorabilirsin.
       </p>
     )
   }

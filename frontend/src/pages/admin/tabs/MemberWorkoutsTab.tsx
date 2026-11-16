@@ -36,7 +36,7 @@ export function MemberWorkoutsTab() {
             ))}
           </ul>
         ) : (
-          <p className="text-sm italic text-text-muted">Üye henüz antrenman kaydı girmedi.</p>
+          <p className="text-sm italic text-text-muted">Henüz antrenman kaydı yok. Öğrenci, aktif planındaki günleri Günlük'ten girer.</p>
         )}
       </section>
 
