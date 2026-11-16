@@ -11,6 +11,8 @@ import { clearCachedPlan } from '@/lib/offline'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { MemberAuthProvider, useMemberAuth } from '@/context/MemberAuthContext'
 import { ChartIcon, ChatIcon, DumbbellIcon, HistoryIcon, UserIcon } from '@/components/ui/icons'
+import { forgetNativePushDevice } from '@/api/pushApi'
+import { isNativeApp } from '@/lib/native'
 
 /**
  * The header shows the first name only. On one line, "Muhammed Ali Yıldırım" is 218px wide and the header has 87–157px
@@ -62,9 +64,11 @@ function MemberAreaShell() {
     return <Navigate to="/giris" replace />
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     // Sign out locally regardless of the response: the stored token is useless to us either way.
     clearCachedPlan(session.member.id)
+    // In the app, this phone stops getting this member's notifications (needs the session, so it goes first).
+    if (isNativeApp()) await forgetNativePushDevice(session.token)
     logout.mutate({ token: session.token }, { onSettled: () => signOut() })
   }
 
@@ -78,7 +82,7 @@ function MemberAreaShell() {
             <MemberNotificationBell />
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => void handleLogout()}
               disabled={logout.isPending}
               className="h-10 rounded-lg border border-border bg-surface px-3.5 sm:h-9 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary disabled:opacity-50"
             >

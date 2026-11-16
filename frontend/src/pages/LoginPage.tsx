@@ -8,6 +8,7 @@ import { MemberAuthProvider, useMemberAuth } from '@/context/MemberAuthContext'
 import { BRAND_NAME } from '@/lib/brand'
 import { usePageMeta } from '@/lib/pageMeta'
 import { preloadAreas } from '@/routes/areas'
+import { isNativeApp } from '@/lib/native'
 
 /**
  * The one way in from the site: "Giriş Yap" for members and the coach alike (the server tells
@@ -64,9 +65,11 @@ function LoginScreen() {
             <BrandBadge />
             <Wordmark />
           </Link>
-          <Link to="/" className="inline-flex min-h-10 items-center text-xs font-medium text-text-secondary transition-colors hover:text-text-primary">
-            Siteye dön
-          </Link>
+          {isNativeApp() ? null : (
+            <Link to="/" className="inline-flex min-h-10 items-center text-xs font-medium text-text-secondary transition-colors hover:text-text-primary">
+              Siteye dön
+            </Link>
+          )}
         </div>
       </header>
 

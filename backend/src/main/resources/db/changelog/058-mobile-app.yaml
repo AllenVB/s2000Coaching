@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 078-create-device-token
+      author: s2000
+      comment: >-
+        Phone notifications for the iOS app. The app gets a device token from Apple (APNs) and hands it to the server;
+        the server sends to it the same notifications Web Push sends to a browser. One row per device; a token Apple
+        says is gone is deleted. Rows go with the member (MemberDataEraser).
+      changes:
+        - createTable:
+            tableName: device_token
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: member_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_device_token_member, references: member(id) }
+              - column: { name: platform, type: "varchar(10)", constraints: { nullable: false } }
+              - column: { name: token, type: "varchar(200)", constraints: { nullable: false, unique: true, uniqueConstraintName: uq_device_token_token } }
+              - column: { name: created_at, type: "timestamp with time zone", constraints: { nullable: false } }
+        - createIndex:
+            tableName: device_token
+            indexName: idx_device_token_member
+            columns:
+              - column: { name: member_id }
+  - changeSet:
+      id: 079-member-deletion-request
+      author: s2000
+      comment: >-
+        A member can ask, from the app or the site, for their account to be deleted; the coach does the deleting (as
+        decided: only the coach deletes). Null when no request is open.
+      changes:
+        - addColumn:
+            tableName: member
+            columns:
+              - column: { name: deletion_requested_at, type: "timestamp with time zone" }

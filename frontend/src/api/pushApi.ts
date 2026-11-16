@@ -4,6 +4,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { useMemberAuth } from '@/context/MemberAuthContext'
 import { apiFetch } from '@/lib/api'
 import { memberHeaders } from '@/lib/memberSession'
+import { isNativeApp } from '@/lib/native'
+import {
+  PermissionDeniedError,
+  nativePermissionDenied,
+  registerNativePush,
+  storeNativeToken,
+  storedNativeToken,
+} from '@/lib/nativePush'
 
 /** The server's VAPID public key as the bytes `pushManager.subscribe` wants; empty means notifications are off. */
 function keyToBytes(base64Url: string): Uint8Array<ArrayBuffer> {
@@ -16,37 +24,62 @@ function keyToBytes(base64Url: string): Uint8Array<ArrayBuffer> {
   return bytes
 }
 
-const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+const webSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 
 export type PushState = 'unsupported' | 'off-on-server' | 'denied' | 'enabled' | 'disabled'
 
+interface PushConfig {
+  publicKey: string
+  nativeEnabled?: boolean
+}
+
 /**
  * Phone notifications for this device: whether they can be turned on, whether they are on, and the switch.
- * A device is only subscribed after the member presses the button, never on page load.
+ * A device is only subscribed after the member presses the button, never on page load. In the iOS app this goes
+ * through Apple (the device token is registered with the server); in a browser, through Web Push.
  */
 export function usePushNotifications() {
   const { session } = useMemberAuth()
+  const native = isNativeApp()
+  const supported = native || webSupported()
   const config = useQuery({
     queryKey: ['push-config'],
-    queryFn: () => apiFetch<{ publicKey: string }>('/api/member/push/config', { headers: memberHeaders(session!.token) }),
-    enabled: Boolean(session) && supported(),
+    queryFn: () => apiFetch<PushConfig>('/api/member/push/config', { headers: memberHeaders(session!.token) }),
+    enabled: Boolean(session) && supported,
     staleTime: 10 * 60 * 1000,
   })
-  const [subscribed, setSubscribed] = useState<boolean | null>(null)
+  const [subscribed, setSubscribed] = useState<boolean | null>(() => (native ? Boolean(storedNativeToken()) : null))
+  const [denied, setDenied] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    if (!supported()) return
+    if (native) {
+      void nativePermissionDenied().then(setDenied).catch(() => undefined)
+      return
+    }
+    if (!webSupported()) return
     navigator.serviceWorker.getRegistration().then(async (registration) => {
       setSubscribed(Boolean(registration && (await registration.pushManager.getSubscription())))
     })
-  }, [])
+  }, [native])
 
   const enable = useCallback(async () => {
     setError(null)
     setBusy(true)
     try {
+      if (native) {
+        if (!config.data?.nativeEnabled) throw new Error('Bildirimler şu an kapalı.')
+        const token = await registerNativePush()
+        await apiFetch<void>('/api/member/push/devices', {
+          method: 'POST',
+          headers: memberHeaders(session!.token),
+          body: JSON.stringify({ token }),
+        })
+        storeNativeToken(token)
+        setSubscribed(true)
+        return
+      }
       const key = config.data?.publicKey
       if (!key) throw new Error('Bildirimler şu an kapalı.')
       const permission = await Notification.requestPermission()
@@ -62,16 +95,22 @@ export function usePushNotifications() {
       })
       setSubscribed(true)
     } catch (cause) {
+      if (cause instanceof PermissionDeniedError) setDenied(true)
       setError(cause instanceof Error ? cause.message : 'Bildirimler açılamadı.')
     } finally {
       setBusy(false)
     }
-  }, [config.data, session])
+  }, [config.data, native, session])
 
   const disable = useCallback(async () => {
     setError(null)
     setBusy(true)
     try {
+      if (native) {
+        await forgetNativePushDevice(session!.token)
+        setSubscribed(false)
+        return
+      }
       const registration = await navigator.serviceWorker.getRegistration()
       const subscription = await registration?.pushManager.getSubscription()
       if (subscription) {
@@ -88,15 +127,31 @@ export function usePushNotifications() {
     } finally {
       setBusy(false)
     }
-  }, [session])
+  }, [native, session])
 
   let state: PushState = 'disabled'
-  if (!supported()) state = 'unsupported'
-  else if (config.data && config.data.publicKey === '') state = 'off-on-server'
-  else if (typeof Notification !== 'undefined' && Notification.permission === 'denied') state = 'denied'
+  if (!supported) state = 'unsupported'
+  else if (config.data && (native ? !config.data.nativeEnabled : config.data.publicKey === '')) state = 'off-on-server'
+  else if (native ? denied : typeof Notification !== 'undefined' && Notification.permission === 'denied') state = 'denied'
   else if (subscribed) state = 'enabled'
 
   return { state, loading: config.isLoading || subscribed === null, enable, disable, busy, error }
+}
+
+/**
+ * The app's phone stops receiving this member's notifications: on turning them off, and on signing out (the next
+ * person to sign in on the phone registers it again for themselves). Best effort; a failure leaves the token, and the
+ * server moves it to whoever registers the phone next.
+ */
+export async function forgetNativePushDevice(sessionToken: string) {
+  const token = storedNativeToken()
+  if (!token) return
+  storeNativeToken(null)
+  await apiFetch<void>('/api/member/push/devices', {
+    method: 'DELETE',
+    headers: memberHeaders(sessionToken),
+    body: JSON.stringify({ token }),
+  }).catch(() => undefined)
 }
 
 /** Chrome/Edge offer an install prompt through an event; it is kept until the member presses the button. */
@@ -118,10 +173,12 @@ export function useInstallPrompt() {
     return () => window.removeEventListener('beforeinstallprompt', capture)
   }, [])
 
+  // The app is already installed, by definition: nothing to offer there.
+  const native = isNativeApp()
   return {
-    installed: standalone,
-    canPrompt: event !== null,
-    showIosHint: ios && !standalone,
+    installed: standalone || native,
+    canPrompt: event !== null && !native,
+    showIosHint: ios && !standalone && !native,
     install: async () => {
       await event?.prompt()
       setEvent(null)

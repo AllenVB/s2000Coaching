@@ -28,7 +28,9 @@ public record MemberResponse(
 		int memberNumber,
 		/** The member's own targets; null when not set. */
 		BigDecimal goalWeightKg,
-		BigDecimal goalBodyFatPercent) {
+		BigDecimal goalBodyFatPercent,
+		/** When the member asked for their account to be deleted; null when they have not. */
+		Instant deletionRequestedAt) {
 
 	public static MemberResponse from(Member member) {
 		return new MemberResponse(
@@ -49,6 +51,7 @@ public record MemberResponse(
 				member.hasPassword(),
 				member.getMemberNumber(),
 				member.getGoalWeightKg(),
-				member.getGoalBodyFatPercent());
+				member.getGoalBodyFatPercent(),
+				member.getDeletionRequestedAt());
 	}
 }

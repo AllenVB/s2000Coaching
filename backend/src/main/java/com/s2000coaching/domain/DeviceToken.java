@@ -1,0 +1,66 @@
+package com.s2000coaching.domain;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.Instant;
+import java.util.UUID;
+
+/** One phone running the app with notifications allowed: the token Apple gave it. */
+@Entity
+@Table(name = "device_token")
+public class DeviceToken {
+
+	public static final String IOS = "IOS";
+
+	@Id
+	private UUID id;
+
+	@ManyToOne
+	@JoinColumn(name = "member_id", nullable = false)
+	private Member member;
+
+	@Column(nullable = false, length = 10)
+	private String platform;
+
+	@Column(nullable = false, unique = true, length = 200)
+	private String token;
+
+	@Column(name = "created_at", nullable = false)
+	private Instant createdAt;
+
+	protected DeviceToken() {
+	}
+
+	public DeviceToken(UUID id, Member member, String platform, String token, Instant now) {
+		this.id = id;
+		this.member = member;
+		this.platform = platform;
+		this.token = token;
+		this.createdAt = now;
+	}
+
+	/** The same phone, now signed in as someone else (or again): its notifications follow the new member. */
+	public void rebind(Member member) {
+		this.member = member;
+	}
+
+	public UUID getId() {
+		return id;
+	}
+
+	public Member getMember() {
+		return member;
+	}
+
+	public String getPlatform() {
+		return platform;
+	}
+
+	public String getToken() {
+		return token;
+	}
+}

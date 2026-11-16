@@ -109,6 +109,9 @@ public class AttentionService {
 						membershipEnd, trainingPlans, nutritionPlans, unread, unansweredCheckIns, withQuestionnaire, needClearance, unansweredFormChecks,
 						lastDailyIntake, overTarget, stepsEver, averageSteps), today))
 				.filter(item -> item != null)
+				.toList();
+		items = withDeletionRequests(items, memberRepository.findAllByDeletionRequestedAtIsNotNull())
+				.stream()
 				.sorted(Comparator.comparingInt(Item::score).reversed().thenComparing(Item::fullName))
 				.toList();
 
@@ -117,6 +120,31 @@ public class AttentionService {
 				.map(OrderSummaryResponse::from)
 				.toList();
 		return new AttentionResponse(items, pendingTransfers);
+	}
+
+	/**
+	 * A member who asked for their account to be deleted goes to the top of the list, whatever else is going on and
+	 * whatever their status (an expired member can ask too): the stores and KVKK both expect a prompt answer.
+	 */
+	static List<Item> withDeletionRequests(List<Item> items, List<Member> requested) {
+		if (requested.isEmpty()) {
+			return items;
+		}
+		Map<UUID, Item> byMember = new java.util.LinkedHashMap<>();
+		items.forEach(item -> byMember.put(item.memberId(), item));
+		for (Member member : requested) {
+			var reason = new AttentionScorer.Reason("DELETION_REQUEST", "Hesabının silinmesini istedi", 5);
+			Item current = byMember.get(member.getId());
+			if (current == null) {
+				byMember.put(member.getId(), new Item(member.getId(), member.getFullName(), 100, List.of(reason)));
+			} else {
+				var reasons = new java.util.ArrayList<AttentionScorer.Reason>();
+				reasons.add(reason);
+				reasons.addAll(current.reasons());
+				byMember.put(member.getId(), new Item(member.getId(), current.fullName(), current.score() + 100, reasons));
+			}
+		}
+		return List.copyOf(byMember.values());
 	}
 
 	private static Signals signals(Member member, ZoneId zone, Map<UUID, LocalDate> lastWorkout,
