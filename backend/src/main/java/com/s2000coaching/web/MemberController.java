@@ -79,6 +79,19 @@ public class MemberController {
 			java.math.BigDecimal goalBodyFatPercent) {
 	}
 
+	/** "Hesabımı sil": asks the coach to delete the account; the coach does the deleting. */
+	@PostMapping("/api/member/deletion-request")
+	public MemberResponse requestDeletion(
+			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+		return memberService.requestDeletion(memberAuthService.requireMember(authorization).getId());
+	}
+
+	@org.springframework.web.bind.annotation.DeleteMapping("/api/member/deletion-request")
+	public MemberResponse withdrawDeletionRequest(
+			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+		return memberService.withdrawDeletionRequest(memberAuthService.requireMember(authorization).getId());
+	}
+
 	/**
 	 * Records the member's consent to health-data processing. Required before any measurement
 	 * can be saved; re-posting is a no-op that keeps the original timestamp.

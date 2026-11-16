@@ -8,11 +8,14 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.s2000coaching.domain.DeviceToken;
 import com.s2000coaching.domain.Member;
 import com.s2000coaching.domain.MemberStatus;
 import com.s2000coaching.domain.PushSubscription;
 import com.s2000coaching.exception.BadRequestException;
+import com.s2000coaching.push.NativePushGateway;
 import com.s2000coaching.push.PushGateway;
+import com.s2000coaching.repository.DeviceTokenRepository;
 import com.s2000coaching.repository.PushSubscriptionRepository;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -34,12 +37,18 @@ class PushServiceTest {
 	@Mock
 	private PushGateway gateway;
 
+	@Mock
+	private DeviceTokenRepository deviceTokens;
+
+	@Mock
+	private NativePushGateway nativeGateway;
+
 	private PushService service;
 	private Member member;
 
 	@BeforeEach
 	void setUp() {
-		service = new PushService(repository, gateway);
+		service = new PushService(repository, gateway, deviceTokens, nativeGateway);
 		member = new Member(UUID.randomUUID(), "a@example.com", "Ahmet", "+905551112233", 180, new BigDecimal("80"),
 				"x", MemberStatus.ACTIVE, Instant.now());
 	}
@@ -100,5 +109,44 @@ class PushServiceTest {
 
 		assertThat(service.notify(member, "t", "b", "/uye")).isFalse();
 		verify(repository, never()).findAllByMemberId(any());
+	}
+
+	@Test
+	void shouldSendToTheAppAndForgetAPhoneAppleSaysIsGone() {
+		var kept = new DeviceToken(UUID.randomUUID(), member, DeviceToken.IOS, "a".repeat(64), Instant.now());
+		var gone = new DeviceToken(UUID.randomUUID(), member, DeviceToken.IOS, "b".repeat(64), Instant.now());
+		when(nativeGateway.enabled()).thenReturn(true);
+		when(gateway.enabled()).thenReturn(false);
+		when(deviceTokens.findAllByMemberId(member.getId())).thenReturn(List.of(kept, gone));
+		when(nativeGateway.send(kept.getToken(), "Başlık", "Metin", "/uye")).thenReturn(PushGateway.Result.SENT);
+		when(nativeGateway.send(gone.getToken(), "Başlık", "Metin", "/uye")).thenReturn(PushGateway.Result.GONE);
+
+		assertThat(service.notify(member, "Başlık", "Metin", "/uye")).isTrue();
+		verify(deviceTokens).delete(gone);
+		verify(deviceTokens, never()).delete(kept);
+	}
+
+	@Test
+	void shouldRegisterAPhoneOnceAndMoveItToWhoeverSignsInOnIt() {
+		when(nativeGateway.enabled()).thenReturn(true);
+		String token = "c".repeat(64);
+		when(deviceTokens.findByToken(token)).thenReturn(Optional.empty());
+		service.registerDevice(member, token);
+		verify(deviceTokens).save(any(DeviceToken.class));
+
+		var other = new Member(UUID.randomUUID(), "b@example.com", "Ayşe", "+905551112244", 165, new BigDecimal("60"),
+				"x", MemberStatus.ACTIVE, Instant.now());
+		var existing = new DeviceToken(UUID.randomUUID(), member, DeviceToken.IOS, token, Instant.now());
+		when(deviceTokens.findByToken(token)).thenReturn(Optional.of(existing));
+		service.registerDevice(other, token);
+		assertThat(existing.getMember()).isSameAs(other);
+	}
+
+	@Test
+	void shouldRefuseAPhoneWhileAppNotificationsAreOffOrTheTokenIsNotOne() {
+		assertThatThrownBy(() -> service.registerDevice(member, "a".repeat(64))).isInstanceOf(BadRequestException.class);
+		when(nativeGateway.enabled()).thenReturn(true);
+		assertThatThrownBy(() -> service.registerDevice(member, "not-a-token")).isInstanceOf(BadRequestException.class);
+		verify(deviceTokens, never()).save(any());
 	}
 }

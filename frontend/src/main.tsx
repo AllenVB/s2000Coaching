@@ -9,6 +9,7 @@ import { BrowserRouter } from 'react-router-dom'
 import '@fontsource-variable/bricolage-grotesque/opsz.css'
 import '@fontsource-variable/plus-jakarta-sans/wght.css'
 import App from './App.tsx'
+import { isNativeApp } from './lib/native'
 import './index.css'
 
 const queryClient = new QueryClient()
@@ -24,8 +25,9 @@ createRoot(document.getElementById('root')!).render(
 )
 
 // Lets the member area open without a connection. Production only: in development a cached
-// shell would keep serving old code while the files are being edited.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// shell would keep serving old code while the files are being edited. Not in the iOS app: its pages are inside the
+// app already, and Apple, not a service worker, delivers its notifications.
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !isNativeApp()) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {
       // Not fatal: the app simply needs a connection, as it did before.

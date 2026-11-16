@@ -57,6 +57,10 @@ app:
     lockout-duration: ${MEMBER_LOCKOUT_DURATION:15m}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:7000}
+    # The installed app's own origins (iOS: capacitor://localhost, Android: https://localhost), always allowed on top
+    # of the site's: the app is the site's code, served from inside the phone. Sign-in is a token, not a cookie, so an
+    # origin by itself grants nothing.
+    app-origins: ${CORS_APP_ORIGINS:capacitor://localhost,https://localhost}
   analytics:
     # Visit statistics for the public site. salt: the secret behind the daily visitor value; unset, a random one is made at
     # every start (visitors are still counted once a day within a run). geoip-database: path of a MaxMind GeoLite2 City file;
@@ -97,6 +101,15 @@ app:
     public-key: ${PUSH_VAPID_PUBLIC:}
     private-key: ${PUSH_VAPID_PRIVATE:}
     subject: ${PUSH_SUBJECT:mailto:admin@example.com}
+  # Notifications to the iOS app (APNs), with a token key from the Apple Developer account (Keys -> Apple Push
+  # Notifications service). Off until all three of key id, team id and key are set. The key is the .p8 file's text;
+  # in .env its line breaks may be written as \n. Production is right for TestFlight and the App Store.
+  apns:
+    key-id: ${APNS_KEY_ID:}
+    team-id: ${APNS_TEAM_ID:}
+    bundle-id: ${APNS_BUNDLE_ID:me.s2000coaching.app}
+    private-key: ${APNS_PRIVATE_KEY:}
+    production: ${APNS_PRODUCTION:true}
   reminders:
     # Daily at 09:00 Istanbul time. Does nothing while spring.mail.host is not set.
     enabled: ${REMINDERS_ENABLED:true}

@@ -1,11 +1,13 @@
 import { Suspense, useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary'
+import { NativeBridge } from '@/components/layout/NativeBridge'
 import { RouteFallback } from '@/components/layout/RouteFallback'
 import { LandingPage } from '@/pages/LandingPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { trackEvent, trackPageView } from '@/lib/analytics'
+import { isNativeApp } from '@/lib/native'
 import { AdminRoutes, CalculatorsPage, LegalPage, LoginPage, MemberRoutes, OneRepMaxPage, ProteinPage } from '@/routes/areas'
 
 /**
@@ -44,12 +46,15 @@ function VisitCounter() {
 }
 
 export default function App() {
+  // The app is the members' tool: it opens on their area (which asks them to sign in first) instead of the shop
+  // window, and the visit counter, which measures the site's visitors, does not run in it.
+  const native = isNativeApp()
   return (
     <ErrorBoundary>
-      <VisitCounter />
+      {native ? <NativeBridge /> : <VisitCounter />}
       <Suspense fallback={<RouteFallback />}>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={native ? <Navigate to="/uye" replace /> : <LandingPage />} />
           <Route path="/giris" element={<LoginPage />} />
           <Route path="/hesaplayicilar" element={<CalculatorsPage />} />
           <Route path="/hesaplayicilar/1rm" element={<OneRepMaxPage />} />

@@ -137,6 +137,24 @@ export function useSetReminders() {
   })
 }
 
+/** "Hesabımı sil": asks the coach to delete the account (true), or takes the request back (false). */
+export function useDeletionRequest() {
+  const { session, updateMember } = useMemberAuth()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (requested: boolean) =>
+      apiFetch<Member>('/api/member/deletion-request', {
+        method: requested ? 'POST' : 'DELETE',
+        headers: memberHeaders(session!.token),
+      }),
+    onSuccess: (member) => {
+      updateMember(member)
+      queryClient.setQueryData<Member>(['member-profile'], member)
+    },
+  })
+}
+
 export function useMemberLogout() {
   return useMutation({
     mutationFn: ({ token }: { token: string }) =>

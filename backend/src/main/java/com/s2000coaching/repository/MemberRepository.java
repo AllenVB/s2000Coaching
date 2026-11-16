@@ -22,4 +22,7 @@ public interface MemberRepository extends JpaRepository<Member, UUID> {
 	long countByStatus(MemberStatus status);
 
 	long countByCreatedAtGreaterThanEqual(java.time.Instant from);
+
+	/** Members with an open request to have their account deleted. */
+	List<Member> findAllByDeletionRequestedAtIsNotNull();
 }

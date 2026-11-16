@@ -146,6 +146,17 @@ export function MemberDetailPage() {
             </div>
           </div>
 
+          {member.deletionRequestedAt ? (
+            <p role="alert" className="mb-4 rounded-xl border border-error/40 bg-error/10 p-3.5 text-xs leading-relaxed text-text-primary">
+              <strong className="text-error">Silme talebi:</strong> {formatDate(member.deletionRequestedAt)} tarihinde hesabının ve
+              verilerinin silinmesini istedi. Silmek için{' '}
+              <Link to="bilgiler" className="font-semibold text-primary hover:underline">
+                Bilgiler
+              </Link>{' '}
+              sekmesinin altındaki "Üyeyi Sil"i kullan; öğrenci talebini geri alırsa bu not kalkar.
+            </p>
+          ) : null}
+
           <nav aria-label="Üye bölümleri" className="mb-6 space-y-2 border-b border-border pb-3">
             <div className="grid grid-cols-5 gap-1">
               {tabGroups.map((group, index) => (

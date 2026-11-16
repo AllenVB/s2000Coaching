@@ -88,6 +88,10 @@ public class Member {
 	@Column(name = "login_locked_until")
 	private Instant loginLockedUntil;
 
+	/** When the member asked for their account to be deleted; null when no request is open. The coach deletes. */
+	@Column(name = "deletion_requested_at")
+	private Instant deletionRequestedAt;
+
 	protected Member() {
 	}
 
@@ -269,5 +273,20 @@ public class Member {
 	public void registerSuccessfulLogin() {
 		failedLoginAttempts = 0;
 		loginLockedUntil = null;
+	}
+
+	public Instant getDeletionRequestedAt() {
+		return deletionRequestedAt;
+	}
+
+	/** Asking twice keeps the first date: it is when the wait started. */
+	public void requestDeletion(Instant now) {
+		if (deletionRequestedAt == null) {
+			deletionRequestedAt = now;
+		}
+	}
+
+	public void withdrawDeletionRequest() {
+		deletionRequestedAt = null;
 	}
 }

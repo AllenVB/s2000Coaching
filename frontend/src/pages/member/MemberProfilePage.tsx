@@ -4,8 +4,7 @@ import { useForm } from 'react-hook-form'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { usePushNotifications, useInstallPrompt } from '@/api/pushApi'
-import { useChangeMemberPassword, useSetReminders, useUpdateMyProfile } from '@/api/memberAuthApi'
-import { useSendMyMessage } from '@/api/messagesApi'
+import { useChangeMemberPassword, useDeletionRequest, useSetReminders, useUpdateMyProfile } from '@/api/memberAuthApi'
 import { useMyQuestionnaire } from '@/api/questionnaireApi'
 import { MembershipCard } from '@/components/member/MembershipCard'
 import { MemberStatusBadge } from '@/components/member/MemberStatusBadge'
@@ -433,44 +432,56 @@ function AppAndNotificationsCard() {
   )
 }
 
-const DELETION_REQUEST = 'Hesabımı ve tüm verilerimi silmeni istiyorum.'
-
 /**
- * Deleting an account stays with the coach, but the member starts it from here: a request in the message thread,
- * which the coach already reads. Stores expect an account to be deletable from inside the app.
+ * Deleting an account stays with the coach, but the member starts it from here (the app stores require that it can be
+ * started from inside the app). The request goes to the top of the coach's attention list and onto the student's page;
+ * until the coach deletes the account, the member can take it back.
  */
 function AccountDeletionCard() {
-  const send = useSendMyMessage()
+  const { member } = useMemberProfileSync()
+  const request = useDeletionRequest()
   const [confirming, setConfirming] = useState(false)
+  const requestedAt = member?.deletionRequestedAt ?? null
 
   return (
     <section className="rounded-2xl border border-error/30 bg-surface p-6">
       <h2 className="mb-2 text-sm font-bold uppercase tracking-wider text-text-primary">Hesabı Sil</h2>
-      {send.isSuccess ? (
-        <p className="text-xs leading-relaxed text-text-secondary" role="status">
-          Silme talebin koça iletildi. Hesabı ve verilerini koç siler; yazışmayı{' '}
-          <Link to="/uye/mesajlar" className="font-semibold text-primary hover:underline">
-            Mesajlar
-          </Link>
-          'dan takip edebilirsin.
-        </p>
+      {requestedAt ? (
+        <>
+          <p className="text-xs leading-relaxed text-text-secondary" role="status">
+            {formatDate(requestedAt)} tarihinde silme talebinde bulundun; koçun hesabını ve verilerini
+            silecek. Sorusu olursa{' '}
+            <Link to="/uye/mesajlar" className="font-semibold text-primary hover:underline">
+              Mesajlar
+            </Link>
+            'dan yazar.
+          </p>
+          <button
+            type="button"
+            disabled={request.isPending}
+            onClick={() => request.mutate(false)}
+            className="mt-3 min-h-11 text-xs font-semibold uppercase tracking-wide text-text-secondary hover:underline disabled:opacity-50"
+          >
+            Vazgeçtim, talebi geri al
+          </button>
+        </>
       ) : (
         <>
           <p className="mb-3 text-xs leading-relaxed text-text-secondary">
             Hesabını ve tüm verilerini (ölçümler, fotoğraflar, planlar, mesajlar) silmek istersen talebini koça
-            gönderirsin. Koç onaylayıp hesabı siler; bu geri alınamaz.
+            gönderirsin. Koçun hesabı siler; bu geri alınamaz.
           </p>
           {confirming ? (
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                disabled={send.isPending}
-                onClick={() => send.mutate({ body: DELETION_REQUEST })}
-                className="rounded-lg bg-error px-4 py-2 text-xs font-bold uppercase tracking-wide text-canvas disabled:opacity-50"
+                disabled={request.isPending}
+                onClick={() => request.mutate(true, { onSuccess: () => setConfirming(false) })}
+                className="min-h-11 rounded-lg bg-error px-4 text-xs font-bold uppercase tracking-wide text-canvas disabled:opacity-50"
               >
                 Evet, silme talebi gönder
               </button>
-              <button type="button" onClick={() => setConfirming(false)} className="text-xs font-semibold uppercase tracking-wide text-text-secondary hover:underline">
+              <button type="button" onClick={() => setConfirming(false)} className="min-h-11 text-xs font-semibold uppercase tracking-wide text-text-secondary hover:underline">
                 Vazgeç
               </button>
             </div>
@@ -483,9 +494,9 @@ function AccountDeletionCard() {
               Hesabımı sil
             </button>
           )}
-          {send.isError ? <p className="mt-2 text-xs text-error">Talep gönderilemedi, tekrar dene.</p> : null}
         </>
       )}
+      {request.isError ? <p className="mt-2 text-xs text-error">İşlem yapılamadı, tekrar dene.</p> : null}
     </section>
   )
 }

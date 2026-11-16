@@ -237,6 +237,25 @@ public class MemberService {
 		return MemberResponse.from(member);
 	}
 
+	/**
+	 * The member asks for their account to be deleted (the app stores require that it can be asked from inside the
+	 * app). Only the coach deletes: the request shows on the panel's attention list and the student's page until the
+	 * coach deletes the account or the member takes the request back.
+	 */
+	@Transactional
+	public MemberResponse requestDeletion(UUID memberId) {
+		Member member = getOrThrow(memberId);
+		member.requestDeletion(Instant.now());
+		return MemberResponse.from(member);
+	}
+
+	@Transactional
+	public MemberResponse withdrawDeletionRequest(UUID memberId) {
+		Member member = getOrThrow(memberId);
+		member.withdrawDeletionRequest();
+		return MemberResponse.from(member);
+	}
+
 	/** Shared by the services that hang records off a member (notes, measurements, plans). */
 	@Transactional(readOnly = true)
 	public Member requireMember(UUID memberId) {

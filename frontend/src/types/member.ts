@@ -38,6 +38,8 @@ export interface Member {
   /** The member's own targets; null when not set. */
   goalWeightKg: number | null
   goalBodyFatPercent: number | null
+  /** When the member asked for their account to be deleted (the coach deletes); null or absent when not asked. */
+  deletionRequestedAt?: string | null
 }
 
 /**

@@ -40,6 +40,10 @@ C ve D, yalnızca "yerel hissi" PWA'nın veremediği bir ihtiyaç doğarsa düş
 
 ## Mağaza öncesi zorunlular (B için)
 
+> **Durum (Kasım 2026):** Capacitor iOS kabuğu, uygulama içinden hesap silme talebi, APNs bildirimleri ve uygulamada
+> satışın gizlenmesi yapıldı. Kurulum ve TestFlight adımları: [mobil-uygulama.md](mobil-uygulama.md). Android kabuğu
+> henüz eklenmedi (`npx cap add android` ve FCM bildirimleri gerekir).
+
 Sıra önem sırasıdır. Hepsi aynı anda değil, kararla tek tek yapılabilir.
 
 1. **Üye kendi hesabını silebilmeli.** *Şu an yok:* hesap silme yalnızca yönetici ucunda

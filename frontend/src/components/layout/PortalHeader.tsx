@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { BRAND_INITIALS } from '@/lib/brand'
 
 import type { ReactNode } from 'react'
+import { isNativeApp } from '@/lib/native'
 
 /** Minimal header for the member and management pages — no landing-page section nav or cart. */
 export function PortalHeader({
@@ -36,12 +37,15 @@ export function PortalHeader({
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {/* Not on a phone: the logo beside the name is the same link, and this one is what pushed the controls onto
               a second row. `max-sm:hidden` and not `hidden`, because the link sets its own display. */}
-          <Link
-            to="/"
-            className="inline-flex min-h-10 items-center text-xs font-medium max-sm:hidden text-text-secondary transition-colors hover:text-text-primary"
-          >
-            Siteye dön
-          </Link>
+          {/* There is no site to go back to inside the app. */}
+          {isNativeApp() ? null : (
+            <Link
+              to="/"
+              className="inline-flex min-h-10 items-center text-xs font-medium max-sm:hidden text-text-secondary transition-colors hover:text-text-primary"
+            >
+              Siteye dön
+            </Link>
+          )}
           {action}
         </div>
       </div>

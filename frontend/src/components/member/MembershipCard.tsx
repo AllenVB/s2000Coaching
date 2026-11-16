@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useMyMemberships } from '@/api/membershipApi'
 import { formatDate } from '@/lib/date'
 import type { Membership } from '@/types/membership'
+import { isNativeApp } from '@/lib/native'
 
 /** Days before the end at which the member is told to renew. */
 export const RENEWAL_NOTICE_DAYS = 14
@@ -65,8 +66,21 @@ export function RenewalNotice() {
   )
 }
 
-/** Takes a signed-in member to the packages with their details already filled in at checkout. */
+/**
+ * Takes a signed-in member to the packages with their details already filled in at checkout. In the app nothing is
+ * sold (the store's rules): the member is pointed to their coach instead, who renews it with them.
+ */
 function RenewLink() {
+  if (isNativeApp()) {
+    return (
+      <Link
+        to="/uye/mesajlar"
+        className="mt-2 inline-block rounded-lg bg-primary px-3.5 py-2 text-xs font-bold uppercase tracking-wide text-canvas hover:bg-primary-hover"
+      >
+        Yenilemek için koçuna yaz
+      </Link>
+    )
+  }
   return (
     <Link
       to="/#paketler"

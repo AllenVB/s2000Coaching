@@ -16,9 +16,15 @@ public class WebConfig implements WebMvcConfigurer {
 	private final int minClientVersion;
 
 	public WebConfig(@Value("${app.cors.allowed-origins}") String allowedOrigins,
+			@Value("${app.cors.app-origins:}") String appOrigins,
 			@Lazy CoachAuthService coachAuthService,
 			@Value("${app.client.min-version:0}") int minClientVersion) {
-		this.allowedOrigins = allowedOrigins.split(",");
+		this.allowedOrigins = java.util.stream.Stream.of(allowedOrigins.split(","), appOrigins.split(","))
+				.flatMap(java.util.Arrays::stream)
+				.map(String::trim)
+				.filter(origin -> !origin.isEmpty())
+				.distinct()
+				.toArray(String[]::new);
 		this.coachAuthService = coachAuthService;
 		this.minClientVersion = minClientVersion;
 	}

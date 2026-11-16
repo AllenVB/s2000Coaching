@@ -28,12 +28,34 @@ public class MemberPushController {
 		this.memberAuthService = memberAuthService;
 	}
 
-	/** {@code publicKey} is empty when the shop has not set up notifications; the page then hides the option. */
+	/**
+	 * {@code publicKey} is empty when browser notifications are not set up; {@code nativeEnabled} says whether the app's
+	 * are. Either way the page hides the option it cannot offer.
+	 */
 	@GetMapping("/api/member/push/config")
-	public Map<String, String> config(
+	public Map<String, Object> config(
 			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
 		memberAuthService.requireMember(authorization);
-		return Map.of("publicKey", pushService.publicKey());
+		return Map.of("publicKey", pushService.publicKey(), "nativeEnabled", pushService.nativeEnabled());
+	}
+
+	/** The app on this phone: the token Apple gave it, so the server can send to it. */
+	@PostMapping("/api/member/push/devices")
+	public ResponseEntity<Void> registerDevice(
+			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+			@Valid @RequestBody DeviceRequest request) {
+		Member member = memberAuthService.requireMember(authorization);
+		pushService.registerDevice(member, request.token());
+		return ResponseEntity.noContent().build();
+	}
+
+	@DeleteMapping("/api/member/push/devices")
+	public ResponseEntity<Void> unregisterDevice(
+			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+			@Valid @RequestBody DeviceRequest request) {
+		Member member = memberAuthService.requireMember(authorization);
+		pushService.unregisterDevice(member, request.token());
+		return ResponseEntity.noContent().build();
 	}
 
 	@PostMapping("/api/member/push/subscription")
@@ -59,5 +81,8 @@ public class MemberPushController {
 	}
 
 	public record UnsubscribeRequest(@NotBlank @Size(max = 1000) String endpoint) {
+	}
+
+	public record DeviceRequest(@NotBlank @Size(max = 200) String token) {
 	}
 }
