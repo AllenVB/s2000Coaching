@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
-import { usePlanHistory, usePlanSnapshot, type PlanKind } from '@/api/planHistoryApi'
+import { usePlanHistory, usePlanSnapshot, useRestorePlanSnapshot, type PlanKind } from '@/api/planHistoryApi'
+import { Button } from '@/components/ui/Button'
 import { formatDate } from '@/lib/date'
 import { describeSession, type CardioPlan } from '@/types/cardio'
 import { DAY_TYPES, mealsOfDay, targetsOf, type NutritionPlan } from '@/types/nutrition'
@@ -8,7 +9,8 @@ import { prescriptionOf, type TrainingPlan } from '@/types/training'
 
 /**
  * "Geçmiş": the days this plan was changed, newest first, and the plan as it stood at the end of the chosen one —
- * read only, for answering "what was I giving her last month?". Restoring is done by hand in the editor.
+ * read only, for answering "what was I giving her last month?". "Geri yükle" brings the chosen day back as a new plan
+ * beside the current one; the active plan does not change.
  */
 export function PlanHistoryDialog({ planId, kind, onClose }: { planId: string; kind: PlanKind; onClose: () => void }) {
   const history = usePlanHistory(planId)
@@ -16,6 +18,7 @@ export function PlanHistoryDialog({ planId, kind, onClose }: { planId: string; k
   const entries = history.data ?? []
   const selected = chosen ?? entries[0]?.id ?? null
   const snapshot = usePlanSnapshot(selected)
+  const restore = useRestorePlanSnapshot()
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -53,7 +56,10 @@ export function PlanHistoryDialog({ planId, kind, onClose }: { planId: string; k
                 <button
                   key={entry.id}
                   type="button"
-                  onClick={() => setChosen(entry.id)}
+                  onClick={() => {
+                    setChosen(entry.id)
+                    restore.reset()
+                  }}
                   aria-pressed={entry.id === selected}
                   className={`min-h-9 shrink-0 rounded-full px-3 text-xs font-semibold transition-colors ${
                     entry.id === selected ? 'bg-primary text-canvas' : 'border border-border text-text-secondary hover:text-text-primary'
@@ -67,7 +73,25 @@ export function PlanHistoryDialog({ planId, kind, onClose }: { planId: string; k
               {snapshot.isLoading ? <p className="text-xs text-text-muted">Yükleniyor…</p> : null}
               {snapshot.data ? (
                 <>
-                  <p className="mb-3 text-sm font-bold text-text-primary">{snapshot.data.name}</p>
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-text-primary">{snapshot.data.name}</p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      disabled={restore.isPending || restore.isSuccess}
+                      onClick={() => restore.mutate(snapshot.data.id)}
+                    >
+                      {restore.isPending ? 'Geri yükleniyor…' : 'Bu hâlini geri yükle'}
+                    </Button>
+                  </div>
+                  {restore.isSuccess ? (
+                    <p role="status" className="mb-3 rounded-xl border border-success/40 bg-success/10 p-3 text-xs text-text-primary">
+                      "{restore.data.name}" adıyla yeni plan olarak eklendi. Öğrencinin gördüğü plan değişmedi; istersen yeni
+                      planı seçip "Aktif yap"a bas.
+                    </p>
+                  ) : null}
+                  {restore.isError ? <p className="mb-3 text-xs text-error">Geri yüklenemedi: {restore.error.message}</p> : null}
                   {kind === 'TRAINING' ? <TrainingView plan={snapshot.data.content as TrainingPlan} /> : null}
                   {kind === 'NUTRITION' ? <NutritionView plan={snapshot.data.content as NutritionPlan} /> : null}
                   {kind === 'CARDIO' ? <CardioView plan={snapshot.data.content as CardioPlan} /> : null}

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useAdminAuth } from '@/context/AdminAuthContext'
 import { apiFetch } from '@/lib/api'
@@ -40,5 +40,28 @@ export function usePlanSnapshot(snapshotId: string | null) {
     queryFn: () => apiFetch<PlanSnapshot>(`/api/admin/plan-history/${snapshotId}`, { headers: adminHeaders(token!) }),
     enabled: Boolean(token) && snapshotId !== null,
     staleTime: Infinity,
+  })
+}
+
+/**
+ * Brings a day of the history back as a new plan beside the current one (named "<name> · dd.mm.yyyy"); the plan the
+ * student sees stays active until the coach chooses otherwise.
+ */
+export function useRestorePlanSnapshot() {
+  const { token } = useAdminAuth()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (snapshotId: string) =>
+      apiFetch<{ id: string; name: string }>(`/api/admin/plan-history/${snapshotId}/restore`, {
+        method: 'POST',
+        headers: adminHeaders(token!),
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        predicate: (query) => {
+          const key = String(query.queryKey[0])
+          return key.startsWith('admin-') && (key.includes('plan') || key.includes('template'))
+        },
+      }),
   })
 }

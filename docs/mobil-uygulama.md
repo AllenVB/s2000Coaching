@@ -14,6 +14,8 @@ Kararların gerekçesi [mobil-uygulama-fizibilite.md](mobil-uygulama-fizibilite.
 - **Hesap silme talebi.** Profil → Güvenlik → "Hesabımı sil", bir silme talebi oluşturur (Apple, hesap açılabilen
   uygulamalarda bunu şart koşuyor). Talep, panelin "Dikkat" listesinin en üstüne ve öğrencinin sayfasına düşer;
   silme işlemini koç yapar. Öğrenci talebini geri alabilir.
+- **Klavye.** Bir alana dokununca sayfa klavyenin üstüne sığar, alt sekme çubuğu yazarken gizlenir.
+- **Dinlenme sayacı.** Süre bitince telefon kilitli olsa da bildirim gelir (ilk kullanımda bildirim izni sorulur).
 - **Ziyaretçi sayacı ve çevrimdışı önbellek (service worker) uygulamada çalışmaz.**
 
 ## Bir kez yapılacaklar

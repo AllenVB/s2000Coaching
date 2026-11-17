@@ -22,6 +22,11 @@ const config: CapacitorConfig = {
       backgroundColor: '#0a0807',
       showSpinner: false,
     },
+    Keyboard: {
+      // The page shrinks to the space above the keyboard, so the field being typed in stays in view.
+      resize: 'native',
+      resizeOnFullScreen: true,
+    },
     PushNotifications: {
       // A notification that arrives while the app is open is still shown, as on the lock screen.
       presentationOptions: ['badge', 'sound', 'alert'],

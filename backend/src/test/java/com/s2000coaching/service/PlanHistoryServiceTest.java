@@ -22,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -45,7 +44,7 @@ class PlanHistoryServiceTest {
 		service = new PlanHistoryService(repository, entityManager, JsonMapper.builder().build(), clock);
 		when(entityManager.createQuery(anyString(), eq(UUID.class))).thenReturn(query);
 		when(query.setParameter(anyString(), any())).thenReturn(query);
-		when(query.getResultStream()).thenReturn(Stream.of(memberId));
+		when(query.getResultList()).thenReturn(List.of(memberId));
 	}
 
 	@Test
@@ -88,5 +87,25 @@ class PlanHistoryServiceTest {
 			return;
 		}
 		throw new AssertionError("expected IllegalArgumentException");
+	}
+
+	@Test
+	void shouldRecordATemplateWhoseMemberIsNull() {
+		List<UUID> nullMember = new ArrayList<>();
+		nullMember.add(null);
+		when(query.getResultList()).thenReturn(nullMember);
+		when(repository.findByPlanIdAndTakenOn(planId, today)).thenReturn(Optional.empty());
+
+		service.record("TRAINING", planId, "PPL şablonu", Map.of("days", 3));
+
+		ArgumentCaptor<PlanSnapshot> saved = ArgumentCaptor.forClass(PlanSnapshot.class);
+		verify(repository).save(saved.capture());
+		assertThat(saved.getValue().getMemberId()).isNull();
+	}
+
+	@Test
+	void shouldNameARestoredPlanAfterItsDayAndKeepItShort() {
+		assertThat(PlanRestoreService.restoredName("PPL Kasım", today)).isEqualTo("PPL Kasım · 16.11.2026");
+		assertThat(PlanRestoreService.restoredName("x".repeat(120), today)).hasSize(120).endsWith(" · 16.11.2026");
 	}
 }

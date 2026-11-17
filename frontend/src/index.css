@@ -227,3 +227,9 @@ input[type='radio'] {
   flex-shrink: 0;
   accent-color: var(--color-primary);
 }
+
+/* In the iOS app, while the keyboard is up (NativeBridge sets the class): the tab bar would otherwise ride on top of
+   the keyboard and cover the field being typed in. */
+.keyboard-open .portal-tab-bar {
+  display: none;
+}

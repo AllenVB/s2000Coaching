@@ -87,10 +87,11 @@ public class PlanHistoryService implements MemberDataEraser {
 
 	/** The member the plan belongs to; null for a template. */
 	private UUID memberOf(String entity, UUID planId) {
-		return entityManager.createQuery("select m.id from " + entity + " p left join p.member m where p.id = :id", UUID.class)
+		// A template's row holds a null member: a list (not findFirst, which refuses null elements) keeps it.
+		List<UUID> rows = entityManager
+				.createQuery("select m.id from " + entity + " p left join p.member m where p.id = :id", UUID.class)
 				.setParameter("id", planId)
-				.getResultStream()
-				.findFirst()
-				.orElse(null);
+				.getResultList();
+		return rows.isEmpty() ? null : rows.getFirst();
 	}
 }

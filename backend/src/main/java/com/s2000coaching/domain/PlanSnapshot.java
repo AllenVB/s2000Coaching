@@ -67,6 +67,10 @@ public class PlanSnapshot {
 		return planId;
 	}
 
+	public UUID getMemberId() {
+		return memberId;
+	}
+
 	public String getPlanName() {
 		return planName;
 	}
