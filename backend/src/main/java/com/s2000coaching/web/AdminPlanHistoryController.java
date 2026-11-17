@@ -12,9 +12,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminPlanHistoryController {
 
 	private final PlanHistoryService history;
+	private final com.s2000coaching.service.PlanRestoreService restore;
 
-	public AdminPlanHistoryController(PlanHistoryService history) {
+	public AdminPlanHistoryController(PlanHistoryService history, com.s2000coaching.service.PlanRestoreService restore) {
 		this.history = history;
+		this.restore = restore;
+	}
+
+	/** Brings a day of the history back as a new plan beside the current one; the active plan stays as it is. */
+	@org.springframework.web.bind.annotation.PostMapping("/api/admin/plan-history/{snapshotId}/restore")
+	public Object restore(@PathVariable UUID snapshotId) {
+		return restore.restore(snapshotId);
 	}
 
 	@GetMapping("/api/admin/plans/{planId}/history")

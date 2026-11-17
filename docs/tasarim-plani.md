@@ -43,13 +43,15 @@ Bu dosya, sitenin tasarımının hangi sırayla ve neye bakılarak iyileştirild
   Hesabı Sil kartı Güvenlik'te. Kalan "size" biçimleri "sana"ya çevrildi ve testle korunuyor. "Bugün" kartı (`TodayCard`) zaten vardı.
   *Kalan:* yönlendiren boş durumlar (`EmptyState`/`ErrorState`); etiketler için adlandırma sözlüğü; sayfa içi iskeletlerin içeriğe geçişi.
 - [ ] **Faz 3 · Yönetim.** *Yapıldı:* panelde üst üste üç bekleyen listesi tek "Bekleyenler" kartında üç sekme oldu; üye detayının 12 sekmesi
-  4 gruba (Üye, Program, Takip, Gelişim) indi, adresler aynı. Üye listesinde arama ve süzgeç zaten vardı. Ayarlar tek uzun kaydırma yerine dört sekme (Hesap, E-posta, İndirim kodları, Site; adreste `?bolum=`). Ölçüm geçmişi tablosu telefonda tarih başına karta döndü (masaüstünde tablo). Günlük alım tablosu da telefonda kart. *Kalan:* aylık veri tabloları
-  (yana kaydırmalı kalıyor).
+  4 gruba (Üye, Program, Takip, Gelişim) indi, adresler aynı. Üye listesinde arama ve süzgeç zaten vardı. Ayarlar tek uzun kaydırma yerine dört sekme (Hesap, E-posta, İndirim kodları, Site; adreste `?bolum=`). Ölçüm geçmişi tablosu telefonda tarih başına karta döndü (masaüstünde tablo). Günlük alım tablosu da telefonda kart. Aylık veri
+  ay başına iki sütunlu bir kart; yana kaydırmıyor.
 - [ ] **Faz 4 · Ana sayfa.** *Yapıldı:* "Doğal yoldan" bandı ikinci sıraya alındı, ilk dört bölüm koyu/açık/koyu/açık; "Dijital Altyapı"
   bölümü kaldırıldı; fiyat kartları telefonda yana kaydırmalı; telefonda sabit "Başla" düğmesi. *Kalan:* ekran sayısı hâlâ ~13 (hedef ~10);
   bölüm birleştirme/silme içerik kararıdır, onay olmadan yapılmaz.
-- [ ] **Faz 5 · Mobil uygulamaya hazırlık (tasarım tarafı).** Çentik ve güvenli alanlar, klavye açılınca form kayması, iOS yükseklik
-  sorunu, ana ekrandan açılışta geri davranışı.
+- [ ] **Faz 5 · Mobil uygulamaya hazırlık (tasarım tarafı).** *Yapıldı:* çentik ve ana çubuk için güvenli alanlar (`safe-*`);
+  yükseklikler `dvh` (iOS'un 100vh sorunu yok); uygulamada klavye açılınca sayfa klavyenin üstüne sığar ve alt sekme çubuğu
+  çekilir (`@capacitor/keyboard`). *Kalan:* iOS'ta kenardan kaydırarak geri gitme (sayfalarda geri bağlantıları var; hareket
+  için Xcode tarafında küçük bir değişiklik gerekir, cihazda denenmeli).
 - [x] **Faz 6 · Arama görünürlüğü, hız ve erişilebilirlik taraması.** Başlık, açıklama, anahtar sözcükler, canonical, Open Graph/Twitter,
   JSON-LD, `robots.txt`, `sitemap.xml`, paylaşım görseli; üye/yönetim/giriş `X-Robots-Tag: noindex` (Caddy) ve sayfa başına sekme başlığı.
   Başlangıç JS+CSS ~174 → ~126 kB (gzip): giriş, hesaplayıcılar, yasal sayfalar ve ödeme penceresi ayrı indirme; Google Fonts yerine
@@ -71,7 +73,8 @@ Bu dosya, sitenin tasarımının hangi sırayla ve neye bakılarak iyileştirild
   (View Transitions, destekleyen tarayıcıda), öğrenci dosyasında sekme içeriği soluyor; "hareketi azalt" açıksa ikisi de kapalı.
 - [x] **Koçun zamanı.** Haftalık değerlendirme kartında haftanın sayıları (plana göre antrenman, kilo ve değişimi, yemek kaydı,
   adım, kardiyo) ve "Özeti yanıta ekle" ile yanıtın ilk taslağı. Plan geçmişi: her plan değiştiği her günün sonundaki hâliyle
-  saklanıyor (plan başına son 90 gün), "Geçmiş" düğmesi o günleri salt okunur gösteriyor. Hızlı revize: antrenmanda tüm
+  saklanıyor (plan başına son 90 gün), "Geçmiş" düğmesi o günleri gösteriyor ve "Bu hâlini geri yükle" o günü yeni bir plan olarak
+  ekliyor (öğrencinin aktif planı değişmez). Hızlı revize: antrenmanda tüm
   ağırlıklar ±2,5 kg, +%5 ya da deload için −%10 (yarım kiloya yuvarlanır); beslenmede ±100/200 kcal (fark karbonhidrattan).
 - [x] **Üyeyi tutma.** Antrenman gününde her hareketin altında üyenin kendi ilerlemesi: son antrenmanlardaki en yüksek
   ağırlığın küçük çizgisi ve "40 kg → 45 kg (+5 kg)". Dinlenme sayacı bitince sesli uyarı; uygulamada telefon kilitliyken de
