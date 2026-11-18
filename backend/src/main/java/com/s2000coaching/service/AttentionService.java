@@ -55,6 +55,7 @@ public class AttentionService {
 	private final FormCheckRepository formCheckRepository;
 	private final MemberQuestionnaireRepository questionnaireRepository;
 	private final MessageService messageService;
+	private final DailyMoodService dailyMoodService;
 	private final Clock clock;
 
 	public AttentionService(MemberRepository memberRepository, WorkoutLogRepository workoutLogRepository,
@@ -63,7 +64,9 @@ public class AttentionService {
 			TrainingPlanRepository trainingPlanRepository, NutritionPlanRepository nutritionPlanRepository,
 			MembershipRepository membershipRepository, OrderRepository orderRepository,
 			CheckInRepository checkInRepository, FormCheckRepository formCheckRepository, MemberQuestionnaireRepository questionnaireRepository,
-			MessageService messageService, MemberActivityRepository activityRepository, Clock clock) {
+			MessageService messageService, MemberActivityRepository activityRepository, DailyMoodService dailyMoodService,
+			Clock clock) {
+		this.dailyMoodService = dailyMoodService;
 		this.activityRepository = activityRepository;
 		this.questionnaireRepository = questionnaireRepository;
 		this.formCheckRepository = formCheckRepository;
@@ -103,11 +106,12 @@ public class AttentionService {
 		Map<UUID, Integer> overTarget = overTargetDays(today);
 		Set<UUID> stepsEver = new HashSet<>(activityRepository.findMemberIdsWithSteps());
 		Map<UUID, Integer> averageSteps = averageSteps(today);
+		Map<UUID, AttentionScorer.Reason> moods = dailyMoodService.attentionReasons(today);
 
 		List<Item> items = memberRepository.findAllByStatusOrderByCreatedAtDesc(MemberStatus.ACTIVE).stream()
-				.map(member -> AttentionScorer.score(signals(member, zone, lastWorkout, lastMeasurement, lastIntake,
+				.map(member -> withReason(AttentionScorer.score(signals(member, zone, lastWorkout, lastMeasurement, lastIntake,
 						membershipEnd, trainingPlans, nutritionPlans, unread, unansweredCheckIns, withQuestionnaire, needClearance, unansweredFormChecks,
-						lastDailyIntake, overTarget, stepsEver, averageSteps), today))
+						lastDailyIntake, overTarget, stepsEver, averageSteps), today), member, moods.get(member.getId())))
 				.filter(item -> item != null)
 				.toList();
 		items = withDeletionRequests(items, memberRepository.findAllByDeletionRequestedAtIsNotNull())
@@ -120,6 +124,20 @@ public class AttentionService {
 				.map(OrderSummaryResponse::from)
 				.toList();
 		return new AttentionResponse(items, pendingTransfers);
+	}
+
+	/** One more reason, from outside the scorer (the daily mood), added to the member's item or starting one. */
+	static Item withReason(Item item, Member member, AttentionScorer.Reason extra) {
+		if (extra == null) {
+			return item;
+		}
+		if (item == null) {
+			return new Item(member.getId(), member.getFullName(), extra.severity(), List.of(extra));
+		}
+		var reasons = new java.util.ArrayList<>(item.reasons());
+		reasons.add(extra);
+		reasons.sort((a, b) -> Integer.compare(b.severity(), a.severity()));
+		return new Item(item.memberId(), item.fullName(), item.score() + extra.severity(), List.copyOf(reasons));
 	}
 
 	/**

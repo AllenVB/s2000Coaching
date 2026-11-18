@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: 083-create-daily-mood
+      author: s2000
+      comment: >-
+        The member's ten-second "bugün nasılsın": energy, sleep and motivation, each 1 (bad) to 5 (good), at most one
+        row per day (sent again the same day, it is replaced). Health data under KVKK like check_in: written only after
+        the member's health-data consent, read only by the member and the coach, deleted with the member.
+      changes:
+        - createTable:
+            tableName: daily_mood
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: member_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_daily_mood_member, references: member(id) }
+              - column: { name: day, type: date, constraints: { nullable: false } }
+              - column: { name: energy, type: int, constraints: { nullable: false } }
+              - column: { name: sleep, type: int, constraints: { nullable: false } }
+              - column: { name: motivation, type: int, constraints: { nullable: false } }
+              - column: { name: created_at, type: "timestamp with time zone", constraints: { nullable: false } }
+              - column: { name: updated_at, type: "timestamp with time zone", constraints: { nullable: false } }
+        - addUniqueConstraint:
+            tableName: daily_mood
+            columnNames: member_id, day
+            constraintName: uq_daily_mood_member_day

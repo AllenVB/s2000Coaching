@@ -8,6 +8,7 @@ import { CardioPlanView } from '@/components/cardio/CardioPlanView'
 import { FirstSteps } from '@/components/member/FirstSteps'
 import { GoalsCard } from '@/components/member/GoalsCard'
 import { MonthSummaryCard } from '@/components/member/MonthSummaryCard'
+import { MoodCheckInCard } from '@/components/member/MoodCheckInCard'
 import { TodayCard } from '@/components/member/TodayCard'
 import { RenewalNotice } from '@/components/member/MembershipCard'
 import { DayTypeTabs } from '@/components/nutrition/DayTypeTabs'
@@ -49,6 +50,7 @@ export function MemberPlansPage() {
         <FirstSteps />
       </div>
       {member?.healthDataConsentAt ? <TodayCard /> : null}
+      {member?.healthDataConsentAt ? <MoodCheckInCard /> : null}
       {/* The plans come before the look back: they are what this page is opened for. */}
       <div className="mt-6">
         <SectionTabs label="Plan türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />
