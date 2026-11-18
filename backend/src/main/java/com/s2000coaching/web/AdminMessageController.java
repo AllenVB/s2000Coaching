@@ -41,6 +41,20 @@ public class AdminMessageController {
 		return messageService.readThreadAsCoach(memberId);
 	}
 
+	@PostMapping("/api/admin/messages/broadcast")
+	public java.util.Map<String, Integer> broadcast(@Valid @RequestBody BroadcastRequest request) {
+		return java.util.Map.of("sent", messageService.broadcast(request.memberIds(), request.body()));
+	}
+
+	public record BroadcastRequest(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 4000) String body,
+			@jakarta.validation.constraints.NotEmpty @jakarta.validation.constraints.Size(max = 500) java.util.List<java.util.UUID> memberIds) {
+	}
+
+	@GetMapping("/api/admin/messages/stats")
+	public MessageService.ReplyStats stats() {
+		return messageService.replyStats();
+	}
+
 	@PostMapping("/api/admin/members/{memberId}/messages")
 	public MessageResponse send(@PathVariable UUID memberId,
 			@Valid @RequestBody SendMessageRequest request) {

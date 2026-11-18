@@ -49,4 +49,6 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
 	List<MemberUnreadCount> countUnreadPerMember(@Param("sender") MessageSender sender);
 
 	void deleteAllByMemberId(UUID memberId);
+
+	List<Message> findAllByCreatedAtAfterOrderByCreatedAtAsc(java.time.Instant after);
 }

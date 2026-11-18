@@ -27,7 +27,7 @@ class MemberNotifierTest {
 
 	@BeforeEach
 	void setUp() {
-		notifier = new MemberNotifier(notifications);
+		notifier = new MemberNotifier(notifications, org.mockito.Mockito.mock(PushService.class));
 		member = new Member(UUID.randomUUID(), "a@example.com", "Ahmet Yılmaz", "", 180, new BigDecimal("80"), "x",
 				MemberStatus.ACTIVE, Instant.now());
 	}

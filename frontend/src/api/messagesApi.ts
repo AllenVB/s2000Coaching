@@ -160,3 +160,47 @@ export function useDeleteMessageTemplate() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: TEMPLATES_KEY }),
   })
 }
+
+/** One message to many students; each gets it in their own thread with the usual notification. */
+export function useBroadcastMessage() {
+  const { token } = useAdminAuth()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ body, memberIds }: { body: string; memberIds: string[] }) =>
+      apiFetch<{ sent: number }>('/api/admin/messages/broadcast', {
+        method: 'POST',
+        headers: adminHeaders(token!),
+        body: JSON.stringify({ body, memberIds }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ADMIN_THREADS_KEY })
+      queryClient.invalidateQueries({ queryKey: ['admin-member-messages'] })
+    },
+  })
+}
+
+export interface ReplyStats {
+  /** Average minutes from a student's first unanswered message to the coach's reply, last 30 days; null with no replies. */
+  averageMinutes: number | null
+  replies: number
+  waitingOver24h: number
+}
+
+export function useReplyStats() {
+  const { token } = useAdminAuth()
+  return useQuery({
+    queryKey: ['admin-message-stats'],
+    queryFn: () => apiFetch<ReplyStats>('/api/admin/messages/stats', { headers: adminHeaders(token!) }),
+    enabled: Boolean(token),
+    staleTime: 5 * 60 * 1000,
+  })
+}
+
+/** "3 sa 20 dk", "45 dk", "2 gün 4 sa". */
+export function formatMinutes(minutes: number): string {
+  if (minutes < 60) return `${minutes} dk`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return minutes % 60 ? `${hours} sa ${minutes % 60} dk` : `${hours} sa`
+  const days = Math.floor(hours / 24)
+  return hours % 24 ? `${days} gün ${hours % 24} sa` : `${days} gün`
+}

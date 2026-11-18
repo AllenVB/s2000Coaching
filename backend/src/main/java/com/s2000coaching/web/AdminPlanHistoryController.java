@@ -30,6 +30,12 @@ public class AdminPlanHistoryController {
 		return history.history(planId);
 	}
 
+	/** The text "Öğrenciye bildir" starts from: what changed since the plan's previous day, for the coach to edit and send. */
+	@GetMapping("/api/admin/plans/{planId}/change-summary")
+	public java.util.Map<String, String> changeSummary(@PathVariable UUID planId) {
+		return java.util.Map.of("text", history.changeSummary(planId));
+	}
+
 	@GetMapping("/api/admin/plan-history/{snapshotId}")
 	public PlanHistoryService.Snapshot snapshot(@PathVariable UUID snapshotId) {
 		return history.get(snapshotId);

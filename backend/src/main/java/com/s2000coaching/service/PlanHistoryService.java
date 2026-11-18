@@ -79,6 +79,22 @@ public class PlanHistoryService implements MemberDataEraser {
 				snapshot.getPlanName(), objectMapper.readTree(snapshot.getContent()));
 	}
 
+	/**
+	 * "Öğrenciye bildir": the plan's latest state against the last day before it, written for the member. With no
+	 * earlier day the plan reads as new; with no history at all, a short nudge to look at it.
+	 */
+	@Transactional(readOnly = true)
+	public String changeSummary(UUID planId) {
+		List<PlanSnapshot> days = repository.findAllByPlanIdOrderByTakenOnDesc(planId);
+		if (days.isEmpty()) {
+			return "Planını gözden geçirdim. Planlarım'dan bakabilirsin; sorun olursa yaz.";
+		}
+		PlanSnapshot current = days.getFirst();
+		PlanSnapshot before = days.size() > 1 ? days.get(1) : null;
+		return PlanChangeSummary.describe(current.getKind(), before == null ? null : objectMapper.readTree(before.getContent()),
+				objectMapper.readTree(current.getContent()));
+	}
+
 	@Override
 	@Transactional
 	public void eraseAllOf(UUID memberId) {
