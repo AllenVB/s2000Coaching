@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: 084-create-scheduled-message
+      author: s2000
+      comment: >-
+        A message the coach wrote now to go out later ("yarın 08:00"). Sent by a job that runs every minute, through the
+        normal coach send, so the student gets the usual notification at that time. sent_at is set when it went out
+        (it is also the claim that keeps it from going twice). Deleted with the member.
+      changes:
+        - createTable:
+            tableName: scheduled_message
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: member_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_scheduled_message_member, references: member(id) }
+              - column: { name: body, type: text, constraints: { nullable: false } }
+              - column: { name: send_at, type: "timestamp with time zone", constraints: { nullable: false } }
+              - column: { name: created_at, type: "timestamp with time zone", constraints: { nullable: false } }
+              - column: { name: sent_at, type: "timestamp with time zone" }
+        - createIndex:
+            tableName: scheduled_message
+            indexName: idx_scheduled_message_due
+            columns:
+              - column: { name: sent_at }
+              - column: { name: send_at }
+        - createIndex:
+            tableName: scheduled_message
+            indexName: idx_scheduled_message_member
+            columns:
+              - column: { name: member_id }

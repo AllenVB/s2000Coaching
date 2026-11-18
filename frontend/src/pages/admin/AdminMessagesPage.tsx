@@ -20,6 +20,7 @@ import type { ConversationSummary } from '@/types/message'
 import { BroadcastDialog } from '@/components/messages/BroadcastDialog'
 import { formatMinutes, useReplyStats } from '@/api/messagesApi'
 import { useCoachAttachments } from '@/api/messageAttachmentsApi'
+import { useThreadSchedule } from '@/api/scheduledMessagesApi'
 
 /**
  * The coach's message centre: every thread in one list, the ones waiting on a reply first,
@@ -184,6 +185,7 @@ function ConversationPanel({
   const { data: messages, isLoading, error, isSuccess } = useMemberMessages(memberId)
   const sendMessage = useSendCoachMessage(memberId)
   const attachments = useCoachAttachments(memberId)
+  const schedule = useThreadSchedule(memberId)
   const { data: templates } = useMessageTemplates()
   const createTemplate = useCreateMessageTemplate()
   const deleteTemplate = useDeleteMessageTemplate()
@@ -220,6 +222,7 @@ function ConversationPanel({
 
       <MessageThread
         attachments={attachments}
+        schedule={schedule}
         messages={messages}
         viewpoint="COACH"
         isLoading={isLoading}
