@@ -46,6 +46,16 @@ public class WorkoutLog {
 	@Column(name = "updated_at", nullable = false)
 	private Instant updatedAt;
 
+	/** The coach's reaction to this workout (one of the allowed emoji), its one-line comment, and when; all null if none. */
+	@Column(name = "coach_reaction", length = 16)
+	private String coachReaction;
+
+	@Column(name = "coach_comment", length = 300)
+	private String coachComment;
+
+	@Column(name = "coach_reacted_at")
+	private Instant coachReactedAt;
+
 	@OneToMany(mappedBy = "workoutLog", cascade = CascadeType.ALL, orphanRemoval = true)
 	@OrderBy("setNumber asc")
 	private List<SetLog> sets = new ArrayList<>();
@@ -100,5 +110,24 @@ public class WorkoutLog {
 
 	public List<SetLog> getSets() {
 		return sets;
+	}
+
+	public String getCoachReaction() {
+		return coachReaction;
+	}
+
+	public String getCoachComment() {
+		return coachComment;
+	}
+
+	public Instant getCoachReactedAt() {
+		return coachReactedAt;
+	}
+
+	/** Both null clears the coach's answer. */
+	public void react(String reaction, String comment, Instant now) {
+		this.coachReaction = reaction;
+		this.coachComment = comment;
+		this.coachReactedAt = reaction == null && comment == null ? null : now;
 	}
 }

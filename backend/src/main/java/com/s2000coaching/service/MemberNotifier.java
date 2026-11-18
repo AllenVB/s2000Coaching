@@ -42,6 +42,12 @@ public class MemberNotifier {
 		announce(member, "Koçundan yeni mesaj", path);
 	}
 
+	/** "Koçun Push antrenmanına 🔥 bıraktı" / "… yorum yaptı". */
+	public void coachReactedToWorkout(Member member, String dayName, String reaction, boolean commented) {
+		String what = commented ? "yorum yaptı" : reaction + " bıraktı";
+		announce(member, "Koçun " + dayName + " antrenmanına " + what, "/uye/gunluk");
+	}
+
 	private void announce(Member member, String title, String path) {
 		notifications.record(member, title, path);
 		// And to the phone (the app, or a browser that allowed it). The bell above is the record; a push that fails
