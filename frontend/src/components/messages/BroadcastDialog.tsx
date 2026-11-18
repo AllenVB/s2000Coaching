@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { useMembers } from '@/api/adminMembersApi'
 import { useBroadcastMessage } from '@/api/messagesApi'
+import { localDate, tomorrowAtEight, useScheduleMessage } from '@/api/scheduledMessagesApi'
 import { Button } from '@/components/ui/Button'
-import { textareaClasses } from '@/components/ui/FormField'
+import { inputClasses, textareaClasses } from '@/components/ui/FormField'
+import { formatDateTime } from '@/lib/date'
 
 /**
  * "Toplu mesaj": one message to every active student, or to the ones ticked. Each gets it in their own thread with the
@@ -12,6 +14,10 @@ import { textareaClasses } from '@/components/ui/FormField'
 export function BroadcastDialog({ onClose }: { onClose: () => void }) {
   const { data: members, isLoading } = useMembers()
   const broadcast = useBroadcastMessage()
+  const scheduled = useScheduleMessage()
+  const [later, setLater] = useState(false)
+  const [when, setWhen] = useState(tomorrowAtEight)
+  const pending = broadcast.isPending || scheduled.isPending
   const active = useMemo(() => (members ?? []).filter((member) => member.status === 'ACTIVE'), [members])
   const [chosen, setChosen] = useState<Set<string> | null>(null)
   const [body, setBody] = useState('')
@@ -20,11 +26,11 @@ export function BroadcastDialog({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !broadcast.isPending) onClose()
+      if (event.key === 'Escape' && !pending) onClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose, broadcast.isPending])
+  }, [onClose, pending])
 
   const term = search.trim().toLocaleLowerCase('tr')
   const visible = term ? active.filter((member) => member.fullName.toLocaleLowerCase('tr').includes(term)) : active
@@ -41,10 +47,12 @@ export function BroadcastDialog({ onClose }: { onClose: () => void }) {
           <p className="text-sm font-bold uppercase tracking-wider text-text-primary">Toplu mesaj</p>
           <p className="text-xs text-text-muted">Herkes kendi yazışmasında görür; cevaplar sana tek tek gelir.</p>
         </div>
-        {broadcast.isSuccess ? (
+        {broadcast.isSuccess || scheduled.isSuccess ? (
           <div className="space-y-4 p-4">
             <p role="status" className="text-sm text-text-primary">
-              {broadcast.data.sent} öğrenciye gönderildi.
+              {broadcast.isSuccess
+                ? `${broadcast.data.sent} öğrenciye gönderildi.`
+                : `${scheduled.data!.length} öğrenciye ${formatDateTime(scheduled.data![0].sendAt)} itibarıyla gönderilecek. Mesajlar'daki yazışmalarda "Zamanlanmış" olarak görünür; oradan iptal edebilirsin.`}
             </p>
             <Button type="button" size="sm" onClick={onClose}>
               Kapat
@@ -92,18 +100,40 @@ export function BroadcastDialog({ onClose }: { onClose: () => void }) {
                 ))}
               </ul>
             </div>
-            <div className="flex items-center justify-end gap-2 border-t border-border p-4">
-              {broadcast.isError ? <p className="mr-auto text-xs text-error">{broadcast.error.message}</p> : null}
-              <Button type="button" size="sm" variant="secondary" onClick={onClose} disabled={broadcast.isPending}>
+            <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 pt-3">
+              <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm text-text-secondary">
+                <input type="checkbox" checked={later} onChange={(event) => setLater(event.target.checked)} className="h-4 w-4 accent-[var(--color-primary)]" />
+                İleri bir saatte gönder
+              </label>
+              {later ? (
+                <input
+                  type="datetime-local"
+                  aria-label="Gönderim zamanı"
+                  value={when}
+                  min={`${localDate(new Date())}T00:00`}
+                  onChange={(event) => setWhen(event.target.value)}
+                  className={`${inputClasses} w-auto`}
+                />
+              ) : null}
+            </div>
+            <div className="flex flex-wrap items-center justify-end gap-2 p-4 pt-2">
+              {broadcast.isError || scheduled.isError ? (
+                <p className="mr-auto text-xs text-error">{(broadcast.error ?? scheduled.error)?.message}</p>
+              ) : null}
+              <Button type="button" size="sm" variant="secondary" onClick={onClose} disabled={pending}>
                 Vazgeç
               </Button>
               <Button
                 type="button"
                 size="sm"
-                disabled={broadcast.isPending || body.trim() === '' || selected.size === 0}
-                onClick={() => broadcast.mutate({ body: body.trim(), memberIds: [...selected] })}
+                disabled={pending || body.trim() === '' || selected.size === 0 || (later && !when)}
+                onClick={() =>
+                  later
+                    ? scheduled.mutate({ body: body.trim(), memberIds: [...selected], sendAt: new Date(when).toISOString() })
+                    : broadcast.mutate({ body: body.trim(), memberIds: [...selected] })
+                }
               >
-                {broadcast.isPending ? 'Gönderiliyor…' : `${selected.size} öğrenciye gönder`}
+                {pending ? 'Gönderiliyor…' : later ? `${selected.size} öğrenciye zamanla` : `${selected.size} öğrenciye gönder`}
               </Button>
             </div>
           </>

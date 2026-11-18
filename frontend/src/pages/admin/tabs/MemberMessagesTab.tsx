@@ -10,12 +10,14 @@ import {
 import { MessageThread } from '@/components/messages/MessageThread'
 import { useMemberDetail } from '@/pages/admin/MemberDetailPage'
 import { useCoachAttachments } from '@/api/messageAttachmentsApi'
+import { useThreadSchedule } from '@/api/scheduledMessagesApi'
 
 export function MemberMessagesTab() {
   const { member } = useMemberDetail()
   const { data: messages, isLoading, error } = useMemberMessages(member.id)
   const sendMessage = useSendCoachMessage(member.id)
   const attachments = useCoachAttachments(member.id)
+  const schedule = useThreadSchedule(member.id)
   const { data: templates } = useMessageTemplates()
   const createTemplate = useCreateMessageTemplate()
   const deleteTemplate = useDeleteMessageTemplate()
@@ -34,6 +36,7 @@ export function MemberMessagesTab() {
       </p>
       <MessageThread
         attachments={attachments}
+        schedule={schedule}
         messages={messages}
         viewpoint="COACH"
         isLoading={isLoading}

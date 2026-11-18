@@ -130,3 +130,5 @@ databaseChangeLog:
       file: db/changelog/061-message-attachment.yaml
   - include:
       file: db/changelog/062-daily-mood.yaml
+  - include:
+      file: db/changelog/063-scheduled-message.yaml

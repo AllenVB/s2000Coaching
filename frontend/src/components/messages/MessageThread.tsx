@@ -8,6 +8,8 @@ import type { Message, MessageSender } from '@/types/message'
 import type { ThreadAttachments } from '@/api/messageAttachmentsApi'
 import { AttachmentView } from '@/components/messages/AttachmentView'
 import { VoiceRecorder } from '@/components/messages/VoiceRecorder'
+import type { ThreadSchedule } from '@/api/scheduledMessagesApi'
+import { ScheduleButton, ScheduledList } from '@/components/messages/ScheduleControls'
 
 const MAX_LENGTH = 4000
 
@@ -29,6 +31,7 @@ export function MessageThread({
   onSaveQuickReply,
   onDeleteQuickReply,
   attachments,
+  schedule,
 }: {
   messages: Message[] | undefined
   viewpoint: MessageSender
@@ -48,6 +51,8 @@ export function MessageThread({
   onDeleteQuickReply?: (id: string) => void
   /** Photos and voice messages; without it the thread is text only. */
   attachments?: ThreadAttachments
+  /** "Zamanla" (coach only): send the text later; without it the thread sends now only. */
+  schedule?: ThreadSchedule
 }) {
   const [body, setBody] = useState(initialDraft ?? '')
   const endRef = useRef<HTMLDivElement>(null)
@@ -146,6 +151,8 @@ export function MessageThread({
         />
       ) : null}
 
+      {schedule ? <ScheduledList schedule={schedule} /> : null}
+
       <form className="space-y-3" onSubmit={submit}>
         <textarea
           ref={composerRef}
@@ -189,6 +196,7 @@ export function MessageThread({
               {attachments.sending ? <span className="text-xs text-text-muted">Gönderiliyor…</span> : null}
             </>
           ) : null}
+          {schedule ? <ScheduleButton schedule={schedule} body={body} onScheduled={() => setBody('')} /> : null}
           <span className="text-xs text-text-muted">
             Ctrl + Enter ile gönder
             {body.length > MAX_LENGTH - 500 ? ` · ${MAX_LENGTH - body.length} karakter kaldı` : ''}
