@@ -133,7 +133,14 @@ export interface WorkoutLog {
   performedOn: string
   note: string | null
   sets: SetLog[]
+  /** The coach's reaction (an emoji) and one-line comment on this workout; null when the coach has not answered. */
+  coachReaction?: string | null
+  coachComment?: string | null
+  coachReactedAt?: string | null
 }
+
+/** The reactions a coach can leave on a workout; the server accepts these only. */
+export const WORKOUT_REACTIONS = ['👍', '🔥', '💪', '👏', '🎯'] as const
 
 export interface SaveWorkoutLogInput {
   dayId: string

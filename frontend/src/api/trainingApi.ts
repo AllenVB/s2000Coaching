@@ -551,3 +551,21 @@ export function useAssignTrainingPlan() {
     onSuccess: () => queryClient.invalidateQueries(),
   })
 }
+
+/** The coach's reaction and/or one-line comment on a logged workout; both empty takes it back. */
+export function useReactToWorkout(memberId: string) {
+  const { token } = useAdminAuth()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ workoutLogId, reaction, comment }: { workoutLogId: string; reaction: string | null; comment: string | null }) =>
+      apiFetch<WorkoutLog>(`/api/admin/workout-logs/${workoutLogId}/reaction`, {
+        method: 'PUT',
+        headers: adminHeaders(token!),
+        body: JSON.stringify({ reaction, comment }),
+      }),
+    onSuccess: (saved) =>
+      queryClient.setQueryData<WorkoutLog[]>(['admin-member-workout-logs', memberId], (logs) =>
+        logs?.map((log) => (log.id === saved.id ? saved : log)),
+      ),
+  })
+}

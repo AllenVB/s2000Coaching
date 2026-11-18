@@ -1,5 +1,6 @@
 import { useMemberTrainingStats, useMemberWorkoutLogs } from '@/api/trainingApi'
 import { TrainingStatsView } from '@/components/training/TrainingStatsView'
+import { WorkoutReactionBar } from '@/components/training/WorkoutReaction'
 import { formatDate } from '@/lib/date'
 import { useMemberDetail } from '@/pages/admin/MemberDetailPage'
 import type { SetLog } from '@/types/training'
@@ -32,6 +33,7 @@ export function MemberWorkoutsTab() {
                   {log.note ? ` · ${log.note}` : ''}
                 </p>
                 <SetBreakdown sets={log.sets} />
+                <WorkoutReactionBar memberId={member.id} log={log} />
               </li>
             ))}
           </ul>

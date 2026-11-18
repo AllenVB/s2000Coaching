@@ -19,6 +19,7 @@ import { SectionTabs, tabFromParam } from '@/components/ui/SectionTabs'
 import { useMemberProfileSync } from '@/hooks/useMemberProfileSync'
 import { currentMonthIso, formatDate, todayIso } from '@/lib/date'
 import { formatMonth, groupByMonth, exerciseCount, totalReps } from '@/lib/workoutStats'
+import { CoachReactionNote } from '@/components/training/CoachReactionNote'
 
 const TABS = [
   { value: 'antrenman', label: 'Antrenman' },
@@ -215,6 +216,7 @@ function LogRow({ log, onEdit, onDelete }: { log: WorkoutLog; onEdit?: () => voi
       {log.note ? (
         <p className="mt-2 whitespace-pre-line border-t border-border pt-2 text-xs leading-relaxed text-text-secondary">{log.note}</p>
       ) : null}
+      <CoachReactionNote log={log} />
     </li>
   )
 }

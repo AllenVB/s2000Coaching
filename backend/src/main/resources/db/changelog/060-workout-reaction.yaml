@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 081-workout-coach-reaction
+      author: s2000
+      comment: >-
+        The coach's quick answer to a logged workout: one reaction (an emoji) and/or a one-line comment, and when. The
+        student is notified; it shows next to the workout in their log. Goes with the workout (and so with the member).
+      changes:
+        - addColumn:
+            tableName: workout_log
+            columns:
+              - column: { name: coach_reaction, type: "varchar(16)" }
+              - column: { name: coach_comment, type: "varchar(300)" }
+              - column: { name: coach_reacted_at, type: "timestamp with time zone" }

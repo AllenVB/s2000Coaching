@@ -122,7 +122,7 @@ class MemberTrainingControllerTest {
 		UUID dayId = UUID.randomUUID();
 		when(memberAuthService.requireMember(BEARER)).thenReturn(member);
 		when(workoutLogService.save(eq(member), any())).thenReturn(new WorkoutLogResponse(
-				UUID.randomUUID(), dayId, "Gün 1", LocalDate.now(), null, List.of()));
+				UUID.randomUUID(), dayId, "Gün 1", LocalDate.now(), null, List.of(), null, null, null));
 
 		var request = new SaveWorkoutLogRequest(dayId, LocalDate.now(), null, List.of(
 				new SaveWorkoutLogRequest.SetEntry(UUID.randomUUID(), 1, 10, new BigDecimal("60.0"), null)));
