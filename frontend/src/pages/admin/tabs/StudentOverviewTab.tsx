@@ -10,6 +10,7 @@ import { useMemberMessages, useSendCoachMessage } from '@/api/messagesApi'
 import { useMemberNutritionPlans } from '@/api/nutritionApi'
 import { useMemberQuestionnaire } from '@/api/questionnaireApi'
 import { useMemberPlans, useMemberWorkoutLogs } from '@/api/trainingApi'
+import { MoodTrendCard } from '@/components/admin/MoodTrendCard'
 import { Button } from '@/components/ui/Button'
 import { textareaClasses } from '@/components/ui/FormField'
 import { formatDate, formatDateTime, todayIso } from '@/lib/date'
@@ -42,6 +43,7 @@ export function StudentOverviewTab() {
       <MeasurementsCard memberId={member.id} />
       <CheckInCard memberId={member.id} />
       <MessagesCard memberId={member.id} />
+      <MoodTrendCard memberId={member.id} />
       <NotesCard memberId={member.id} />
       <MembershipCard memberId={member.id} />
       <QuestionnaireCard memberId={member.id} />
