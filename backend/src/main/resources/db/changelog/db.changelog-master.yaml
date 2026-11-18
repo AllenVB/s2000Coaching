@@ -126,3 +126,5 @@ databaseChangeLog:
       file: db/changelog/059-plan-history.yaml
   - include:
       file: db/changelog/060-workout-reaction.yaml
+  - include:
+      file: db/changelog/061-message-attachment.yaml

@@ -42,7 +42,8 @@ class MessageServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		messageService = new MessageService(messageRepository, memberRepository, memberService, notifier);
+		messageService = new MessageService(messageRepository, memberRepository, memberService, notifier,
+				org.mockito.Mockito.mock(com.s2000coaching.repository.MessageAttachmentRepository.class));
 		member = new Member(UUID.randomUUID(), "sporcu@example.com", "Ahmet Yılmaz", "+905551112233", 182,
 				new BigDecimal("84.50"), "5 yıl fitness", MemberStatus.ACTIVE, Instant.now());
 		other = new Member(UUID.randomUUID(), "baska@example.com", "Zeynep Kaya", "+905551112244", 168,

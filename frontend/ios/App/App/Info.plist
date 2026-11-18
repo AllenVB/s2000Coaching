@@ -70,5 +70,7 @@
 	<string>Ölçüm ve gelişim fotoğrafını çekip koçuna göndermek için kamerayı kullanır.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Galerindeki bir fotoğrafı seçip koçuna göndermek için kullanılır.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Koçuna sesli mesaj göndermek için mikrofonu kullanır.</string>
 </dict>
 </plist>
