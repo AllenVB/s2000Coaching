@@ -24,5 +24,8 @@ public interface CheckInRepository extends JpaRepository<CheckIn, UUID> {
 	@Query("select c.member.id, max(c.weekStart) from CheckIn c group by c.member.id")
 	List<Object[]> latestWeekPerMember();
 
+	@Query("select distinct c.member.id from CheckIn c where c.weekStart = :weekStart")
+	List<UUID> findMemberIdsByWeekStart(@org.springframework.data.repository.query.Param("weekStart") LocalDate weekStart);
+
 	long countByWeekStartGreaterThanEqual(java.time.LocalDate from);
 }

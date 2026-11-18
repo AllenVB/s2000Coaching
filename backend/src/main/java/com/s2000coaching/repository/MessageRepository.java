@@ -51,4 +51,8 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
 	void deleteAllByMemberId(UUID memberId);
 
 	List<Message> findAllByCreatedAtAfterOrderByCreatedAtAsc(java.time.Instant after);
+
+	/** When each thread last moved, either direction: member id and instant. */
+	@Query("select m.member.id, max(m.createdAt) from Message m group by m.member.id")
+	List<Object[]> lastMessageAtPerMember();
 }
