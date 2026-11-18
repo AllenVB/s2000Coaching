@@ -19,10 +19,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class MemberNotifier {
 
-	private final MemberNotificationService notifications;
+	private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(MemberNotifier.class);
 
-	public MemberNotifier(MemberNotificationService notifications) {
+	private final MemberNotificationService notifications;
+	private final PushService push;
+
+	public MemberNotifier(MemberNotificationService notifications, PushService push) {
 		this.notifications = notifications;
+		this.push = push;
 	}
 
 	/**
@@ -30,6 +34,22 @@ public class MemberNotifier {
 	 * @param path where to read it, e.g. {@code /uye/mesajlar}
 	 */
 	public void coachReplied(Member member, String what, String path) {
-		notifications.record(member, "Koçun " + what + " yanıt verdi", path);
+		announce(member, "Koçun " + what + " yanıt verdi", path);
+	}
+
+	/** A message from the coach that answers nothing in particular: a plan update, an announcement, a first word. */
+	public void coachWrote(Member member, String path) {
+		announce(member, "Koçundan yeni mesaj", path);
+	}
+
+	private void announce(Member member, String title, String path) {
+		notifications.record(member, title, path);
+		// And to the phone (the app, or a browser that allowed it). The bell above is the record; a push that fails
+		// must not undo the answer that was just saved.
+		try {
+			push.notify(member, title, "Okumak için dokun.", path);
+		} catch (RuntimeException e) {
+			log.warn("Bildirim telefona gönderilemedi: {}", e.getMessage());
+		}
 	}
 }

@@ -17,6 +17,8 @@ import { PageHeading } from '@/components/ui/PageHeading'
 import { useSignOutOn401 } from '@/hooks/useAdminSession'
 import { formatDateTime } from '@/lib/date'
 import type { ConversationSummary } from '@/types/message'
+import { BroadcastDialog } from '@/components/messages/BroadcastDialog'
+import { formatMinutes, useReplyStats } from '@/api/messagesApi'
 
 /**
  * The coach's message centre: every thread in one list, the ones waiting on a reply first,
@@ -28,6 +30,8 @@ export function AdminMessagesPage() {
   const [search, setSearch] = useState('')
 
   const { data: conversations, isLoading, error } = useConversations()
+  const { data: stats } = useReplyStats()
+  const [broadcasting, setBroadcasting] = useState(false)
   useSignOutOn401(error)
 
   const visible = useMemo(() => {
@@ -61,7 +65,21 @@ export function AdminMessagesPage() {
             ? `${waiting} üye yanıtını bekliyor.`
             : 'Tüm yazışmalar tek yerde. Yanıt bekleyen üye yok.'
         }
+        action={
+          <Button type="button" size="sm" variant="secondary" onClick={() => setBroadcasting(true)}>
+            Toplu mesaj
+          </Button>
+        }
       />
+      {stats && stats.averageMinutes != null ? (
+        <p className="-mt-3 mb-5 text-xs text-text-secondary">
+          Son 30 günde ortalama cevap süren: <strong className="text-text-primary">{formatMinutes(stats.averageMinutes)}</strong>
+          {stats.waitingOver24h > 0 ? (
+            <span className="text-warning"> · {stats.waitingOver24h} öğrenci 24 saatten uzun süredir bekliyor</span>
+          ) : null}
+        </p>
+      ) : null}
+      {broadcasting ? <BroadcastDialog onClose={() => setBroadcasting(false)} /> : null}
 
       {error ? (
         <p className="mb-6 rounded-xl border border-error/40 bg-error/10 p-3.5 text-xs text-error">

@@ -66,9 +66,68 @@ public class MessageService {
 	@Transactional
 	public MessageResponse sendAsCoach(UUID memberId, String body) {
 		Member member = memberService.requireMember(memberId);
+		// "Yanıt verdi" only when the student was waiting for an answer; otherwise the coach is starting the talk.
+		boolean answering = messageRepository.countByMemberIdAndSenderAndReadAtIsNull(memberId, MessageSender.MEMBER) > 0
+				|| lastSender(memberId) == MessageSender.MEMBER;
 		MessageResponse sent = send(member, MessageSender.COACH, body);
-		memberNotifier.coachReplied(member, "mesajına", "/uye/mesajlar");
+		if (answering) {
+			memberNotifier.coachReplied(member, "mesajına", "/uye/mesajlar");
+		} else {
+			memberNotifier.coachWrote(member, "/uye/mesajlar");
+		}
 		return sent;
+	}
+
+	/**
+	 * One message to many students at once (a holiday schedule, a new feature). Each gets it in their own thread, with
+	 * the usual notification, so their answers come back one to one.
+	 */
+	@Transactional
+	public int broadcast(List<UUID> memberIds, String body) {
+		int sent = 0;
+		for (UUID memberId : new java.util.LinkedHashSet<>(memberIds)) {
+			sendAsCoach(memberId, body);
+			sent += 1;
+		}
+		return sent;
+	}
+
+	public record ReplyStats(Integer averageMinutes, int replies, int waitingOver24h) {
+	}
+
+	/**
+	 * How quickly the coach answers, over the last 30 days: from a student's first unanswered message to the coach's
+	 * next one in that thread; and how many threads have waited more than a day.
+	 */
+	@Transactional(readOnly = true)
+	public ReplyStats replyStats() {
+		return replyStats(messageRepository.findAllByCreatedAtAfterOrderByCreatedAtAsc(Instant.now().minus(java.time.Duration.ofDays(30))),
+				Instant.now());
+	}
+
+	static ReplyStats replyStats(List<Message> messages, Instant now) {
+		Map<UUID, Instant> waitingSince = new HashMap<>();
+		long totalMinutes = 0;
+		int replies = 0;
+		for (Message message : messages) {
+			UUID memberId = message.getMember().getId();
+			if (message.getSender() == MessageSender.MEMBER) {
+				waitingSince.putIfAbsent(memberId, message.getCreatedAt());
+			} else {
+				Instant since = waitingSince.remove(memberId);
+				if (since != null) {
+					totalMinutes += java.time.Duration.between(since, message.getCreatedAt()).toMinutes();
+					replies += 1;
+				}
+			}
+		}
+		int waiting = (int) waitingSince.values().stream().filter(since -> since.isBefore(now.minus(java.time.Duration.ofHours(24)))).count();
+		return new ReplyStats(replies == 0 ? null : (int) (totalMinutes / replies), replies, waiting);
+	}
+
+	private MessageSender lastSender(UUID memberId) {
+		List<Message> thread = messageRepository.findAllByMemberIdOrderByCreatedAtAsc(memberId);
+		return thread.isEmpty() ? null : thread.getLast().getSender();
 	}
 
 	/** How many of the coach's messages the member has not opened yet. */

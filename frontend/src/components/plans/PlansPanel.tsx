@@ -7,6 +7,7 @@ import { inputClasses } from '@/components/ui/FormField'
 import { DownloadIcon, PencilIcon, PlusIcon, TrashIcon, UsersIcon } from '@/components/ui/icons'
 import { formatMemberNumber } from '@/types/member'
 import type { PlanKind } from '@/api/planHistoryApi'
+import { NotifyStudentDialog } from '@/components/plans/NotifyStudentDialog'
 import { PlanHistoryDialog } from '@/components/plans/PlanHistoryDialog'
 
 /** What every kind of plan (training, nutrition, cardio) offers the panel. */
@@ -53,6 +54,7 @@ export function PlansPanel<P extends PlanLike>(props: PlansPanelProps<P>) {
   const [assigning, setAssigning] = useState(false)
   const [renaming, setRenaming] = useState(false)
   const [showingHistory, setShowingHistory] = useState(false)
+  const [notifying, setNotifying] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
 
@@ -179,6 +181,11 @@ export function PlansPanel<P extends PlanLike>(props: PlansPanelProps<P>) {
                   PDF
                 </Button>
               ) : null}
+              {memberId && selected.active ? (
+                <Button type="button" size="sm" variant="secondary" onClick={() => setNotifying(true)}>
+                  Öğrenciye bildir
+                </Button>
+              ) : null}
               <Button type="button" size="sm" variant="secondary" onClick={() => setShowingHistory(true)}>
                 Geçmiş
               </Button>
@@ -223,6 +230,9 @@ export function PlansPanel<P extends PlanLike>(props: PlansPanelProps<P>) {
         />
       ) : null}
 
+      {notifying && selected && memberId ? (
+        <NotifyStudentDialog planId={selected.id} memberId={memberId} onClose={() => setNotifying(false)} />
+      ) : null}
       {showingHistory && selected ? (
         <PlanHistoryDialog planId={selected.id} kind={props.historyKind} onClose={() => setShowingHistory(false)} />
       ) : null}
