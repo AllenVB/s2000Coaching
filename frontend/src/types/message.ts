@@ -9,6 +9,15 @@ export interface Message {
   createdAt: string
   /** Set when the other side opened the thread; null means still unread by them. */
   readAt: string | null
+  /** A photo or voice message sent with it; null or absent for a text message. */
+  attachment?: MessageAttachment | null
+}
+
+export interface MessageAttachment {
+  kind: 'IMAGE' | 'AUDIO'
+  contentType: string
+  sizeBytes: number
+  durationSeconds: number | null
 }
 
 /** One row of the coach's inbox. `lastMessageAt` is null for a thread nobody has started. */

@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: 082-create-message-attachment
+      author: s2000
+      comment: >-
+        A photo or a voice message sent in a coach-student thread. The bytes live in the photo storage (photos are
+        re-encoded, which drops their location data); only the key is kept here. Deliberately no foreign key to the
+        message: when a member is deleted their messages go first, and this row has to survive long enough for its
+        eraser to delete the file too (MessageAttachmentService).
+      changes:
+        - createTable:
+            tableName: message_attachment
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: message_id, type: uuid, constraints: { nullable: false, unique: true, uniqueConstraintName: uq_message_attachment_message } }
+              - column:
+                  name: member_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_message_attachment_member, references: member(id) }
+              - column: { name: kind, type: "varchar(10)", constraints: { nullable: false } }
+              - column: { name: storage_key, type: "varchar(200)", constraints: { nullable: false } }
+              - column: { name: content_type, type: "varchar(60)", constraints: { nullable: false } }
+              - column: { name: size_bytes, type: bigint, constraints: { nullable: false } }
+              - column: { name: duration_seconds, type: int }
+              - column: { name: created_at, type: "timestamp with time zone", constraints: { nullable: false } }
+        - createIndex:
+            tableName: message_attachment
+            indexName: idx_message_attachment_member
+            columns:
+              - column: { name: member_id }

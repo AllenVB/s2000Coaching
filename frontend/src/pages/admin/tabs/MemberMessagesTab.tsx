@@ -9,11 +9,13 @@ import {
 } from '@/api/messagesApi'
 import { MessageThread } from '@/components/messages/MessageThread'
 import { useMemberDetail } from '@/pages/admin/MemberDetailPage'
+import { useCoachAttachments } from '@/api/messageAttachmentsApi'
 
 export function MemberMessagesTab() {
   const { member } = useMemberDetail()
   const { data: messages, isLoading, error } = useMemberMessages(member.id)
   const sendMessage = useSendCoachMessage(member.id)
+  const attachments = useCoachAttachments(member.id)
   const { data: templates } = useMessageTemplates()
   const createTemplate = useCreateMessageTemplate()
   const deleteTemplate = useDeleteMessageTemplate()
@@ -31,6 +33,7 @@ export function MemberMessagesTab() {
         kullanabilirsin.
       </p>
       <MessageThread
+        attachments={attachments}
         messages={messages}
         viewpoint="COACH"
         isLoading={isLoading}

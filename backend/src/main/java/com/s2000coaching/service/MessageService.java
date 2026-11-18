@@ -34,9 +34,12 @@ public class MessageService {
 	private final MemberRepository memberRepository;
 	private final MemberService memberService;
 	private final MemberNotifier memberNotifier;
+	private final com.s2000coaching.repository.MessageAttachmentRepository attachments;
 
 	public MessageService(MessageRepository messageRepository, MemberRepository memberRepository,
-			MemberService memberService, MemberNotifier memberNotifier) {
+			MemberService memberService, MemberNotifier memberNotifier,
+			com.s2000coaching.repository.MessageAttachmentRepository attachments) {
+		this.attachments = attachments;
 		this.memberNotifier = memberNotifier;
 		this.messageRepository = messageRepository;
 		this.memberRepository = memberRepository;
@@ -217,9 +220,21 @@ public class MessageService {
 	}
 
 	private List<MessageResponse> thread(UUID memberId) {
-		return messageRepository.findAllByMemberIdOrderByCreatedAtAsc(memberId).stream()
-				.map(MessageResponse::from)
+		List<Message> messages = messageRepository.findAllByMemberIdOrderByCreatedAtAsc(memberId);
+		Map<UUID, com.s2000coaching.domain.MessageAttachment> files = attachments
+				.findAllByMessageIdIn(messages.stream().map(Message::getId).toList()).stream()
+				.collect(Collectors.toMap(com.s2000coaching.domain.MessageAttachment::getMessageId, attachment -> attachment));
+		return messages.stream()
+				.map(message -> {
+					MessageResponse response = MessageResponse.from(message);
+					var file = files.get(message.getId());
+					return file == null ? response : response.withAttachment(attachmentOf(file));
+				})
 				.toList();
+	}
+
+	static MessageResponse.Attachment attachmentOf(com.s2000coaching.domain.MessageAttachment file) {
+		return new MessageResponse.Attachment(file.getKind(), file.getContentType(), file.getSizeBytes(), file.getDurationSeconds());
 	}
 
 	private void markRead(UUID memberId, MessageSender sender) {

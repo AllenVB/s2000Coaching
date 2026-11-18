@@ -6,6 +6,7 @@ import { FormCheckPanel } from '@/components/messages/FormCheckPanel'
 import { MessageThread } from '@/components/messages/MessageThread'
 import { PageHeading } from '@/components/ui/PageHeading'
 import { SectionTabs, tabFromParam } from '@/components/ui/SectionTabs'
+import { useMemberAttachments } from '@/api/messageAttachmentsApi'
 
 const TABS = [
   { value: 'mesaj', label: 'Mesaj At' },
@@ -32,6 +33,7 @@ export function MemberMessagesPage() {
   const { data: unread } = useMyUnreadMessages()
 
   const { data: messages, isLoading, error } = useMyMessages()
+  const attachments = useMemberAttachments()
   const sendMessage = useSendMyMessage()
 
   return (
@@ -72,6 +74,7 @@ export function MemberMessagesPage() {
             ))}
           </div>
           <MessageThread
+            attachments={attachments}
             // A topic chip or a shortcut replaces the untouched draft with a fresh composer.
             key={draft}
             messages={messages}
