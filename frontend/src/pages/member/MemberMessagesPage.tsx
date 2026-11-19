@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { useMyMessages, useSendMyMessage, useMyUnreadMessages } from '@/api/messagesApi'
+import { MemberAppointmentsPanel } from '@/components/appointments/MemberAppointmentsPanel'
 import { FormCheckPanel } from '@/components/messages/FormCheckPanel'
 import { MessageThread } from '@/components/messages/MessageThread'
 import { PageHeading } from '@/components/ui/PageHeading'
@@ -11,6 +12,7 @@ import { useMemberAttachments } from '@/api/messageAttachmentsApi'
 const TABS = [
   { value: 'mesaj', label: 'Mesaj At' },
   { value: 'form', label: 'Hareket Formu Gönder' },
+  { value: 'randevu', label: 'Randevu' },
 ] as const
 
 /** Quick starts: one tap fills the composer with the opening of a question, which is how a first message gets written. */
@@ -88,10 +90,10 @@ export function MemberMessagesPage() {
             initialDraft={draft || undefined}
           />
         </>
+      ) : tab === 'form' ? (
+        <FormCheckPanel />
       ) : (
-        <>
-          <FormCheckPanel />
-        </>
+        <MemberAppointmentsPanel />
       )}
     </>
   )

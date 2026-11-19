@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 085-create-appointment-slot
+      author: s2000
+      comment: >-
+        A time the coach opened for a call. Open while member_id is null; a student books it (one upcoming booking
+        each), the coach adds where to meet (a Meet / Zoom link or "WhatsApp'tan arayacağım"). Students see open
+        slots as times only, never who booked the others. Deleting a member frees their future bookings and deletes
+        their past ones.
+      changes:
+        - createTable:
+            tableName: appointment_slot
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: starts_at, type: "timestamp with time zone", constraints: { nullable: false, unique: true, uniqueConstraintName: uq_appointment_slot_starts_at } }
+              - column: { name: duration_minutes, type: int, constraints: { nullable: false } }
+              - column:
+                  name: member_id
+                  type: uuid
+                  constraints: { nullable: true, foreignKeyName: fk_appointment_slot_member, references: member(id) }
+              - column: { name: booked_at, type: "timestamp with time zone" }
+              - column: { name: meeting_link, type: "varchar(300)" }
+              - column: { name: created_at, type: "timestamp with time zone", constraints: { nullable: false } }
+        - createIndex:
+            tableName: appointment_slot
+            indexName: idx_appointment_slot_member
+            columns:
+              - column: { name: member_id }

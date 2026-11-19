@@ -68,9 +68,17 @@ export function AdminMessagesPage() {
             : 'Tüm yazışmalar tek yerde. Yanıt bekleyen üye yok.'
         }
         action={
-          <Button type="button" size="sm" variant="secondary" onClick={() => setBroadcasting(true)}>
-            Toplu mesaj
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/yonetim/randevular"
+              className="inline-flex min-h-9 items-center justify-center rounded-full border border-border px-4 text-xs font-semibold uppercase tracking-wide text-text-secondary hover:text-text-primary"
+            >
+              Randevular
+            </Link>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setBroadcasting(true)}>
+              Toplu mesaj
+            </Button>
+          </div>
         }
       />
       {stats && stats.averageMinutes != null ? (
