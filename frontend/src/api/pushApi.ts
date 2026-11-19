@@ -14,7 +14,7 @@ import {
 } from '@/lib/nativePush'
 
 /** The server's VAPID public key as the bytes `pushManager.subscribe` wants; empty means notifications are off. */
-function keyToBytes(base64Url: string): Uint8Array<ArrayBuffer> {
+export function keyToBytes(base64Url: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64Url.length % 4)) % 4)
   const raw = atob((base64Url + padding).replace(/-/g, '+').replace(/_/g, '/'))
   const bytes = new Uint8Array(new ArrayBuffer(raw.length))
@@ -24,7 +24,7 @@ function keyToBytes(base64Url: string): Uint8Array<ArrayBuffer> {
   return bytes
 }
 
-const webSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+export const webSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 
 export type PushState = 'unsupported' | 'off-on-server' | 'denied' | 'enabled' | 'disabled'
 

@@ -23,9 +23,14 @@ public class MemberController {
 	private final MemberAuthService memberAuthService;
 	private final MemberService memberService;
 
-	public MemberController(MemberAuthService memberAuthService, MemberService memberService) {
+	/** Optional so web-layer tests need not provide it; always there in the running application. */
+	private final org.springframework.beans.factory.ObjectProvider<com.s2000coaching.service.CoachNotifier> coachNotifier;
+
+	public MemberController(MemberAuthService memberAuthService, MemberService memberService,
+			org.springframework.beans.factory.ObjectProvider<com.s2000coaching.service.CoachNotifier> coachNotifier) {
 		this.memberAuthService = memberAuthService;
 		this.memberService = memberService;
+		this.coachNotifier = coachNotifier;
 	}
 
 	@GetMapping("/api/member/me")
@@ -83,7 +88,13 @@ public class MemberController {
 	@PostMapping("/api/member/deletion-request")
 	public MemberResponse requestDeletion(
 			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
-		return memberService.requestDeletion(memberAuthService.requireMember(authorization).getId());
+		var member = memberAuthService.requireMember(authorization);
+		boolean already = member.getDeletionRequestedAt() != null;
+		MemberResponse response = memberService.requestDeletion(member.getId());
+		if (!already) {
+			coachNotifier.ifAvailable(notifier -> notifier.deletionRequested(member));
+		}
+		return response;
 	}
 
 	@org.springframework.web.bind.annotation.DeleteMapping("/api/member/deletion-request")

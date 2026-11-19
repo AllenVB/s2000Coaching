@@ -41,10 +41,12 @@ class FormCheckServiceTest {
 	private FormCheckService service;
 	private Member member;
 
+	private final CoachNotifier coachNotifier = org.mockito.Mockito.mock(CoachNotifier.class);
+
 	@BeforeEach
 	void setUp() {
 		service = new FormCheckService(repository, memberService,
-				Clock.fixed(Instant.parse("2026-10-27T09:00:00Z"), ZoneOffset.UTC), notifier);
+				Clock.fixed(Instant.parse("2026-10-27T09:00:00Z"), ZoneOffset.UTC), notifier, coachNotifier);
 		member = new Member(UUID.randomUUID(), "a@example.com", "Ahmet", "+905551112233", 180,
 				new BigDecimal("80"), "x", MemberStatus.ACTIVE, Instant.now());
 	}

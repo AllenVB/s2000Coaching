@@ -34,7 +34,8 @@ class AppointmentServiceTest {
 
 	private final AppointmentSlotRepository repository = mock(AppointmentSlotRepository.class);
 	private final MemberNotifier notifier = mock(MemberNotifier.class);
-	private final AppointmentService service = new AppointmentService(repository, notifier,
+	private final CoachNotifier coachNotifier = mock(CoachNotifier.class);
+	private final AppointmentService service = new AppointmentService(repository, notifier, coachNotifier,
 			Clock.fixed(NOW, ZoneId.of("Europe/Istanbul")));
 	private final Member ayse = member("Ayşe");
 	private final Member ali = member("Ali");
@@ -73,6 +74,7 @@ class AppointmentServiceTest {
 		when(repository.findAllByMemberIdAndStartsAtGreaterThanEqualOrderByStartsAtAsc(ayse.getId(), NOW)).thenReturn(List.of());
 		when(repository.book(tomorrow.getId(), ayse, NOW)).thenReturn(1);
 		assertThat(service.book(ayse, tomorrow.getId()).id()).isEqualTo(tomorrow.getId());
+		verify(coachNotifier).appointmentBooked(ayse, "19.11 12:00");
 
 		when(repository.book(tomorrow.getId(), ali, NOW)).thenReturn(0);
 		when(repository.findAllByMemberIdAndStartsAtGreaterThanEqualOrderByStartsAtAsc(ali.getId(), NOW)).thenReturn(List.of());
@@ -92,6 +94,7 @@ class AppointmentServiceTest {
 		AppointmentSlot mine = slot(Duration.ofHours(5), ayse);
 		service.cancel(ayse, mine.getId());
 		verify(repository).release(mine.getId(), ayse.getId());
+		verify(coachNotifier).appointmentCancelled(ayse, "18.11 17:00");
 
 		assertThatThrownBy(() -> service.cancel(ali, mine.getId())).isInstanceOf(NotFoundException.class);
 		AppointmentSlot started = slot(Duration.ofMinutes(-5), ayse);
