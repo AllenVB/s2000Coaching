@@ -56,6 +56,7 @@ public class AttentionService {
 	private final MemberQuestionnaireRepository questionnaireRepository;
 	private final MessageService messageService;
 	private final DailyMoodService dailyMoodService;
+	private final AppointmentService appointmentService;
 	private final Clock clock;
 
 	public AttentionService(MemberRepository memberRepository, WorkoutLogRepository workoutLogRepository,
@@ -65,7 +66,8 @@ public class AttentionService {
 			MembershipRepository membershipRepository, OrderRepository orderRepository,
 			CheckInRepository checkInRepository, FormCheckRepository formCheckRepository, MemberQuestionnaireRepository questionnaireRepository,
 			MessageService messageService, MemberActivityRepository activityRepository, DailyMoodService dailyMoodService,
-			Clock clock) {
+			AppointmentService appointmentService, Clock clock) {
+		this.appointmentService = appointmentService;
 		this.dailyMoodService = dailyMoodService;
 		this.activityRepository = activityRepository;
 		this.questionnaireRepository = questionnaireRepository;
@@ -107,11 +109,17 @@ public class AttentionService {
 		Set<UUID> stepsEver = new HashSet<>(activityRepository.findMemberIdsWithSteps());
 		Map<UUID, Integer> averageSteps = averageSteps(today);
 		Map<UUID, AttentionScorer.Reason> moods = dailyMoodService.attentionReasons(today);
+		Map<UUID, AttentionScorer.Reason> appointments = appointmentService.attentionReasons();
 
 		List<Item> items = memberRepository.findAllByStatusOrderByCreatedAtDesc(MemberStatus.ACTIVE).stream()
-				.map(member -> withReason(AttentionScorer.score(signals(member, zone, lastWorkout, lastMeasurement, lastIntake,
-						membershipEnd, trainingPlans, nutritionPlans, unread, unansweredCheckIns, withQuestionnaire, needClearance, unansweredFormChecks,
-						lastDailyIntake, overTarget, stepsEver, averageSteps), today), member, moods.get(member.getId())))
+				.map(member -> {
+					Item scored = AttentionScorer.score(signals(member, zone, lastWorkout, lastMeasurement, lastIntake,
+							membershipEnd, trainingPlans, nutritionPlans, unread, unansweredCheckIns, withQuestionnaire,
+							needClearance, unansweredFormChecks, lastDailyIntake, overTarget, stepsEver, averageSteps), today);
+					// Two signals from outside the scorer: the daily mood and a booked call with nowhere to meet yet.
+					return withReason(withReason(scored, member, moods.get(member.getId())), member,
+							appointments.get(member.getId()));
+				})
 				.filter(item -> item != null)
 				.toList();
 		items = withDeletionRequests(items, memberRepository.findAllByDeletionRequestedAtIsNotNull())

@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-do
 
 import { AdminAreaLayout } from '@/components/layout/AdminAreaLayout'
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage'
+import { AdminAppointmentsPage } from '@/pages/admin/AdminAppointmentsPage'
 import { AdminMessagesPage } from '@/pages/admin/AdminMessagesPage'
 import { MemberDetailPage } from '@/pages/admin/MemberDetailPage'
 import { NewMemberPage } from '@/pages/admin/NewMemberPage'
@@ -93,6 +94,7 @@ export default function AdminRoutes() {
 
         <Route path="planlar" element={<PlansPage />} />
         <Route path="mesajlar" element={<AdminMessagesPage />} />
+        <Route path="randevular" element={<AdminAppointmentsPage />} />
         <Route path="satis" element={<SalesPage />} />
         <Route path="site" element={<SitePage />} />
 
