@@ -120,6 +120,21 @@ class AppointmentServiceTest {
 	}
 
 	@Test
+	void remindsTheStudentAndTheCoachOnceWithinTheHourBefore() {
+		AppointmentSlot soon = slot(Duration.ofMinutes(50), ayse);
+		AppointmentSlot alreadyClaimed = slot(Duration.ofMinutes(40), ali);
+		when(repository.findDueReminders(NOW, NOW.plus(Duration.ofHours(1))))
+				.thenReturn(List.of(soon.getId(), alreadyClaimed.getId()));
+		when(repository.claimReminder(soon.getId(), NOW)).thenReturn(1);
+		when(repository.claimReminder(alreadyClaimed.getId(), NOW)).thenReturn(0);
+
+		assertThat(service.remindDue()).isEqualTo(1);
+		verify(notifier).appointment(eq(ayse), eq("Koçunla görüşmen yaklaşıyor: 12:50"), anyString());
+		verify(coachNotifier).appointmentSoon(ayse, "12:50");
+		verify(notifier, never()).appointment(eq(ali), anyString(), anyString());
+	}
+
+	@Test
 	void aBookingWithNowhereToMeetIsAnAttentionReason() {
 		AppointmentSlot booked = slot(Duration.ofDays(1), ayse);
 		when(repository.findBookedWithoutLink(NOW)).thenReturn(List.of(booked));

@@ -27,7 +27,7 @@ public interface AppointmentSlotRepository extends JpaRepository<AppointmentSlot
 
 	/** Gives a booking back: the slot is open again, without the old meeting link. */
 	@Modifying(clearAutomatically = true)
-	@Query("update AppointmentSlot s set s.member = null, s.bookedAt = null, s.meetingLink = null where s.id = :id and s.member.id = :memberId")
+	@Query("update AppointmentSlot s set s.member = null, s.bookedAt = null, s.meetingLink = null, s.remindedAt = null where s.id = :id and s.member.id = :memberId")
 	int release(@Param("id") UUID id, @Param("memberId") UUID memberId);
 
 	/** For the attention list: booked, still ahead, and the coach has not said where to meet. */
@@ -35,8 +35,17 @@ public interface AppointmentSlotRepository extends JpaRepository<AppointmentSlot
 	List<AppointmentSlot> findBookedWithoutLink(@Param("now") Instant now);
 
 	@Modifying
-	@Query("update AppointmentSlot s set s.member = null, s.bookedAt = null, s.meetingLink = null where s.member.id = :memberId and s.startsAt >= :now")
+	@Query("update AppointmentSlot s set s.member = null, s.bookedAt = null, s.meetingLink = null, s.remindedAt = null where s.member.id = :memberId and s.startsAt >= :now")
 	int releaseFutureOf(@Param("memberId") UUID memberId, @Param("now") Instant now);
+
+	/** Booked calls starting within the window that have not been reminded of yet. */
+	@Query("select s.id from AppointmentSlot s where s.member is not null and s.remindedAt is null and s.startsAt > :now and s.startsAt <= :until")
+	List<UUID> findDueReminders(@Param("now") Instant now, @Param("until") Instant until);
+
+	/** 1 when this caller marked it reminded first. */
+	@Modifying
+	@Query("update AppointmentSlot s set s.remindedAt = :now where s.id = :id and s.remindedAt is null")
+	int claimReminder(@Param("id") UUID id, @Param("now") Instant now);
 
 	@Modifying
 	@Query("delete from AppointmentSlot s where s.member.id = :memberId")

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 
 import { useAttention } from '@/api/adminMembersApi'
 import { formatMinor } from '@/lib/money'
+import { attentionLink } from '@/lib/attentionLinks'
 
 /** How many rows show before "show all"; the full list is still one click away. */
 const SHOWN = 12
@@ -81,25 +82,24 @@ export function AttentionPanel() {
         ) : (
           <ul className="space-y-2">
             {items.slice(0, SHOWN).map((item) => (
-              <li key={item.memberId}>
-                <Link
-                  to={`/yonetim/ogrenciler/${item.memberId}`}
-                  className="block rounded-xl border border-border bg-surface-elevated px-4 py-3 transition-colors hover:border-white/20"
-                >
-                  <span className="block font-semibold text-text-primary">{item.fullName}</span>
-                  <span className="mt-1.5 flex flex-wrap gap-1.5">
-                    {item.reasons.map((reason) => (
-                      <span
-                        key={reason.code}
-                        className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-                          SEVERITY_CLASSES[reason.severity] ?? SEVERITY_CLASSES[2]
-                        }`}
-                      >
-                        {reason.label}
-                      </span>
-                    ))}
-                  </span>
+              <li key={item.memberId} className="rounded-xl border border-border bg-surface-elevated px-4 py-3">
+                <Link to={`/yonetim/ogrenciler/${item.memberId}`} className="font-semibold text-text-primary hover:text-primary hover:underline">
+                  {item.fullName}
                 </Link>
+                {/* Each reason opens the place it is dealt with: the thread, the check-in, Randevular… */}
+                <span className="mt-1.5 flex flex-wrap gap-1.5">
+                  {item.reasons.map((reason) => (
+                    <Link
+                      key={reason.code}
+                      to={attentionLink(reason.code, item.memberId)}
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 ${
+                        SEVERITY_CLASSES[reason.severity] ?? SEVERITY_CLASSES[2]
+                      }`}
+                    >
+                      {reason.label} →
+                    </Link>
+                  ))}
+                </span>
               </li>
             ))}
           </ul>

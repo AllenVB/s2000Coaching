@@ -55,6 +55,10 @@ public class CoachNotifier {
 		alert("Randevu iptal: " + member.getFullName() + " · " + when, "/yonetim/randevular");
 	}
 
+	public void appointmentSoon(Member member, String at) {
+		alert("Görüşme yaklaşıyor: " + member.getFullName() + " · " + at, "/yonetim/randevular");
+	}
+
 	public void deletionRequested(Member member) {
 		alert("Hesap silme talebi: " + member.getFullName(), "/yonetim/ogrenciler/" + member.getId());
 	}

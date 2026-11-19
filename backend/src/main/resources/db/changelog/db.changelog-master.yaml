@@ -136,3 +136,5 @@ databaseChangeLog:
       file: db/changelog/064-appointment-slot.yaml
   - include:
       file: db/changelog/065-coach-push.yaml
+  - include:
+      file: db/changelog/066-appointment-reminder.yaml
