@@ -13,6 +13,7 @@ import { useMemberPlans, useMemberWorkoutLogs } from '@/api/trainingApi'
 import { MoodTrendCard } from '@/components/admin/MoodTrendCard'
 import { Button } from '@/components/ui/Button'
 import { textareaClasses } from '@/components/ui/FormField'
+import { attentionLink } from '@/lib/attentionLinks'
 import { formatDate, formatDateTime, todayIso } from '@/lib/date'
 import { summariseMonth } from '@/lib/memberMonth'
 import { formatAmount } from '@/lib/weeklyNutrition'
@@ -81,11 +82,13 @@ function AttentionCard({ memberId }: { memberId: string }) {
       ) : (
         <ul className="flex flex-wrap gap-2">
           {reasons.map((reason) => (
-            <li
-              key={reason.code}
-              className={`rounded-full border px-3 py-1 text-xs font-medium ${SEVERITY_CLASSES[reason.severity] ?? 'border-border text-text-secondary'}`}
-            >
-              {reason.label}
+            <li key={reason.code}>
+              <Link
+                to={attentionLink(reason.code, memberId)}
+                className={`inline-flex rounded-full border px-3 py-1 text-xs font-medium transition-opacity hover:opacity-80 ${SEVERITY_CLASSES[reason.severity] ?? 'border-border text-text-secondary'}`}
+              >
+                {reason.label} →
+              </Link>
             </li>
           ))}
         </ul>

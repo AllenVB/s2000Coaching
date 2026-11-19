@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 087-appointment-reminded-at
+      author: s2000
+      comment: >-
+        When the "görüşmen bir saat sonra" reminder went out for this booking; also the claim that keeps it from going
+        twice. Cleared when the booking is given back, so the next student who takes the time is reminded too.
+      changes:
+        - addColumn:
+            tableName: appointment_slot
+            columns:
+              - column: { name: reminded_at, type: "timestamp with time zone" }

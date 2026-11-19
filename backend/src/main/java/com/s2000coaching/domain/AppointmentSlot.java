@@ -36,6 +36,9 @@ public class AppointmentSlot {
 	@Column(name = "created_at", nullable = false)
 	private Instant createdAt;
 
+	@Column(name = "reminded_at")
+	private Instant remindedAt;
+
 	protected AppointmentSlot() {
 	}
 
@@ -72,5 +75,9 @@ public class AppointmentSlot {
 
 	public String getMeetingLink() {
 		return meetingLink;
+	}
+
+	public Instant getRemindedAt() {
+		return remindedAt;
 	}
 }

@@ -34,6 +34,7 @@ public class AppointmentService implements MemberDataEraser {
 	static final Duration BOOKING_NOTICE = Duration.ofHours(2);
 	static final Duration MAX_AHEAD = Duration.ofDays(90);
 	private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("dd.MM HH:mm");
+	private static final DateTimeFormatter HOUR = DateTimeFormatter.ofPattern("HH:mm");
 
 	private final AppointmentSlotRepository repository;
 	private final MemberNotifier memberNotifier;
@@ -113,6 +114,32 @@ public class AppointmentService implements MemberDataEraser {
 						slot -> new AttentionScorer.Reason("APPOINTMENT_LINK",
 								when(slot) + " randevusu alındı, bağlantı eklenmedi", 3),
 						(first, second) -> first));
+	}
+
+	/** How long before a call the student and the coach are reminded. */
+	static final Duration REMINDER_AHEAD = Duration.ofHours(1);
+
+	/**
+	 * "Koçunla görüşmen yaklaşıyor: 14:20": to the student and the coach, once per booking, within the hour before the call. Run
+	 * every few minutes by {@link AppointmentReminderJob}.
+	 *
+	 * @return how many bookings were reminded of
+	 */
+	@Transactional
+	public int remindDue() {
+		Instant now = Instant.now(clock);
+		int reminded = 0;
+		for (UUID id : repository.findDueReminders(now, now.plus(REMINDER_AHEAD))) {
+			if (repository.claimReminder(id, now) == 0) {
+				continue;
+			}
+			AppointmentSlot slot = require(id);
+			String at = HOUR.format(slot.getStartsAt().atZone(clock.getZone()));
+			memberNotifier.appointment(slot.getMember(), "Koçunla görüşmen yaklaşıyor: " + at, "/uye/mesajlar?sekme=randevu");
+			coachNotifier.appointmentSoon(slot.getMember(), at);
+			reminded++;
+		}
+		return reminded;
 	}
 
 	// ---- member ----
