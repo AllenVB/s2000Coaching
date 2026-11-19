@@ -8,6 +8,7 @@ import { Field, inputClasses } from '@/components/ui/FormField'
 import { useAdminAuth } from '@/context/AdminAuthContext'
 import { useAdminSignOut } from '@/hooks/useAdminSession'
 import { Button } from '@/components/ui/Button'
+import { CoachPushCard } from '@/components/admin/CoachPushCard'
 
 const MIN_PASSWORD_LENGTH = 10
 
@@ -23,10 +24,11 @@ export function AccountSection() {
           Giriş koç hesabıyla yapılır; şifreler bcrypt ile özetlenerek saklanır. Oturum bu sekmede saklanır ve çıkışta sunucu
           tarafında da iptal edilir.
         </p>
-        <Button type="button" variant="secondary" className="mt-4" onClick={signOut}>
+        <Button type="button" variant="secondary" className="mt-4" onClick={() => signOut({ forgetPush: true })}>
           Oturumu Kapat
         </Button>
       </section>
+      <CoachPushCard />
       <PasswordSection />
       <MailSection />
     </div>
@@ -143,7 +145,7 @@ function PasswordSection() {
           Şifre değiştirildi. Güvenlik için bu hesabın tüm oturumları kapatıldı; yeni şifrenle tekrar giriş
           yap.
         </p>
-        <Button type="button" className="mt-4" onClick={signOut}>
+        <Button type="button" className="mt-4" onClick={() => signOut()}>
           Giriş Ekranına Dön
         </Button>
       </section>

@@ -37,9 +37,12 @@ public class AppointmentService implements MemberDataEraser {
 
 	private final AppointmentSlotRepository repository;
 	private final MemberNotifier memberNotifier;
+	private final CoachNotifier coachNotifier;
 	private final Clock clock;
 
-	public AppointmentService(AppointmentSlotRepository repository, MemberNotifier memberNotifier, Clock clock) {
+	public AppointmentService(AppointmentSlotRepository repository, MemberNotifier memberNotifier,
+			CoachNotifier coachNotifier, Clock clock) {
+		this.coachNotifier = coachNotifier;
 		this.repository = repository;
 		this.memberNotifier = memberNotifier;
 		this.clock = clock;
@@ -138,6 +141,7 @@ public class AppointmentService implements MemberDataEraser {
 		if (repository.book(slotId, member, now) == 0) {
 			throw new BadRequestException("Bu saati az önce başkası aldı; başka bir saat seç.");
 		}
+		coachNotifier.appointmentBooked(member, when(slot));
 		return MyBooking.from(require(slotId));
 	}
 
@@ -152,6 +156,7 @@ public class AppointmentService implements MemberDataEraser {
 			throw new BadRequestException("Başlamış bir randevu iptal edilemez.");
 		}
 		repository.release(slotId, member.getId());
+		coachNotifier.appointmentCancelled(member, when(slot));
 	}
 
 	@Override

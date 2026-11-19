@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 086-create-coach-push-subscription
+      author: s2000
+      comment: >-
+        The coach's own browser notifications (Web Push): a student wrote, booked a call, sent a form video, filled in
+        the weekly check-in or asked for their account to be deleted. One row per browser the coach turned them on in.
+        The payload names the student and the kind of event, never what they wrote.
+      changes:
+        - createTable:
+            tableName: coach_push_subscription
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: coach_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_coach_push_coach, references: coach_account(id), deleteCascade: true }
+              - column: { name: endpoint, type: "varchar(1000)", constraints: { nullable: false, unique: true, uniqueConstraintName: uq_coach_push_endpoint } }
+              - column: { name: p256dh, type: "varchar(200)", constraints: { nullable: false } }
+              - column: { name: auth, type: "varchar(100)", constraints: { nullable: false } }
+              - column: { name: created_at, type: "timestamp with time zone", constraints: { nullable: false } }

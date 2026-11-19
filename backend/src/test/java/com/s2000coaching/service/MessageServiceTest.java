@@ -40,10 +40,23 @@ class MessageServiceTest {
 	private Member member;
 	private Member other;
 
+	private final CoachNotifier coachNotifier = org.mockito.Mockito.mock(CoachNotifier.class);
+
+	@org.junit.jupiter.api.Test
+	void shouldRingTheCoachOnceForMessagesInARow() {
+		org.mockito.Mockito.when(messageRepository.save(org.mockito.ArgumentMatchers.any()))
+				.thenAnswer(call -> call.getArgument(0));
+		org.mockito.Mockito.when(messageRepository.countByMemberIdAndSenderAndReadAtIsNull(member.getId(),
+				com.s2000coaching.domain.MessageSender.MEMBER)).thenReturn(0L, 1L);
+		messageService.sendAsMember(member, "Merhaba hocam");
+		messageService.sendAsMember(member, "Bir sorum daha var");
+		org.mockito.Mockito.verify(coachNotifier, org.mockito.Mockito.times(1)).newMessage(member);
+	}
+
 	@BeforeEach
 	void setUp() {
 		messageService = new MessageService(messageRepository, memberRepository, memberService, notifier,
-				org.mockito.Mockito.mock(com.s2000coaching.repository.MessageAttachmentRepository.class));
+				org.mockito.Mockito.mock(com.s2000coaching.repository.MessageAttachmentRepository.class), coachNotifier);
 		member = new Member(UUID.randomUUID(), "sporcu@example.com", "Ahmet Yılmaz", "+905551112233", 182,
 				new BigDecimal("84.50"), "5 yıl fitness", MemberStatus.ACTIVE, Instant.now());
 		other = new Member(UUID.randomUUID(), "baska@example.com", "Zeynep Kaya", "+905551112244", 168,

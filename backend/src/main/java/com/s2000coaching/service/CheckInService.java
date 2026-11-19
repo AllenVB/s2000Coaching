@@ -25,9 +25,11 @@ public class CheckInService implements MemberDataEraser {
 	private final MemberService memberService;
 	private final Clock clock;
 	private final MemberNotifier memberNotifier;
+	private final CoachNotifier coachNotifier;
 
 	public CheckInService(CheckInRepository checkInRepository, MemberService memberService, Clock clock,
-			MemberNotifier memberNotifier) {
+			MemberNotifier memberNotifier, CoachNotifier coachNotifier) {
+		this.coachNotifier = coachNotifier;
 		this.checkInRepository = checkInRepository;
 		this.memberService = memberService;
 		this.clock = clock;
@@ -61,8 +63,12 @@ public class CheckInService implements MemberDataEraser {
 		}
 		LocalDate week = weekStart(request.weekOf());
 		Instant now = Instant.now(clock);
-		CheckIn checkIn = checkInRepository.findByMemberIdAndWeekStart(member.getId(), week)
-				.orElseGet(() -> checkInRepository.save(new CheckIn(UUID.randomUUID(), member, week, now)));
+		var existing = checkInRepository.findByMemberIdAndWeekStart(member.getId(), week);
+		CheckIn checkIn = existing.orElseGet(() -> checkInRepository.save(new CheckIn(UUID.randomUUID(), member, week, now)));
+		if (existing.isEmpty()) {
+			// A new week rings; correcting one already sent does not.
+			coachNotifier.checkIn(member);
+		}
 		checkIn.fill(request.sleep(), request.stress(), request.energy(), request.hunger(),
 				request.dietAdherencePercent(), blankToNull(request.note()), now);
 		return CheckInResponse.from(checkIn);

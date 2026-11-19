@@ -34,12 +34,14 @@ public class MessageService {
 	private final MemberRepository memberRepository;
 	private final MemberService memberService;
 	private final MemberNotifier memberNotifier;
+	private final CoachNotifier coachNotifier;
 	private final com.s2000coaching.repository.MessageAttachmentRepository attachments;
 
 	public MessageService(MessageRepository messageRepository, MemberRepository memberRepository,
 			MemberService memberService, MemberNotifier memberNotifier,
-			com.s2000coaching.repository.MessageAttachmentRepository attachments) {
+			com.s2000coaching.repository.MessageAttachmentRepository attachments, CoachNotifier coachNotifier) {
 		this.attachments = attachments;
+		this.coachNotifier = coachNotifier;
 		this.memberNotifier = memberNotifier;
 		this.messageRepository = messageRepository;
 		this.memberRepository = memberRepository;
@@ -63,7 +65,13 @@ public class MessageService {
 
 	@Transactional
 	public MessageResponse sendAsMember(Member member, String body) {
-		return send(member, MessageSender.MEMBER, body);
+		// One notification per wait: the student's first unread message rings, the ones after it in a row do not.
+		boolean alreadyWaiting = messageRepository.countByMemberIdAndSenderAndReadAtIsNull(member.getId(), MessageSender.MEMBER) > 0;
+		MessageResponse sent = send(member, MessageSender.MEMBER, body);
+		if (!alreadyWaiting) {
+			coachNotifier.newMessage(member);
+		}
+		return sent;
 	}
 
 	@Transactional

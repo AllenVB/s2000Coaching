@@ -46,10 +46,12 @@ class CheckInServiceTest {
 	private CheckInService service;
 	private Member member;
 
+	private final CoachNotifier coachNotifier = org.mockito.Mockito.mock(CoachNotifier.class);
+
 	@BeforeEach
 	void setUp() {
 		service = new CheckInService(checkInRepository, memberService,
-				Clock.fixed(Instant.parse("2026-10-27T09:00:00Z"), ZoneOffset.UTC), notifier);
+				Clock.fixed(Instant.parse("2026-10-27T09:00:00Z"), ZoneOffset.UTC), notifier, coachNotifier);
 		member = new Member(UUID.randomUUID(), "a@example.com", "Ahmet", "+905551112233", 180,
 				new BigDecimal("80"), "x", MemberStatus.ACTIVE, Instant.now());
 	}
@@ -77,6 +79,7 @@ class CheckInServiceTest {
 		assertThat(response.note()).isEqualTo("iyi hafta");
 		assertThat(CheckInService.weekStart(LocalDate.of(2026, 11, 1))).isEqualTo(MONDAY); // a Sunday
 		assertThat(CheckInService.weekStart(MONDAY)).isEqualTo(MONDAY);
+		verify(coachNotifier).checkIn(member);
 	}
 
 	/** Changed answers are something new for the coach, so an old reply must not stand over them. */
@@ -94,6 +97,8 @@ class CheckInServiceTest {
 		assertThat(response.coachRepliedAt()).isNull();
 		assertThat(response.sleep()).isEqualTo(4);
 		verify(checkInRepository, never()).save(any());
+		// Correcting a week already sent does not ring the coach again.
+		verify(coachNotifier, never()).checkIn(any());
 	}
 
 	@Test

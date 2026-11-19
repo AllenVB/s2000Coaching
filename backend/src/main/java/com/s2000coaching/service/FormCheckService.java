@@ -26,9 +26,11 @@ public class FormCheckService implements MemberDataEraser {
 	private final MemberService memberService;
 	private final Clock clock;
 	private final MemberNotifier memberNotifier;
+	private final CoachNotifier coachNotifier;
 
 	public FormCheckService(FormCheckRepository formCheckRepository, MemberService memberService, Clock clock,
-			MemberNotifier memberNotifier) {
+			MemberNotifier memberNotifier, CoachNotifier coachNotifier) {
+		this.coachNotifier = coachNotifier;
 		this.formCheckRepository = formCheckRepository;
 		this.memberService = memberService;
 		this.clock = clock;
@@ -58,6 +60,7 @@ public class FormCheckService implements MemberDataEraser {
 				request.exerciseName().trim(), canonical,
 				request.note() == null || request.note().isBlank() ? null : request.note().trim(),
 				Instant.now(clock)));
+		coachNotifier.formCheck(member);
 		return FormCheckResponse.from(check);
 	}
 

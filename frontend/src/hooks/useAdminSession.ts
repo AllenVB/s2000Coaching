@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect } from 'react'
 
 import { useCoachLogout } from '@/api/coachAuthApi'
+import { forgetCoachPush } from '@/api/coachPushApi'
 import { useAdminAuth } from '@/context/AdminAuthContext'
 import { ApiError } from '@/lib/api'
 
@@ -31,10 +32,13 @@ export function useAdminSignOut() {
   const logout = useCoachLogout()
   const queryClient = useQueryClient()
 
-  return useCallback(() => {
+  return useCallback((options?: { forgetPush?: boolean }) => {
     // Sign out locally regardless of the response: the stored token is useless to us either way.
     if (token) {
-      logout.mutate({ token }, { onSettled: () => signOut() })
+      // Pressing "Çıkış" stops this browser's notifications too (it may be shared); an expired session does not, so
+      // the coach's own phone keeps ringing after the 12 hours a session lasts.
+      const forget = options?.forgetPush ? forgetCoachPush(token) : Promise.resolve()
+      void forget.finally(() => logout.mutate({ token }, { onSettled: () => signOut() }))
     }
     else {
       signOut()

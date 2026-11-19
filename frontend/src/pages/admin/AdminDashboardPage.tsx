@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { useAdminDashboard } from '@/api/adminMembersApi'
 import { AttentionPanel } from '@/components/admin/AttentionPanel'
+import { CoachPushCard } from '@/components/admin/CoachPushCard'
 import { CommunicationCard } from '@/components/admin/CommunicationCard'
 import { RecentTrainingPanel } from '@/components/admin/RecentTrainingPanel'
 import { MemberStatusBadge } from '@/components/member/MemberStatusBadge'
@@ -36,6 +37,7 @@ export function AdminDashboardPage() {
         </p>
       ) : data ? (
         <div className="space-y-6">
+          <CoachPushCard compact />
           <div className="grid gap-4 sm:grid-cols-3">
             <StatCard label="Toplam Üye" value={String(data.totalMembers)} />
             <StatCard label="Aktif Üye" value={String(data.activeMembers)} />
