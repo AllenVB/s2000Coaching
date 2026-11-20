@@ -29,6 +29,11 @@ public class MessageAttachmentService implements MemberDataEraser {
 	static final Set<String> AUDIO_TYPES = Set.of("audio/webm", "audio/mp4", "audio/aac", "audio/mpeg", "audio/ogg", "audio/x-m4a");
 	static final long MAX_AUDIO_BYTES = 3L * 1024 * 1024;
 	static final int MAX_AUDIO_SECONDS = 90;
+	/**
+	 * Photos and voice messages a student may send in 24 hours. Plenty for a day of meals and questions; it is there so
+	 * one account cannot fill the disk. The coach's own are not counted.
+	 */
+	static final int MAX_MEMBER_FILES_PER_DAY = 30;
 
 	private final MessageService messages;
 	private final MessageAttachmentRepository attachments;
@@ -51,6 +56,12 @@ public class MessageAttachmentService implements MemberDataEraser {
 			String caption) {
 		if (MessageAttachment.IMAGE.equals(kind) && !member.hasHealthDataConsent()) {
 			throw new BadRequestException("Fotoğraf gönderebilmek için sağlık verisi işleme onayını vermen gerekiyor.");
+		}
+		if (attachments.countSentByMemberSince(member.getId(), Instant.now().minus(java.time.Duration.ofDays(1)))
+				>= MAX_MEMBER_FILES_PER_DAY) {
+			throw new BadRequestException(
+					"Bugün için fotoğraf ve ses sınırına ulaştın (24 saatte %d). Yazıyla yazmaya devam edebilirsin."
+							.formatted(MAX_MEMBER_FILES_PER_DAY));
 		}
 		Prepared file = prepare(kind, contentType, content, seconds);
 		MessageResponse sent = messages.sendAsMember(member, bodyOf(kind, caption));

@@ -11,11 +11,13 @@
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
-		Permissions-Policy "microphone=(), geolocation=()"
+		# The microphone is for voice messages in Mesajlar, on this site only; location is never asked for.
+		Permissions-Policy "microphone=(self), geolocation=()"
 		# What the pages may load. Everything is the site's own except: the stock
 		# photos on the public page, and YouTube's cookie-less player for exercise videos.
-		# `unsafe-inline` is for styles only; scripts run only from the site itself.
-		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://images.unsplash.com; connect-src 'self'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self'"
+		# `unsafe-inline` is for styles only; scripts run only from the site itself. Voice messages play from a
+		# blob: address (fetched with the session, then handed to the player), hence media-src.
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://images.unsplash.com; connect-src 'self'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:"
 		-Server
 	}
 
