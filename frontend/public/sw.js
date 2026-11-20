@@ -1,12 +1,14 @@
 /* Service worker: lets the app open without a connection.
  *
- * Only the app itself is cached (its HTML shell and built assets). API calls go to another
- * origin and are never touched here: caching them would show one member another's data or a
- * stale plan as if it were current. The member area keeps its own copy of the last plan and
+ * Only the app itself is cached (its HTML shell and built assets). API calls are never touched
+ * here: caching them would show one member another's data on a shared phone, or a stale plan as
+ * if it were current. In production the API is on this same origin (/api/...), so it is excluded
+ * by path, not by origin. The member area keeps its own copy of the last plan and
  * its own queue of unsent workouts (src/lib/offline.ts); this file just makes sure the page
  * that reads them can load.
  */
-const CACHE = 's2000-shell-v1'
+// v2: v1 also kept /api/ answers; changing the name makes `activate` delete that cache on every device.
+const CACHE = 's2000-shell-v2'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(['/', '/manifest.webmanifest'])))
@@ -25,7 +27,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request
   const url = new URL(request.url)
-  if (request.method !== 'GET' || url.origin !== self.location.origin) {
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
     return
   }
 
