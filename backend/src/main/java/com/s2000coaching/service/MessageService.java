@@ -63,6 +63,12 @@ public class MessageService {
 		return thread(memberId);
 	}
 
+	/** The whole thread as it stands, marking nothing read: for the member's data export. */
+	@Transactional(readOnly = true)
+	public List<MessageResponse> threadForExport(UUID memberId) {
+		return thread(memberId);
+	}
+
 	@Transactional
 	public MessageResponse sendAsMember(Member member, String body) {
 		// One notification per wait: the student's first unread message rings, the ones after it in a row do not.

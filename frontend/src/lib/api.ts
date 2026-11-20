@@ -74,6 +74,15 @@ export async function apiUpload<T>(
  * loaded by pointing an `<img>` at the URL. The caller owns the returned object URL and
  * must revoke it, or the blob stays in memory for the life of the tab.
  */
+/** A file the server builds for the signed-in person (a ZIP, a PDF), as a Blob. */
+export async function apiFetchBlob(path: string, headers: Record<string, string>): Promise<Blob> {
+  const response = await fetch(`${API_BASE_URL}${path}`, { headers })
+  if (!response.ok) {
+    throw await failureOf(response)
+  }
+  return response.blob()
+}
+
 export async function apiFetchObjectUrl(
   path: string,
   headers: Record<string, string>,
