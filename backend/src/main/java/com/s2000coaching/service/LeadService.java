@@ -28,7 +28,10 @@ public class LeadService {
 	private final Clock clock;
 	private final HourlyLimiter limiter = new HourlyLimiter(MAX_PER_HOUR);
 
-	public LeadService(LeadRepository leadRepository, Clock clock) {
+	private final CoachNotifier coachNotifier;
+
+	public LeadService(LeadRepository leadRepository, Clock clock, CoachNotifier coachNotifier) {
+		this.coachNotifier = coachNotifier;
 		this.leadRepository = leadRepository;
 		this.clock = clock;
 	}
@@ -47,6 +50,7 @@ public class LeadService {
 		leadRepository.save(new Lead(id, request.fullName().trim(), request.phone().trim(),
 				blankToNull(request.email()), request.goal().trim(), blankToNull(request.level()), request.heightCm(),
 				request.weightKg(), blankToNull(request.note()), now));
+		coachNotifier.newLead(request.fullName().trim());
 		return id;
 	}
 

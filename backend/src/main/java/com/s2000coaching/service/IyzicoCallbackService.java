@@ -41,9 +41,11 @@ public class IyzicoCallbackService {
 	private final IyzicoClient client;
 	private final MembershipService membershipService;
 	private final Clock clock;
+	private final CoachNotifier coachNotifier;
 
 	public IyzicoCallbackService(OrderRepository orderRepository, IyzicoClient client,
-			MembershipService membershipService, Clock clock) {
+			MembershipService membershipService, Clock clock, CoachNotifier coachNotifier) {
+		this.coachNotifier = coachNotifier;
 		this.orderRepository = orderRepository;
 		this.client = client;
 		this.membershipService = membershipService;
@@ -87,6 +89,7 @@ public class IyzicoCallbackService {
 		if (answer.success() && sameOrder && sameAmount) {
 			order.markPaid(Instant.now(clock));
 			membershipService.grantFor(order);
+			coachNotifier.cardSale(order.getCustomerName(), order.getCoachingPackage().getName());
 			return new Result(Outcome.PAID, order.getOrderNumber());
 		}
 		if (answer.success()) {

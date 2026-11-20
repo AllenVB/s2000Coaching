@@ -65,10 +65,14 @@ export function BroadcastDialog({ onClose }: { onClose: () => void }) {
                 value={body}
                 onChange={(event) => setBody(event.target.value)}
                 maxLength={4000}
-                placeholder="Örn: Bayram haftası salon kapalı; evde yapabileceğin antrenmanı Planlarım'a ekledim."
+                placeholder="Örn: Merhaba {ad}, bayram haftası salon kapalı; evde yapabileceğin antrenmanı Planlarım'a ekledim."
                 aria-label="Mesaj"
                 className={textareaClasses}
               />
+              <p className="text-xs text-text-muted">
+                <code className="text-text-secondary">{'{ad}'}</code> her öğrencinin adı,{' '}
+                <code className="text-text-secondary">{'{adsoyad}'}</code> adı soyadı olarak gider.
+              </p>
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs text-text-secondary">
                   {selected.size} / {active.length} aktif öğrenci seçili

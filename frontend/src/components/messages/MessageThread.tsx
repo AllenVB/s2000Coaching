@@ -161,7 +161,7 @@ export function MessageThread({
           onKeyDown={onKeyDown}
           rows={3}
           maxLength={MAX_LENGTH}
-          placeholder="Mesajını yaz…"
+          placeholder={viewpoint === 'COACH' ? 'Mesajını yaz… ({ad} öğrencinin adı olur)' : 'Mesajını yaz…'}
           aria-label="Mesaj"
           className={textareaClasses}
         />

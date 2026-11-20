@@ -13,9 +13,9 @@ export function CoachPushCard({ compact = false }: { compact?: boolean }) {
   if (compact && push.state !== 'disabled') return null
 
   const text: Record<typeof push.state, string> = {
-    enabled: 'Bu tarayıcıda açık. Öğrenci mesaj yazınca, randevu alınca, form videosu ya da haftalık takip gönderince bildirim gelir.',
+    enabled: 'Bu tarayıcıda açık. Öğrenci mesaj yazınca, randevu alınca, form videosu ya da haftalık takip gönderince; yeni başvuru ya da sipariş gelince bildirim gelir.',
     disabled:
-      'Öğrenci mesaj yazınca, randevu alınca, form videosu ya da haftalık takip gönderince telefonuna ya da bilgisayarına bildirim gelsin. Bildirimde öğrencinin adı ve ne olduğu yazar, mesajın kendisi yazmaz.',
+      'Öğrenci mesaj yazınca, randevu alınca, form videosu ya da haftalık takip gönderince; yeni başvuru ya da sipariş gelince telefonuna ya da bilgisayarına bildirim gelsin. Bildirimde kişinin adı ve ne olduğu yazar, mesajın kendisi yazmaz.',
     denied: 'Bu tarayıcıda bildirim izni kapalı. Tarayıcı ayarlarından bu site için bildirimlere izin verip sayfayı yenile.',
     'off-on-server': 'Bildirimler sunucuda kapalı (bildirim anahtarları tanımlı değil).',
     unsupported:

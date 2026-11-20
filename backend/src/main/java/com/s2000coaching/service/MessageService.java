@@ -80,7 +80,7 @@ public class MessageService {
 		// "Yanıt verdi" only when the student was waiting for an answer; otherwise the coach is starting the talk.
 		boolean answering = messageRepository.countByMemberIdAndSenderAndReadAtIsNull(memberId, MessageSender.MEMBER) > 0
 				|| lastSender(memberId) == MessageSender.MEMBER;
-		MessageResponse sent = send(member, MessageSender.COACH, body);
+		MessageResponse sent = send(member, MessageSender.COACH, personalize(body, member.getFullName()));
 		if (answering) {
 			memberNotifier.coachReplied(member, "mesajına", "/uye/mesajlar");
 		} else {
@@ -101,6 +101,17 @@ public class MessageService {
 			sent += 1;
 		}
 		return sent;
+	}
+
+	/**
+	 * "{ad}" becomes the student's first name and "{adsoyad}" their full name, so one announcement or quick reply reads
+	 * as written to each of them ("Merhaba {ad}" → "Merhaba Ayşe"). Case-insensitive; nothing else is touched.
+	 */
+	static String personalize(String body, String fullName) {
+		String name = fullName == null ? "" : fullName.trim();
+		String first = name.isEmpty() ? "" : name.split("\\s+")[0];
+		return body.replaceAll("(?i)\\{adsoyad\\}", java.util.regex.Matcher.quoteReplacement(name))
+				.replaceAll("(?i)\\{ad\\}", java.util.regex.Matcher.quoteReplacement(first));
 	}
 
 	public record ReplyStats(Integer averageMinutes, int replies, int waitingOver24h) {

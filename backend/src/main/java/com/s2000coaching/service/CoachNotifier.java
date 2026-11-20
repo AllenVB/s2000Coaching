@@ -59,6 +59,19 @@ public class CoachNotifier {
 		alert("Görüşme yaklaşıyor: " + member.getFullName() + " · " + at, "/yonetim/randevular");
 	}
 
+	/** A visitor asked for the free assessment: the sooner the call, the likelier the sale. */
+	public void newLead(String fullName) {
+		alert("Yeni başvuru: " + fullName, "/yonetim/satis");
+	}
+
+	public void transferAwaiting(String customerName, String packageName) {
+		alert("Havale bekleniyor: " + customerName + " · " + packageName, "/yonetim/satis?bolum=siparisler");
+	}
+
+	public void cardSale(String customerName, String packageName) {
+		alert("Yeni satış: " + customerName + " · " + packageName, "/yonetim/satis?bolum=siparisler");
+	}
+
 	public void deletionRequested(Member member) {
 		alert("Hesap silme talebi: " + member.getFullName(), "/yonetim/ogrenciler/" + member.getId());
 	}

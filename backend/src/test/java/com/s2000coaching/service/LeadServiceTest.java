@@ -27,9 +27,12 @@ class LeadServiceTest {
 
 	private LeadService service;
 
+	private final CoachNotifier coachNotifier = org.mockito.Mockito.mock(CoachNotifier.class);
+
 	@BeforeEach
 	void setUp() {
-		service = new LeadService(leadRepository, Clock.fixed(Instant.parse("2026-11-01T10:00:00Z"), ZoneOffset.UTC));
+		service = new LeadService(leadRepository, Clock.fixed(Instant.parse("2026-11-01T10:00:00Z"), ZoneOffset.UTC),
+				coachNotifier);
 	}
 
 	private static CreateLeadRequest request(String website) {
@@ -42,6 +45,7 @@ class LeadServiceTest {
 		service.submit(request(null), "1.2.3.4");
 
 		verify(leadRepository).save(any());
+		verify(coachNotifier).newLead(org.mockito.ArgumentMatchers.anyString());
 	}
 
 	@Test
@@ -49,6 +53,7 @@ class LeadServiceTest {
 		service.submit(request("http://spam.example"), "1.2.3.4");
 
 		verify(leadRepository, never()).save(any());
+		verify(coachNotifier, never()).newLead(org.mockito.ArgumentMatchers.anyString());
 	}
 
 	@Test
