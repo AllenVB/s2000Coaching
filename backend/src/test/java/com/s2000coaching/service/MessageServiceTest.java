@@ -43,6 +43,14 @@ class MessageServiceTest {
 	private final CoachNotifier coachNotifier = org.mockito.Mockito.mock(CoachNotifier.class);
 
 	@org.junit.jupiter.api.Test
+	void shouldWriteEachStudentsNameIntoTheMessage() {
+		org.assertj.core.api.Assertions.assertThat(MessageService.personalize("Merhaba {ad}, {AD}! ({adsoyad})", "Ayşe Nur Yılmaz"))
+				.isEqualTo("Merhaba Ayşe, Ayşe! (Ayşe Nur Yılmaz)");
+		org.assertj.core.api.Assertions.assertThat(MessageService.personalize("{ad} $1 \\ {adı}", "Ali")).isEqualTo("Ali $1 \\ {adı}");
+		org.assertj.core.api.Assertions.assertThat(MessageService.personalize("Selam {ad}", null)).isEqualTo("Selam ");
+	}
+
+	@org.junit.jupiter.api.Test
 	void shouldRingTheCoachOnceForMessagesInARow() {
 		org.mockito.Mockito.when(messageRepository.save(org.mockito.ArgumentMatchers.any()))
 				.thenAnswer(call -> call.getArgument(0));

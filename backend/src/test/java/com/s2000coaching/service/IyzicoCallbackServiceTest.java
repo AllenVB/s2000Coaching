@@ -31,6 +31,8 @@ class IyzicoCallbackServiceTest {
 
 	private static final String TOKEN = "tok-123";
 
+	private final CoachNotifier coachNotifier = org.mockito.Mockito.mock(CoachNotifier.class);
+
 	@Mock
 	private OrderRepository orderRepository;
 	@Mock
@@ -44,7 +46,7 @@ class IyzicoCallbackServiceTest {
 	@BeforeEach
 	void setUp() {
 		service = new IyzicoCallbackService(orderRepository, client, membershipService,
-				Clock.fixed(Instant.parse("2026-10-27T09:00:00Z"), ZoneOffset.UTC));
+				Clock.fixed(Instant.parse("2026-10-27T09:00:00Z"), ZoneOffset.UTC), coachNotifier);
 		var pack = new CoachingPackage(UUID.randomUUID(), "kocluk-3-ay", PackageCategory.KOCLUK, "3 Aylık Koçluk",
 				null, 3, 400000L, 450000L, null, false, 1, true);
 		order = new Order(UUID.randomUUID(), "S2K-ABCD1234", pack, "Ayşe Yılmaz", "ayse@example.com", "+905551112233",
@@ -71,6 +73,7 @@ class IyzicoCallbackServiceTest {
 		assertThat(order.getStatus()).isEqualTo(OrderStatus.PAID);
 		assertThat(order.getPaidAt()).isEqualTo(Instant.parse("2026-10-27T09:00:00Z"));
 		verify(membershipService).grantFor(order);
+		verify(coachNotifier).cardSale(order.getCustomerName(), "3 Aylık Koçluk");
 	}
 
 	/** The amount the provider charged must be what the order costs; anything else is not "paid". */
@@ -84,6 +87,7 @@ class IyzicoCallbackServiceTest {
 		assertThat(result.outcome()).isEqualTo(IyzicoCallbackService.Outcome.UNKNOWN);
 		assertThat(order.getStatus()).isEqualTo(OrderStatus.AWAITING_PAYMENT);
 		verify(membershipService, never()).grantFor(any());
+		org.mockito.Mockito.verifyNoInteractions(coachNotifier);
 	}
 
 	/** A token issued for another order must not settle this one. */

@@ -35,6 +35,8 @@ class OrderServiceTest {
 	/** Buying needs an account; who the buyer is does not change any of the pricing below. */
 	private static final Member BUYER = org.mockito.Mockito.mock(Member.class);
 
+	private final CoachNotifier coachNotifier = org.mockito.Mockito.mock(CoachNotifier.class);
+
 	@Mock
 	private OrderRepository orderRepository;
 
@@ -55,7 +57,7 @@ class OrderServiceTest {
 	private OrderService service(String iban) {
 		var bank = new BankTransferPaymentGateway(iban, iban.isBlank() ? "" : "Süleyman Arlı", "Banka");
 		return new OrderService(orderRepository, packageService,
-				new PaymentMethods(List.of(new MockPaymentGateway(), bank)), couponService);
+				new PaymentMethods(List.of(new MockPaymentGateway(), bank)), couponService, coachNotifier);
 	}
 
 	private CreateOrderRequest request(PaymentMethod method) {
@@ -92,6 +94,7 @@ class OrderServiceTest {
 			assertThat(response.priceMinor()).isEqualTo(690000L);
 			assertThat(response.orderNumber()).startsWith("S2K-");
 			assertThat(response.bankTransfer()).isNull();
+			org.mockito.Mockito.verifyNoInteractions(coachNotifier);
 		}
 	}
 
@@ -110,6 +113,9 @@ class OrderServiceTest {
 			assertThat(response.bankTransfer().iban()).isEqualTo("TR330006100519786457841326");
 			// The order number is the reference, so each transfer can be matched to an order.
 			assertThat(response.bankTransfer().reference()).isEqualTo(response.orderNumber());
+			// A transfer is checked by hand, so the coach hears about it at once.
+			org.mockito.Mockito.verify(coachNotifier).transferAwaiting(org.mockito.ArgumentMatchers.anyString(),
+					org.mockito.ArgumentMatchers.eq(sixMonthPackage.getName()));
 		}
 
 		/** A configured site must never be talked into the mock that marks orders paid. */

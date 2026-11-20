@@ -30,9 +30,11 @@ public class OrderService {
 	private final PackageService packageService;
 	private final PaymentMethods paymentMethods;
 	private final CouponService couponService;
+	private final CoachNotifier coachNotifier;
 
 	public OrderService(OrderRepository orderRepository, PackageService packageService,
-			PaymentMethods paymentMethods, CouponService couponService) {
+			PaymentMethods paymentMethods, CouponService couponService, CoachNotifier coachNotifier) {
+		this.coachNotifier = coachNotifier;
 		this.couponService = couponService;
 		this.orderRepository = orderRepository;
 		this.packageService = packageService;
@@ -80,6 +82,10 @@ public class OrderService {
 		order.setPaymentReference(initiation.reference());
 
 		Order saved = orderRepository.save(order);
+		// A card payment rings when it is paid (IyzicoCallbackService); a transfer has to be checked by hand, so now.
+		if (saved.getStatus() == OrderStatus.AWAITING_TRANSFER) {
+			coachNotifier.transferAwaiting(saved.getCustomerName(), coachingPackage.getName());
+		}
 		return respond(saved, initiation.redirectUrl());
 	}
 
