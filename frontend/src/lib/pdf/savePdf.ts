@@ -1,13 +1,18 @@
+/** Hands a finished PDF to the person; see {@link saveFile}. */
+export async function savePdf(blob: Blob, fileName: string): Promise<void> {
+  return saveFile(blob, fileName, 'application/pdf')
+}
+
 /**
- * Hands a finished PDF to the person. On a phone the share sheet comes up (save to Files, send on WhatsApp, print),
+ * Hands a finished file to the person. On a phone the share sheet comes up (save to Files, send on WhatsApp, print),
  * which is also what an app wrapper offers; elsewhere, and whenever sharing is not possible, the file is downloaded.
  */
-export async function savePdf(blob: Blob, fileName: string): Promise<void> {
-  const file = new File([blob], fileName, { type: 'application/pdf' })
+export async function saveFile(blob: Blob, fileName: string, type: string): Promise<void> {
+  const file = new File([blob], fileName, { type })
   const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
   if (touch && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: fileName.replace(/\.pdf$/, '') })
+      await navigator.share({ files: [file], title: fileName.replace(/\.[a-z0-9]+$/i, '') })
       return
     } catch (error) {
       // Closing the share sheet is a choice, not a failure; anything else falls back to a download.

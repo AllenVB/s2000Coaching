@@ -154,6 +154,14 @@ public class AppointmentService implements MemberDataEraser {
 		return new MemberView(open, mine);
 	}
 
+	/** Every call the member booked, past and upcoming: for the member's data export. */
+	@Transactional(readOnly = true)
+	public List<MyBooking> bookingsOf(UUID memberId) {
+		return repository.findAllByMemberIdAndStartsAtGreaterThanEqualOrderByStartsAtAsc(memberId, Instant.EPOCH).stream()
+				.map(MyBooking::from)
+				.toList();
+	}
+
 	/** One upcoming booking at a time, so a few students cannot take every time the coach opened. */
 	@Transactional
 	public MyBooking book(Member member, UUID slotId) {

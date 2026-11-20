@@ -13,6 +13,7 @@ import { Field, inputClasses, textareaClasses } from '@/components/ui/FormField'
 import { PasswordChecklist } from '@/components/ui/PasswordChecklist'
 import { PasswordInput } from '@/components/ui/PasswordInput'
 import { PageHeading } from '@/components/ui/PageHeading'
+import { DataExportCard } from '@/components/member/DataExportCard'
 import { useMemberProfileSync } from '@/hooks/useMemberProfileSync'
 import { formatDate } from '@/lib/date'
 import {
@@ -31,7 +32,7 @@ const SECTIONS = [
 
 /**
  * The profile was one 2,000px scroll of seven cards. Three sections, one at a time: Genel (membership, questionnaire,
- * the details), Bildirimler (reminders, the app and phone notifications), Güvenlik (password, deleting the account).
+ * the details), Bildirimler (reminders, the app and phone notifications), Güvenlik (password, downloading one's data, deleting the account).
  * The choice is in the address (?bolum=), so a link or a reload lands on the same section.
  */
 export function MemberProfilePage() {
@@ -91,6 +92,7 @@ export function MemberProfilePage() {
         {active === 'guvenlik' ? (
           <>
             <PasswordCard member={member} />
+            <DataExportCard />
             <AccountDeletionCard />
           </>
         ) : null}

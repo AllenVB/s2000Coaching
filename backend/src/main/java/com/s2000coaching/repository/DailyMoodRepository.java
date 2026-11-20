@@ -22,5 +22,7 @@ public interface DailyMoodRepository extends JpaRepository<DailyMood, UUID> {
 	@Query("select distinct m.member.id from DailyMood m where m.day >= :from")
 	List<UUID> findMemberIdsAnsweredSince(@Param("from") LocalDate from);
 
+	List<DailyMood> findAllByMemberIdOrderByDayAsc(UUID memberId);
+
 	void deleteAllByMemberId(UUID memberId);
 }

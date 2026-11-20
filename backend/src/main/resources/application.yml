@@ -1,6 +1,11 @@
 spring:
   application:
     name: backend
+  mvc:
+    async:
+      # Only "Verilerimi indir" answers asynchronously (it streams a ZIP of every photo); the container's 30-second
+      # default would cut a member with many photos off half way.
+      request-timeout: 10m
   servlet:
     multipart:
       # Must stay at or above app.photos.max-size-bytes. Below it, the container rejects the

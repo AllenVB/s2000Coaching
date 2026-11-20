@@ -42,6 +42,12 @@ public class DailyMoodService implements MemberDataEraser {
 				.toList();
 	}
 
+	/** Every answer ever given, oldest first: for the member's data export. */
+	@Transactional(readOnly = true)
+	public List<DailyMoodResponse> allOf(UUID memberId) {
+		return repository.findAllByMemberIdOrderByDayAsc(memberId).stream().map(DailyMoodResponse::from).toList();
+	}
+
 	@Transactional(readOnly = true)
 	public List<DailyMoodResponse> recentAsCoach(UUID memberId) {
 		memberService.requireMember(memberId);
