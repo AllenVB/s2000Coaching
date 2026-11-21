@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
 
@@ -30,7 +31,19 @@ export type PushState = 'unsupported' | 'off-on-server' | 'denied' | 'enabled' |
 
 interface PushConfig {
   publicKey: string
+  /** iOS: the server can send through Apple. */
   nativeEnabled?: boolean
+  /** Android: the server can send through Firebase. Absent from servers that cannot. */
+  androidEnabled?: boolean
+}
+
+/**
+ * Whether this app can be sent notifications. On Android it must not even try otherwise: registering without Firebase
+ * set up in the app closes the app, so the server's word is what decides.
+ */
+function appPushEnabled(config: PushConfig | undefined): boolean {
+  if (!config) return false
+  return Capacitor.getPlatform() === 'android' ? config.androidEnabled === true : config.nativeEnabled === true
 }
 
 /**
@@ -69,7 +82,7 @@ export function usePushNotifications() {
     setBusy(true)
     try {
       if (native) {
-        if (!config.data?.nativeEnabled) throw new Error('Bildirimler şu an kapalı.')
+        if (!appPushEnabled(config.data)) throw new Error('Bildirimler şu an kapalı.')
         const token = await registerNativePush()
         await apiFetch<void>('/api/member/push/devices', {
           method: 'POST',
@@ -131,7 +144,7 @@ export function usePushNotifications() {
 
   let state: PushState = 'disabled'
   if (!supported) state = 'unsupported'
-  else if (config.data && (native ? !config.data.nativeEnabled : config.data.publicKey === '')) state = 'off-on-server'
+  else if (config.data && (native ? !appPushEnabled(config.data) : config.data.publicKey === '')) state = 'off-on-server'
   else if (native ? denied : typeof Notification !== 'undefined' && Notification.permission === 'denied') state = 'denied'
   else if (subscribed) state = 'enabled'
 

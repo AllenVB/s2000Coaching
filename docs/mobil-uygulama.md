@@ -1,7 +1,7 @@
-# iOS uygulaması: derleme, imzalama, TestFlight
+# Mobil uygulama: iOS (TestFlight) ve Android (Google Play)
 
-Uygulama, sitenin kendisi: aynı React sayfaları [Capacitor](https://capacitorjs.com) ile bir iOS uygulamasının
-içine konuyor. Ayrı bir kod tabanı yok; sitede yapılan her düzeltme bir sonraki uygulama sürümüne de girer.
+Uygulama, sitenin kendisi: aynı React sayfaları [Capacitor](https://capacitorjs.com) ile bir iOS ve bir Android
+uygulamasının içine konuyor. Ayrı bir kod tabanı yok; sitede yapılan her düzeltme bir sonraki uygulama sürümüne de girer.
 Kararların gerekçesi [mobil-uygulama-fizibilite.md](mobil-uygulama-fizibilite.md) dosyasında.
 
 ## Uygulamada site ile farklı olanlar
@@ -124,3 +124,80 @@ Denenen:
 
 Denenmeyen: Xcode'da derleme, gerçek bir iPhone, TestFlight ve gerçek APNs gönderimi. Bunlar macOS ve Apple
 hesabı gerektiriyor; ilk TestFlight denemesinde yukarıdaki listeyi kontrol edin.
+
+## Android (Google Play)
+
+Android uygulaması `frontend/android` klasöründe. Sayfalar, ayarlar ve "uygulamada satış yok" kuralı iOS ile aynı;
+farkları:
+
+- **Geri tuşu.** Açık bir pencere varsa onu kapatır, yoksa bir önceki sayfaya döner; ilk sayfada uygulamayı arka
+  plana alır (kapatmaz).
+- **İzinler.** Mikrofon (sesli mesaj), kamera (fotoğraf çekerek ekleme) ve bildirimler; her biri ilk kullanıldığında
+  Android'in kendi penceresiyle sorulur. Ek açıklama metni gerekmez.
+- **Yedekleme kapalı.** Android uygulama verisini (oturum, son plan) Google Drive'a yedeklemez; telefon değişince
+  üye tekrar giriş yapar.
+- **Bildirimler.** Android'de Firebase (FCM) ile gelir; kurulumu bir sonraki adımda eklenecek. O zamana kadar
+  Profil → Bildirimler uygulamada "kapalı" görünür, uygulama kendini bildirime kaydetmeye çalışmaz.
+
+### Bir kez yapılacaklar
+
+1. **Google Play Console hesabı:** [play.google.com/console](https://play.google.com/console) üzerinden bir kerelik
+   ücretle açılır. Kişisel hesaplarda Google, yayından önce **en az 12 kişiyle 14 gün kapalı test** ister; ilk
+   sürümü bunun için "Kapalı test"e yükleyin, birkaç öğrencinizi ekleyin.
+2. **Uygulama kaydı:** Play Console → Uygulama oluştur. Paket adı `me.s2000coaching.app` (iOS ile aynı; sonradan
+   değiştirilemez).
+3. **Yükleme anahtarı (upload key):** Android Studio → Build → Generate Signed App Bundle → "Create new" ile bir
+   anahtar dosyası (`.jks`) oluşturun. Dosyayı ve şifresini **güvenli bir yerde saklayın**; depoya koymayın.
+   Play App Signing açık kalsın: asıl imza anahtarını Google tutar, siz yalnızca yükleme anahtarını kullanırsınız
+   (kaybederseniz Play Console'dan sıfırlatılabilir).
+
+### Her sürümde
+
+Android Studio yüklü bir bilgisayarda (Windows, Mac veya Linux):
+
+```bash
+cd frontend
+npm ci
+npm run build:app
+```
+
+Sonra Android Studio ile `frontend/android` klasörünü açın:
+
+1. `android/app/build.gradle` içinde **versionCode**'u bir artırın (her yüklemede), **versionName**'i (ör. `1.0.1`)
+   güncelleyin. `frontend/.env.app` içindeki `VITE_CLIENT_VERSION` ile versionCode'u aynı tutun (iOS'taki build
+   numarasıyla da aynı sayı olabilir; sunucu ikisine aynı kuralı uygular).
+2. **Build → Generate Signed App Bundle → Android App Bundle (.aab)**, yükleme anahtarınızla imzalayın, "release".
+3. Play Console → Test → Kapalı test (ya da Üretim) → Yeni sürüm → `.aab` dosyasını yükleyin.
+
+Telefonda hızlı deneme için: telefonu USB ile bağlayıp (Ayarlar → Geliştirici seçenekleri → USB hata ayıklama)
+Android Studio'da ▶ Run. Ya da `npm run build:android` ile üretilen
+`android/app/build/outputs/apk/debug/app-debug.apk` dosyasını telefona atıp kurun (bilinmeyen kaynaklara izin
+gerekir).
+
+### Denerken bakılacaklar
+
+- Giriş, Planlarım, antrenman kaydı (bağlantı yokken de), fotoğraf ekleme (galeri ve kamera), sesli mesaj
+  (mikrofon izni sorulmalı), mesajlar, randevu, Verilerimi indir (paylaşım menüsü açılmalı).
+- Geri tuşu: açık bir pencereyi kapatmalı, sayfalar arasında geri gitmeli, ilk sayfada uygulamayı arka plana almalı.
+- Ekranın üstü (saat, pil) ve altı (gezinme çubuğu) içeriğin üstüne binmemeli.
+- Profil → Güvenlik → Hesabımı sil: panelin Dikkat listesinde görünmeli.
+
+### Mağazaya göndermeden önce (kod dışı)
+
+- **Gizlilik politikası adresi** ve Play Console'daki **Veri güvenliği** formu: uygulama sağlık verisi (kilo,
+  ölçü, fotoğraf, günlük durum), ses kaydı ve fotoğraf işliyor; hepsi şifreli bağlantıyla gidiyor, üye silme
+  talebinde bulunabiliyor ve verilerini indirebiliyor. Metni avukatla birlikte doldurun.
+- **Ödeme.** Uygulamada satış gösterilmiyor; inceleme notunda "ödemeler web sitesinden, birebir koçluk hizmeti için
+  alınıyor" yazın.
+- **İnceleme için deneme hesabı:** Play Console → Uygulama içeriği → Uygulama erişimi'ne örnek verili bir üye
+  hesabının e-posta ve şifresini yazın.
+- **Görseller:** 512×512 simge, 1024×500 tanıtım görseli ve en az iki telefon ekran görüntüsü.
+
+### Bu ortamda denenenler, denenmeyenler
+
+Denenen: Android projesinin üretilmesi, `assembleDebug` ile APK derlenmesi; APK'nın paket adı, hedef sürüm (API 36),
+izinleri, simgeleri ve içine konan sayfalar kontrol edildi.
+
+Denenmeyen: gerçek bir telefonda ya da emülatörde çalıştırma (bu ortamda donanım sanallaştırma yok), Play Console'a
+yükleme ve bildirimler. İlk kapalı testte yukarıdaki listeye bakın.
+
