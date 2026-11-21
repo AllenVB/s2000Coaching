@@ -9,9 +9,11 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "build:app": "tsc -b && vite build --mode app && cap sync ios"
+    "build:app": "tsc -b && vite build --mode app && cap sync",
+    "build:android": "npm run build:app && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
+    "@capacitor/android": "8.6.0",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.0",
     "@capacitor/ios": "8.6.0",
