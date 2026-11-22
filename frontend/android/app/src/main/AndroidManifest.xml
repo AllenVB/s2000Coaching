@@ -25,6 +25,17 @@
 
         </activity>
 
+        <!-- Notifications from Firebase: the white "SA" in the status bar, tinted orange, in the "Bildirimler" channel the
+             app creates when the member turns them on. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_notify" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification_color" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="genel" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

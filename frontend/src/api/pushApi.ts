@@ -9,6 +9,7 @@ import { isNativeApp } from '@/lib/native'
 import {
   PermissionDeniedError,
   nativePermissionDenied,
+  nativePlatform,
   registerNativePush,
   storeNativeToken,
   storedNativeToken,
@@ -87,7 +88,7 @@ export function usePushNotifications() {
         await apiFetch<void>('/api/member/push/devices', {
           method: 'POST',
           headers: memberHeaders(session!.token),
-          body: JSON.stringify({ token }),
+          body: JSON.stringify({ token, platform: nativePlatform() }),
         })
         storeNativeToken(token)
         setSubscribed(true)

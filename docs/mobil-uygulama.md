@@ -136,8 +136,9 @@ farkları:
   Android'in kendi penceresiyle sorulur. Ek açıklama metni gerekmez.
 - **Yedekleme kapalı.** Android uygulama verisini (oturum, son plan) Google Drive'a yedeklemez; telefon değişince
   üye tekrar giriş yapar.
-- **Bildirimler.** Android'de Firebase (FCM) ile gelir; kurulumu bir sonraki adımda eklenecek. O zamana kadar
-  Profil → Bildirimler uygulamada "kapalı" görünür, uygulama kendini bildirime kaydetmeye çalışmaz.
+- **Bildirimler.** Android'de Firebase (FCM) ile gelir (aşağıda "Bildirimler (Firebase)"). Sunucuda Firebase
+  anahtarı yokken Profil → Bildirimler uygulamada "kapalı" görünür ve uygulama kendini kaydetmeye çalışmaz:
+  Firebase dosyası olmayan bir uygulamada kayıt denemesi uygulamayı kapatırdı.
 
 ### Bir kez yapılacaklar
 
@@ -150,6 +151,32 @@ farkları:
    anahtar dosyası (`.jks`) oluşturun. Dosyayı ve şifresini **güvenli bir yerde saklayın**; depoya koymayın.
    Play App Signing açık kalsın: asıl imza anahtarını Google tutar, siz yalnızca yükleme anahtarını kullanırsınız
    (kaybederseniz Play Console'dan sıfırlatılabilir).
+
+### Bildirimler (Firebase)
+
+Bir kez, Google hesabınızla (ücretsiz):
+
+1. [console.firebase.google.com](https://console.firebase.google.com) → **Proje ekle** (Google Analytics'i
+   kapatabilirsiniz).
+2. Projede **Android uygulaması ekle**: paket adı `me.s2000coaching.app`. İndirilen **`google-services.json`**
+   dosyasını `frontend/android/app/` klasörüne koyun. Bu dosya gizli değildir (uygulamanın içine girer); depoya
+   konabilir.
+3. **Proje ayarları → Hizmet hesapları → Yeni özel anahtar oluştur** → bir JSON dosyası iner. Bu dosya **gizlidir**
+   (bildirim göndermeye yetki verir): kimseye göndermeyin, depoya koymayın.
+4. Anahtarı sunucuya koyun. Azure Cloud Shell'de dosyayı yükleyin (üst menüde "Dosyaları yönet → Yükle"), sonra:
+
+   ```bash
+   B=$(base64 -w0 indirilen-dosya.json)
+   az vm run-command invoke -g s2000-rg -n s2000-vm --command-id RunShellScript --scripts "cd /opt/s2000/deploy && sed -i '/^FCM_SERVICE_ACCOUNT=/d' .env && echo FCM_SERVICE_ACCOUNT=$B >> .env && ./update.sh > /var/log/s2000-update.log 2>&1; echo EXIT=\$?; tail -5 /var/log/s2000-update.log"
+   rm indirilen-dosya.json
+   ```
+
+   Backend kaydında `Firebase hizmet hesabı anahtarı okunamadı` görürseniz dosya bozuk ya da eksik demektir.
+5. `google-services.json` eklenmiş hâliyle uygulamanın yeni bir sürümünü derleyin (aşağıda "Her sürümde").
+
+Deneme: uygulamada Profil → Bildirimler → aç (Android izin sorar), sonra panelden o öğrenciye bir mesaj yazın;
+telefona "Koçundan yeni mesaj" gelmeli, dokununca Mesajlar açılmalı. Bildirimler telefonun Ayarlar → Uygulamalar →
+S. Emre ARLI → Bildirimler altında "Bildirimler" kanalında görünür.
 
 ### Her sürümde
 
@@ -195,9 +222,11 @@ gerekir).
 
 ### Bu ortamda denenenler, denenmeyenler
 
-Denenen: Android projesinin üretilmesi, `assembleDebug` ile APK derlenmesi; APK'nın paket adı, hedef sürüm (API 36),
-izinleri, simgeleri ve içine konan sayfalar kontrol edildi.
+Denenen: Android projesinin üretilmesi, `assembleDebug` ile APK derlenmesi (Firebase dosyasıyla ve dosyasız);
+APK'nın paket adı, hedef sürüm (API 36), izinleri, simgeleri ve içine konan sayfalar kontrol edildi. Sunucu
+tarafında Firebase'e gönderim (imzalı belirteç, mesaj biçimi, silinmiş telefonun unutulması) birim testleriyle
+denendi.
 
 Denenmeyen: gerçek bir telefonda ya da emülatörde çalıştırma (bu ortamda donanım sanallaştırma yok), Play Console'a
-yükleme ve bildirimler. İlk kapalı testte yukarıdaki listeye bakın.
+yükleme ve gerçek bir Firebase projesine gönderim. İlk kapalı testte yukarıdaki listeye bakın.
 

@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 088-device-token-longer
+      author: s2000
+      comment: >-
+        Android phones register through Firebase, whose tokens are longer than Apple's (typically ~160 characters, with
+        no fixed limit). Room for 512; the platform column already says IOS or ANDROID.
+      changes:
+        - modifyDataType:
+            tableName: device_token
+            columnName: token
+            newDataType: "varchar(512)"

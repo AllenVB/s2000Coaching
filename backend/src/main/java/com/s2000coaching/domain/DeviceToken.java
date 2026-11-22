@@ -15,6 +15,7 @@ import java.util.UUID;
 public class DeviceToken {
 
 	public static final String IOS = "IOS";
+	public static final String ANDROID = "ANDROID";
 
 	@Id
 	private UUID id;
@@ -26,7 +27,7 @@ public class DeviceToken {
 	@Column(nullable = false, length = 10)
 	private String platform;
 
-	@Column(nullable = false, unique = true, length = 200)
+	@Column(nullable = false, unique = true, length = 512)
 	private String token;
 
 	@Column(name = "created_at", nullable = false)
