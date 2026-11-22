@@ -29,14 +29,15 @@ public class MemberPushController {
 	}
 
 	/**
-	 * {@code publicKey} is empty when browser notifications are not set up; {@code nativeEnabled} says whether the app's
-	 * are. Either way the page hides the option it cannot offer.
+	 * {@code publicKey} is empty when browser notifications are not set up; {@code nativeEnabled} (iOS) and
+	 * {@code androidEnabled} say whether the apps' are. Either way the page hides the option it cannot offer.
 	 */
 	@GetMapping("/api/member/push/config")
 	public Map<String, Object> config(
 			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
 		memberAuthService.requireMember(authorization);
-		return Map.of("publicKey", pushService.publicKey(), "nativeEnabled", pushService.nativeEnabled());
+		return Map.of("publicKey", pushService.publicKey(), "nativeEnabled", pushService.nativeEnabled(),
+				"androidEnabled", pushService.androidEnabled());
 	}
 
 	/** The app on this phone: the token Apple gave it, so the server can send to it. */
@@ -45,7 +46,7 @@ public class MemberPushController {
 			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
 			@Valid @RequestBody DeviceRequest request) {
 		Member member = memberAuthService.requireMember(authorization);
-		pushService.registerDevice(member, request.token());
+		pushService.registerDevice(member, request.token(), request.platform());
 		return ResponseEntity.noContent().build();
 	}
 
@@ -83,6 +84,7 @@ public class MemberPushController {
 	public record UnsubscribeRequest(@NotBlank @Size(max = 1000) String endpoint) {
 	}
 
-	public record DeviceRequest(@NotBlank @Size(max = 200) String token) {
+	/** {@code platform} is IOS or ANDROID; an iOS build from before Android leaves it out. */
+	public record DeviceRequest(@NotBlank @Size(max = 512) String token, @Size(max = 10) String platform) {
 	}
 }

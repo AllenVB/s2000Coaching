@@ -115,6 +115,10 @@ app:
     bundle-id: ${APNS_BUNDLE_ID:me.s2000coaching.app}
     private-key: ${APNS_PRIVATE_KEY:}
     production: ${APNS_PRODUCTION:true}
+  # Android app notifications (Firebase Cloud Messaging). The Firebase project's service-account key: the JSON file
+  # as downloaded, or base64 of it. Off while empty.
+  fcm:
+    service-account: ${FCM_SERVICE_ACCOUNT:}
   reminders:
     # Daily at 09:00 Istanbul time. Does nothing while spring.mail.host is not set.
     enabled: ${REMINDERS_ENABLED:true}

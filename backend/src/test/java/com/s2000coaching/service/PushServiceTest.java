@@ -43,12 +43,17 @@ class PushServiceTest {
 	@Mock
 	private NativePushGateway nativeGateway;
 
+	@Mock
+	private NativePushGateway androidGateway;
+
 	private PushService service;
 	private Member member;
 
 	@BeforeEach
 	void setUp() {
-		service = new PushService(repository, gateway, deviceTokens, nativeGateway);
+		org.mockito.Mockito.lenient().when(nativeGateway.platform()).thenReturn(DeviceToken.IOS);
+		org.mockito.Mockito.lenient().when(androidGateway.platform()).thenReturn(DeviceToken.ANDROID);
+		service = new PushService(repository, gateway, deviceTokens, List.of(nativeGateway, androidGateway));
 		member = new Member(UUID.randomUUID(), "a@example.com", "Ahmet", "+905551112233", 180, new BigDecimal("80"),
 				"x", MemberStatus.ACTIVE, Instant.now());
 	}
@@ -148,5 +153,40 @@ class PushServiceTest {
 		when(nativeGateway.enabled()).thenReturn(true);
 		assertThatThrownBy(() -> service.registerDevice(member, "not-a-token")).isInstanceOf(BadRequestException.class);
 		verify(deviceTokens, never()).save(any());
+	}
+
+	@Test
+	void shouldSendEachPhoneThroughItsOwnPlatformAndSkipOneWhoseServiceIsOff() {
+		var iphone = new DeviceToken(UUID.randomUUID(), member, DeviceToken.IOS, "a".repeat(64), Instant.now());
+		var android = new DeviceToken(UUID.randomUUID(), member, DeviceToken.ANDROID, "fcm:" + "x".repeat(150), Instant.now());
+		when(gateway.enabled()).thenReturn(false);
+		when(deviceTokens.findAllByMemberId(member.getId())).thenReturn(List.of(iphone, android));
+		when(nativeGateway.enabled()).thenReturn(false);
+		when(androidGateway.enabled()).thenReturn(true);
+		when(androidGateway.send(android.getToken(), "Başlık", "Metin", "/uye")).thenReturn(PushGateway.Result.SENT);
+
+		assertThat(service.notify(member, "Başlık", "Metin", "/uye")).isTrue();
+		verify(nativeGateway, never()).send(anyString(), anyString(), anyString(), anyString());
+		// The iPhone stays registered: Apple being off on this server says nothing about the phone.
+		verify(deviceTokens, never()).delete(any());
+		assertThat(service.androidEnabled()).isTrue();
+		assertThat(service.nativeEnabled()).isFalse();
+	}
+
+	@Test
+	void shouldRegisterAnAndroidPhoneWithItsOwnTokenShape() {
+		when(androidGateway.enabled()).thenReturn(true);
+		String token = "dQw4w9WgXcQ:APA91b" + "Hk_9-zXy".repeat(18);
+		when(deviceTokens.findByToken(token)).thenReturn(Optional.empty());
+		service.registerDevice(member, token, "android");
+		var saved = org.mockito.ArgumentCaptor.forClass(DeviceToken.class);
+		verify(deviceTokens).save(saved.capture());
+		assertThat(saved.getValue().getPlatform()).isEqualTo(DeviceToken.ANDROID);
+
+		assertThatThrownBy(() -> service.registerDevice(member, "has spaces in it, not a token", "ANDROID"))
+				.isInstanceOf(BadRequestException.class);
+		assertThatThrownBy(() -> service.registerDevice(member, token, "WINDOWS")).isInstanceOf(BadRequestException.class);
+		// Apple is off here, so an iPhone cannot register even with a valid token.
+		assertThatThrownBy(() -> service.registerDevice(member, "a".repeat(64), "IOS")).isInstanceOf(BadRequestException.class);
 	}
 }

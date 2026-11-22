@@ -138,3 +138,5 @@ databaseChangeLog:
       file: db/changelog/065-coach-push.yaml
   - include:
       file: db/changelog/066-appointment-reminder.yaml
+  - include:
+      file: db/changelog/067-device-token-android.yaml

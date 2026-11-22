@@ -82,6 +82,11 @@ public class ApnsGateway implements NativePushGateway {
 	}
 
 	@Override
+	public String platform() {
+		return com.s2000coaching.domain.DeviceToken.IOS;
+	}
+
+	@Override
 	public boolean enabled() {
 		return key != null;
 	}
