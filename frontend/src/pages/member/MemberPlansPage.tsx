@@ -10,6 +10,7 @@ import { GoalsCard } from '@/components/member/GoalsCard'
 import { MonthSummaryCard } from '@/components/member/MonthSummaryCard'
 import { MoodCheckInCard } from '@/components/member/MoodCheckInCard'
 import { TodayCard } from '@/components/member/TodayCard'
+import { UpcomingAppointmentBanner } from '@/components/appointments/UpcomingAppointmentBanner'
 import { RenewalNotice } from '@/components/member/MembershipCard'
 import { DayTypeTabs } from '@/components/nutrition/DayTypeTabs'
 import { MacroSummary } from '@/components/nutrition/MacroSummary'
@@ -46,6 +47,7 @@ export function MemberPlansPage() {
         action={hasPlan ? <PdfButton onDownload={() => download({ training, nutrition, cardio })} /> : null}
       />
       <RenewalNotice />
+      <UpcomingAppointmentBanner />
       <div className="mt-6">
         <FirstSteps />
       </div>

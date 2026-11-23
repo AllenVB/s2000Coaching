@@ -5,6 +5,7 @@ import { useAdminDashboard } from '@/api/adminMembersApi'
 import { AttentionPanel } from '@/components/admin/AttentionPanel'
 import { CoachPushCard } from '@/components/admin/CoachPushCard'
 import { CommunicationCard } from '@/components/admin/CommunicationCard'
+import { TodayAgendaCard } from '@/components/admin/TodayAgendaCard'
 import { RecentTrainingPanel } from '@/components/admin/RecentTrainingPanel'
 import { MemberStatusBadge } from '@/components/member/MemberStatusBadge'
 import { PageHeading } from '@/components/ui/PageHeading'
@@ -47,6 +48,8 @@ export function AdminDashboardPage() {
               tone={data.pendingMembers.length > 0 ? 'warning' : 'default'}
             />
           </div>
+
+          <TodayAgendaCard />
 
           <AttentionPanel />
 
