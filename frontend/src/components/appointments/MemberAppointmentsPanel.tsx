@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { byDay, dayLabel, isWebLink, timeLabel, useBookSlot, useCancelBooking, useMyAppointments } from '@/api/appointmentsApi'
+import { AddToCalendarButton } from '@/components/appointments/AddToCalendarButton'
 
 /**
  * "Randevu": a call with the coach. The student sees their upcoming booking (and where they meet, once the coach
@@ -44,6 +45,9 @@ export function MemberAppointmentsPanel() {
             ) : (
               <p className="text-text-secondary">Koçun görüşme bağlantısını ekleyince sana bildirim gelecek.</p>
             )}
+          </div>
+          <div className="mt-3">
+            <AddToCalendarButton booking={upcoming} />
           </div>
           {new Date(upcoming.startsAt).getTime() > now ? (
             <button
