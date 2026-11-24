@@ -11,6 +11,8 @@ import { useMemberNutritionPlans } from '@/api/nutritionApi'
 import { useMemberQuestionnaire } from '@/api/questionnaireApi'
 import { useMemberPlans, useMemberWorkoutLogs } from '@/api/trainingApi'
 import { MoodTrendCard } from '@/components/admin/MoodTrendCard'
+import { ProgressReportButton } from '@/components/plans/ProgressReportButton'
+import { useMemberMoods } from '@/api/moodApi'
 import { Button } from '@/components/ui/Button'
 import { textareaClasses } from '@/components/ui/FormField'
 import { attentionLink } from '@/lib/attentionLinks'
@@ -159,8 +161,11 @@ function PlansCard({ memberId }: { memberId: string }) {
 }
 
 function ActivityCard({ memberId }: { memberId: string }) {
+  const { member } = useMemberDetail()
   const { data: logs } = useMemberWorkoutLogs(memberId)
   const { data: measurements } = useMemberMeasurements(memberId)
+  const { data: checkIns } = useMemberCheckIns(memberId)
+  const { data: moods } = useMemberMoods(memberId)
   if (!logs) {
     return (
       <Card title="Son 30 gün">
@@ -195,6 +200,9 @@ function ActivityCard({ memberId }: { memberId: string }) {
       ) : (
         <p className="mt-3 text-sm text-warning">Henüz antrenman kaydı yok.</p>
       )}
+      <div className="mt-3">
+        <ProgressReportButton memberName={member.fullName} data={{ measurements, workouts: logs, checkIns, moods }} />
+      </div>
     </Card>
   )
 }
