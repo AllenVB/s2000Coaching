@@ -33,7 +33,21 @@ import org.springframework.transaction.annotation.Transactional;
  * code from their welcome mail, which both activates the account and signs them in.
  */
 @Service
-public class MemberAuthService {
+public class MemberAuthService implements org.springframework.context.ApplicationEventPublisherAware {
+
+	/** Set by Spring; absent when a test builds the service by hand, and then nothing is announced. */
+	private org.springframework.context.ApplicationEventPublisher events;
+
+	@Override
+	public void setApplicationEventPublisher(org.springframework.context.ApplicationEventPublisher events) {
+		this.events = events;
+	}
+
+	private void announceActivated(Member member) {
+		if (events != null) {
+			events.publishEvent(new MemberActivated(member.getId()));
+		}
+	}
 
 	private static final Logger log = LoggerFactory.getLogger(MemberAuthService.class);
 	private static final String BEARER_PREFIX = "Bearer ";
@@ -104,6 +118,7 @@ public class MemberAuthService {
 			verificationCodeService.issueAndSend(saved, VerificationPurpose.REGISTRATION);
 			return new RegistrationResponse(true, null);
 		}
+		announceActivated(saved);
 		return new RegistrationResponse(false, openSession(saved, now));
 	}
 
@@ -164,6 +179,7 @@ public class MemberAuthService {
 		Instant now = Instant.now();
 		if (!member.isActive()) {
 			member.activate(now);
+			announceActivated(member);
 		}
 		member.setPasswordHash(passwordEncoder.encode(newPassword));
 		member.registerSuccessfulLogin();
@@ -246,6 +262,7 @@ public class MemberAuthService {
 		Instant now = Instant.now();
 		if (!member.isActive()) {
 			member.activate(now);
+			announceActivated(member);
 		}
 
 		return openSession(member, now);

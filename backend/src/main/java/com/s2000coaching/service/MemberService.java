@@ -30,7 +30,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Admin-side member administration: create, list, confirm and delete members. */
 @Service
-public class MemberService {
+public class MemberService implements org.springframework.context.ApplicationEventPublisherAware {
+
+	/** Set by Spring; absent when a test builds the service by hand, and then nothing is announced. */
+	private org.springframework.context.ApplicationEventPublisher events;
+
+	@Override
+	public void setApplicationEventPublisher(org.springframework.context.ApplicationEventPublisher events) {
+		this.events = events;
+	}
 
 	private final MemberRepository memberRepository;
 	private final MemberIdentity memberIdentity;
@@ -185,6 +193,9 @@ public class MemberService {
 		VerificationCodeService.assertVerified(
 				verificationCodeService.tryConsume(memberId, VerificationPurpose.REGISTRATION, code));
 		member.activate(Instant.now());
+		if (events != null) {
+			events.publishEvent(new MemberActivated(member.getId()));
+		}
 		return MemberResponse.from(member);
 	}
 
