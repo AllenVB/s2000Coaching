@@ -122,6 +122,24 @@ class MemberAuthServiceTest {
 		}
 
 		@Test
+		void shouldAnnounceTheActivationOnceSoTheWelcomeCanFollow() {
+			var events = org.mockito.Mockito.mock(org.springframework.context.ApplicationEventPublisher.class);
+			memberAuthService.setApplicationEventPublisher(events);
+			Member pending = member(MemberStatus.PENDING_VERIFICATION);
+			when(memberRepository.findByEmail("sporcu@example.com")).thenReturn(Optional.of(pending));
+			when(verificationCodeService.tryConsume(pending.getId(), VerificationPurpose.REGISTRATION, "123456"))
+					.thenReturn(VerificationOutcome.OK);
+			memberAuthService.verifyCode("sporcu@example.com", "123456");
+			verify(events).publishEvent(new MemberActivated(pending.getId()));
+
+			// Signing in again later is not a second activation.
+			when(verificationCodeService.tryConsume(pending.getId(), VerificationPurpose.LOGIN, "654321"))
+					.thenReturn(VerificationOutcome.OK);
+			memberAuthService.verifyCode("sporcu@example.com", "654321");
+			verify(events, org.mockito.Mockito.times(1)).publishEvent(any(MemberActivated.class));
+		}
+
+		@Test
 		void shouldOpenASessionForAnActiveMemberWithoutTouchingVerifiedAt() {
 			Member member = member(MemberStatus.ACTIVE);
 			Instant verifiedAt = member.getVerifiedAt();

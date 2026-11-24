@@ -20,6 +20,8 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
 	/** Everything the coach has not opened yet, across every thread — the panel's badge. */
 	long countBySenderAndReadAtIsNull(MessageSender sender);
 
+	long countByMemberId(UUID memberId);
+
 	/** Members with an unanswered message, newest waiting first — the coach's reply queue. */
 	@Query("""
 			select distinct m.member.id from Message m

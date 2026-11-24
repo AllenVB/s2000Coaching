@@ -18,6 +18,7 @@ import { useSignOutOn401 } from '@/hooks/useAdminSession'
 import { formatDateTime } from '@/lib/date'
 import type { ConversationSummary } from '@/types/message'
 import { BroadcastDialog } from '@/components/messages/BroadcastDialog'
+import { WelcomeMessageDialog } from '@/components/messages/WelcomeMessageDialog'
 import { formatMinutes, useReplyStats } from '@/api/messagesApi'
 import { useCoachAttachments } from '@/api/messageAttachmentsApi'
 import { useThreadSchedule } from '@/api/scheduledMessagesApi'
@@ -34,6 +35,7 @@ export function AdminMessagesPage() {
   const { data: conversations, isLoading, error } = useConversations()
   const { data: stats } = useReplyStats()
   const [broadcasting, setBroadcasting] = useState(false)
+  const [welcoming, setWelcoming] = useState(false)
   useSignOutOn401(error)
 
   const visible = useMemo(() => {
@@ -75,6 +77,9 @@ export function AdminMessagesPage() {
             >
               Randevular
             </Link>
+            <Button type="button" size="sm" variant="secondary" onClick={() => setWelcoming(true)}>
+              Hoş geldin
+            </Button>
             <Button type="button" size="sm" variant="secondary" onClick={() => setBroadcasting(true)}>
               Toplu mesaj
             </Button>
@@ -90,6 +95,7 @@ export function AdminMessagesPage() {
         </p>
       ) : null}
       {broadcasting ? <BroadcastDialog onClose={() => setBroadcasting(false)} /> : null}
+      {welcoming ? <WelcomeMessageDialog onClose={() => setWelcoming(false)} /> : null}
 
       {error ? (
         <p className="mb-6 rounded-xl border border-error/40 bg-error/10 p-3.5 text-xs text-error">
