@@ -41,7 +41,8 @@ async function base64Of(url: string): Promise<string> {
   return btoa(binary)
 }
 
-export async function buildPlanPdf(input: PlanPdfInput, today = new Date()): Promise<Blob> {
+/** A4 with the Turkish-capable font loaded, and a writer at the top of the first page. Shared by every PDF here. */
+export async function openDocument(title: string): Promise<{ doc: jsPDF; writer: Writer }> {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
   const [regular, bold] = await Promise.all([base64Of(regularUrl), base64Of(boldUrl)])
   doc.addFileToVFS('Inter-Regular.ttf', regular)
@@ -49,18 +50,13 @@ export async function buildPlanPdf(input: PlanPdfInput, today = new Date()): Pro
   doc.addFont('Inter-Regular.ttf', 'Inter', 'normal')
   doc.addFont('Inter-Bold.ttf', 'Inter', 'bold')
   doc.setFont('Inter', 'normal')
-  doc.setProperties({ title: titleOf(input), author: BRAND, creator: SITE })
+  doc.setProperties({ title, author: BRAND, creator: SITE })
+  return { doc, writer: new Writer(doc, doc.internal.pageSize.getHeight()) }
+}
 
+/** The brand, whose document it is and the date on top of every page; the site and page number below. */
+export function stampPages(doc: jsPDF, who: string, today: Date) {
   const page = { width: doc.internal.pageSize.getWidth(), height: doc.internal.pageSize.getHeight() }
-  const writer = new Writer(doc, page.height)
-
-  if (input.training) writeTraining(writer, input.training)
-  if (input.nutrition) writeNutrition(writer, input.nutrition)
-  if (input.cardio) writeCardio(writer, input.cardio)
-  if (!input.training && !input.nutrition && !input.cardio) {
-    writer.paragraph('Henüz atanmış bir plan yok.')
-  }
-
   const pages = doc.getNumberOfPages()
   const dated = today.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
   for (let number = 1; number <= pages; number += 1) {
@@ -70,7 +66,7 @@ export async function buildPlanPdf(input: PlanPdfInput, today = new Date()): Pro
     doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...MUTED)
     doc.text('Doğal vücut geliştirme koçluğu', MARGIN, 18.5)
     doc.setFont('Inter', 'bold').setFontSize(9).setTextColor(...INK)
-    doc.text(input.memberName ?? 'Şablon', page.width - MARGIN, 14, { align: 'right' })
+    doc.text(who, page.width - MARGIN, 14, { align: 'right' })
     doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...MUTED)
     doc.text(dated, page.width - MARGIN, 18.5, { align: 'right' })
     doc.setDrawColor(...ORANGE).setLineWidth(0.6).line(MARGIN, 22, page.width - MARGIN, 22)
@@ -78,6 +74,19 @@ export async function buildPlanPdf(input: PlanPdfInput, today = new Date()): Pro
     doc.text(SITE, MARGIN, page.height - 8)
     doc.text(`Sayfa ${number} / ${pages}`, page.width - MARGIN, page.height - 8, { align: 'right' })
   }
+}
+
+export async function buildPlanPdf(input: PlanPdfInput, today = new Date()): Promise<Blob> {
+  const { doc, writer } = await openDocument(titleOf(input))
+
+  if (input.training) writeTraining(writer, input.training)
+  if (input.nutrition) writeNutrition(writer, input.nutrition)
+  if (input.cardio) writeCardio(writer, input.cardio)
+  if (!input.training && !input.nutrition && !input.cardio) {
+    writer.paragraph('Henüz atanmış bir plan yok.')
+  }
+
+  stampPages(doc, input.memberName ?? 'Şablon', today)
   return doc.output('blob')
 }
 
@@ -88,7 +97,7 @@ export function titleOf(input: PlanPdfInput): string {
 }
 
 /** Keeps track of where the next thing goes, and starts a new page when it would not fit. */
-class Writer {
+export class Writer {
   y = TOP
   readonly doc: jsPDF
   private readonly pageHeight: number

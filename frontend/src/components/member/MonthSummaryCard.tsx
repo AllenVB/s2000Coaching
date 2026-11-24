@@ -1,7 +1,11 @@
 import { Link } from 'react-router-dom'
 
+import { useMyCheckIns } from '@/api/checkInApi'
 import { useMyMeasurements } from '@/api/measurementsApi'
+import { useMyMoods } from '@/api/moodApi'
 import { useMyWorkoutLogs } from '@/api/trainingApi'
+import { ProgressReportButton } from '@/components/plans/ProgressReportButton'
+import { useMemberAuth } from '@/context/MemberAuthContext'
 import { todayIso } from '@/lib/date'
 import { summariseMonth } from '@/lib/memberMonth'
 import { formatAmount } from '@/lib/weeklyNutrition'
@@ -13,6 +17,9 @@ import { formatAmount } from '@/lib/weeklyNutrition'
 export function MonthSummaryCard() {
   const { data: logs } = useMyWorkoutLogs()
   const { data: measurements } = useMyMeasurements()
+  const { data: checkIns } = useMyCheckIns()
+  const { data: moods } = useMyMoods()
+  const { session } = useMemberAuth()
   if (!logs || !measurements) {
     return null
   }
@@ -25,9 +32,16 @@ export function MonthSummaryCard() {
 
   return (
     <section className="mt-6 rounded-2xl border border-border bg-surface p-5 sm:p-6" aria-labelledby="son-30-gun">
-      <h2 id="son-30-gun" className="mb-4 text-sm font-bold uppercase tracking-wider text-text-primary">
-        Son 30 gün
-      </h2>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="son-30-gun" className="text-sm font-bold uppercase tracking-wider text-text-primary">
+          Son 30 gün
+        </h2>
+        <ProgressReportButton
+          memberName={session?.member.fullName ?? 'Ben'}
+          data={{ measurements, workouts: logs, checkIns, moods }}
+          label="Raporu indir (PDF)"
+        />
+      </div>
       <dl className="grid grid-cols-3 gap-3">
         <Tile
           label="Antrenman"
