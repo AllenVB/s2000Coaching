@@ -6,6 +6,7 @@ import { MemberAppointmentsPanel } from '@/components/appointments/MemberAppoint
 import { FormCheckPanel } from '@/components/messages/FormCheckPanel'
 import { MessageThread } from '@/components/messages/MessageThread'
 import { PageHeading } from '@/components/ui/PageHeading'
+import { TabPanel } from '@/components/ui/TabPanel'
 import { SectionTabs, tabFromParam } from '@/components/ui/SectionTabs'
 import { useMemberAttachments } from '@/api/messageAttachmentsApi'
 
@@ -61,7 +62,7 @@ export function MemberMessagesPage() {
 
       <SectionTabs label="Mesaj türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />
 
-      <div key={tab} className="tab-fade">
+      <TabPanel tabs={TABS} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })}>
         {tab === 'mesaj' ? (
           <>
             <div className="mb-4 flex flex-wrap gap-2">
@@ -96,7 +97,7 @@ export function MemberMessagesPage() {
         ) : (
           <MemberAppointmentsPanel />
         )}
-      </div>
+      </TabPanel>
     </>
   )
 }

@@ -16,13 +16,14 @@ export function PortalHeader({
   action?: ReactNode
 }) {
   return (
-    <header className="safe-top safe-x sticky top-0 z-40 w-full print:hidden border-b border-border bg-canvas/90 backdrop-blur-md">
+    // Frosted glass, as iOS bars are: what scrolls under it stays faintly visible instead of being cut off by a slab.
+    <header className="safe-top safe-x sticky top-0 z-40 w-full border-b border-white/5 bg-canvas/65 backdrop-blur-xl backdrop-saturate-150 print:hidden">
       <div className="mx-auto flex min-h-[72px] max-w-[1280px] items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <Link
             to="/"
             aria-label="Ana sayfaya dön"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface font-display text-sm font-black tracking-wider text-primary sm:h-9 sm:w-9"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface/70 font-display text-sm font-black tracking-wider text-primary sm:h-9 sm:w-9"
           >
             {BRAND_INITIALS}
           </Link>

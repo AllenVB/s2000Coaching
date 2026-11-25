@@ -11,6 +11,7 @@ import { WeeklyCheckForm } from '@/components/member/WeeklyCheckForm'
 import { MonthlyRecordsPanel } from '@/components/records/MonthlyRecordsPanel'
 import { MemberPhotosPage } from '@/pages/member/MemberPhotosPage'
 import { PageHeading } from '@/components/ui/PageHeading'
+import { TabPanel } from '@/components/ui/TabPanel'
 import { SectionTabs, tabFromParam } from '@/components/ui/SectionTabs'
 import { useMemberProfileSync } from '@/hooks/useMemberProfileSync'
 
@@ -45,9 +46,9 @@ export function MemberMeasurementsPage() {
       ) : (
         <>
           <SectionTabs label="Ölçüm türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />
-          <div key={tab} className="tab-fade">
+          <TabPanel tabs={TABS} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })}>
             {tab === 'aylik' ? <MonthlyTab gender={member.gender} heightCm={member.heightCm} /> : tab === 'haftalik' ? <WeeklyTab /> : <MemberPhotosPage embedded />}
-          </div>
+          </TabPanel>
         </>
       )}
     </>

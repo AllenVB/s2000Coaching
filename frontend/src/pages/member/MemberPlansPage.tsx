@@ -19,6 +19,7 @@ import { useMemberProfileSync } from '@/hooks/useMemberProfileSync'
 import { PdfButton } from '@/components/plans/PdfButton'
 import { usePlanDownload } from '@/lib/pdf/usePlanDownload'
 import { ComingSoonCard, PageHeading } from '@/components/ui/PageHeading'
+import { TabPanel } from '@/components/ui/TabPanel'
 import { SectionTabs, tabFromParam } from '@/components/ui/SectionTabs'
 import { dayTypeLabel, type NutritionDayType } from '@/types/nutrition'
 
@@ -56,11 +57,11 @@ export function MemberPlansPage() {
       {/* The plans come before the look back: they are what this page is opened for. */}
       <div className="mt-6">
         <SectionTabs label="Plan türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />
-        <div key={tab} className="tab-fade">
+        <TabPanel tabs={TABS} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })}>
           {tab === 'antrenman' ? <TrainingProgram /> : null}
           {tab === 'beslenme' ? <NutritionProgram /> : null}
           {tab === 'kardiyo' ? <CardioProgram /> : null}
-        </div>
+        </TabPanel>
       </div>
       {member?.healthDataConsentAt ? <MonthSummaryCard /> : null}
       {member?.healthDataConsentAt ? <GoalsCard member={member} /> : null}

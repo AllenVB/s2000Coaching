@@ -40,6 +40,11 @@
   --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 
   --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  /* Motion. A spring that overshoots a little and settles (iOS's feel) for things that move into place, and a calm
+     ease for things that only fade. */
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
@@ -207,20 +212,78 @@
      In the base layer on purpose: a control's own transition utility (transition-transform on a turning chevron, say)
      wins over this, so nothing loses an animation it had; this only adds one where there was none. */
   @media (pointer: coarse) {
+    /* Let go and it springs back with a little overshoot, the way iOS buttons do; pressing in is quick and plain. */
     :where(button, a[href], [role='tab'], [role='button'], summary, label:has(> input[type='checkbox'], > input[type='radio'])) {
       transition-property: color, background-color, border-color, box-shadow, opacity, scale;
-      transition-duration: 160ms;
-      transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+      transition-duration: 200ms, 200ms, 200ms, 200ms, 200ms, 480ms;
+      transition-timing-function: ease, ease, ease, ease, ease, var(--ease-spring);
     }
     :where(button, [role='tab'], [role='button'], summary, label:has(> input[type='checkbox'], > input[type='radio'])):not(:disabled):active {
-      scale: 0.96;
+      scale: 0.95;
+      transition-duration: 90ms;
+      transition-timing-function: ease-out;
     }
-    /* Links that are whole cards or rows sink less: a big surface moving 4% reads as a lurch, not a press. */
+    /* Links that are whole cards or rows sink less: a big surface moving 5% reads as a lurch, not a press. */
     :where(a[href]):active {
       scale: 0.985;
+      transition-duration: 90ms;
+      transition-timing-function: ease-out;
     }
   }
 }
+
+/* Glass, after iOS: the page shows through, blurred and a little richer in colour, under a thin light edge along the
+   top as if lit from above. `.glass` is for bars and floating controls, `.glass-strong` for sheets that carry text.
+   Without backdrop-filter (old browsers) they fall back to near-solid surfaces, so text never sits on clutter. */
+.glass,
+.glass-strong {
+  border: 1px solid rgba(255, 237, 226, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 12px 32px -12px rgba(0, 0, 0, 0.7);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+}
+.glass { background-color: rgba(30, 24, 22, 0.58); }
+.glass-strong { background-color: rgba(24, 19, 18, 0.84); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background-color: rgba(27, 22, 21, 0.97); }
+  .glass-strong { background-color: rgba(20, 16, 16, 0.98); }
+}
+
+/* A menu that opens inside a glass bar (the header's notifications). A browser cannot blur through two layers of glass
+   (the bar already blurs what is under it), so this one does not try: it is opaque, with the same light edge. */
+.glass-menu {
+  background-color: rgb(27, 22, 21);
+  border: 1px solid rgba(255, 237, 226, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 18px 40px -12px rgba(0, 0, 0, 0.8);
+}
+
+/* The bubble that marks the current choice in a bar or a segmented control: a lighter drop of glass. */
+.glass-bubble {
+  background: linear-gradient(180deg, rgba(255, 245, 238, 0.16), rgba(255, 245, 238, 0.07));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 4px 14px -6px rgba(0, 0, 0, 0.6);
+}
+
+/* Tab content arriving from the side it lives on: swiping (or tapping) to the tab on the right slides it in from the
+   right, so the pages feel laid side by side. */
+@keyframes tab-from-right { from { opacity: 0; translate: 18px 0; } to { opacity: 1; translate: none; } }
+@keyframes tab-from-left { from { opacity: 0; translate: -18px 0; } to { opacity: 1; translate: none; } }
+.tab-from-right { animation: tab-from-right 260ms var(--ease-smooth) backwards; }
+.tab-from-left { animation: tab-from-left 260ms var(--ease-smooth) backwards; }
+
+/* A menu or panel opening from the button that called it, as iOS menus do: it grows out of its corner with a little
+   spring, instead of appearing whole. */
+@keyframes pop-in {
+  from { opacity: 0; scale: 0.88; }
+  to { opacity: 1; scale: 1; }
+}
+.pop-in { transform-origin: top right; animation: pop-in 340ms var(--ease-spring) backwards; }
 
 /* A sheet rising from the bottom edge (dialogs and menus on a phone), and the dimmed page behind it fading in. */
 @keyframes sheet-up {
@@ -228,11 +291,11 @@
   to { transform: none; opacity: 1; }
 }
 @keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
-.sheet-up { animation: sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.sheet-up { animation: sheet-up 380ms var(--ease-spring) backwards; }
 .backdrop-in { animation: backdrop-in 180ms ease-out backwards; }
 
 @media (prefers-reduced-motion: reduce) {
-  .route-fade, .route-fallback, .tab-fade, .sheet-up, .backdrop-in { animation: none; }
+  .route-fade, .route-fallback, .tab-fade, .sheet-up, .backdrop-in, .tab-from-right, .tab-from-left, .pop-in { animation: none; }
   :where(button, a[href], [role='tab'], [role='button'], summary, label):active { scale: none; }
   ::view-transition-old(root),
   ::view-transition-new(root) {
@@ -274,7 +337,7 @@ input[type='radio'] {
 /* Something pinned to the bottom of the screen on a phone (a form's save button) sits just above the tab bar and the
    home indicator; from lg up there is no tab bar. While the app's keyboard is up the tab bar steps aside, so it sits
    on the keyboard instead. */
-.above-tab-bar { bottom: calc(4.25rem + var(--safe-area-inset-bottom,env(safe-area-inset-bottom))); }
+.above-tab-bar { bottom: calc(5.5rem + var(--safe-area-inset-bottom,env(safe-area-inset-bottom))); }
 @media (min-width: 1024px) { .above-tab-bar { bottom: 1rem; } }
 .keyboard-open .above-tab-bar { bottom: 0; }
 

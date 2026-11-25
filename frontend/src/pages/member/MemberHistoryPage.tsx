@@ -15,6 +15,7 @@ import { TrainingStatsView } from '@/components/training/TrainingStatsView'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { TrashIcon } from '@/components/ui/icons'
 import { ComingSoonCard, PageHeading } from '@/components/ui/PageHeading'
+import { TabPanel } from '@/components/ui/TabPanel'
 import { SectionTabs, tabFromParam } from '@/components/ui/SectionTabs'
 import { useMemberProfileSync } from '@/hooks/useMemberProfileSync'
 import { currentMonthIso, formatDate, todayIso } from '@/lib/date'
@@ -47,7 +48,7 @@ export function MemberHistoryPage() {
         description="Tarihi seç, o gün yaptığın hareketlerin tekrar ve kilolarını gir. Kaydettiklerin Geçmiş Verilerim'de son 3 ay boyunca görünür; beslenme, adım ve kardiyonu da yan sekmelerden girersin."
       />
       <SectionTabs label="Kayıt türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />
-      <div key={tab} className="tab-fade">
+      <TabPanel tabs={TABS} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })}>
         {tab === 'antrenman' ? (
           <WorkoutHistory />
         ) : member?.healthDataConsentAt ? (
@@ -55,7 +56,7 @@ export function MemberHistoryPage() {
         ) : member ? (
           <HealthDataConsent />
         ) : null}
-      </div>
+      </TabPanel>
     </>
   )
 }
