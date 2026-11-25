@@ -34,8 +34,8 @@ export function NotifyStudentDialog({ planId, memberId, onClose }: { planId: str
   }, [onClose, send.isPending])
 
   return (
-    <div className="safe-top safe-bottom safe-x fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-      <div role="dialog" aria-modal="true" aria-label="Öğrenciye bildir" className="w-full max-w-lg rounded-t-3xl border border-border bg-surface p-4 sm:rounded-3xl">
+    <div className="safe-top safe-bottom safe-x fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm backdrop-in sm:items-center sm:p-4">
+      <div role="dialog" aria-modal="true" aria-label="Öğrenciye bildir" className="sheet-up w-full max-w-lg rounded-t-3xl border border-border bg-surface p-4 sm:rounded-3xl">
         <p className="text-sm font-bold uppercase tracking-wider text-text-primary">Öğrenciye bildir</p>
         <p className="mb-3 text-xs text-text-muted">Değişiklikleri senin ağzından yazdım; düzeltip gönder. Mesajlar'a düşer, telefonuna bildirim gider.</p>
         {send.isSuccess ? (

@@ -32,9 +32,11 @@ export function StudentPlansTab() {
         <SectionTabs label="Plan türü" tabs={[...KINDS]} value={kind} onChange={(next) => setParams({ tur: next }, { replace: true })} />
         {hasActive ? <PdfButton label="Aktif planlar PDF" onDownload={() => download({ training, nutrition, cardio })} /> : null}
       </div>
-      {kind === 'antrenman' ? <TrainingPlans memberId={member.id} onDownload={download} /> : null}
-      {kind === 'beslenme' ? <NutritionPlans memberId={member.id} onDownload={download} /> : null}
-      {kind === 'kardiyo' ? <CardioPlans memberId={member.id} onDownload={download} /> : null}
+      <div key={kind} className="tab-fade">
+        {kind === 'antrenman' ? <TrainingPlans memberId={member.id} onDownload={download} /> : null}
+        {kind === 'beslenme' ? <NutritionPlans memberId={member.id} onDownload={download} /> : null}
+        {kind === 'kardiyo' ? <CardioPlans memberId={member.id} onDownload={download} /> : null}
+      </div>
     </div>
   )
 }

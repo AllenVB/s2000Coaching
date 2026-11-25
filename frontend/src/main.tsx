@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
@@ -9,10 +9,25 @@ import { BrowserRouter } from 'react-router-dom'
 import '@fontsource-variable/bricolage-grotesque/opsz.css'
 import '@fontsource-variable/plus-jakarta-sans/wght.css'
 import App from './App.tsx'
+import { haptic, installTapHaptics, touchedRecently } from './lib/haptics'
 import { isNativeApp } from './lib/native'
 import './index.css'
 
-const queryClient = new QueryClient()
+// Every save the member or coach started with a finger answers with a soft "done" or "did not work" under it; a
+// mutation can opt out with `meta: { haptic: false }`. Saves the pages make on their own (no recent touch) stay silent.
+const queryClient = new QueryClient({
+  mutationCache: new MutationCache({
+    onSuccess: (_data, _variables, _context, mutation) => {
+      if (mutation.meta?.haptic !== false && touchedRecently()) haptic('success')
+    },
+    onError: (_error, _variables, _context, mutation) => {
+      if (mutation.meta?.haptic !== false && touchedRecently()) haptic('error')
+    },
+  }),
+})
+
+// A light tick under the finger for every tap on something tappable (see lib/haptics.ts).
+installTapHaptics()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

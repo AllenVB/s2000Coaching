@@ -45,6 +45,8 @@ export function useMarkNotificationsRead() {
   const queryClient = useQueryClient()
 
   return useMutation({
+    // Opening the bell marks it read: the tap already ticked, a second "saved" buzz would be noise.
+    meta: { haptic: false },
     mutationFn: () =>
       apiFetch<UnreadSummary>('/api/member/notifications/read', {
         method: 'POST',

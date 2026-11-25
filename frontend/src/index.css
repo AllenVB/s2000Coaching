@@ -54,6 +54,13 @@
   html {
     color-scheme: dark;
     scroll-behavior: smooth;
+    /* No grey-blue flash over whatever a finger touches: the press itself answers (below). */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Taps act at once: no wait for a possible double-tap zoom on controls (pinch-zoom of the page still works). */
+  :where(a, button, [role='tab'], [role='button'], summary, label, select, input, textarea) {
+    touch-action: manipulation;
   }
 
   body {
@@ -169,15 +176,18 @@
 
 /* A page arriving: a short rise and fade, so a change of page reads as one thing replacing another rather than a
    cut. Short enough never to be waited for, and absent for anyone who has asked their system for less motion. */
+/* It moves with `translate`, and keeps nothing once it has played (`backwards`, not `both`): an animation that leaves
+   any transform on the page, even a no-op one, makes the page the frame of everything `position: fixed` inside it, and
+   dialogs then opened inside the page instead of over the screen (a bottom sheet stopped short of the bottom edge). */
 @keyframes route-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; translate: 0 6px; }
+  to { opacity: 1; translate: none; }
 }
-.route-fade { animation: route-in 180ms ease-out both; }
+.route-fade { animation: route-in 180ms ease-out backwards; }
 
 /* A tab inside a page (a student's file) changes only its content: a plain fade, no rise, as the page itself stays. */
 @keyframes tab-in { from { opacity: 0; } to { opacity: 1; } }
-.tab-fade { animation: tab-in 140ms ease-out both; }
+.tab-fade { animation: tab-in 140ms ease-out backwards; }
 
 /* Moving between the sections of the menu cross-fades the whole view where the browser can (Chrome, Safari 18, and
    the app's web view), so the page being left fades out instead of vanishing. Kept short: it holds input meanwhile. */
@@ -190,8 +200,40 @@
 @keyframes fallback-in { from { opacity: 0; } to { opacity: 1; } }
 .route-fallback { animation: fallback-in 200ms ease-out 150ms both; }
 
+@layer base {
+  /* Soft touch: on a touch screen, whatever is pressed sinks a little under the finger and springs back, the way a
+     physical key does. `scale` is its own property, so it never fights a translate or rotate a control already has; a
+     control with its own active:scale keeps that. Mouse and keyboard users do not get it (they have hover and focus).
+     In the base layer on purpose: a control's own transition utility (transition-transform on a turning chevron, say)
+     wins over this, so nothing loses an animation it had; this only adds one where there was none. */
+  @media (pointer: coarse) {
+    :where(button, a[href], [role='tab'], [role='button'], summary, label:has(> input[type='checkbox'], > input[type='radio'])) {
+      transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+      transition-duration: 160ms;
+      transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    :where(button, [role='tab'], [role='button'], summary, label:has(> input[type='checkbox'], > input[type='radio'])):not(:disabled):active {
+      scale: 0.96;
+    }
+    /* Links that are whole cards or rows sink less: a big surface moving 4% reads as a lurch, not a press. */
+    :where(a[href]):active {
+      scale: 0.985;
+    }
+  }
+}
+
+/* A sheet rising from the bottom edge (dialogs and menus on a phone), and the dimmed page behind it fading in. */
+@keyframes sheet-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+.sheet-up { animation: sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.backdrop-in { animation: backdrop-in 180ms ease-out backwards; }
+
 @media (prefers-reduced-motion: reduce) {
-  .route-fade, .route-fallback, .tab-fade { animation: none; }
+  .route-fade, .route-fallback, .tab-fade, .sheet-up, .backdrop-in { animation: none; }
+  :where(button, a[href], [role='tab'], [role='button'], summary, label):active { scale: none; }
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
@@ -228,6 +270,13 @@ input[type='radio'] {
   flex-shrink: 0;
   accent-color: var(--color-primary);
 }
+
+/* Something pinned to the bottom of the screen on a phone (a form's save button) sits just above the tab bar and the
+   home indicator; from lg up there is no tab bar. While the app's keyboard is up the tab bar steps aside, so it sits
+   on the keyboard instead. */
+.above-tab-bar { bottom: calc(4.25rem + var(--safe-area-inset-bottom,env(safe-area-inset-bottom))); }
+@media (min-width: 1024px) { .above-tab-bar { bottom: 1rem; } }
+.keyboard-open .above-tab-bar { bottom: 0; }
 
 /* In the iOS app, while the keyboard is up (NativeBridge sets the class): the tab bar would otherwise ride on top of
    the keyboard and cover the field being typed in. */

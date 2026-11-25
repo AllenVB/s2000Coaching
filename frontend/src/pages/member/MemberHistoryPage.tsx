@@ -47,13 +47,15 @@ export function MemberHistoryPage() {
         description="Tarihi seç, o gün yaptığın hareketlerin tekrar ve kilolarını gir. Kaydettiklerin Geçmiş Verilerim'de son 3 ay boyunca görünür; beslenme, adım ve kardiyonu da yan sekmelerden girersin."
       />
       <SectionTabs label="Kayıt türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />
-      {tab === 'antrenman' ? (
-        <WorkoutHistory />
-      ) : member?.healthDataConsentAt ? (
-        tab === 'aktivite' ? <ActivityLog /> : <NutritionHistory />
-      ) : member ? (
-        <HealthDataConsent />
-      ) : null}
+      <div key={tab} className="tab-fade">
+        {tab === 'antrenman' ? (
+          <WorkoutHistory />
+        ) : member?.healthDataConsentAt ? (
+          tab === 'aktivite' ? <ActivityLog /> : <NutritionHistory />
+        ) : member ? (
+          <HealthDataConsent />
+        ) : null}
+      </div>
     </>
   )
 }

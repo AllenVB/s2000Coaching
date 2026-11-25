@@ -387,8 +387,8 @@ function AssignDialog({
     })
 
   return (
-    <div className="safe-top safe-bottom safe-x fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-      <div role="dialog" aria-modal="true" aria-label="Öğrencilere ver" className="flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl border border-border bg-surface sm:rounded-3xl">
+    <div className="safe-top safe-bottom safe-x fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm backdrop-in sm:items-center sm:p-4">
+      <div role="dialog" aria-modal="true" aria-label="Öğrencilere ver" className="sheet-up flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl border border-border bg-surface sm:rounded-3xl">
         <div className="border-b border-border p-4">
           <h2 className="font-display text-lg font-bold uppercase text-text-primary">Öğrencilere ver</h2>
           <p className="mt-1 text-xs text-text-secondary">
