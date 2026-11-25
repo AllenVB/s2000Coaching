@@ -43,7 +43,7 @@ export function MemberPlansPage() {
     <>
       <PageHeading
         title="Planlarım"
-        description="Koçunun hazırladığı antrenman, beslenme ve kardiyo planların. Yaptıklarını Günlük'e yazarsın."
+        description="Koçunun hazırladığı antrenman, beslenme ve kardiyo planların. Yaptıklarını Antrenman Verilerim'e yazarsın."
         action={hasPlan ? <PdfButton onDownload={() => download({ training, nutrition, cardio })} /> : null}
       />
       <RenewalNotice />

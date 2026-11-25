@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 
 import { useSaveWorkoutLog } from '@/api/trainingApi'
 import { Button } from '@/components/ui/Button'
-import { Field, inputClasses } from '@/components/ui/FormField'
+import { inputClasses } from '@/components/ui/FormField'
 import { formatDate, todayIso } from '@/lib/date'
 import { SetTypeInfo } from '@/components/training/SetTypeInfo'
 import { setTypeShort, type TrainingPlan, type WorkoutLog } from '@/types/training'
@@ -50,52 +50,64 @@ export function WorkoutTableLogger({
 
   return (
     <section className="rounded-2xl border border-border bg-surface p-6">
-      <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Antrenman Tablosu</h2>
+      <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Antrenman Kaydı</h2>
       <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-        Günü ve tarihi seç; her setin altına yaptığın tekrar sayısını yaz. Geçmiş bir günü girmek için
-        o tarihi seç. Aynı gün ve tarihe tekrar kaydedersen o antrenman güncellenir.
+        Önce antrenmanı yaptığın tarihi, sonra o günün antrenmanını seç; her hareketin setlerine yaptığın tekrarı ve
+        kaldırdığın kiloyu yaz. Kaydettiklerin aşağıda{' '}
+        <strong className="text-text-primary">Geçmiş Verilerim</strong> bölümünde durur. Aynı tarih ve güne tekrar kaydedersen o kayıt güncellenir.
       </p>
 
-      <div className="mt-4 flex flex-wrap items-end gap-3">
-        <div className="min-w-[160px] flex-1">
-          <Field label="Antrenman günü">
-            <select value={day.id} onChange={(event) => onChange({ dayId: event.target.value, date })} className={inputClasses}>
-              {plan.days.map((candidate) => (
-                <option key={candidate.id} value={candidate.id}>
-                  {candidate.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-        <div className="min-w-[160px] flex-1">
-          <Field label="Hangi tarihte yaptın?">
+      <ol className="mt-4 space-y-4">
+        <li>
+          <Step number={1} label="Hangi tarihte yaptın?" />
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {[
+              { label: 'Bugün', value: today },
+              { label: 'Dün', value: shiftDay(today, -1) },
+            ].map((option) => (
+              <button
+                key={option.label}
+                type="button"
+                aria-pressed={date === option.value}
+                onClick={() => onChange({ dayId: day.id, date: option.value })}
+                className={`h-11 rounded-full border px-4 text-xs font-semibold uppercase tracking-wide transition-colors ${
+                  date === option.value
+                    ? 'border-primary bg-primary/15 text-primary'
+                    : 'border-border-strong text-text-secondary hover:border-primary/60 hover:text-text-primary'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
             <input
               type="date"
               value={date}
               max={today}
               aria-label="Antrenman tarihi"
               onChange={(event) => event.target.value && onChange({ dayId: day.id, date: event.target.value })}
-              className={inputClasses}
+              className={`${inputClasses} w-auto min-w-[160px] flex-1`}
             />
-          </Field>
-        </div>
-        <div className="flex gap-2 pb-0.5">
-          {[
-            { label: 'Bugün', value: today },
-            { label: 'Dün', value: shiftDay(today, -1) },
-          ].map((option) => (
-            <button
-              key={option.label}
-              type="button"
-              onClick={() => onChange({ dayId: day.id, date: option.value })}
-              className="h-11 rounded-full border border-border-strong px-3.5 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      </div>
+          </div>
+        </li>
+        <li>
+          <Step number={2} label="Hangi antrenmanı yaptın?" />
+          <select
+            value={day.id}
+            onChange={(event) => onChange({ dayId: event.target.value, date })}
+            aria-label="Antrenman günü"
+            className={`${inputClasses} mt-2`}
+          >
+            {plan.days.map((candidate) => (
+              <option key={candidate.id} value={candidate.id}>
+                {candidate.name}
+              </option>
+            ))}
+          </select>
+        </li>
+        <li>
+          <Step number={3} label={`${formatDate(date)} · ${day.name}: tekrar ve kilo`} />
+        </li>
+      </ol>
 
       {existing ? (
         <p className="mt-3 text-xs text-warning">
@@ -107,6 +119,17 @@ export function WorkoutTableLogger({
       {/* Keyed on the day and date, so another one starts from its own values (and saving keeps the form as it is). */}
       <LoggerTable key={`${day.id}|${date}`} day={day} date={date} existing={existing} />
     </section>
+  )
+}
+
+function Step({ number, label }: { number: number; label: string }) {
+  return (
+    <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-secondary">
+      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-canvas">
+        {number}
+      </span>
+      {label}
+    </p>
   )
 }
 
@@ -229,7 +252,8 @@ function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number
         })}
       </ul>
       <p className="mt-2 text-xs text-text-muted">
-        Üstteki kutuya tekrar sayısını, alttakine isteğe bağlı olarak kiloyu yaz. Soluk sayı koçunun hedefidir.
+        Üstteki kutuya yaptığın tekrarı, alttakine kaldırdığın kiloyu yaz. Soluk sayı koçunun hedefidir; boş bıraktığın
+        set kaydedilmez.
       </p>
 
       {error ? (
@@ -276,7 +300,10 @@ function UnitInput({
   label: string
 }) {
   return (
-    <div className="flex h-11 items-center rounded-lg border border-border bg-surface transition-colors focus-within:border-primary">
+    // The box shows the focus (a coloured border and ring all round, unit included). The field inside must not draw
+    // its own: the site-wide focus outline sat 2px outside the narrow field, cut across the digits and ended short of
+    // the unit, a second orange frame half over the first.
+    <div className="flex h-11 items-center rounded-lg border border-border bg-surface transition-colors focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -285,7 +312,7 @@ function UnitInput({
         autoComplete="off"
         placeholder={placeholder}
         aria-label={label}
-        className="h-full min-w-0 flex-1 rounded-lg bg-transparent px-1.5 text-center text-sm text-text-primary placeholder:text-xs"
+        className="h-full min-w-0 flex-1 rounded-lg bg-transparent px-1.5 text-center text-sm text-text-primary outline-none placeholder:text-xs focus-visible:outline-none"
       />
       <span aria-hidden="true" className="pr-1.5 text-xs text-text-muted">
         {unit}
