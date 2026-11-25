@@ -71,3 +71,33 @@ export function exercisesOf(log: WorkoutLog): { name: string; sets: { reps: numb
 export function setText(set: { reps: number; weightKg: number | null }): string {
   return set.weightKg != null ? `${set.reps} × ${set.weightKg.toLocaleString('tr-TR')} kg` : `${set.reps} tekrar`
 }
+
+/**
+ * What the member did last time on an exercise, before `date`: the newest earlier session with sets for it, found by
+ * the plan line first and, failing that (a new programme gives the same exercise a new line), by the exercise's name.
+ */
+export function previousSets(
+  logs: WorkoutLog[],
+  exercise: { planExerciseId: string; name: string },
+  date: string,
+): { performedOn: string; sets: { setNumber: number; reps: number; weightKg: number | null }[] } | null {
+  const name = exercise.name.trim().toLocaleLowerCase('tr-TR')
+  const earlier = logs.filter((log) => log.performedOn < date).sort((a, b) => b.performedOn.localeCompare(a.performedOn))
+  for (const match of [
+    (set: WorkoutLog['sets'][number]) => set.planExerciseId === exercise.planExerciseId,
+    (set: WorkoutLog['sets'][number]) => set.exerciseName.trim().toLocaleLowerCase('tr-TR') === name,
+  ]) {
+    for (const log of earlier) {
+      const sets = log.sets.filter(match)
+      if (sets.length > 0) {
+        return {
+          performedOn: log.performedOn,
+          sets: sets
+            .map(({ setNumber, reps, weightKg }) => ({ setNumber, reps, weightKg }))
+            .sort((a, b) => a.setNumber - b.setNumber),
+        }
+      }
+    }
+  }
+  return null
+}

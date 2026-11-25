@@ -4,6 +4,7 @@ import { useSaveWorkoutLog } from '@/api/trainingApi'
 import { Button } from '@/components/ui/Button'
 import { inputClasses } from '@/components/ui/FormField'
 import { formatDate, todayIso } from '@/lib/date'
+import { previousSets, setText } from '@/lib/workoutStats'
 import { SetTypeInfo } from '@/components/training/SetTypeInfo'
 import { setTypeShort, type TrainingPlan, type WorkoutLog } from '@/types/training'
 
@@ -117,8 +118,46 @@ export function WorkoutTableLogger({
       ) : null}
 
       {/* Keyed on the day and date, so another one starts from its own values (and saving keeps the form as it is). */}
-      <LoggerTable key={`${day.id}|${date}`} day={day} date={date} existing={existing} />
+      <LoggerTable key={`${day.id}|${date}`} day={day} date={date} existing={existing} logs={logs} />
     </section>
+  )
+}
+
+type Last = ReturnType<typeof previousSets>
+
+/** Last time's weight for the set in this position, written the Turkish way ("62,5"). */
+function lastWeight(last: Last, index: number): string | null {
+  const weight = last?.sets.find((set) => set.setNumber === index + 1)?.weightKg
+  return weight != null ? weight.toLocaleString('tr-TR') : null
+}
+
+/**
+ * "Geçen sefer · 18 Kas: 12 × 60 kg · 10 × 62,5 kg", and a button that writes those weights into the empty kg boxes,
+ * so a member repeating or beating last week's loads does not type them all again. Nothing when there is no last time.
+ */
+function LastTime({ last, onCopy }: { last: Last; onCopy: (weights: (number | null)[]) => void }) {
+  if (!last) {
+    return null
+  }
+  const weights: (number | null)[] = []
+  for (const set of last.sets) weights[set.setNumber - 1] = set.weightKg
+  const hasWeights = last.sets.some((set) => set.weightKg != null)
+  const when = new Date(`${last.performedOn}T12:00:00Z`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+  return (
+    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <p className="text-xs text-text-muted">
+        <span className="font-semibold text-text-secondary">Geçen sefer · {when}:</span> {last.sets.map(setText).join(' · ')}
+      </p>
+      {hasWeights ? (
+        <button
+          type="button"
+          onClick={() => onCopy(weights)}
+          className="inline-flex min-h-8 items-center text-xs font-semibold uppercase tracking-wide text-primary hover:underline"
+        >
+          Kiloları aktar
+        </button>
+      ) : null}
+    </div>
   )
 }
 
@@ -133,8 +172,29 @@ function Step({ number, label }: { number: number; label: string }) {
   )
 }
 
-function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number]; date: string; existing: WorkoutLog | undefined }) {
+function LoggerTable({
+  day,
+  date,
+  existing,
+  logs,
+}: {
+  day: TrainingPlan['days'][number]
+  date: string
+  existing: WorkoutLog | undefined
+  logs: WorkoutLog[]
+}) {
   const save = useSaveWorkoutLog()
+  // What was done last time on each exercise, so the member knows the weight to beat (or to repeat).
+  const previous = useMemo(
+    () =>
+      new Map(
+        day.exercises.map((planExercise) => [
+          planExercise.id,
+          previousSets(logs, { planExerciseId: planExercise.id, name: planExercise.exercise.name }, date),
+        ]),
+      ),
+    [day, logs, date],
+  )
 
   const [cells, setCells] = useState<Record<string, Cell[]>>(() => {
     const seeded: Record<string, Cell[]> = {}
@@ -197,6 +257,19 @@ function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number
           return (
             <li key={planExercise.id} className="py-3 first:pt-0 last:pb-0">
               <h3 className="text-sm font-semibold text-text-primary">{planExercise.exercise.name}</h3>
+              <LastTime
+                last={previous.get(planExercise.id) ?? null}
+                onCopy={(weights) =>
+                  setCells((current) => ({
+                    ...current,
+                    [planExercise.id]: current[planExercise.id].map((cell, at) =>
+                      cell.weightKg.trim() === '' && weights[at] != null
+                        ? { ...cell, weightKg: String(weights[at]).replace('.', ',') }
+                        : cell,
+                    ),
+                  }))
+                }
+              />
               {/* As many columns as fit: three sets side by side on a phone, wrapping rather than scrolling sideways.
                   The old table needed 150px for the name plus 92px a set, so a 390px phone showed two sets and a
                   320px one showed a single set; the rest was behind a scrollbar inside the card. The exercises are a
@@ -239,7 +312,7 @@ function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number
                           value={cell.weightKg}
                           onChange={(value) => change(planExercise.id, index, { weightKg: value })}
                           inputMode="decimal"
-                          placeholder="—"
+                          placeholder={lastWeight(previous.get(planExercise.id) ?? null, index) ?? '—'}
                           label={`${planExercise.exercise.name} ${index + 1}. set kilo`}
                         />
                       </div>
@@ -252,8 +325,8 @@ function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number
         })}
       </ul>
       <p className="mt-2 text-xs text-text-muted">
-        Üstteki kutuya yaptığın tekrarı, alttakine kaldırdığın kiloyu yaz. Soluk sayı koçunun hedefidir; boş bıraktığın
-        set kaydedilmez.
+        Üstteki kutuya yaptığın tekrarı, alttakine kaldırdığın kiloyu yaz. Tekrardaki soluk sayı koçunun hedefi, kilodaki
+        geçen seferki kilondur; boş bıraktığın set kaydedilmez.
       </p>
 
       {error ? (
