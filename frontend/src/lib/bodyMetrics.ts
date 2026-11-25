@@ -30,7 +30,12 @@ const EMPTY: DerivedMetrics = {
   shoulderWaistRatio: null,
 }
 
-/** Navy body-fat estimate in percent, or null when a needed figure is missing or the tape figures make no sense. */
+/**
+ * Navy body-fat estimate in percent (Hodgdon & Beckett, Naval Health Research Center), or null when a needed figure
+ * is missing or the tape figures make no sense. All figures are in centimetres, so this is the metric form of the
+ * equation (495 / body density − 450). The better-known form with 86.010 and 70.041 takes inches; fed centimetres
+ * it reads about six points too high (184 cm, neck 38, waist 80: 17.7 % instead of 11.4 %), which this used to do.
+ */
 export function navyBodyFat(
   gender: MemberGender | null,
   heightCm: number | null,
@@ -46,12 +51,12 @@ export function navyBodyFat(
     if (waistCm <= neckCm) {
       return null
     }
-    percent = 86.01 * Math.log10(waistCm - neckCm) - 70.041 * Math.log10(heightCm) + 36.76
+    percent = 495 / (1.0324 - 0.19077 * Math.log10(waistCm - neckCm) + 0.15456 * Math.log10(heightCm)) - 450
   } else if (gender === 'FEMALE') {
     if (hipCm === null || waistCm + hipCm <= neckCm) {
       return null
     }
-    percent = 163.205 * Math.log10(waistCm + hipCm - neckCm) - 97.684 * Math.log10(heightCm) - 78.387
+    percent = 495 / (1.29579 - 0.35004 * Math.log10(waistCm + hipCm - neckCm) + 0.221 * Math.log10(heightCm)) - 450
   } else {
     // The formula exists for two sexes only; for anyone else it would be a guess dressed as a number.
     return null
