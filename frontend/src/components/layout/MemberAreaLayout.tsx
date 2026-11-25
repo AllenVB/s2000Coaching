@@ -27,7 +27,7 @@ function firstNameOf(fullName: string | undefined): string {
 const navItems: PortalNavItem[] = [
   { to: '/uye/planlarim', label: 'Planlarım', shortLabel: 'Planlar', icon: DumbbellIcon },
   { to: '/uye/olcumlerim', label: 'Ölçümlerim', shortLabel: 'Ölçüm', icon: ChartIcon },
-  { to: '/uye/gunluk', label: 'Günlük Kayıt', shortLabel: 'Günlük', icon: HistoryIcon },
+  { to: '/uye/gunluk', label: 'Antrenman Verilerim', shortLabel: 'Verilerim', icon: HistoryIcon },
   { to: '/uye/mesajlar', label: 'Mesajlar', icon: ChatIcon },
   { to: '/uye/profil', label: 'Profil', icon: UserIcon },
 ]

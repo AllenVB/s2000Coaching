@@ -18,7 +18,7 @@ import { ComingSoonCard, PageHeading } from '@/components/ui/PageHeading'
 import { SectionTabs, tabFromParam } from '@/components/ui/SectionTabs'
 import { useMemberProfileSync } from '@/hooks/useMemberProfileSync'
 import { currentMonthIso, formatDate, todayIso } from '@/lib/date'
-import { formatMonth, groupByMonth, exerciseCount, totalReps } from '@/lib/workoutStats'
+import { exercisesOf, exerciseCount, formatMonth, groupByMonth, recentLogs, setText, totalReps } from '@/lib/workoutStats'
 import { CoachReactionNote } from '@/components/training/CoachReactionNote'
 
 const TABS = [
@@ -27,10 +27,13 @@ const TABS = [
   { value: 'aktivite', label: 'Kardiyo & Adım' },
 ] as const
 
+/** How far back "Geçmiş Verilerim" reaches. Older sessions are kept (the coach and the progress charts use them). */
+const HISTORY_MONTHS = 3
+
 /**
- * "Geçmiş": where the member writes down what they actually did — the repetitions of each set of the
- * assigned programme, and each day's food, macros and water — and looks back at it. Past days are
- * entered by choosing their date.
+ * "Antrenman Verilerim": where the member writes down what they actually did — the date first, then the repetitions
+ * and weight of each set of that day of the programme — and reads back the last three months of it under "Geçmiş
+ * Verilerim". The other tabs hold each day's food and water, and steps and cardio.
  */
 export function MemberHistoryPage() {
   const { member } = useMemberProfileSync()
@@ -40,8 +43,8 @@ export function MemberHistoryPage() {
   return (
     <>
       <PageHeading
-        title="Günlük Kayıt"
-        description="Yaptığın antrenmanın tekrar sayılarını, günlük beslenmeni, adım ve kardiyonu buraya girersin; geçmiş günleri tarihini seçerek girebilir, düzeltebilirsin."
+        title="Antrenman Verilerim"
+        description="Tarihi seç, o gün yaptığın hareketlerin tekrar ve kilolarını gir. Kaydettiklerin Geçmiş Verilerim'de son 3 ay boyunca görünür; beslenme, adım ve kardiyonu da yan sekmelerden girersin."
       />
       <SectionTabs label="Kayıt türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />
       {tab === 'antrenman' ? (
@@ -98,7 +101,8 @@ function WorkoutHistory() {
     setTarget({ dayId: log.dayId, date: log.performedOn })
     loggerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
-  const months = groupByMonth(logs ?? [])
+  const recent = recentLogs(logs ?? [], todayIso(), HISTORY_MONTHS)
+  const months = groupByMonth(recent)
 
   return (
     <div className="space-y-6">
@@ -108,23 +112,31 @@ function WorkoutHistory() {
         ) : (
           <ComingSoonCard
             title="Antrenman Programın Hazırlanıyor"
-            description="Koçun programını atadığında tekrar sayılarını buradaki tabloya girebileceksin."
+            description="Koçun programını atadığında tekrar ve kilolarını buradaki tabloya girebileceksin."
           />
         )}
       </div>
 
       <WeekTracker trainedDates={new Set((logs ?? []).map((log) => log.performedOn))} />
 
-      {logs && logs.length > 0 ? (
-        <>
-          <SummaryRow logs={logs} />
-          {stats ? <TrainingStatsView stats={stats} /> : null}
+      <section aria-labelledby="gecmis-verilerim">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="gecmis-verilerim" className="text-sm font-bold uppercase tracking-wider text-text-primary">
+            Geçmiş Verilerim
+          </h2>
+          <span className="text-xs text-text-muted">
+            Son {HISTORY_MONTHS} ay · {recent.length} antrenman
+          </span>
+        </div>
+
+        {recent.length > 0 ? (
           <div className="space-y-6">
+            <SummaryRow logs={recent} />
             {months.map(({ month, logs: monthLogs }) => (
               <section key={month}>
-                <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-muted">
+                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-muted">
                   {formatMonth(month)} · {monthLogs.length} antrenman
-                </h2>
+                </h3>
                 <ul className="space-y-2.5">
                   {monthLogs.map((log) => (
                     <LogRow
@@ -138,12 +150,21 @@ function WorkoutHistory() {
               </section>
             ))}
           </div>
-        </>
-      ) : (
-        <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
-          Henüz kayıtlı antrenmanın yok. Yukarıdaki tabloyu doldurup kaydet.
-        </p>
-      )}
+        ) : (
+          <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
+            {logs && logs.length > 0
+              ? `Son ${HISTORY_MONTHS} ayda kayıtlı antrenmanın yok. Yukarıdan tarihi seçip yeni bir antrenman gir.`
+              : 'Henüz kayıtlı antrenmanın yok. Yukarıdan tarihi seçip ilk antrenmanını kaydet.'}
+          </p>
+        )}
+        {logs && logs.length > recent.length ? (
+          <p className="mt-3 text-xs text-text-muted">
+            Daha eski antrenmanların silinmedi; koçun görebilir ve ilerleme grafiklerinde kullanılır.
+          </p>
+        ) : null}
+      </section>
+
+      {stats && recent.length > 0 ? <TrainingStatsView stats={stats} /> : null}
 
       {deleting ? (
         <ConfirmDialog
@@ -166,19 +187,20 @@ function SummaryRow({ logs }: { logs: WorkoutLog[] }) {
   const thisMonth = logs.filter((log) => log.performedOn.startsWith(currentMonthIso()))
 
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
-      <SummaryCard label="Toplam Antrenman" value={String(logs.length)} />
-      <SummaryCard label="Bu Ay" value={String(thisMonth.length)} />
-      <SummaryCard label="Toplam Set" value={sets.toLocaleString('tr-TR')} />
+    <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      <SummaryCard label={`Son ${HISTORY_MONTHS} ay`} value={String(logs.length)} unit="antrenman" />
+      <SummaryCard label="Bu ay" value={String(thisMonth.length)} unit="antrenman" />
+      <SummaryCard label="Toplam" value={sets.toLocaleString('tr-TR')} unit="set" />
     </div>
   )
 }
 
-function SummaryCard({ label, value }: { label: string; value: string }) {
+function SummaryCard({ label, value, unit }: { label: string; value: string; unit: string }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface p-5">
+    <div className="rounded-2xl border border-border bg-surface p-3.5 sm:p-5">
       <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</span>
-      <p className="mt-1.5 font-display text-2xl font-bold text-text-primary">{value}</p>
+      <p className="mt-1 font-display text-2xl font-bold text-text-primary">{value}</p>
+      <span className="text-xs text-text-secondary">{unit}</span>
     </div>
   )
 }
@@ -213,6 +235,24 @@ function LogRow({ log, onEdit, onDelete }: { log: WorkoutLog; onEdit?: () => voi
       <p className="mt-1.5 text-xs text-text-secondary">
         {exerciseCount(log)} hareket · {log.sets.length} set · {totalReps(log)} tekrar
       </p>
+      <ul className="mt-3 space-y-2 border-t border-border pt-3">
+        {exercisesOf(log).map((exercise) => (
+          <li key={exercise.name} className="text-xs">
+            <span className="font-semibold text-text-primary">{exercise.name}</span>
+            <span className="mt-1 flex flex-wrap gap-1.5">
+              {exercise.sets.map((set, index) => (
+                <span
+                  key={index}
+                  className="rounded-md bg-surface-elevated px-2 py-1 tabular-nums text-text-secondary"
+                  title={`${index + 1}. set`}
+                >
+                  {setText(set)}
+                </span>
+              ))}
+            </span>
+          </li>
+        ))}
+      </ul>
       {log.note ? (
         <p className="mt-2 whitespace-pre-line border-t border-border pt-2 text-xs leading-relaxed text-text-secondary">{log.note}</p>
       ) : null}

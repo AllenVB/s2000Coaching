@@ -59,9 +59,9 @@ export function MonthSummaryCard() {
         <p className="mt-4 text-xs leading-relaxed text-text-secondary">
           Son 30 günde antrenman kaydı yok. Küçük başla: bugünkü antrenmanını{' '}
           <Link to="/uye/gunluk" className="font-semibold text-primary hover:underline">
-            Günlük Kayıt
+            Antrenman Verilerim
           </Link>
-          &apos;a gir; koçun görüp ona göre ayarlasın.
+          &apos;e gir; koçun görüp ona göre ayarlasın.
         </p>
       ) : null}
     </section>

@@ -37,9 +37,9 @@ export function MemberWorkoutDayPage() {
           {day.name}
         </h1>
         <p className="mt-2 text-sm text-text-secondary">
-          Programı koçun hazırladı. Yaptığın tekrarları{' '}
+          Programı koçun hazırladı. Yaptığın tekrar ve kiloları{' '}
           <Link to="/uye/gunluk" className="font-semibold text-primary hover:underline">
-            Geçmiş
+            Antrenman Verilerim
           </Link>{' '}
           sayfasından girersin.
         </p>
