@@ -224,6 +224,30 @@ class TrainingPlanServiceTest {
 		}
 
 		@Test
+		void shouldStoreWhatKindEachSetIsAndNothingWhenAllAreWorkingSets() {
+			trainingPlanService.addExercise(day.getId(), new UpsertPlanExerciseRequest(squat.getId(), null, null, null,
+					List.of("15", "8", "8", "6", ""), java.util.Arrays.asList("isinma", "", null, "TUKENIS", "BACKOFF"), null, null, null));
+			TrainingPlanExercise saved = day.getExercises().get(0);
+			assertThat(saved.getSetReps()).isEqualTo("15|8|8|6");
+			// A kind given for a set that is not filled (the fifth) is dropped with it.
+			assertThat(saved.getSetTypes()).isEqualTo("ISINMA|NORMAL|NORMAL|TUKENIS");
+			assertThat(TrainingPlanMapper.setTypesOf(saved)).containsExactly("ISINMA", "NORMAL", "NORMAL", "TUKENIS");
+
+			add("10", "10");
+			TrainingPlanExercise plain = day.getExercises().get(1);
+			assertThat(plain.getSetTypes()).isNull();
+			assertThat(TrainingPlanMapper.setTypesOf(plain)).containsExactly("NORMAL", "NORMAL");
+		}
+
+		@Test
+		void shouldRefuseAnUnknownKindOfSet() {
+			assertThatThrownBy(() -> trainingPlanService.addExercise(day.getId(), new UpsertPlanExerciseRequest(squat.getId(),
+					null, null, null, List.of("10"), List.of("DROPSET"), null, null, null)))
+					.isInstanceOf(com.s2000coaching.exception.BadRequestException.class)
+					.hasMessageContaining("set türü");
+		}
+
+		@Test
 		void shouldAcceptTenSets() {
 			add("12", "12", "10", "10", "8", "8", "6", "6", "4", "4");
 

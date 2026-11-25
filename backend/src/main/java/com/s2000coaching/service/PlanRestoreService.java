@@ -109,7 +109,7 @@ public class PlanRestoreService {
 			for (JsonNode exercise : sorted(day.path("exercises"), "displayOrder")) {
 				training.addExercise(dayId, new UpsertPlanExerciseRequest(null, text(exercise.path("exercise"), "name"),
 						integer(exercise, "setCount"), text(exercise, "reps"), strings(exercise, "setReps"),
-						decimal(exercise, "targetWeightKg"), integer(exercise, "restSeconds"), text(exercise, "note")));
+						strings(exercise, "setTypes"), decimal(exercise, "targetWeightKg"), integer(exercise, "restSeconds"), text(exercise, "note")));
 			}
 		}
 		if (previouslyActive != null) {

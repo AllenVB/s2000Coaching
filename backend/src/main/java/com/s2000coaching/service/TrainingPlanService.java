@@ -228,6 +228,7 @@ public class TrainingPlanService {
 				nextOrder, prescription.setCount(), prescription.reps(), request.targetWeightKg(),
 				request.restSeconds(), blankToNull(request.note()));
 		planExercise.setSetReps(prescription.setReps());
+		planExercise.setSetTypes(prescription.setTypes());
 		day.getExercises().add(planExercise);
 		day.getPlan().setUpdatedAt(Instant.now());
 		return TrainingPlanMapper.toResponse(day.getPlan());
@@ -241,6 +242,7 @@ public class TrainingPlanService {
 		planExercise.setSetCount(prescription.setCount());
 		planExercise.setReps(prescription.reps());
 		planExercise.setSetReps(prescription.setReps());
+		planExercise.setSetTypes(prescription.setTypes());
 		planExercise.setTargetWeightKg(request.targetWeightKg());
 		planExercise.setRestSeconds(request.restSeconds());
 		planExercise.setNote(blankToNull(request.note()));
@@ -276,6 +278,7 @@ public class TrainingPlanService {
 						sourceExercise.getTargetWeightKg(), sourceExercise.getRestSeconds(),
 						sourceExercise.getNote());
 				copy.setSetReps(sourceExercise.getSetReps());
+				copy.setSetTypes(sourceExercise.getSetTypes());
 				day.getExercises().add(copy);
 			}
 		}
@@ -286,9 +289,12 @@ public class TrainingPlanService {
 		plan.getDays().add(new TrainingPlanDay(UUID.randomUUID(), plan, 1, "Gün 1", null));
 	}
 
-	/** The sets and reps as stored: how many sets, the text shown for them, and the per-set list. */
-	private record Prescription(int setCount, String reps, String setReps) {
+	/** The sets and reps as stored: how many sets, the text shown for them, the per-set list and their kinds. */
+	private record Prescription(int setCount, String reps, String setReps, String setTypes) {
 	}
+
+	/** The kinds a set can be; anything else is refused. NORMAL is a working set. */
+	static final java.util.Set<String> SET_TYPES = java.util.Set.of("NORMAL", "ISINMA", "HISSETME", "TUKENIS", "BACKOFF");
 
 	/**
 	 * Per-set targets win when any is given: they must be filled from set 1 without a gap
@@ -305,7 +311,7 @@ public class TrainingPlanService {
 			if (request.setCount() == null || request.reps() == null || request.reps().isBlank()) {
 				throw new BadRequestException("En az Set 1'in tekrarını gir.");
 			}
-			return new Prescription(request.setCount(), request.reps().trim(), null);
+			return new Prescription(request.setCount(), request.reps().trim(), null, null);
 		}
 
 		int filled = 0;
@@ -322,7 +328,19 @@ public class TrainingPlanService {
 		if (sets.stream().anyMatch(value -> value.contains("|"))) {
 			throw new BadRequestException("Tekrar alanında | karakteri kullanılamaz.");
 		}
-		return new Prescription(filled, String.join("-", sets), String.join("|", sets));
+		// One kind per filled set; a blank or missing one is a working set. All working sets are stored as nothing.
+		List<String> given = request.setTypes() == null ? List.of() : request.setTypes();
+		List<String> kinds = new java.util.ArrayList<>(filled);
+		for (int index = 0; index < filled; index++) {
+			String kind = index < given.size() && given.get(index) != null ? given.get(index).trim().toUpperCase(java.util.Locale.ROOT) : "";
+			kind = kind.isEmpty() ? "NORMAL" : kind;
+			if (!SET_TYPES.contains(kind)) {
+				throw new BadRequestException("Set " + (index + 1) + " için bilinmeyen set türü.");
+			}
+			kinds.add(kind);
+		}
+		String storedKinds = kinds.stream().allMatch("NORMAL"::equals) ? null : String.join("|", kinds);
+		return new Prescription(filled, String.join("-", sets), String.join("|", sets), storedKinds);
 	}
 
 	private void deleteLogsForDays(List<UUID> dayIds) {

@@ -16,6 +16,8 @@ import tools.jackson.databind.JsonNode;
 public final class PlanChangeSummary {
 
 	static final int MAX_LINES = 15;
+	private static final Map<String, String> SET_KIND_LABELS = Map.of("ISINMA", "ısınma", "HISSETME", "hissetme",
+			"TUKENIS", "tükeniş", "BACKOFF", "backoff");
 
 	private PlanChangeSummary() {
 	}
@@ -123,8 +125,19 @@ public final class PlanChangeSummary {
 	static String prescription(JsonNode exercise) {
 		List<String> setReps = new ArrayList<>();
 		exercise.path("setReps").forEach(rep -> setReps.add(rep.asString()));
+		List<String> kinds = new ArrayList<>();
+		exercise.path("setTypes").forEach(kind -> kinds.add(kind.asString()));
+		boolean allWorking = kinds.stream().allMatch(kind -> kind.isEmpty() || kind.equals("NORMAL"));
 		String sets;
-		if (!setReps.isEmpty()) {
+		if (!setReps.isEmpty() && !allWorking) {
+			// "15 (ısınma) / 8 / 8 / 6 (tükeniş)": a change of kind is a change the member should hear about.
+			List<String> parts = new ArrayList<>();
+			for (int index = 0; index < setReps.size(); index++) {
+				String kind = index < kinds.size() ? SET_KIND_LABELS.getOrDefault(kinds.get(index), "") : "";
+				parts.add(setReps.get(index) + (kind.isEmpty() ? "" : " (" + kind + ")"));
+			}
+			sets = String.join(" / ", parts);
+		} else if (!setReps.isEmpty()) {
 			sets = setReps.stream().distinct().count() == 1 ? setReps.size() + " × " + setReps.getFirst() : String.join(" / ", setReps);
 		} else {
 			sets = exercise.path("setCount").asInt() + " × " + text(exercise, "reps");

@@ -3,17 +3,19 @@ import { useState } from 'react'
 import { useAddPlanExercise, useDeletePlanExercise, useUpdatePlanExercise } from '@/api/trainingApi'
 import { ExerciseImageEditor } from '@/components/training/ExerciseImage'
 import { ExerciseVideoEditor } from '@/components/training/ExerciseVideoEditor'
+import { SetTypeInfo } from '@/components/training/SetTypeInfo'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { inputClasses } from '@/components/ui/FormField'
 import { PlusIcon, TrashIcon } from '@/components/ui/icons'
-import { MAX_SETS, type PlanExercise } from '@/types/training'
+import { MAX_SETS, SET_TYPES, type PlanExercise, type SetType } from '@/types/training'
 
 /** Changes whenever the saved prescription does, so a saved form restarts from what the server now holds. */
 export function exerciseVersion(planExercise: PlanExercise): string {
   return [
     planExercise.exercise.name,
     (planExercise.setReps ?? []).join('|'),
+    (planExercise.setTypes ?? []).join('|'),
     planExercise.reps,
     planExercise.setCount,
     planExercise.targetWeightKg,
@@ -55,6 +57,10 @@ export function ExerciseForm({
 
   const [name, setName] = useState(planExercise?.exercise.name ?? '')
   const [sets, setSets] = useState<string[]>(() => initialSets(planExercise))
+  // The kind of each set, kept the same length as the sets; a set the server knows nothing about is a working set.
+  const [kinds, setKinds] = useState<SetType[]>(() =>
+    initialSets(planExercise).map((_rep, index) => planExercise?.setTypes?.[index] ?? 'NORMAL'),
+  )
   const [weight, setWeight] = useState(planExercise?.targetWeightKg != null ? String(planExercise.targetWeightKg) : '')
   const [rest, setRest] = useState(planExercise?.restSeconds != null ? String(planExercise.restSeconds) : '')
   const [note, setNote] = useState(planExercise?.note ?? '')
@@ -67,8 +73,17 @@ export function ExerciseForm({
   const isPending = addExercise.isPending || updateExercise.isPending
 
   const setRep = (index: number, value: string) => setSets((current) => current.map((rep, at) => (at === index ? value : rep)))
-  const addSet = () => setSets((current) => (current.length < MAX_SETS ? [...current, ''] : current))
-  const removeSet = (index: number) => setSets((current) => current.filter((_rep, at) => at !== index))
+  const addSet = () => {
+    if (sets.length >= MAX_SETS) return
+    setSets((current) => [...current, ''])
+    setKinds((current) => [...current, 'NORMAL'])
+  }
+  const removeSet = (index: number) => {
+    setSets((current) => current.filter((_rep, at) => at !== index))
+    setKinds((current) => current.filter((_kind, at) => at !== index))
+  }
+  const setKind = (index: number, value: SetType) =>
+    setKinds((current) => current.map((kind, at) => (at === index ? value : kind)))
 
   const save = (event: React.FormEvent) => {
     event.preventDefault()
@@ -104,6 +119,7 @@ export function ExerciseForm({
         ? { exerciseId: planExercise.exercise.id }
         : { exerciseName: typedName }),
       setReps: trimmed.slice(0, last + 1),
+      setTypes: kinds.slice(0, last + 1),
       targetWeightKg: weightValue,
       restSeconds: restValue,
       note: note.trim() || null,
@@ -121,6 +137,7 @@ export function ExerciseForm({
           onSuccess: () => {
             setName('')
             setSets([''])
+            setKinds(['NORMAL'])
             setWeight('')
             setRest('')
             setNote('')
@@ -187,6 +204,19 @@ export function ExerciseForm({
                   aria-label={`${name.trim() || 'Egzersiz'} ${index + 1}.set tekrar`}
                   className={`${inputClasses} min-w-0 flex-1`}
                 />
+                <select
+                  value={kinds[index] ?? 'NORMAL'}
+                  onChange={(event) => setKind(index, event.target.value as SetType)}
+                  aria-label={`${index + 1}.set türü`}
+                  className={`${inputClasses} w-32 shrink-0 sm:w-44`}
+                >
+                  {SET_TYPES.map((type) => (
+                    <option key={type.value} value={type.value}>
+                      {type.label}
+                    </option>
+                  ))}
+                </select>
+                <SetTypeInfo type={kinds[index]} />
                 {index > 0 ? (
                   <button
                     type="button"

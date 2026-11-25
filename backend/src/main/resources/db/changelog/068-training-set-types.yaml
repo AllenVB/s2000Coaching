@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 089-training-set-types
+      author: s2000
+      comment: >-
+        What kind of set each one is, beside its rep target: NORMAL (a working set), ISINMA (warm-up), HISSETME
+        (feeling the muscle), TUKENIS (to failure) or BACKOFF, joined with | in the same order as set_reps. Empty for
+        an exercise whose sets are all working sets, which is every exercise written before this.
+      changes:
+        - addColumn:
+            tableName: training_plan_exercise
+            columns:
+              - column: { name: set_types, type: "varchar(120)" }

@@ -37,6 +37,16 @@ class PlanChangeSummaryTest {
 	}
 
 	@Test
+	void shouldTellTheMemberWhenTheKindOfASetChanges() {
+		String working = "{'exercise':{'name':'Squat'},'setReps':['15','8','6'],'setTypes':['NORMAL','NORMAL','NORMAL'],'restSeconds':null,'targetWeightKg':null}";
+		String marked = "{'exercise':{'name':'Squat'},'setReps':['15','8','6'],'setTypes':['ISINMA','NORMAL','TUKENIS'],'restSeconds':null,'targetWeightKg':null}";
+		String text = PlanChangeSummary.describe("TRAINING",
+				json("{'name':'P','days':[{'name':'Leg','exercises':[" + working + "]}]}"),
+				json("{'name':'P','days':[{'name':'Leg','exercises':[" + marked + "]}]}"));
+		assertThat(text).contains("Leg: Squat 15 / 8 / 6 → 15 (ısınma) / 8 / 6 (tükeniş)");
+	}
+
+	@Test
 	void shouldListNutritionTargetsMealsAndAmounts() {
 		JsonNode before = json("{'targetCalories':2400,'waterLiters':3.0,'meals':[{'name':'Sabah','dayType':'TRAINING','items':[{'name':'Yulaf','amount':'60 g'}]},"
 				+ "{'name':'Sabah','dayType':'REST','items':[]}]}");
