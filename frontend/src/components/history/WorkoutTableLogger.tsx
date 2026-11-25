@@ -4,6 +4,7 @@ import { useSaveWorkoutLog } from '@/api/trainingApi'
 import { Button } from '@/components/ui/Button'
 import { inputClasses } from '@/components/ui/FormField'
 import { formatDate, todayIso } from '@/lib/date'
+import { haptic } from '@/lib/haptics'
 import { previousSets, setText } from '@/lib/workoutStats'
 import { SetTypeInfo } from '@/components/training/SetTypeInfo'
 import { setTypeShort, type TrainingPlan, type WorkoutLog } from '@/types/training'
@@ -233,6 +234,7 @@ function LoggerTable({
         const weight = cell.weightKg.trim() === '' ? null : Number(cell.weightKg.replace(',', '.'))
         if (!Number.isInteger(reps) || reps < 0 || reps > 1000 || (weight !== null && !(weight >= 0 && weight <= 999))) {
           setError(`${planExercise.exercise.name} ${index + 1}. set için geçerli bir tekrar sayısı (ve kilo) yaz.`)
+          haptic('warning')
           return
         }
         sets.push({ planExerciseId: planExercise.id, setNumber: index + 1, reps, weightKg: weight })
@@ -240,6 +242,7 @@ function LoggerTable({
     }
     if (sets.length === 0) {
       setError('En az bir setin tekrar sayısını yaz.')
+      haptic('warning')
       return
     }
     save.mutate({ dayId: day.id, performedOn: date, note: existing?.note ?? null, sets })
@@ -344,11 +347,28 @@ function LoggerTable({
         <p className="mt-3 text-xs text-success">Antrenmanın kaydedildi.</p>
       ) : null}
 
-      <Button type="submit" className="mt-4" disabled={save.isPending}>
-        {save.isPending ? 'Kaydediliyor…' : existing ? 'Güncelle' : 'Kaydet'}
-      </Button>
+      {/* On a phone the button rides along at the bottom of the screen, just above the tab bar, while the member
+          scrolls through the exercises: saving never needs a reach back up or a scroll down to the end. */}
+      <div className="above-tab-bar sticky z-20 -mx-6 mt-4 bg-gradient-to-t from-surface from-60% to-transparent px-6 pb-2 pt-5 lg:static lg:mx-0 lg:bg-none lg:p-0">
+        <Button type="submit" size="lg" className="w-full lg:w-auto" disabled={save.isPending}>
+          {save.isPending ? 'Kaydediliyor…' : existing ? 'Güncelle' : 'Kaydet'}
+        </Button>
+      </div>
     </form>
   )
+}
+
+/**
+ * "İleri" on the phone's keyboard (Enter) moves to the next box of the table — reps, then that set's kg, then the next
+ * set — instead of submitting the form half-filled. After the last box the keyboard simply closes.
+ */
+function focusNextOnEnter(event: React.KeyboardEvent<HTMLInputElement>) {
+  if (event.key !== 'Enter') return
+  event.preventDefault()
+  const boxes = Array.from(event.currentTarget.form?.querySelectorAll<HTMLInputElement>('input[inputmode]') ?? [])
+  const next = boxes[boxes.indexOf(event.currentTarget) + 1]
+  if (next) next.focus()
+  else event.currentTarget.blur()
 }
 
 /**
@@ -383,6 +403,8 @@ function UnitInput({
         type="text"
         inputMode={inputMode}
         autoComplete="off"
+        enterKeyHint="next"
+        onKeyDown={focusNextOnEnter}
         placeholder={placeholder}
         aria-label={label}
         className="h-full min-w-0 flex-1 rounded-lg bg-transparent px-1.5 text-center text-sm text-text-primary outline-none placeholder:text-xs focus-visible:outline-none"

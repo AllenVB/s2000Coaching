@@ -45,7 +45,9 @@ export function MemberMeasurementsPage() {
       ) : (
         <>
           <SectionTabs label="Ölçüm türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />
-          {tab === 'aylik' ? <MonthlyTab gender={member.gender} heightCm={member.heightCm} /> : tab === 'haftalik' ? <WeeklyTab /> : <MemberPhotosPage embedded />}
+          <div key={tab} className="tab-fade">
+            {tab === 'aylik' ? <MonthlyTab gender={member.gender} heightCm={member.heightCm} /> : tab === 'haftalik' ? <WeeklyTab /> : <MemberPhotosPage embedded />}
+          </div>
         </>
       )}
     </>

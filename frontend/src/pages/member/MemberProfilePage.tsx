@@ -14,6 +14,8 @@ import { PasswordChecklist } from '@/components/ui/PasswordChecklist'
 import { PasswordInput } from '@/components/ui/PasswordInput'
 import { PageHeading } from '@/components/ui/PageHeading'
 import { DataExportCard } from '@/components/member/DataExportCard'
+import { HapticsToggle } from '@/components/ui/HapticsToggle'
+import { hapticsSupported } from '@/lib/haptics'
 import { useMemberProfileSync } from '@/hooks/useMemberProfileSync'
 import { formatDate } from '@/lib/date'
 import {
@@ -430,6 +432,12 @@ function AppAndNotificationsCard() {
         )}
         {push.error ? <p className="mt-2 text-xs text-error">{push.error}</p> : null}
       </div>
+
+      {hapticsSupported() ? (
+        <div className="mt-4 border-t border-border pt-4">
+          <HapticsToggle />
+        </div>
+      ) : null}
     </section>
   )
 }

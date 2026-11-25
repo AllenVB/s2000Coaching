@@ -9,6 +9,8 @@ import { useAdminAuth } from '@/context/AdminAuthContext'
 import { useAdminSignOut } from '@/hooks/useAdminSession'
 import { Button } from '@/components/ui/Button'
 import { CoachPushCard } from '@/components/admin/CoachPushCard'
+import { HapticsToggle } from '@/components/ui/HapticsToggle'
+import { hapticsSupported } from '@/lib/haptics'
 
 const MIN_PASSWORD_LENGTH = 10
 
@@ -29,6 +31,11 @@ export function AccountSection() {
         </Button>
       </section>
       <CoachPushCard />
+      {hapticsSupported() ? (
+        <section className="rounded-2xl border border-border bg-surface p-6">
+          <HapticsToggle />
+        </section>
+      ) : null}
       <PasswordSection />
       <MailSection />
     </div>

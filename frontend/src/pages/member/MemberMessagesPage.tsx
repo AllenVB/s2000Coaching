@@ -61,40 +61,42 @@ export function MemberMessagesPage() {
 
       <SectionTabs label="Mesaj türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />
 
-      {tab === 'mesaj' ? (
-        <>
-          <div className="mb-4 flex flex-wrap gap-2">
-            {TOPICS.map((topic) => (
-              <button
-                key={topic.label}
-                type="button"
-                onClick={() => setDraft(topic.draft)}
-                className="rounded-full border border-border-strong bg-surface-elevated px-3.5 min-h-10 text-xs sm:min-h-0 sm:py-1.5 font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
-              >
-                {topic.label}
-              </button>
-            ))}
-          </div>
-          <MessageThread
-            attachments={attachments}
-            // A topic chip or a shortcut replaces the untouched draft with a fresh composer.
-            key={draft}
-            messages={messages}
-            viewpoint="MEMBER"
-            isLoading={isLoading}
-            error={error}
-            onSend={(body) => sendMessage.mutate({ body })}
-            isSending={sendMessage.isPending}
-            sendError={sendMessage.isError ? sendMessage.error.message : null}
-            emptyLabel="Henüz mesaj yok. İlk mesajı sen yazabilirsin; yukarıdaki konulardan birine dokunmak başlamayı kolaylaştırır."
-            initialDraft={draft || undefined}
-          />
-        </>
-      ) : tab === 'form' ? (
-        <FormCheckPanel />
-      ) : (
-        <MemberAppointmentsPanel />
-      )}
+      <div key={tab} className="tab-fade">
+        {tab === 'mesaj' ? (
+          <>
+            <div className="mb-4 flex flex-wrap gap-2">
+              {TOPICS.map((topic) => (
+                <button
+                  key={topic.label}
+                  type="button"
+                  onClick={() => setDraft(topic.draft)}
+                  className="rounded-full border border-border-strong bg-surface-elevated px-3.5 min-h-10 text-xs sm:min-h-0 sm:py-1.5 font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary/60 hover:text-text-primary"
+                >
+                  {topic.label}
+                </button>
+              ))}
+            </div>
+            <MessageThread
+              attachments={attachments}
+              // A topic chip or a shortcut replaces the untouched draft with a fresh composer.
+              key={draft}
+              messages={messages}
+              viewpoint="MEMBER"
+              isLoading={isLoading}
+              error={error}
+              onSend={(body) => sendMessage.mutate({ body })}
+              isSending={sendMessage.isPending}
+              sendError={sendMessage.isError ? sendMessage.error.message : null}
+              emptyLabel="Henüz mesaj yok. İlk mesajı sen yazabilirsin; yukarıdaki konulardan birine dokunmak başlamayı kolaylaştırır."
+              initialDraft={draft || undefined}
+            />
+          </>
+        ) : tab === 'form' ? (
+          <FormCheckPanel />
+        ) : (
+          <MemberAppointmentsPanel />
+        )}
+      </div>
     </>
   )
 }
