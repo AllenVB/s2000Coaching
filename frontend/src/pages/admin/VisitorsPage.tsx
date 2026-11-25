@@ -51,7 +51,7 @@ export function VisitorsPage({ embedded = false }: { embedded?: boolean } = {}) 
             aria-selected={period === days}
             onClick={() => setDays(period)}
             className={`min-h-10 rounded-full border px-4 text-xs font-semibold transition-colors ${
-              period === days ? 'border-primary bg-primary/15 text-primary' : 'border-border text-text-secondary hover:border-border-strong'
+              period === days ? 'glass-bubble border-white/10 text-text-primary' : 'border-border text-text-secondary hover:border-border-strong'
             }`}
           >
             Son {period} gün

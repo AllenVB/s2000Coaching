@@ -42,7 +42,7 @@ export function HapticsToggle() {
       >
         <span
           aria-hidden="true"
-          className={`absolute left-1 h-6 w-6 rounded-full bg-text-primary shadow transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
+          className={`absolute left-1 h-6 w-6 rounded-full bg-text-primary shadow transition-transform duration-500 ease-spring ${
             enabled ? 'translate-x-6' : 'translate-x-0'
           }`}
         />

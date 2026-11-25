@@ -47,7 +47,7 @@ export function ConfirmDialog({
     // On a phone it is a sheet along the bottom edge, where the thumb already is; tapping the dimmed page above it is
     // "Vazgeç". From sm up it is the usual centred box.
     <div
-      className="backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:p-4"
+      className="backdrop-in fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-[2px] sm:items-center sm:p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget && !isPending) onCancel()
       }}
@@ -56,10 +56,10 @@ export function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
-        className="sheet-up safe-bottom relative w-full max-w-md overflow-hidden rounded-t-3xl border border-border bg-surface shadow-2xl sm:rounded-2xl sm:pb-0"
+        className="sheet-up glass-strong safe-bottom relative w-full max-w-md overflow-hidden rounded-t-[28px] sm:rounded-3xl sm:pb-0"
       >
         <span aria-hidden="true" className="mx-auto mt-2 block h-1 w-10 rounded-full bg-border-strong sm:hidden" />
-        <div className="flex items-center justify-between border-b border-border bg-surface-elevated px-5 py-4">
+        <div className="flex items-center justify-between px-5 pb-2 pt-4">
           <h3
             id="confirm-dialog-title"
             className="text-sm font-bold uppercase tracking-wider text-text-primary"
@@ -71,13 +71,13 @@ export function ConfirmDialog({
             aria-label="Kapat"
             onClick={onCancel}
             disabled={isPending}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary hover:text-text-primary disabled:opacity-50 sm:h-8 sm:w-8"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-text-secondary hover:text-text-primary disabled:opacity-50 sm:h-8 sm:w-8"
           >
             <CloseIcon className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="space-y-4 p-5">
+        <div className="space-y-4 px-5 pb-5 pt-1">
           {description ? <div className="text-sm leading-relaxed text-text-secondary">{description}</div> : null}
           {error ? <p className="text-xs text-error">{error}</p> : null}
 

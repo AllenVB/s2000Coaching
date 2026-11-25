@@ -1,6 +1,7 @@
 /**
- * Pill tabs for switching between two or three views of one page (Antrenman / Beslenme …). The orange pill slides
- * to the chosen tab rather than jumping, so the eye follows the change; with reduced motion it simply moves.
+ * A segmented control for two or three views of one page (Antrenman / Beslenme …), drawn the way iOS draws one: a
+ * frosted track with a lighter bubble of glass under the chosen tab, which springs across rather than jumping. The
+ * chosen label is the bright one; the others stay quiet. With reduced motion the bubble simply moves.
  */
 export function SectionTabs<T extends string>({
   tabs,
@@ -22,12 +23,12 @@ export function SectionTabs<T extends string>({
     <div
       role="tablist"
       aria-label={label}
-      className="relative mb-6 grid rounded-full border border-border bg-canvas p-1 text-xs font-semibold uppercase tracking-wide"
+      className="relative mb-6 grid rounded-full border border-white/5 bg-surface/60 p-1 text-xs font-semibold uppercase tracking-wide backdrop-blur-md"
       style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
     >
       <span
         aria-hidden="true"
-        className="absolute inset-y-1 left-1 rounded-full bg-primary shadow-[0_4px_14px_-4px_rgba(255,107,44,0.6)] transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"
+        className="glass-bubble absolute inset-y-1 left-1 rounded-full transition-transform duration-500 ease-spring motion-reduce:transition-none"
         style={{ width: `calc((100% - 0.5rem) / ${tabs.length})`, transform: `translateX(${index * 100}%)` }}
       />
       {tabs.map((tab) => (
@@ -38,7 +39,7 @@ export function SectionTabs<T extends string>({
           aria-selected={value === tab.value}
           onClick={() => onChange(tab.value)}
           className={`relative flex min-h-11 items-center justify-center rounded-full px-3 transition-colors duration-300 ${
-            value === tab.value ? 'text-canvas' : 'text-text-secondary hover:text-text-primary'
+            value === tab.value ? 'text-text-primary' : 'text-text-muted hover:text-text-secondary'
           }`}
         >
           {tab.label}

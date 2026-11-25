@@ -5,6 +5,7 @@ import { useMemberNutritionPlans } from '@/api/nutritionApi'
 import { useMemberPlans } from '@/api/trainingApi'
 import { PdfButton } from '@/components/plans/PdfButton'
 import { CardioPlans, NutritionPlans, TrainingPlans } from '@/components/plans/PlanKinds'
+import { TabPanel } from '@/components/ui/TabPanel'
 import { SectionTabs, tabFromParam } from '@/components/ui/SectionTabs'
 import { usePlanDownload } from '@/lib/pdf/usePlanDownload'
 import { useMemberDetail } from '@/pages/admin/MemberDetailPage'
@@ -32,11 +33,11 @@ export function StudentPlansTab() {
         <SectionTabs label="Plan türü" tabs={[...KINDS]} value={kind} onChange={(next) => setParams({ tur: next }, { replace: true })} />
         {hasActive ? <PdfButton label="Aktif planlar PDF" onDownload={() => download({ training, nutrition, cardio })} /> : null}
       </div>
-      <div key={kind} className="tab-fade">
+      <TabPanel tabs={KINDS} value={kind} onChange={(next) => setParams({ tur: next }, { replace: true })}>
         {kind === 'antrenman' ? <TrainingPlans memberId={member.id} onDownload={download} /> : null}
         {kind === 'beslenme' ? <NutritionPlans memberId={member.id} onDownload={download} /> : null}
         {kind === 'kardiyo' ? <CardioPlans memberId={member.id} onDownload={download} /> : null}
-      </div>
+      </TabPanel>
     </div>
   )
 }

@@ -126,7 +126,7 @@ function WaitingInbox({ groups }: { groups: InboxGroup[] }) {
               aria-selected={selected}
               onClick={() => setChosen(group.key)}
               className={`min-h-10 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
-                selected ? 'border-primary bg-primary/15 text-primary' : 'border-border text-text-secondary hover:border-border-strong'
+                selected ? 'glass-bubble border-white/10 text-text-primary' : 'border-border text-text-secondary hover:border-border-strong'
               }`}
             >
               {group.label} ({group.members.length})

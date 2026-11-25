@@ -13,6 +13,7 @@ import { Field, inputClasses, textareaClasses } from '@/components/ui/FormField'
 import { PasswordChecklist } from '@/components/ui/PasswordChecklist'
 import { PasswordInput } from '@/components/ui/PasswordInput'
 import { PageHeading } from '@/components/ui/PageHeading'
+import { SectionTabs } from '@/components/ui/SectionTabs'
 import { DataExportCard } from '@/components/member/DataExportCard'
 import { HapticsToggle } from '@/components/ui/HapticsToggle'
 import { hapticsSupported } from '@/lib/haptics'
@@ -54,24 +55,12 @@ export function MemberProfilePage() {
         description="Yaş, boy, kilo, telefon ve spor geçmişini kendin güncelleyebilirsin."
       />
 
-      <div role="tablist" aria-label="Profil bölümleri" className="mb-6 flex flex-wrap gap-2">
-        {SECTIONS.map((section) => (
-          <button
-            key={section.key}
-            type="button"
-            role="tab"
-            aria-selected={section.key === active}
-            onClick={() => setParams(section.key === 'genel' ? {} : { bolum: section.key }, { replace: true })}
-            className={`min-h-11 rounded-full border px-4 text-xs font-semibold transition-colors ${
-              section.key === active
-                ? 'border-primary bg-primary/15 text-primary'
-                : 'border-border text-text-secondary hover:border-border-strong'
-            }`}
-          >
-            {section.label}
-          </button>
-        ))}
-      </div>
+      <SectionTabs
+        label="Profil bölümleri"
+        tabs={SECTIONS.map((section) => ({ value: section.key, label: section.label }))}
+        value={active}
+        onChange={(next) => setParams(next === 'genel' ? {} : { bolum: next }, { replace: true })}
+      />
 
       <div role="tabpanel" className="space-y-6">
         {active === 'genel' ? (

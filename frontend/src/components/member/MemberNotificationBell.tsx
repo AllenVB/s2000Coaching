@@ -60,7 +60,7 @@ export function MemberNotificationBell() {
         onClick={handleToggle}
         aria-label={unread > 0 ? `Bildirimler (${unread} yeni)` : 'Bildirimler'}
         aria-expanded={isOpen}
-        className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary sm:h-9 sm:w-9"
+        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface/70 text-text-secondary transition-colors hover:border-white/25 hover:text-text-primary sm:h-9 sm:w-9"
       >
         <BellIcon className="h-4 w-4" />
         {unread > 0 ? (
@@ -71,7 +71,7 @@ export function MemberNotificationBell() {
       </button>
 
       {isOpen ? (
-        <div className="absolute right-0 top-11 z-50 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
+        <div className="pop-in glass-menu z-50 overflow-hidden rounded-3xl max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(var(--safe-area-inset-top,env(safe-area-inset-top))+4.75rem)] sm:absolute sm:right-0 sm:top-11 sm:w-[min(20rem,calc(100vw-2rem))]">
           <div className="border-b border-border bg-surface-elevated px-4 py-3">
             <p className="text-xs font-bold uppercase tracking-wider text-text-primary">Bildirimler</p>
           </div>

@@ -105,7 +105,7 @@ export function PlansPanel<P extends PlanLike>(props: PlansPanelProps<P>) {
                 setMessage(null)
               }}
               className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition-colors ${
-                isSelected ? 'border-primary bg-primary/15 text-primary' : 'border-border text-text-secondary hover:border-border-strong'
+                isSelected ? 'glass-bubble border-white/10 text-text-primary' : 'border-border text-text-secondary hover:border-border-strong'
               }`}
             >
               <span className="max-w-[180px] truncate">{plan.name}</span>
@@ -387,8 +387,8 @@ function AssignDialog({
     })
 
   return (
-    <div className="safe-top safe-bottom safe-x fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm backdrop-in sm:items-center sm:p-4">
-      <div role="dialog" aria-modal="true" aria-label="Öğrencilere ver" className="sheet-up flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl border border-border bg-surface sm:rounded-3xl">
+    <div className="safe-top safe-bottom safe-x fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-[2px] backdrop-in sm:items-center sm:p-4">
+      <div role="dialog" aria-modal="true" aria-label="Öğrencilere ver" className="sheet-up flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl glass-strong sm:rounded-3xl">
         <div className="border-b border-border p-4">
           <h2 className="font-display text-lg font-bold uppercase text-text-primary">Öğrencilere ver</h2>
           <p className="mt-1 text-xs text-text-secondary">

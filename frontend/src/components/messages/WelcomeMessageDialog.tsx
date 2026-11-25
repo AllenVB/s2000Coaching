@@ -27,8 +27,8 @@ export function WelcomeMessageDialog({ onClose }: { onClose: () => void }) {
 
   const on = (data?.text ?? '').trim().length > 0
   return (
-    <div className="safe-top safe-bottom safe-x fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm backdrop-in sm:items-center sm:p-4">
-      <div role="dialog" aria-modal="true" aria-label="Hoş geldin mesajı" className="sheet-up flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-3xl border border-border bg-surface sm:rounded-3xl">
+    <div className="safe-top safe-bottom safe-x fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-[2px] backdrop-in sm:items-center sm:p-4">
+      <div role="dialog" aria-modal="true" aria-label="Hoş geldin mesajı" className="sheet-up flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-3xl glass-strong sm:rounded-3xl">
         <div className="border-b border-border p-4">
           <p className="text-sm font-bold uppercase tracking-wider text-text-primary">Hoş geldin mesajı</p>
           <p className="text-xs text-text-muted">

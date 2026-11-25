@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 
 import type { ComponentType } from 'react'
 
@@ -107,6 +107,10 @@ export function PortalTabBar({ items }: { items: PortalNavItem[] }) {
   // marked desktopOnly, or because the row itself is full.
   const needsSheet = items.length > inBar.length || inBar.length > PHONE_SLOTS
   const shown = needsSheet ? inBar.slice(0, PHONE_SLOTS) : inBar
+  const slots = shown.length + (needsSheet ? 1 : 0)
+  const { pathname } = useLocation()
+  // Where the bubble sits: the section the address is in, the way NavLink itself decides (exact for `end` items).
+  const activeSlot = shown.findIndex(({ to, end }) => (end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`)))
 
   // The sheet covers the page; Escape closes it, as does arriving somewhere new.
   useEffect(() => {
@@ -125,52 +129,55 @@ export function PortalTabBar({ items }: { items: PortalNavItem[] }) {
       {isSheetOpen ? (
         <AllDestinationsSheet items={items} onClose={() => setSheetOpen(false)} />
       ) : null}
-      <nav className="portal-tab-bar safe-bottom safe-x fixed inset-x-0 bottom-0 z-40 border-t border-border bg-canvas/95 backdrop-blur-md lg:hidden print:hidden">
-        <div className="mx-auto flex max-w-[640px]">
-          {shown.map(({ to, label, shortLabel, icon: Icon, end, badge }) => (
-            <NavLink
-              viewTransition
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                `group flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 text-xs font-semibold tracking-tight transition-colors ${
-                  isActive ? 'text-primary' : 'text-text-muted hover:text-text-secondary'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {/* The chosen section's icon sits on a soft pill that grows in, so where you are reads at a glance. */}
-                  <span
-                    className={`relative flex h-8 w-14 items-center justify-center rounded-full transition-[background-color,scale] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${
-                      isActive ? 'scale-100 bg-primary/15' : 'scale-90 bg-transparent'
-                    }`}
-                  >
-                    <Icon className="h-5 w-5 shrink-0" />
-                    {badge ? <NavBadge count={badge} className="absolute -top-1 right-1.5" /> : null}
-                  </span>
-                  <span className="w-full truncate text-center">{shortLabel ?? label}</span>
-                </>
-              )}
-            </NavLink>
-          ))}
-          {needsSheet ? (
-            <button
-              type="button"
-              onClick={() => setSheetOpen(true)}
-              aria-expanded={isSheetOpen}
-              className="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 text-xs font-semibold tracking-tight text-text-muted transition-colors hover:text-text-secondary"
-            >
-              <span className="relative flex h-8 w-14 items-center justify-center">
-                <MoreIcon className="h-5 w-5 shrink-0" />
-                {hiddenBadgeCount(items, shown) > 0 ? (
-                  <NavBadge count={hiddenBadgeCount(items, shown)} className="absolute -top-1 right-1.5" />
-                ) : null}
-              </span>
-              <span className="w-full truncate text-center">Tümü</span>
-            </button>
-          ) : null}
+      {/* A capsule of glass floating above the bottom edge, as on iOS: the page scrolls on under it. The current
+          section sits in a bubble that springs across when another is chosen, rather than the colour just jumping. */}
+      <nav className="portal-tab-bar safe-bottom safe-x pointer-events-none fixed inset-x-0 bottom-0 z-40 lg:hidden print:hidden">
+        {/* The gap around the capsule is on this inner box: the safe-area classes on <nav> set its padding. */}
+        <div className="px-3 pb-2.5">
+          <div className="glass pointer-events-auto relative mx-auto flex max-w-[560px] rounded-[28px] p-1.5">
+            {activeSlot >= 0 ? (
+              <span
+                aria-hidden="true"
+                className="glass-bubble absolute inset-y-1.5 left-1.5 rounded-[22px] transition-transform duration-500 ease-spring motion-reduce:transition-none"
+                style={{ width: `calc((100% - 0.75rem) / ${slots})`, transform: `translateX(${activeSlot * 100}%)` }}
+              />
+            ) : null}
+            {shown.map(({ to, label, shortLabel, icon: Icon, end, badge }) => (
+              <NavLink
+                viewTransition
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  `relative flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] px-1 text-xs font-semibold tracking-tight transition-colors duration-300 ${
+                    isActive ? 'text-primary' : 'text-text-muted hover:text-text-secondary'
+                  }`
+                }
+              >
+                <span className="relative">
+                  <Icon className="h-5 w-5 shrink-0" />
+                  {badge ? <NavBadge count={badge} className="absolute -right-2.5 -top-1.5" /> : null}
+                </span>
+                <span className="w-full truncate text-center">{shortLabel ?? label}</span>
+              </NavLink>
+            ))}
+            {needsSheet ? (
+              <button
+                type="button"
+                onClick={() => setSheetOpen(true)}
+                aria-expanded={isSheetOpen}
+                className="relative flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] px-1 text-xs font-semibold tracking-tight text-text-muted transition-colors hover:text-text-secondary"
+              >
+                <span className="relative">
+                  <MoreIcon className="h-5 w-5 shrink-0" />
+                  {hiddenBadgeCount(items, shown) > 0 ? (
+                    <NavBadge count={hiddenBadgeCount(items, shown)} className="absolute -right-2.5 -top-1.5" />
+                  ) : null}
+                </span>
+                <span className="w-full truncate text-center">Tümü</span>
+              </button>
+            ) : null}
+          </div>
         </div>
       </nav>
     </>
@@ -198,7 +205,7 @@ function AllDestinationsSheet({ items, onClose }: { items: PortalNavItem[]; onCl
   let lastGroup: string | undefined
 
   return (
-    <div className="sheet-up safe-top safe-bottom safe-x fixed inset-0 z-50 flex flex-col bg-canvas lg:hidden print:hidden">
+    <div className="sheet-up glass-strong safe-top safe-bottom safe-x fixed inset-0 z-50 flex flex-col lg:hidden print:hidden">
       <div className="flex min-h-[64px] items-center border-b border-border px-4">
         <p className="font-display text-base font-bold uppercase tracking-wider text-text-primary">Tüm Bölümler</p>
       </div>

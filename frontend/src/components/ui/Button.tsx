@@ -26,10 +26,11 @@ const sizeClasses: Record<Size, string> = {
   lg: 'h-12 px-7 text-sm',
 }
 
+/** Pressing sinks it quickly; letting go springs it back with a slight overshoot (see --ease-spring). */
 export function Button({ variant = 'primary', size = 'md', className = '', children, ...props }: ButtonProps) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-full font-semibold uppercase tracking-wide transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-full font-semibold uppercase tracking-wide transition-[color,background-color,border-color,box-shadow,opacity,scale] duration-300 ease-spring active:scale-[0.96] active:duration-75 active:ease-out disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
       {...props}
     >
       {children}
