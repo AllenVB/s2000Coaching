@@ -294,18 +294,23 @@ başvuru, kayıt ve ödeme oldu. Üye ve yönetim alanı hiç ölçülmez, botla
   hesap açan kişi için** görünür; onun için ayrıca hangi bağlantıdan geldiği ve yaklaşık şehri saklanır. Formlarda bunu söyleyen
   bir satır var; **KVKK aydınlatma metninize de eklettirin** ("ziyaret ve başvuru kaynağı, yaklaşık konum; IP adresi saklanmaz;
   ölçümler 400 gün tutulur").
-- **Konum (şehir/ülke)** için sunucuda bir MaxMind **GeoLite2 City** dosyası gerekir. Dosya depoda yok: MaxMind'dan ücretsiz hesap
-  açıp (maxmind.com, "GeoLite2") `GeoLite2-City.mmdb` indirin; kullanım koşullarını (güncelleme ve atıf şartları dahil) kendiniz
-  okuyun. Sonra sunucuda:
+- **Konum (şehir/ülke)** için sunucuda bir IP-şehir dosyası gerekir. Depoda yok (120 MB); tek komutla kurulur. DB-IP'nin ücretsiz
+  **IP to City Lite** dosyası kullanılır: hesap ya da anahtar gerekmez. Lisansı CC BY 4.0'dır; istediği atıf ("IP Geolocation by
+  DB-IP") Ziyaretçiler sayfasının altında kendiliğinden görünür. Sunucuda:
 
 ```bash
-mkdir -p /opt/s2000/deploy/geoip && cp GeoLite2-City.mmdb /opt/s2000/deploy/geoip/
-# deploy/.env içine:  GEOIP_DATABASE=/data/geoip/GeoLite2-City.mmdb
-deploy/update.sh
+az vm run-command invoke -g s2000-rg -n s2000-vm --command-id RunShellScript --scripts "/opt/s2000/deploy/setup-geoip.sh > /var/log/s2000-geoip.log 2>&1; echo EXIT=\$?; tail -15 /var/log/s2000-geoip.log"
 ```
 
+  Betik bu ayın dosyasını indirir (henüz çıkmadıysa geçen ayınkini), geçerli olduğunu denetleyip `deploy/geoip/` içine koyar,
+  `deploy/.env` içine `GEOIP_DATABASE=/data/geoip/dbip-city-lite.mmdb` yazar, yalnızca backend'i yeniden başlatır ve her ayın 5'inde
+  dosyayı yenileyen bir zamanlanmış görev ekler (değişiklik yoksa yeniden başlatmaz). Tekrar çalıştırmak güvenlidir.
+  Konum yalnızca **kurulumdan sonraki** ziyaretlerde görünür; eskiler konumsuz kalır.
+
   Dosya yoksa ya da açılamazsa istatistikler konumsuz çalışır, başka bir şey değişmez. IP adresi yalnızca bu dosyada bir kez aranır
-  ve hiçbir yere kaydedilmez ya da gönderilmez. MaxMind dosyası haftada iki kez güncellenir; birkaç ayda bir yenileyin.
+  ve hiçbir yere kaydedilmez ya da gönderilmez. İsterseniz DB-IP yerine MaxMind GeoLite2 City dosyasını (maxmind.com'da ücretsiz
+  hesapla) aynı yere koyup `GEOIP_DATABASE` ile gösterebilirsiniz; sayfa o zaman MaxMind atfını gösterir. Bu durumda aylık yenileme
+  satırını `crontab -e` ile kaldırın, yoksa ayın 5'inde yeniden DB-IP dosyasına geçilir.
 - `ANALYTICS_SALT` (`deploy/.env`): ziyaretçi değerinin gizli anahtarı. Boşsa sunucu her açılışta rastgele bir tane üretir; ziyaretçiler
   yine günde bir kez sayılır, yalnızca yeniden başlatma gününde aynı kişi iki kez sayılabilir.
 - Ölçümler `ANALYTICS_RETENTION_DAYS` (varsayılan 400) gün sonra silinir.

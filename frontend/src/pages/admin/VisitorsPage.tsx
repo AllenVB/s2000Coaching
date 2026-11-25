@@ -88,7 +88,7 @@ export function VisitorsPage({ embedded = false }: { embedded?: boolean } = {}) 
           </div>
 
           <PeopleCard people={people.data} loading={people.isLoading} />
-          <PrivacyNote geoAvailable={data.geoAvailable} />
+          <PrivacyNote geoAvailable={data.geoAvailable} geoSource={data.geoSource ?? null} />
         </div>
       ) : null}
     </>
@@ -253,7 +253,7 @@ function Chip({ children, tone = 'plain' }: { children: React.ReactNode; tone?: 
   )
 }
 
-function PrivacyNote({ geoAvailable }: { geoAvailable: boolean }) {
+function PrivacyNote({ geoAvailable, geoSource }: { geoAvailable: boolean; geoSource: 'DB-IP' | 'MaxMind' | null }) {
   return (
     <section className="rounded-2xl border border-dashed border-border-strong bg-surface/40 p-5 text-xs leading-relaxed text-text-secondary">
       <h2 className="mb-2 text-sm font-bold uppercase tracking-wider text-text-primary">Neyi saydığımız, neyi saymadığımız</h2>
@@ -268,12 +268,21 @@ function PrivacyNote({ geoAvailable }: { geoAvailable: boolean }) {
           dolduranlar için görünür; onlar için ek olarak hangi bağlantıdan geldikleri ve yaklaşık şehirleri saklanır.
         </li>
         <li>
-          {geoAvailable
-            ? 'Konum, sunucudaki GeoLite2 dosyasından okunuyor; adres hiçbir yere gönderilmiyor.'
-            : 'Konum şu an kapalı: sunucuda GeoLite2 City dosyası tanımlı değil (docs/yayin-rehberi.md, "Ziyaretçi istatistikleri").'}
+          {geoAvailable || geoSource
+            ? 'Konum, sunucudaki IP-şehir dosyasından okunuyor; IP adresi hiçbir yere gönderilmiyor ve saklanmıyor.'
+            : 'Konum şu an kapalı: sunucuda IP-şehir dosyası kurulu değil. Kurmak için sunucuda deploy/setup-geoip.sh çalıştırılır (docs/yayin-rehberi.md, "Ziyaretçi istatistikleri").'}
         </li>
         <li>Ölçümler 400 gün sonra silinir. Bu işleme KVKK aydınlatma metninde yer verilmesi gerekir.</li>
-        {geoAvailable ? <li>Bu ürün, MaxMind tarafından oluşturulan GeoLite2 verisini içerir (www.maxmind.com).</li> : null}
+        {geoSource === 'DB-IP' ? (
+          <li>
+            <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-text-primary">
+              IP Geolocation by DB-IP
+            </a>{' '}
+            (CC BY 4.0).
+          </li>
+        ) : geoSource === 'MaxMind' ? (
+          <li>Bu ürün, MaxMind tarafından oluşturulan GeoLite2 verisini içerir (www.maxmind.com).</li>
+        ) : null}
       </ul>
     </section>
   )

@@ -43,3 +43,6 @@ deploy/.env
 
 # Gelistirme ortaminin gunluk dosyalari (baslat.bat)
 loglar/
+
+# IP-to-city database for the visitor statistics (deploy/setup-geoip.sh downloads it; large, never committed)
+deploy/geoip/

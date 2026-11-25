@@ -14,6 +14,8 @@ export interface AnalyticsSummary {
   from: string
   to: string
   geoAvailable: boolean
+  /** Whose IP-to-city data is in use, for the attribution its licence asks for; null without a database. */
+  geoSource?: 'DB-IP' | 'MaxMind' | null
   totals: { visitors: number; visits: number; pageViews: number }
   daily: { date: string; visitors: number; pageViews: number }[]
   pages: Count[]

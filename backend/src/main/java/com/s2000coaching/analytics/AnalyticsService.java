@@ -136,7 +136,7 @@ public class AnalyticsService {
 		}
 		long visitCount = count("select count(*) from site_visit where day >= ? and event = 'ENTRY'", from);
 
-		return new AnalyticsSummary(days, from, to, !geoIsEmpty(from),
+		return new AnalyticsSummary(days, from, to, !geoIsEmpty(from), geoLocator.source(),
 				new AnalyticsSummary.Totals(visitors, visitCount, pageViews), daily,
 				top("path", "event in ('PAGEVIEW','ENTRY')", from),
 				sources(from),

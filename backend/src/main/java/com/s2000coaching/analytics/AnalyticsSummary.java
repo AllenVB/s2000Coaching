@@ -3,8 +3,11 @@ package com.s2000coaching.analytics;
 import java.time.LocalDate;
 import java.util.List;
 
-/** What the coach's "Ziyaretçiler" page shows. */
-public record AnalyticsSummary(int days, LocalDate from, LocalDate to, boolean geoAvailable, Totals totals,
+/**
+ * What the coach's "Ziyaretçiler" page shows. {@code geoSource} names whose IP-to-city data is in use ("DB-IP",
+ * "MaxMind"), for the attribution its licence asks for; null without a database.
+ */
+public record AnalyticsSummary(int days, LocalDate from, LocalDate to, boolean geoAvailable, String geoSource, Totals totals,
 		List<Day> daily, List<Count> pages, List<Count> sources, List<Count> countries, List<Count> cities,
 		List<Count> devices, List<Count> browsers, Funnel funnel) {
 

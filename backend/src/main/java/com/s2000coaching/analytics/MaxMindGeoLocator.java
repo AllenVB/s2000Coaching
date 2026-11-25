@@ -11,10 +11,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * Country and city from a MaxMind GeoLite2 City file on this machine ({@code app.analytics.geoip-database}). The file
- * is not part of the repository: MaxMind asks for a free account and licence to download it, and updates it twice a
- * week. Without the file every lookup answers "unknown" and the statistics simply have no places in them; nothing else
- * changes. The lookup is a local read: the address leaves this process nowhere.
+ * Country and city from an IP-to-city file in MaxMind's format on this machine ({@code app.analytics.geoip-database}):
+ * DB-IP's free "IP to City Lite" (what deploy/setup-geoip.sh installs and renews monthly) or MaxMind's GeoLite2 City.
+ * The file is not part of the repository. Without it every lookup answers "unknown" and the statistics simply have no
+ * places in them; nothing else changes. The lookup is a local read: the address leaves this process nowhere.
  */
 @Component
 public class MaxMindGeoLocator implements GeoLocator {
@@ -22,6 +22,8 @@ public class MaxMindGeoLocator implements GeoLocator {
 	private static final Logger log = LoggerFactory.getLogger(MaxMindGeoLocator.class);
 
 	private final DatabaseReader reader;
+
+	private final String source;
 
 	public MaxMindGeoLocator(@Value("${app.analytics.geoip-database:}") String path) {
 		DatabaseReader opened = null;
@@ -41,6 +43,20 @@ public class MaxMindGeoLocator implements GeoLocator {
 			}
 		}
 		this.reader = opened;
+		this.source = opened == null ? null : sourceOf(opened.getMetadata().getDatabaseType());
+	}
+
+	/** "DBIP-City-Lite" is DB-IP's; "GeoLite2-City" and MaxMind's other types are MaxMind's. */
+	static String sourceOf(String databaseType) {
+		if (databaseType == null) {
+			return null;
+		}
+		return databaseType.toLowerCase(java.util.Locale.ROOT).contains("dbip") ? "DB-IP" : "MaxMind";
+	}
+
+	@Override
+	public String source() {
+		return source;
 	}
 
 	@Override
