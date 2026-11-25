@@ -1,4 +1,4 @@
-import { openDocument, stampPages } from '@/lib/pdf/planPdf'
+import { drawCover, openDocument, stampPages } from '@/lib/pdf/planPdf'
 import type { ProgressReport } from '@/lib/progressReport'
 
 /** "1,5" — one decimal at most, Turkish comma. */
@@ -23,8 +23,18 @@ const scale = (value: number | null) => (value == null ? '—' : `${num(value)} 
  */
 export async function buildProgressPdf(report: ProgressReport, today = new Date()): Promise<Blob> {
   const { doc, writer } = await openDocument(`${report.memberName} · Aylık ilerleme raporu`)
-  writer.section('Aylık ilerleme raporu', report.memberName)
-  writer.paragraph(`${day(report.from)} – ${day(report.to, true)} (son 30 gün)`)
+  const weight = report.measurements.find((m) => m.unit === 'kg')
+  drawCover(writer, {
+    kind: 'Aylık ilerleme raporu',
+    title: report.memberName,
+    subtitle: `${day(report.from)} – ${day(report.to, true)} · son 30 gün`,
+    stats: [
+      { value: String(report.workouts.days), label: 'Antrenman günü' },
+      { value: String(report.workouts.sets), label: 'Set' },
+      ...(weight ? [{ value: signed(weight.change, 'kg'), label: 'Kilo değişimi' }] : []),
+      { value: String(report.checkIns.count), label: 'Haftalık takip' },
+    ],
+  })
 
   writer.heading('Vücut ölçüleri')
   if (report.measurements.length === 0) {
@@ -81,10 +91,10 @@ export async function buildProgressPdf(report: ProgressReport, today = new Date(
   doc.setDrawColor(226, 220, 214).setLineWidth(0.2)
   for (let line = 0; line < 5; line += 1) {
     const y = writer.y + 8 + line * 7.5
-    doc.line(14, y, doc.internal.pageSize.getWidth() - 14, y)
+    doc.line(16, y, writer.right, y)
   }
   writer.y += 44
 
-  stampPages(doc, report.memberName, today)
+  stampPages(doc, report.memberName, today, 'Aylık rapor')
   return doc.output('blob')
 }

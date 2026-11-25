@@ -5,12 +5,12 @@ import boldUrl from '@/lib/pdf/fonts/Inter-Bold.ttf?url'
 import regularUrl from '@/lib/pdf/fonts/Inter-Regular.ttf?url'
 import { INTENSITY_LABELS, weeklyMinutes, type CardioPlan } from '@/types/cardio'
 import { DAY_TYPES, mealsOfDay, targetsOf, type Meal, type NutritionPlan } from '@/types/nutrition'
-import { prescriptionOf, type TrainingPlan } from '@/types/training'
+import { SET_TYPES, setTypeShort, type PlanExercise, type TrainingPlan } from '@/types/training'
 
 /**
- * The plans as a PDF, built in the browser: A4, light paper, one section per plan. Loaded only when someone downloads
- * (jsPDF and the font are kept out of the pages). The font is Inter cut down to Latin and Turkish letters; the PDF's
- * built-in fonts have no ğ, ş or ı.
+ * The plans as a PDF, built in the browser: A4, light paper, a dark cover band on the first page and one section per
+ * plan. Loaded only when someone downloads (jsPDF and the font are kept out of the pages). The font is Inter cut down
+ * to Latin and Turkish letters; the PDF's built-in fonts have no ğ, ş or ı.
  */
 export interface PlanSet {
   training?: TrainingPlan | null
@@ -23,14 +23,22 @@ export interface PlanPdfInput extends PlanSet {
   memberName: string | null
 }
 
+type Rgb = [number, number, number]
+
 const BRAND = 'SÜLEYMAN EMRE ARLI'
 const SITE = 's2000coaching.me'
-const ORANGE: [number, number, number] = [212, 68, 26]
-const INK: [number, number, number] = [28, 24, 22]
-const MUTED: [number, number, number] = [110, 102, 96]
-const LINE: [number, number, number] = [226, 220, 214]
-const MARGIN = 14
-const TOP = 30
+const ORANGE: Rgb = [222, 84, 36]
+const INK: Rgb = [24, 22, 21]
+const MUTED: Rgb = [124, 117, 112]
+const FAINT: Rgb = [168, 161, 156]
+const LINE: Rgb = [232, 227, 222]
+const CHIP: Rgb = [245, 242, 239]
+const CHIP_ACCENT: Rgb = [253, 236, 227]
+const NIGHT: Rgb = [21, 19, 18]
+const MARGIN = 16
+const TOP = 26
+const BOTTOM = 22
+const COVER_HEIGHT = 74
 
 async function base64Of(url: string): Promise<string> {
   const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer())
@@ -39,6 +47,11 @@ async function base64Of(url: string): Promise<string> {
     binary += String.fromCharCode(...bytes.subarray(start, start + 0x8000))
   }
   return btoa(binary)
+}
+
+/** "25 Kasım 2026" */
+function longDate(date: Date): string {
+  return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 /** A4 with the Turkish-capable font loaded, and a writer at the top of the first page. Shared by every PDF here. */
@@ -51,119 +64,397 @@ export async function openDocument(title: string): Promise<{ doc: jsPDF; writer:
   doc.addFont('Inter-Bold.ttf', 'Inter', 'bold')
   doc.setFont('Inter', 'normal')
   doc.setProperties({ title, author: BRAND, creator: SITE })
-  return { doc, writer: new Writer(doc, doc.internal.pageSize.getHeight()) }
+  return { doc, writer: new Writer(doc) }
 }
 
-/** The brand, whose document it is and the date on top of every page; the site and page number below. */
-export function stampPages(doc: jsPDF, who: string, today: Date) {
+/** Letter-spaced capitals, the small labels of the design; returns the width they took. */
+function caps(doc: jsPDF, text: string, x: number, y: number, options: { size?: number; color?: Rgb; align?: 'left' | 'right' } = {}) {
+  const spacing = 0.45
+  const upper = text.toLocaleUpperCase('tr-TR')
+  doc.setFont('Inter', 'bold').setFontSize(options.size ?? 7).setTextColor(...(options.color ?? ORANGE))
+  const width = doc.getTextWidth(upper) + spacing * Math.max(0, upper.length - 1)
+  doc.text(upper, options.align === 'right' ? x - width : x, y, { charSpace: spacing })
+  return width
+}
+
+export interface Cover {
+  /** What the document is: "Antrenman programı", "Aylık ilerleme raporu"… */
+  kind: string
+  /** The big line: whose it is. */
+  title: string
+  /** The line under it. */
+  subtitle: string
+  /** Up to four figures shown under the band, e.g. 4 GÜN · 28 HAREKET. */
+  stats?: { value: string; label: string }[]
+}
+
+/**
+ * The first page's top: a dark band edge to edge with the brand, what the document is and whose, then a row of key
+ * figures. Moves the writer below it.
+ */
+export function drawCover(writer: Writer, cover: Cover) {
+  const { doc } = writer
+  const width = doc.internal.pageSize.getWidth()
+  doc.setFillColor(...NIGHT).rect(0, 0, width, COVER_HEIGHT, 'F')
+  // A thin brand-coloured edge along the band's foot.
+  doc.setFillColor(...ORANGE).rect(0, COVER_HEIGHT - 1.2, width, 1.2, 'F')
+
+  caps(doc, BRAND, MARGIN, 17, { size: 7.5 })
+  doc.setFont('Inter', 'normal').setFontSize(7.5).setTextColor(...FAINT)
+  doc.text('Doğal vücut geliştirme koçluğu', MARGIN, 22)
+  doc.text(SITE, width - MARGIN, 17, { align: 'right' })
+
+  caps(doc, cover.kind, MARGIN, 40, { size: 8 })
+  doc.setFont('Inter', 'bold').setFontSize(26).setTextColor(255, 255, 255)
+  const title = (doc.splitTextToSize(cover.title, width - 2 * MARGIN) as string[])[0]
+  doc.text(title, MARGIN, 52)
+  doc.setFont('Inter', 'normal').setFontSize(9.5).setTextColor(...FAINT)
+  doc.text(cover.subtitle, MARGIN, 61)
+
+  writer.y = COVER_HEIGHT + 8
+  const stats = (cover.stats ?? []).slice(0, 4)
+  if (stats.length > 0) {
+    const column = (width - 2 * MARGIN) / stats.length
+    stats.forEach((stat, index) => {
+      const x = MARGIN + index * column
+      if (index > 0) doc.setDrawColor(...LINE).setLineWidth(0.25).line(x, writer.y + 1, x, writer.y + 13)
+      const left = index > 0 ? x + 6 : x
+      doc.setFont('Inter', 'bold').setFontSize(20).setTextColor(...INK)
+      doc.text(stat.value, left, writer.y + 8)
+      caps(doc, stat.label, left, writer.y + 13, { size: 6.5, color: MUTED })
+    })
+    writer.y += 22
+    doc.setDrawColor(...LINE).setLineWidth(0.25).line(MARGIN, writer.y - 4, width - MARGIN, writer.y - 4)
+  }
+}
+
+/**
+ * Every page but the first gets a slim running head (brand on the left, whose and what on the right); every page a
+ * foot with the site and the page number.
+ */
+export function stampPages(doc: jsPDF, who: string, today: Date, what?: string) {
   const page = { width: doc.internal.pageSize.getWidth(), height: doc.internal.pageSize.getHeight() }
   const pages = doc.getNumberOfPages()
-  const dated = today.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
   for (let number = 1; number <= pages; number += 1) {
     doc.setPage(number)
-    doc.setFont('Inter', 'bold').setFontSize(9).setTextColor(...ORANGE)
-    doc.text(BRAND, MARGIN, 14)
-    doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...MUTED)
-    doc.text('Doğal vücut geliştirme koçluğu', MARGIN, 18.5)
-    doc.setFont('Inter', 'bold').setFontSize(9).setTextColor(...INK)
-    doc.text(who, page.width - MARGIN, 14, { align: 'right' })
-    doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...MUTED)
-    doc.text(dated, page.width - MARGIN, 18.5, { align: 'right' })
-    doc.setDrawColor(...ORANGE).setLineWidth(0.6).line(MARGIN, 22, page.width - MARGIN, 22)
-    doc.setFontSize(7.5).setTextColor(...MUTED)
-    doc.text(SITE, MARGIN, page.height - 8)
-    doc.text(`Sayfa ${number} / ${pages}`, page.width - MARGIN, page.height - 8, { align: 'right' })
+    if (number > 1) {
+      caps(doc, BRAND, MARGIN, 14, { size: 6.5 })
+      doc.setFont('Inter', 'normal').setFontSize(7.5).setTextColor(...MUTED)
+      doc.text(what ? `${who} · ${what}` : who, page.width - MARGIN, 14, { align: 'right' })
+      doc.setDrawColor(...LINE).setLineWidth(0.25).line(MARGIN, 18, page.width - MARGIN, 18)
+    }
+    const foot = page.height - 10
+    doc.setDrawColor(...LINE).setLineWidth(0.25).line(MARGIN, foot - 4.5, page.width - MARGIN, foot - 4.5)
+    doc.setFont('Inter', 'normal').setFontSize(7).setTextColor(...FAINT)
+    doc.text(`${SITE}  ·  ${longDate(today)}`, MARGIN, foot)
+    doc.setFont('Inter', 'bold').setTextColor(...MUTED)
+    doc.text(`${number} / ${pages}`, page.width - MARGIN, foot, { align: 'right' })
   }
 }
 
 export async function buildPlanPdf(input: PlanPdfInput, today = new Date()): Promise<Blob> {
   const { doc, writer } = await openDocument(titleOf(input))
+  const kinds = kindsOf(input)
+
+  drawCover(writer, {
+    kind: kinds.length === 1 ? kinds[0].long : 'Kişisel program',
+    title: input.memberName ?? 'Program şablonu',
+    subtitle: input.memberName ? `Sana özel hazırlandı · ${longDate(today)}` : `Şablon · ${longDate(today)}`,
+    stats: statsOf(input),
+  })
 
   if (input.training) writeTraining(writer, input.training)
   if (input.nutrition) writeNutrition(writer, input.nutrition)
   if (input.cardio) writeCardio(writer, input.cardio)
-  if (!input.training && !input.nutrition && !input.cardio) {
+  if (kinds.length === 0) {
     writer.paragraph('Henüz atanmış bir plan yok.')
   }
 
-  stampPages(doc, input.memberName ?? 'Şablon', today)
+  stampPages(doc, input.memberName ?? 'Şablon', today, kinds.map((kind) => kind.short).join(', ') || undefined)
   return doc.output('blob')
+}
+
+function kindsOf(input: PlanSet): { short: string; long: string }[] {
+  return [
+    input.training ? { short: 'Antrenman', long: 'Antrenman programı' } : null,
+    input.nutrition ? { short: 'Beslenme', long: 'Beslenme programı' } : null,
+    input.cardio ? { short: 'Kardiyo', long: 'Kardiyo planı' } : null,
+  ].filter((kind): kind is { short: string; long: string } => kind !== null)
 }
 
 /** "Ayşe Yılmaz · Antrenman, Beslenme" — the document's title. */
 export function titleOf(input: PlanPdfInput): string {
-  const kinds = [input.training && 'Antrenman', input.nutrition && 'Beslenme', input.cardio && 'Kardiyo'].filter(Boolean)
+  const kinds = kindsOf(input).map((kind) => kind.short)
   return `${input.memberName ?? 'Şablon'} · ${kinds.join(', ') || 'Plan'}`
+}
+
+/** How many sets an exercise has: one per written set, or the older count. */
+function setsOf(exercise: PlanExercise): number {
+  return exercise.setReps && exercise.setReps.length > 0 ? exercise.setReps.length : exercise.setCount
+}
+
+/** The figures under the cover: the shape of the week at a glance. */
+function statsOf(input: PlanSet): { value: string; label: string }[] {
+  const stats: { value: string; label: string }[] = []
+  if (input.training) {
+    const exercises = input.training.days.flatMap((day) => day.exercises)
+    stats.push({ value: String(input.training.days.length), label: 'Gün' })
+    stats.push({ value: String(exercises.length), label: 'Hareket' })
+    if (!input.nutrition && !input.cardio) {
+      stats.push({ value: String(exercises.reduce((total, exercise) => total + setsOf(exercise), 0)), label: 'Set' })
+    }
+  }
+  if (input.nutrition) {
+    const calories = targetsOf(input.nutrition, 'TRAINING').calories
+    if (calories != null) stats.push({ value: calories.toLocaleString('tr-TR'), label: 'kcal hedef' })
+    if (input.nutrition.waterLiters != null) {
+      stats.push({ value: `${String(input.nutrition.waterLiters).replace('.', ',')} L`, label: 'Su / gün' })
+    }
+  }
+  if (input.cardio) {
+    const minutes = weeklyMinutes(input.cardio)
+    if (minutes > 0) stats.push({ value: String(minutes), label: 'dk / hafta' })
+    else stats.push({ value: String(input.cardio.sessions.length), label: 'Seans' })
+  }
+  return stats.slice(0, 4)
 }
 
 /** Keeps track of where the next thing goes, and starts a new page when it would not fit. */
 export class Writer {
   y = TOP
   readonly doc: jsPDF
-  private readonly pageHeight: number
+  private sections = 0
 
-  constructor(doc: jsPDF, pageHeight: number) {
+  constructor(doc: jsPDF) {
     this.doc = doc
-    this.pageHeight = pageHeight
+  }
+
+  get width(): number {
+    return this.doc.internal.pageSize.getWidth()
+  }
+
+  /** The right edge of the writing area. */
+  get right(): number {
+    return this.width - MARGIN
   }
 
   ensure(height: number) {
-    if (this.y + height > this.pageHeight - 16) {
+    if (this.y + height > this.doc.internal.pageSize.getHeight() - BOTTOM) {
       this.doc.addPage()
       this.y = TOP
     }
   }
 
-  /** A plan's title, always at the top of a fresh page except the first. */
+  /** A plan's title. The first follows the cover; each later one starts a fresh page. */
   section(kind: string, name: string) {
-    if (this.y > TOP) {
+    if (this.sections > 0 && this.y > TOP) {
       this.doc.addPage()
       this.y = TOP
     }
-    this.doc.setFont('Inter', 'bold').setFontSize(8).setTextColor(...ORANGE)
-    this.doc.text(kind.toLocaleUpperCase('tr-TR'), MARGIN, this.y + 2)
-    this.doc.setFont('Inter', 'bold').setFontSize(16).setTextColor(...INK)
-    const lines = this.doc.splitTextToSize(name, 180) as string[]
-    this.doc.text(lines, MARGIN, this.y + 9)
-    this.y += 9 + lines.length * 6.5
+    this.sections += 1
+    this.ensure(24)
+    caps(this.doc, kind, MARGIN, this.y + 3)
+    this.doc.setFont('Inter', 'bold').setFontSize(18).setTextColor(...INK)
+    const lines = this.doc.splitTextToSize(name, this.right - MARGIN) as string[]
+    this.doc.text(lines, MARGIN, this.y + 11)
+    this.y += 11 + (lines.length - 1) * 7 + 5
   }
 
-  heading(text: string, aside?: string) {
-    this.ensure(18)
-    this.y += 3
-    this.doc.setFillColor(...ORANGE).rect(MARGIN, this.y - 3.6, 1.2, 4.6, 'F')
-    this.doc.setFont('Inter', 'bold').setFontSize(11).setTextColor(...INK)
-    this.doc.text(text, MARGIN + 3.5, this.y)
+  /** A titled block: a day of the week, a kind of day, a part of a report. */
+  heading(text: string, aside?: string, eyebrow?: string) {
+    this.ensure(eyebrow ? 24 : 20)
+    this.y += 4
+    if (eyebrow) {
+      caps(this.doc, eyebrow, MARGIN, this.y, { size: 6.5 })
+      this.y += 5.5
+    }
+    this.doc.setFont('Inter', 'bold').setFontSize(12.5).setTextColor(...INK)
+    this.doc.text(text, MARGIN, this.y)
     if (aside) {
-      const width = this.doc.getTextWidth(text)
-      this.doc.setFont('Inter', 'normal').setFontSize(8.5).setTextColor(...MUTED)
-      this.doc.text(aside, MARGIN + 3.5 + width + 3, this.y)
+      this.doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...MUTED)
+      this.doc.text(aside, this.right, this.y, { align: 'right' })
     }
     this.y += 3
+    this.doc.setDrawColor(...INK).setLineWidth(0.35).line(MARGIN, this.y, this.right, this.y)
+    this.y += 1.5
   }
 
   paragraph(text: string, size = 9) {
     this.doc.setFont('Inter', 'normal').setFontSize(size).setTextColor(...MUTED)
-    const lines = this.doc.splitTextToSize(text, 182) as string[]
-    this.ensure(lines.length * 4.4 + 2)
-    this.doc.text(lines, MARGIN, this.y + 3)
-    this.y += lines.length * 4.4 + 2
+    const lines = this.doc.splitTextToSize(text, this.right - MARGIN) as string[]
+    const lineHeight = size * 0.5
+    this.ensure(lines.length * lineHeight + 3)
+    this.doc.text(lines, MARGIN, this.y + 3.5, { lineHeightFactor: 1.45 })
+    this.y += lines.length * lineHeight + 3
   }
 
+  /** An open table: no grid, only a rule under the head and hairlines between rows. */
   table(head: string[], body: RowInput[], widths: Record<number, number> = {}) {
     autoTable(this.doc, {
-      startY: this.y + 1.5,
-      head: [head],
+      startY: this.y + 1,
+      head: [head.map((cell) => cell.toLocaleUpperCase('tr-TR'))],
       body,
-      margin: { left: MARGIN, right: MARGIN, top: TOP },
-      theme: 'grid',
-      styles: { font: 'Inter', fontSize: 9, cellPadding: 2, textColor: INK, lineColor: LINE, lineWidth: 0.2, valign: 'middle' },
-      headStyles: { font: 'Inter', fontStyle: 'bold', fillColor: [250, 240, 233], textColor: ORANGE, fontSize: 8 },
-      alternateRowStyles: { fillColor: [252, 250, 248] },
+      margin: { left: MARGIN, right: MARGIN, top: TOP, bottom: BOTTOM },
+      theme: 'plain',
+      styles: {
+        font: 'Inter',
+        fontSize: 9,
+        cellPadding: { top: 2.6, bottom: 2.6, left: 1.5, right: 2.5 },
+        textColor: INK,
+        lineColor: LINE,
+        lineWidth: { bottom: 0.2 },
+        valign: 'top',
+      },
+      headStyles: {
+        fontStyle: 'bold',
+        fontSize: 6.8,
+        textColor: MUTED,
+        lineColor: INK,
+        lineWidth: { bottom: 0.3 },
+        cellPadding: { top: 2, bottom: 2, left: 1.5, right: 2.5 },
+      },
       columnStyles: Object.fromEntries(Object.entries(widths).map(([column, width]) => [column, { cellWidth: width }])),
       rowPageBreak: 'avoid',
     })
-    this.y = (this.doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 5
+    this.y = (this.doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6
+  }
+}
+
+/** One pill of a set line: the reps in bold, and the kind of set after it when there is one. */
+interface Chip {
+  main: string
+  /** Shown before `main`, quieter: "4 set ×". */
+  lead?: string
+  /** Shown after `main`, in the brand colour: "ısınma". */
+  kind?: string
+}
+
+const CHIP_HEIGHT = 5.8
+const CHIP_PAD = 2.4
+const CHIP_GAP = 1.6
+
+/**
+ * The sets of an exercise as pills. Sets written one by one keep one pill each (so "15 · ısınma", "8", "6 · tükeniş"
+ * read in order); identical working sets fold into one "4 set × 10"; the older single prescription stays as it was.
+ */
+export function chipsOf(exercise: PlanExercise): Chip[] {
+  const perSet = exercise.setReps ?? []
+  const kinds = exercise.setTypes ?? []
+  if (perSet.length === 0) {
+    return [{ lead: `${exercise.setCount} set ×`, main: exercise.reps }]
+  }
+  const marked = kinds.some((kind) => setTypeShort(kind) !== '')
+  if (!marked && perSet.every((rep) => rep === perSet[0])) {
+    return [{ lead: `${perSet.length} set ×`, main: perSet[0] }]
+  }
+  return perSet.map((rep, index) => ({ main: rep, kind: setTypeShort(kinds[index]) || undefined }))
+}
+
+function chipWidth(doc: jsPDF, chip: Chip): number {
+  let width = 2 * CHIP_PAD
+  doc.setFont('Inter', 'bold').setFontSize(8.5)
+  width += doc.getTextWidth(chip.main)
+  doc.setFont('Inter', 'normal').setFontSize(7.5)
+  if (chip.lead) width += doc.getTextWidth(chip.lead) + 1.2
+  if (chip.kind) width += doc.getTextWidth(chip.kind) + 1.6
+  return width
+}
+
+/** Where each pill goes, wrapping onto further lines within `width`; returns the lines' count too. */
+function layoutChips(doc: jsPDF, chips: Chip[], width: number): { placed: { chip: Chip; dx: number; line: number; w: number }[]; lines: number } {
+  const placed: { chip: Chip; dx: number; line: number; w: number }[] = []
+  let dx = 0
+  let line = 0
+  for (const chip of chips) {
+    const w = chipWidth(doc, chip)
+    if (dx > 0 && dx + w > width) {
+      line += 1
+      dx = 0
+    }
+    placed.push({ chip, dx, line, w })
+    dx += w + CHIP_GAP
+  }
+  return { placed, lines: line + 1 }
+}
+
+function drawChip(doc: jsPDF, chip: Chip, x: number, y: number, w: number) {
+  doc.setFillColor(...(chip.kind ? CHIP_ACCENT : CHIP)).roundedRect(x, y, w, CHIP_HEIGHT, 1.6, 1.6, 'F')
+  const baseline = y + CHIP_HEIGHT / 2 + 1.1
+  let cursor = x + CHIP_PAD
+  if (chip.lead) {
+    doc.setFont('Inter', 'normal').setFontSize(7.5).setTextColor(...MUTED)
+    doc.text(chip.lead, cursor, baseline)
+    cursor += doc.getTextWidth(chip.lead) + 1.2
+  }
+  doc.setFont('Inter', 'bold').setFontSize(8.5).setTextColor(...INK)
+  doc.text(chip.main, cursor, baseline)
+  cursor += doc.getTextWidth(chip.main) + 1.6
+  if (chip.kind) {
+    doc.setFont('Inter', 'normal').setFontSize(7.5).setTextColor(...ORANGE)
+    doc.text(chip.kind, cursor, baseline)
+  }
+}
+
+/** "90 sn", "2 dk", "2 dk 30 sn". */
+export function restText(seconds: number): string {
+  if (seconds < 60) return `${seconds} sn`
+  const minutes = Math.floor(seconds / 60)
+  const rest = seconds % 60
+  return rest === 0 ? `${minutes} dk` : `${minutes} dk ${rest} sn`
+}
+
+const REST_COLUMN = 24
+const NAME_INDENT = 10
+const NAME_WIDTH = 62
+
+/**
+ * One exercise on one line: its number and name, the set pills beside the name, the rest between sets on the right,
+ * and the coach's note (if any) under it all.
+ */
+function exerciseRow(writer: Writer, exercise: PlanExercise, index: number, isLast: boolean) {
+  const { doc } = writer
+  const nameX = MARGIN + NAME_INDENT
+  const chipsX = nameX + NAME_WIDTH + 4
+  const chipsWidth = writer.right - REST_COLUMN - chipsX
+  doc.setFont('Inter', 'bold').setFontSize(10)
+  const nameLines = doc.splitTextToSize(exercise.exercise.name, NAME_WIDTH) as string[]
+  const chips = layoutChips(doc, chipsOf(exercise), chipsWidth)
+  doc.setFont('Inter', 'normal').setFontSize(8)
+  const noteLines = exercise.note ? (doc.splitTextToSize(exercise.note, writer.right - REST_COLUMN - nameX) as string[]) : []
+
+  const nameHeight = 4.6 + (nameLines.length - 1) * 4.6
+  const chipsHeight = chips.lines * CHIP_HEIGHT + (chips.lines - 1) * 1.4
+  const noteHeight = noteLines.length > 0 ? 1.8 + noteLines.length * 3.7 : 0
+  const PAD = 3.4
+  const height = PAD + Math.max(nameHeight, chipsHeight) + noteHeight + PAD
+  writer.ensure(height)
+
+  const top = writer.y
+  // The name's first line and the first line of pills share a middle.
+  const middle = top + PAD + CHIP_HEIGHT / 2
+  doc.setFont('Inter', 'bold').setFontSize(8.5).setTextColor(...ORANGE)
+  doc.text(String(index + 1).padStart(2, '0'), MARGIN, middle + 1.2)
+  doc.setFont('Inter', 'bold').setFontSize(10).setTextColor(...INK)
+  doc.text(nameLines, nameX, middle + 1.3, { lineHeightFactor: 1.3 })
+
+  for (const { chip, dx, line, w } of chips.placed) {
+    drawChip(doc, chip, chipsX + dx, top + PAD + line * (CHIP_HEIGHT + 1.4), w)
+  }
+
+  if (exercise.restSeconds != null && exercise.restSeconds > 0) {
+    caps(doc, 'Dinlenme', writer.right, middle - 1.6, { size: 5.5, color: FAINT, align: 'right' })
+    doc.setFont('Inter', 'bold').setFontSize(9.5).setTextColor(...INK)
+    doc.text(restText(exercise.restSeconds), writer.right, middle + 2.8, { align: 'right' })
+  }
+
+  if (noteLines.length > 0) {
+    doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...MUTED)
+    doc.text(noteLines, nameX, top + PAD + Math.max(nameHeight, chipsHeight) + 3.4, { lineHeightFactor: 1.35 })
+  }
+
+  writer.y = top + height
+  if (!isLast) {
+    doc.setDrawColor(...LINE).setLineWidth(0.2).line(nameX, writer.y, writer.right, writer.y)
   }
 }
 
@@ -171,30 +462,45 @@ function writeTraining(writer: Writer, plan: TrainingPlan) {
   writer.section('Antrenman programı', plan.name)
   if (plan.note) writer.paragraph(plan.note)
   const days = [...plan.days].sort((a, b) => a.dayOrder - b.dayOrder)
-  for (const day of days) {
+  days.forEach((day, dayIndex) => {
     const exercises = [...day.exercises].sort((a, b) => a.displayOrder - b.displayOrder)
-    writer.heading(day.name, `${exercises.length} hareket`)
+    const sets = exercises.reduce((total, exercise) => total + setsOf(exercise), 0)
+    // Keep a day's title with its first exercise rather than alone at the foot of a page.
+    writer.ensure(48)
+    writer.heading(day.name, exercises.length > 0 ? `${exercises.length} hareket · ${sets} set` : undefined, `${dayIndex + 1}. gün`)
     if (day.note) writer.paragraph(day.note, 8.5)
     if (exercises.length === 0) {
       writer.paragraph('Bu güne hareket eklenmedi.', 8.5)
-      continue
+      return
     }
-    writer.table(
-      ['#', 'Hareket', 'Set × tekrar', 'Kilo', 'Dinlenme', 'Not'],
-      exercises.map((exercise, index) => {
-        const [sets] = prescriptionOf({ ...exercise, targetWeightKg: null, restSeconds: null }).split(' · ')
-        return [
-          String(index + 1),
-          { content: exercise.exercise.name, styles: { fontStyle: 'bold' } },
-          sets,
-          exercise.targetWeightKg != null ? `${String(exercise.targetWeightKg).replace('.', ',')} kg` : '',
-          exercise.restSeconds != null ? `${exercise.restSeconds} sn` : '',
-          exercise.note ?? '',
-        ]
-      }),
-      { 0: 8, 1: 50, 2: 30, 3: 18, 4: 20 },
-    )
+    exercises.forEach((exercise, index) => exerciseRow(writer, exercise, index, index === exercises.length - 1))
+    writer.y += 4
+  })
+  writeSetKinds(writer, plan)
+}
+
+/** What each kind of set used in the plan asks for, so the pills read on paper the way the "i" explains them on screen. */
+function writeSetKinds(writer: Writer, plan: TrainingPlan) {
+  const used = new Set(plan.days.flatMap((day) => day.exercises.flatMap((exercise) => exercise.setTypes ?? [])))
+  const kinds = SET_TYPES.filter((kind) => kind.value !== 'NORMAL' && used.has(kind.value))
+  if (kinds.length === 0) return
+  const { doc } = writer
+  const textX = MARGIN + 40
+  doc.setFont('Inter', 'normal').setFontSize(8)
+  const rows = kinds.map((kind) => ({ kind, lines: doc.splitTextToSize(kind.description, writer.right - 5 - textX) as string[] }))
+  writer.ensure(16 + rows.reduce((total, row) => total + row.lines.length * 3.8 + 4, 0))
+  writer.y += 4
+  doc.setFillColor(...CHIP).roundedRect(MARGIN, writer.y, writer.right - MARGIN, 10 + rows.reduce((total, row) => total + row.lines.length * 3.8 + 3.5, 0), 2.5, 2.5, 'F')
+  caps(doc, 'Set türleri', MARGIN + 5, writer.y + 7, { size: 6.5 })
+  let y = writer.y + 13
+  for (const { kind, lines } of rows) {
+    doc.setFont('Inter', 'bold').setFontSize(8).setTextColor(...ORANGE)
+    doc.text(kind.label, MARGIN + 5, y)
+    doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...INK)
+    doc.text(lines, textX, y, { lineHeightFactor: 1.4 })
+    y += lines.length * 3.8 + 3.5
   }
+  writer.y = y + 2
 }
 
 function writeNutrition(writer: Writer, plan: NutritionPlan) {
@@ -211,11 +517,11 @@ function writeNutrition(writer: Writer, plan: NutritionPlan) {
       targets.carbsG != null ? `K ${targets.carbsG} g` : null,
       targets.fatG != null ? `Y ${targets.fatG} g` : null,
     ].filter(Boolean)
-    writer.heading(label, goal.length > 0 ? `Hedef: ${goal.join(' · ')}` : undefined)
+    writer.heading(label, goal.length > 0 ? goal.join('  ·  ') : undefined, 'Günlük hedef')
     const meals = blocks.filter((block) => block.kind === 'MEAL')
     const supplements = blocks.filter((block) => block.kind === 'SUPPLEMENT')
-    if (meals.length > 0) writer.table(['Öğün', 'Besin', 'Miktar', 'Not'], rowsOf(meals), { 0: 38, 1: 70, 2: 34 })
-    if (supplements.length > 0) writer.table(['Supplement', 'Ürün', 'Miktar', 'Not'], rowsOf(supplements), { 0: 38, 1: 70, 2: 34 })
+    if (meals.length > 0) writer.table(['Öğün', 'Besin', 'Miktar', 'Not'], rowsOf(meals), { 0: 40, 1: 66, 2: 32 })
+    if (supplements.length > 0) writer.table(['Supplement', 'Ürün', 'Miktar', 'Not'], rowsOf(supplements), { 0: 40, 1: 66, 2: 32 })
   }
 }
 
@@ -228,8 +534,8 @@ function rowsOf(blocks: Meal[]): RowInput[] {
       return [[{ content: name, styles: { fontStyle: 'bold' } }, '—', '', block.note ?? ''] satisfies CellInput[]]
     }
     return items.map((item, index): CellInput[] => {
-      const cells: CellInput[] = [item.name, item.amount ?? '', item.note ?? '']
-      return index === 0 ? [{ content: name, rowSpan: items.length, styles: { fontStyle: 'bold', valign: 'top' } }, ...cells] : cells
+      const cells: CellInput[] = [item.name, { content: item.amount ?? '', styles: { textColor: MUTED } }, { content: item.note ?? '', styles: { textColor: MUTED } }]
+      return index === 0 ? [{ content: name, rowSpan: items.length, styles: { fontStyle: 'bold' } }, ...cells] : cells
     })
   })
 }
@@ -238,7 +544,7 @@ function writeCardio(writer: Writer, plan: CardioPlan) {
   writer.section('Kardiyo planı', plan.name)
   if (plan.note) writer.paragraph(plan.note)
   const minutes = weeklyMinutes(plan)
-  writer.heading('Seanslar', minutes > 0 ? `Toplam ${minutes} dk` : undefined)
+  writer.heading('Seanslar', minutes > 0 ? `Haftada toplam ${minutes} dk` : undefined)
   if (plan.sessions.length === 0) {
     writer.paragraph('Bu plana seans eklenmedi.', 8.5)
     return
@@ -246,13 +552,13 @@ function writeCardio(writer: Writer, plan: CardioPlan) {
   writer.table(
     ['Gün', 'Aktivite', 'Süre', 'Yoğunluk', 'Hedef', 'Not'],
     plan.sessions.map((session) => [
-      session.dayLabel ?? '',
+      { content: session.dayLabel ?? '', styles: { textColor: MUTED } },
       { content: session.activity, styles: { fontStyle: 'bold' } },
       session.durationMinutes ? `${session.durationMinutes} dk` : '',
       session.intensity ? INTENSITY_LABELS[session.intensity] : '',
       session.target ?? '',
-      session.note ?? '',
+      { content: session.note ?? '', styles: { textColor: MUTED } },
     ]),
-    { 0: 28, 1: 36, 2: 16, 3: 20, 4: 36 },
+    { 0: 28, 1: 36, 2: 16, 3: 22, 4: 34 },
   )
 }
