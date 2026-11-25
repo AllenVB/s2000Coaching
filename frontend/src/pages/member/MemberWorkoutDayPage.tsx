@@ -5,7 +5,9 @@ import { MemberExerciseImage } from '@/components/training/ExerciseImage'
 import { ExerciseVideo } from '@/components/training/ExerciseVideo'
 import { ExerciseProgressLine } from '@/components/training/ExerciseProgressLine'
 import { RestTimer } from '@/components/training/RestTimer'
+import { SetTypeInfo } from '@/components/training/SetTypeInfo'
 import { ArrowLeftIcon } from '@/components/ui/icons'
+import { setTypeShort } from '@/types/training'
 
 /** One day of the assigned programme, to read: the exercises with their image, video, sets and notes. */
 export function MemberWorkoutDayPage() {
@@ -72,6 +74,7 @@ export function MemberWorkoutDayPage() {
                     {index + 1}. set
                   </span>
                   <span className="text-text-primary">{repsText(planExercise.setReps?.[index] || planExercise.reps)}</span>
+                  <SetKind type={planExercise.setTypes?.[index]} />
                 </li>
               ))}
             </ul>
@@ -96,6 +99,20 @@ export function MemberWorkoutDayPage() {
 /** "12" and "8-10" are repetitions; "60 sn" or "AMRAP" already say what they are. */
 function repsText(value: string): string {
   return /^[\d\s\-–]+$/.test(value) ? `${value} tekrar` : value
+}
+
+/** "Tükeniş" with its "i", beside a set the coach marked; nothing beside a plain working set. */
+function SetKind({ type }: { type: string | undefined }) {
+  const short = setTypeShort(type)
+  if (!short) {
+    return null
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold capitalize text-primary">{short}</span>
+      <SetTypeInfo type={type} />
+    </span>
+  )
 }
 
 function BackLink() {

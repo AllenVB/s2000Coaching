@@ -4,7 +4,8 @@ import { useSaveWorkoutLog } from '@/api/trainingApi'
 import { Button } from '@/components/ui/Button'
 import { Field, inputClasses } from '@/components/ui/FormField'
 import { formatDate, todayIso } from '@/lib/date'
-import type { TrainingPlan, WorkoutLog } from '@/types/training'
+import { SetTypeInfo } from '@/components/training/SetTypeInfo'
+import { setTypeShort, type TrainingPlan, type WorkoutLog } from '@/types/training'
 
 interface Cell {
   reps: string
@@ -168,47 +169,64 @@ function LoggerTable({ day, date, existing }: { day: TrainingPlan['days'][number
   return (
     <form onSubmit={submit} noValidate className="mt-5">
       <ul className="divide-y divide-border">
-        {day.exercises.map((planExercise) => (
-          <li key={planExercise.id} className="py-3 first:pt-0 last:pb-0">
-            <h3 className="text-sm font-semibold text-text-primary">{planExercise.exercise.name}</h3>
-            {/* As many columns as fit: three sets side by side on a phone, wrapping rather than scrolling sideways.
-                The old table needed 150px for the name plus 92px a set, so a 390px phone showed two sets and a
-                320px one showed a single set; the rest was behind a scrollbar inside the card. The exercises are a
-                list with dividers, not cards inside the card: the extra frame cost the width for a third column. */}
-            <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-2">
-              {Array.from({ length: planExercise.setCount }, (_unused, index) => {
-                const cell = cells[planExercise.id]?.[index]
-                if (!cell) {
-                  return null
-                }
-                const target = planExercise.setReps?.[index] || planExercise.reps
-                return (
-                  <div key={index}>
-                    <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-text-muted">{index + 1}. set</p>
-                    <UnitInput
-                      unit="tekrar"
-                      value={cell.reps}
-                      onChange={(value) => change(planExercise.id, index, { reps: value })}
-                      inputMode="numeric"
-                      placeholder={target}
-                      label={`${planExercise.exercise.name} ${index + 1}. set tekrar`}
-                    />
-                    <div className="mt-1">
+        {day.exercises.map((planExercise) => {
+          const hasKinds = (planExercise.setTypes ?? []).some((kind) => setTypeShort(kind) !== '')
+          return (
+            <li key={planExercise.id} className="py-3 first:pt-0 last:pb-0">
+              <h3 className="text-sm font-semibold text-text-primary">{planExercise.exercise.name}</h3>
+              {/* As many columns as fit: three sets side by side on a phone, wrapping rather than scrolling sideways.
+                  The old table needed 150px for the name plus 92px a set, so a 390px phone showed two sets and a
+                  320px one showed a single set; the rest was behind a scrollbar inside the card. The exercises are a
+                  list with dividers, not cards inside the card: the extra frame cost the width for a third column. */}
+              <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-2">
+                {Array.from({ length: planExercise.setCount }, (_unused, index) => {
+                  const cell = cells[planExercise.id]?.[index]
+                  if (!cell) {
+                    return null
+                  }
+                  const target = planExercise.setReps?.[index] || planExercise.reps
+                  return (
+                    <div key={index}>
+                      <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-text-muted">{index + 1}. set</p>
+                      {/* The kind the coach marked goes on a line of its own, kept (empty) under a working set too
+                          when any set of the exercise has a kind, so the boxes of a row still line up. */}
+                      {hasKinds ? (
+                        <div className="mb-1 flex h-6 items-center gap-1">
+                          {setTypeShort(planExercise.setTypes?.[index]) ? (
+                            <>
+                              <span className="truncate text-xs font-semibold capitalize text-primary">
+                                {setTypeShort(planExercise.setTypes?.[index])}
+                              </span>
+                              <SetTypeInfo type={planExercise.setTypes?.[index]} />
+                            </>
+                          ) : null}
+                        </div>
+                      ) : null}
                       <UnitInput
-                        unit="kg"
-                        value={cell.weightKg}
-                        onChange={(value) => change(planExercise.id, index, { weightKg: value })}
-                        inputMode="decimal"
-                        placeholder="—"
-                        label={`${planExercise.exercise.name} ${index + 1}. set kilo`}
+                        unit="tekrar"
+                        value={cell.reps}
+                        onChange={(value) => change(planExercise.id, index, { reps: value })}
+                        inputMode="numeric"
+                        placeholder={target}
+                        label={`${planExercise.exercise.name} ${index + 1}. set tekrar`}
                       />
+                      <div className="mt-1">
+                        <UnitInput
+                          unit="kg"
+                          value={cell.weightKg}
+                          onChange={(value) => change(planExercise.id, index, { weightKg: value })}
+                          inputMode="decimal"
+                          placeholder="—"
+                          label={`${planExercise.exercise.name} ${index + 1}. set kilo`}
+                        />
+                      </div>
                     </div>
-                  </div>
-                )
-              })}
-            </div>
-          </li>
-        ))}
+                  )
+                })}
+              </div>
+            </li>
+          )
+        })}
       </ul>
       <p className="mt-2 text-xs text-text-muted">
         Üstteki kutuya tekrar sayısını, alttakine isteğe bağlı olarak kiloyu yaz. Soluk sayı koçunun hedefidir.

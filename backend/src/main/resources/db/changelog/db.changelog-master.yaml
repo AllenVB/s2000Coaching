@@ -140,3 +140,5 @@ databaseChangeLog:
       file: db/changelog/066-appointment-reminder.yaml
   - include:
       file: db/changelog/067-device-token-android.yaml
+  - include:
+      file: db/changelog/068-training-set-types.yaml

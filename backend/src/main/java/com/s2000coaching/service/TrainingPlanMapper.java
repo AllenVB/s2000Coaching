@@ -110,11 +110,25 @@ final class TrainingPlanMapper {
 				planExercise.getSetCount(),
 				planExercise.getReps(),
 				setRepsOf(planExercise),
+				setTypesOf(planExercise),
 				planExercise.getTargetWeightKg(),
 				planExercise.getRestSeconds(),
 				planExercise.getNote(),
 				lastPerformed,
 				weightHistory);
+	}
+
+	/** One kind per set in {@link #setRepsOf}; NORMAL wherever none was stored. */
+	static List<String> setTypesOf(TrainingPlanExercise planExercise) {
+		List<String> reps = setRepsOf(planExercise);
+		String stored = planExercise.getSetTypes();
+		List<String> kinds = stored == null || stored.isBlank() ? List.of() : Arrays.asList(stored.split("\\|", -1));
+		java.util.List<String> result = new java.util.ArrayList<>(reps.size());
+		for (int index = 0; index < reps.size(); index++) {
+			String kind = index < kinds.size() ? kinds.get(index) : "";
+			result.add(kind.isBlank() ? "NORMAL" : kind);
+		}
+		return result;
 	}
 
 	static List<String> setRepsOf(TrainingPlanExercise planExercise) {

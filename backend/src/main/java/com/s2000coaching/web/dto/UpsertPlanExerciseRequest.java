@@ -22,6 +22,8 @@ public record UpsertPlanExerciseRequest(
 		@Min(1) @Max(20) Integer setCount,
 		@Size(max = 40) String reps,
 		@Size(max = 10) List<@Size(max = 16) String> setReps,
+		/** The kind of each set, in the same order: NORMAL, ISINMA, HISSETME, TUKENIS, BACKOFF; blank or missing = NORMAL. */
+		@Size(max = 10) List<@Size(max = 12) String> setTypes,
 		@DecimalMin("0.0") @DecimalMax("999.0") BigDecimal targetWeightKg,
 		@Min(0) @Max(900) Integer restSeconds,
 		@Size(max = 2000) String note) {
@@ -32,6 +34,12 @@ public record UpsertPlanExerciseRequest(
 	/** The legacy shape: a set count and one free-text reps for all of them. */
 	public UpsertPlanExerciseRequest(UUID exerciseId, Integer setCount, String reps, BigDecimal targetWeightKg,
 			Integer restSeconds, String note) {
-		this(exerciseId, null, setCount, reps, null, targetWeightKg, restSeconds, note);
+		this(exerciseId, null, setCount, reps, null, null, targetWeightKg, restSeconds, note);
+	}
+
+	/** Per-set reps with every set a working set (callers from before set kinds). */
+	public UpsertPlanExerciseRequest(UUID exerciseId, String exerciseName, Integer setCount, String reps,
+			List<String> setReps, BigDecimal targetWeightKg, Integer restSeconds, String note) {
+		this(exerciseId, exerciseName, setCount, reps, setReps, null, targetWeightKg, restSeconds, note);
 	}
 }

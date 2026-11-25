@@ -65,6 +65,8 @@ export interface PlanExercise {
    * one free-text reps. A plan cached on a phone before this existed has no such field at all.
    */
   setReps?: string[]
+  /** The kind of each set, as long as {@link setReps}. Absent from plans cached before set kinds existed. */
+  setTypes?: SetType[]
   targetWeightKg: number | null
   restSeconds: number | null
   note: string | null
@@ -119,6 +121,8 @@ export interface UpsertPlanExerciseInput {
   exerciseName?: string
   /** The rep target of each set, up to ten; blank cells after the last filled one are fine, gaps are not. */
   setReps: string[]
+  /** The kind of each set, in the same order; a missing one is a working set. */
+  setTypes?: SetType[]
   setCount?: number
   reps?: string
   targetWeightKg?: number | null
@@ -182,11 +186,67 @@ export interface WeekVolume {
   volumeKg: number
 }
 
+/** What a set is for: a working set, or one of the kinds the coach marks. */
+export type SetType = 'NORMAL' | 'ISINMA' | 'HISSETME' | 'TUKENIS' | 'BACKOFF'
+
+/** Each kind with its name, the word shown beside a set, and what the member is told to do in it. */
+export const SET_TYPES: { value: SetType; label: string; short: string; description: string }[] = [
+  {
+    value: 'NORMAL',
+    label: 'Çalışma seti',
+    short: '',
+    description:
+      'Programın asıl seti. Yazılan tekrar aralığında, formu bozmadan ve 1-2 tekrar yedekte kalacak şekilde çalış.',
+  },
+  {
+    value: 'ISINMA',
+    label: 'Isınma seti',
+    short: 'ısınma',
+    description:
+      'Çalışma ağırlığının yaklaşık %40-60’ı ile kası ve eklemleri harekete hazırla. Yorulmadan, kontrollü ve akıcı yap.',
+  },
+  {
+    value: 'HISSETME',
+    label: 'Kası hissetme seti',
+    short: 'hissetme',
+    description:
+      'Hafif-orta ağırlıkla, yavaş tempoda yap ve çalışan kası her tekrarda kasılırken hissetmeye odaklan. Tükenişe gitme.',
+  },
+  {
+    value: 'TUKENIS',
+    label: 'Tükeniş seti',
+    short: 'tükeniş',
+    description:
+      'Formu bozmadan, bir tekrar daha yapamayacağın noktaya kadar devam et. Bu sette tüm eforunu ver.',
+  },
+  {
+    value: 'BACKOFF',
+    label: 'Backoff set',
+    short: 'backoff',
+    description:
+      'Ağırlığı yaklaşık %30 oranında azaltarak hareket formunu tam yapacak şekilde tüm eforunu ver.',
+  },
+]
+
+/** "ısınma", "tükeniş"…; empty for a working set (or an unknown value from a newer server). */
+export function setTypeShort(type: string | undefined): string {
+  return SET_TYPES.find((entry) => entry.value === type)?.short ?? ''
+}
+
+/** What the member is told to do in a set of this kind; a working set's when the kind is unknown. */
+export function setTypeDescription(type: string | undefined): string {
+  return (SET_TYPES.find((entry) => entry.value === type) ?? SET_TYPES[0]).description
+}
+
 /** "4 × 8-10 · 80 kg · 90 sn" — how a line of a programme is read. */
 export function prescriptionOf(exercise: PlanExercise): string {
   const perSet = exercise.setReps ?? []
+  const kinds = exercise.setTypes ?? []
   let sets: string
-  if (perSet.length > 0) {
+  if (perSet.length > 0 && kinds.some((kind) => kind && kind !== 'NORMAL')) {
+    // "15 (ısınma) / 8 / 8 / 6 (tükeniş)"
+    sets = perSet.map((rep, index) => (setTypeShort(kinds[index]) ? `${rep} (${setTypeShort(kinds[index])})` : rep)).join(' / ')
+  } else if (perSet.length > 0) {
     sets = perSet.every((rep) => rep === perSet[0]) ? `${perSet.length} × ${perSet[0]}` : perSet.join(' / ')
   } else {
     sets = `${exercise.setCount} × ${exercise.reps}`

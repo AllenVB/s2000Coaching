@@ -41,6 +41,10 @@ public class TrainingPlanExercise {
 	@Column(name = "set_reps", length = 200)
 	private String setReps;
 
+	/** The kind of each set, | joined like {@link #setReps}; null when every set is a working set. */
+	@Column(name = "set_types", length = 120)
+	private String setTypes;
+
 	@Column(name = "target_weight_kg", precision = 6, scale = 2)
 	private BigDecimal targetWeightKg;
 
@@ -112,6 +116,14 @@ public class TrainingPlanExercise {
 
 	public void setSetReps(String setReps) {
 		this.setReps = setReps;
+	}
+
+	public String getSetTypes() {
+		return setTypes;
+	}
+
+	public void setSetTypes(String setTypes) {
+		this.setTypes = setTypes;
 	}
 
 	public BigDecimal getTargetWeightKg() {

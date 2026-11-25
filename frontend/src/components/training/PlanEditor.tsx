@@ -20,7 +20,8 @@ import { ExerciseForm, exerciseVersion } from '@/components/training/ExerciseFor
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { inputClasses } from '@/components/ui/FormField'
 import { ChevronDownIcon, PencilIcon, PlusIcon, TrashIcon } from '@/components/ui/icons'
-import { MAX_DAYS, MAX_SETS, prescriptionOf, type PlanDay, type PlanExercise, type TrainingPlan } from '@/types/training'
+import { SetTypeInfo } from '@/components/training/SetTypeInfo'
+import { MAX_DAYS, MAX_SETS, SET_TYPES, prescriptionOf, type PlanDay, type PlanExercise, type SetType, type TrainingPlan } from '@/types/training'
 
 /**
  * The training plan as cards, one per day, built by dragging: an exercise moves up or down its day or into another
@@ -444,37 +445,65 @@ function ExerciseLine({
   )
 }
 
-/** One line: name (the catalogue is suggested), sets, reps, Enter. The details come later from the pencil. */
+/**
+ * Adding an exercise: its name (the catalogue is suggested), then how many sets, then one row per set with an empty
+ * reps box and what kind of set it is (çalışma, ısınma, kası hissetme, tükeniş, backoff). Weight, rest and a note come
+ * later from the pencil.
+ */
 function QuickAddExercise({ dayId }: { dayId: string }) {
   const add = useAddPlanExercise()
   const { data: catalogue } = useExercises()
   const [name, setName] = useState('')
-  const [sets, setSets] = useState('3')
-  const [reps, setReps] = useState('10')
+  const [count, setCount] = useState(0)
+  const [reps, setReps] = useState<string[]>([])
+  const [kinds, setKinds] = useState<SetType[]>([])
   const [error, setError] = useState<string | null>(null)
   const listId = `katalog-${dayId}`
+
+  // Changing the number of sets keeps what was typed for the sets that remain.
+  const chooseCount = (next: number) => {
+    setCount(next)
+    setReps((current) => Array.from({ length: next }, (_, index) => current[index] ?? ''))
+    setKinds((current) => Array.from({ length: next }, (_, index) => current[index] ?? 'NORMAL'))
+    setError(null)
+  }
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
     setError(null)
     const typed = name.trim()
-    const count = Number(sets)
     if (!typed) {
       setError('Hareket adını yaz.')
       return
     }
-    if (!Number.isInteger(count) || count < 1 || count > MAX_SETS) {
-      setError(`Set sayısı 1 ile ${MAX_SETS} arasında olmalı.`)
+    if (count < 1) {
+      setError('Önce set sayısını seç.')
       return
     }
-    if (!reps.trim()) {
-      setError('Tekrar yaz (örn. 8-10).')
+    const missing = reps.findIndex((value) => !value.trim())
+    if (missing >= 0) {
+      setError(`Set ${missing + 1} için tekrar yaz (örn. 8 ya da 8-10).`)
       return
     }
     add.mutate(
-      { dayId, input: { exerciseName: typed, setReps: Array.from({ length: count }, () => reps.trim()), targetWeightKg: null, restSeconds: null, note: null } },
       {
-        onSuccess: () => setName(''),
+        dayId,
+        input: {
+          exerciseName: typed,
+          setReps: reps.map((value) => value.trim()),
+          setTypes: kinds,
+          targetWeightKg: null,
+          restSeconds: null,
+          note: null,
+        },
+      },
+      {
+        onSuccess: () => {
+          setName('')
+          setCount(0)
+          setReps([])
+          setKinds([])
+        },
         onError: (failure) => setError(failure.message),
       },
     )
@@ -482,7 +511,7 @@ function QuickAddExercise({ dayId }: { dayId: string }) {
 
   return (
     <form onSubmit={submit} noValidate className="mt-2 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-2">
-      <div className="grid grid-cols-[72px_minmax(0,1fr)_auto] gap-1.5 sm:grid-cols-[minmax(0,1fr)_72px_96px_auto]">
+      <div className="grid grid-cols-[minmax(0,1fr)_128px] gap-1.5">
         <input
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -490,38 +519,76 @@ function QuickAddExercise({ dayId }: { dayId: string }) {
           maxLength={120}
           placeholder="Hareket ekle…"
           aria-label="Eklenecek hareket"
-          className={`${inputClasses} col-span-3 sm:col-span-1`}
+          className={inputClasses}
         />
         <datalist id={listId}>
           {(catalogue ?? []).map((entry) => (
             <option key={entry.id} value={entry.name} />
           ))}
         </datalist>
-        <input
-          value={sets}
-          onChange={(event) => setSets(event.target.value)}
-          inputMode="numeric"
-          maxLength={2}
+        <select
+          value={count || ''}
+          onChange={(event) => chooseCount(Number(event.target.value))}
           aria-label="Set sayısı"
           className={inputClasses}
-        />
-        <input
-          value={reps}
-          onChange={(event) => setReps(event.target.value)}
-          maxLength={16}
-          aria-label="Tekrar"
-          className={inputClasses}
-        />
+        >
+          <option value="" disabled>
+            Set sayısı
+          </option>
+          {Array.from({ length: MAX_SETS }, (_, index) => index + 1).map((option) => (
+            <option key={option} value={option}>
+              {option} set
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {count > 0 ? (
+        <ol className="mt-2 space-y-1.5" aria-label="Setler">
+          {reps.map((value, index) => (
+            <li key={index} className="grid grid-cols-[44px_minmax(0,1fr)_minmax(0,1.3fr)_auto] items-center gap-1.5">
+              <span className="text-xs font-semibold text-text-secondary">Set {index + 1}</span>
+              <input
+                value={value}
+                onChange={(event) => setReps((current) => current.map((rep, at) => (at === index ? event.target.value : rep)))}
+                maxLength={16}
+                placeholder="Tekrar"
+                aria-label={`Set ${index + 1} tekrar`}
+                className={inputClasses}
+              />
+              <select
+                value={kinds[index] ?? 'NORMAL'}
+                onChange={(event) =>
+                  setKinds((current) => current.map((kind, at) => (at === index ? (event.target.value as SetType) : kind)))
+                }
+                aria-label={`Set ${index + 1} türü`}
+                className={inputClasses}
+              >
+                {SET_TYPES.map((type) => (
+                  <option key={type.value} value={type.value}>
+                    {type.label}
+                  </option>
+                ))}
+              </select>
+              <SetTypeInfo type={kinds[index]} />
+            </li>
+          ))}
+        </ol>
+      ) : null}
+
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <p className="px-1 text-xs text-text-muted">
+          {count > 0 ? 'Her setin tekrarını yaz ve türünü seç; kilo, dinlenme ve not için ekledikten sonra kaleme bas.' : 'Adını yaz, sonra set sayısını seç.'}
+        </p>
         <button
           type="submit"
-          disabled={add.isPending}
+          disabled={add.isPending || count < 1}
           className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-bold uppercase tracking-wide text-canvas hover:bg-primary-hover disabled:opacity-50"
         >
           <PlusIcon className="h-4 w-4" />
           Ekle
         </button>
       </div>
-      <p className="mt-1 px-1 text-xs text-text-muted">Set × tekrar; kilo, dinlenme ve not için ekledikten sonra kaleme bas.</p>
       {error ? (
         <p role="alert" className="mt-1 px-1 text-xs text-error">
           {error}

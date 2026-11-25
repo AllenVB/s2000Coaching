@@ -19,6 +19,8 @@ public record PlanExerciseResponse(
 		int setCount,
 		String reps,
 		List<String> setReps,
+		/** The kind of each set, as long as {@code setReps}: NORMAL, ISINMA, HISSETME, TUKENIS or BACKOFF. */
+		List<String> setTypes,
 		BigDecimal targetWeightKg,
 		Integer restSeconds,
 		String note,
