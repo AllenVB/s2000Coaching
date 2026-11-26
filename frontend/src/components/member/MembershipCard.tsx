@@ -60,26 +60,26 @@ export function RenewalNotice() {
           : 'border-warning/40 bg-warning/10 text-warning'
       }`}
     >
-      {status(current)} Kesintisiz devam etmek için paketini yenile; kalan günlerin kaybolmaz, yeni süre bitişin üstüne eklenir.{' '}
-      <RenewLink />
+      {status(current)}
+      {/* The renewal message and its button are the website's: the store apps say only where the membership stands,
+          and nothing in them points to paying (Apple 3.1.1 / Google Play payments policy). */}
+      {isNativeApp() ? null : (
+        <>
+          {' '}Kesintisiz devam etmek için paketini yenile; kalan günlerin kaybolmaz, yeni süre bitişin üstüne eklenir.{' '}
+          <RenewLink />
+        </>
+      )}
     </p>
   )
 }
 
 /**
- * Takes a signed-in member to the packages with their details already filled in at checkout. In the app nothing is
- * sold (the store's rules): the member is pointed to their coach instead, who renews it with them.
+ * Takes a signed-in member to the packages with their details already filled in at checkout. Website only: in the
+ * store apps nothing is sold and nothing points to paying, so there the card shows the dates and days left alone.
  */
 function RenewLink() {
   if (isNativeApp()) {
-    return (
-      <Link
-        to="/uye/mesajlar"
-        className="mt-2 inline-block rounded-lg bg-primary px-3.5 py-2 text-xs font-bold uppercase tracking-wide text-canvas hover:bg-primary-hover"
-      >
-        Yenilemek için koçuna yaz
-      </Link>
-    )
+    return null
   }
   return (
     <Link

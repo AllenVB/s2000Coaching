@@ -6,9 +6,13 @@ Kararların gerekçesi [mobil-uygulama-fizibilite.md](mobil-uygulama-fizibilite.
 
 ## Uygulamada site ile farklı olanlar
 
-- **Üyeler içindir.** Uygulama ana sayfa yerine üye alanında açılır; giriş yoksa giriş ekranı gelir.
-- **Satış yok.** Paket satın alma ve "Paketi Yenile" uygulamada görünmez. Yerine "Yenilemek için koçuna yaz"
-  çıkar. Apple, uygulama içi satışı kendi ödeme sistemine bağlıyor; ödeme yalnızca sitede kalıyor.
+- **Üyeler içindir, yalnızca giriş.** Uygulama ana sayfa yerine üye alanında açılır; giriş yoksa giriş ekranı
+  gelir. Uygulamada "Üye Ol" yoktur: hesap sitede (paket alınırken) ya da koç tarafından açılır, uygulama mevcut
+  üyenin kullandığı yerdir.
+- **Satış yok, ödemeye yönlendirme yok.** Paketler, sepet, IBAN/kart ödemesi ve "Paketi Yenile" yalnızca sitede.
+  Uygulamada üyelik kartı sadece tarihleri ve kalan günü gösterir. Apple ve Google, uygulama içinde satılan dijital
+  hizmeti kendi ödeme sistemine bağlıyor; uygulama hiçbir şey satmadığı ve ödemeye işaret etmediği için bu kurala
+  girmiyor.
 - **Bildirimler Apple üzerinden.** Profil → Bildirimler'deki düğme uygulamada Apple'ın bildirim iznini ister.
   Tarayıcıdaki Web Push aynen çalışmaya devam eder; sunucu bir mesajı üyenin bütün cihazlarına gönderir.
 - **Hesap silme talebi.** Profil → Güvenlik → "Hesabımı sil", bir silme talebi oluşturur (Apple, hesap açılabilen

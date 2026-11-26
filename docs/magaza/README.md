@@ -21,7 +21,7 @@ Uygulama girişsiz açılmaz. İnceleyen kişinin giriş yapıp içini görebile
 başvuru reddedilir.
 
 1. Senin kontrol ettiğin bir e-posta kullan. Gmail'de `adin+inceleme@gmail.com` gibi bir adres aynı kutuna gelir.
-2. Sitede ya da uygulamada **Üye Ol** ile bu e-posta ve güçlü bir şifreyle hesap aç. Doğrulama kodu e-postana gelir.
+2. **Sitede** (uygulamada "Üye Ol" yok) **Üye Ol** ile bu e-posta ve güçlü bir şifreyle hesap aç. Doğrulama kodu e-postana gelir.
 3. Yönetim → Planlar'dan bu hesaba bir antrenman, beslenme ve kardiyo planı ver ("Öğrencilere ver").
 4. Bu hesapla bir kez gir:
    - sağlık verisi açık rızasını ver;
