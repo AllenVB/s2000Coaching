@@ -62,6 +62,21 @@ public class MemberNotificationService implements MemberDataEraser {
 		repository.findAllByMemberIdAndReadAtIsNull(memberId).forEach(entry -> entry.markRead(now));
 	}
 
+	/**
+	 * The member clears an entry from their own panel (a swipe on the phone). Someone else's entry, or one already gone,
+	 * is simply not there: nothing is said about whether it exists.
+	 */
+	@Transactional
+	public void delete(UUID memberId, UUID notificationId) {
+		repository.deleteByIdAndMemberId(notificationId, memberId);
+	}
+
+	/** "Tümünü temizle": the member's panel starts empty again. */
+	@Transactional
+	public void deleteAll(UUID memberId) {
+		repository.deleteAllByMemberId(memberId);
+	}
+
 	@Override
 	@Transactional
 	public void eraseAllOf(UUID memberId) {

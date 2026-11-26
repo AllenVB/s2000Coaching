@@ -15,4 +15,7 @@ public interface MemberNotificationRepository extends JpaRepository<MemberNotifi
 	long countByMemberIdAndReadAtIsNull(UUID memberId);
 
 	void deleteAllByMemberId(UUID memberId);
+
+	/** Removes one entry only if it is this member's; the count says whether there was one. */
+	long deleteByIdAndMemberId(UUID id, UUID memberId);
 }

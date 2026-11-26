@@ -2,11 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import {
+  useClearNotifications,
+  useDeleteNotification,
   useMarkNotificationsRead,
   useMyNotifications,
   useMyUnreadNotifications,
 } from '@/api/memberNotificationApi'
 import { BellIcon } from '@/components/ui/icons'
+import { NotificationPanelHeader } from '@/components/ui/NotificationPanelHeader'
+import { SwipeToDelete } from '@/components/ui/SwipeToDelete'
 
 /**
  * The member's notification channel. Their coach's replies arrive here rather than by e-mail, so
@@ -21,6 +25,8 @@ export function MemberNotificationBell() {
   const { data: badge } = useMyUnreadNotifications()
   const { data: entries, isLoading } = useMyNotifications(isOpen)
   const markRead = useMarkNotificationsRead()
+  const remove = useDeleteNotification()
+  const clear = useClearNotifications()
   const panelRef = useRef<HTMLDivElement>(null)
   const unread = badge?.unread ?? 0
 
@@ -72,9 +78,7 @@ export function MemberNotificationBell() {
 
       {isOpen ? (
         <div className="pop-in glass-menu z-50 overflow-hidden rounded-3xl max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(var(--safe-area-inset-top,env(safe-area-inset-top))+4.75rem)] sm:absolute sm:right-0 sm:top-11 sm:w-[min(20rem,calc(100vw-2rem))]">
-          <div className="border-b border-border bg-surface-elevated px-4 py-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-text-primary">Bildirimler</p>
-          </div>
+          <NotificationPanelHeader count={entries?.length ?? 0} onClear={() => clear.mutate()} />
           {isLoading ? (
             <p className="px-4 py-6 text-center text-xs text-text-muted">Yükleniyor…</p>
           ) : !entries || entries.length === 0 ? (
@@ -83,14 +87,16 @@ export function MemberNotificationBell() {
             <ul className="max-h-[20rem] divide-y divide-border overflow-y-auto">
               {entries.map((entry) => (
                 <li key={entry.id}>
-                  <Link
-                    to={entry.linkPath}
-                    onClick={() => setOpen(false)}
-                    className="block px-4 py-3 transition-colors hover:bg-surface-elevated"
-                  >
-                    <p className="text-sm text-text-primary">{entry.title}</p>
-                    <p className="mt-0.5 text-xs text-text-muted">{relativeTime(entry.createdAt)}</p>
-                  </Link>
+                  <SwipeToDelete label="Bildirimi sil" onDelete={() => remove.mutate(entry.id)}>
+                    <Link
+                      to={entry.linkPath}
+                      onClick={() => setOpen(false)}
+                      className="block py-3 pl-4 pr-10 transition-colors hover:bg-surface-elevated"
+                    >
+                      <p className="text-sm text-text-primary">{entry.title}</p>
+                      <p className="mt-0.5 text-xs text-text-muted">{relativeTime(entry.createdAt)}</p>
+                    </Link>
+                  </SwipeToDelete>
                 </li>
               ))}
             </ul>

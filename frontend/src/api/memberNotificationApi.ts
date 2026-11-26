@@ -58,3 +58,39 @@ export function useMarkNotificationsRead() {
     },
   })
 }
+
+/**
+ * One entry swiped away. It leaves the open list at once (the row has already slid off); if the server says no, the
+ * list is fetched again so the entry comes back rather than being lost silently.
+ */
+export function useDeleteNotification() {
+  const { session } = useMemberAuth()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    // The swipe itself already ticked under the finger.
+    meta: { haptic: false },
+    mutationFn: (id: string) =>
+      apiFetch<void>(`/api/member/notifications/${id}`, { method: 'DELETE', headers: memberHeaders(session!.token) }),
+    onMutate: (id) => {
+      queryClient.setQueryData<MemberNotification[]>(KEY, (list) => list?.filter((entry) => entry.id !== id))
+    },
+    onError: () => void queryClient.invalidateQueries({ queryKey: KEY }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: UNREAD_KEY }),
+  })
+}
+
+/** "Tümünü temizle": the panel empties at once. */
+export function useClearNotifications() {
+  const { session } = useMemberAuth()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () =>
+      apiFetch<void>('/api/member/notifications', { method: 'DELETE', headers: memberHeaders(session!.token) }),
+    onMutate: () => {
+      queryClient.setQueryData<MemberNotification[]>(KEY, [])
+    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: KEY }),
+  })
+}
