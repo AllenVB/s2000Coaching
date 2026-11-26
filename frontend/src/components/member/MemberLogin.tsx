@@ -18,6 +18,7 @@ import { CheckIcon, ShieldIcon } from '@/components/ui/icons'
 import { useAdminAuth } from '@/context/AdminAuthContext'
 import { useMemberAuth } from '@/context/MemberAuthContext'
 import { ApiError } from '@/lib/api'
+import { isNativeApp } from '@/lib/native'
 import {
   loginSchema,
   memberCodeSchema,
@@ -48,13 +49,16 @@ type Step =
  * e-mailed code, which also confirms a new account's address.
  */
 export function MemberLogin({ initialStep = 'login' }: { initialStep?: 'login' | 'register' }) {
-  const [step, setStep] = useState<Step>(initialStep === 'register' ? { name: 'register' } : { name: 'login' })
+  // The store apps are sign-in only: accounts are opened on the website (where the coaching is bought) or by the
+  // coach, and the app is where an existing member uses them. So there is no "Üye Ol" tab in the app.
+  const native = isNativeApp()
+  const [step, setStep] = useState<Step>(initialStep === 'register' && !native ? { name: 'register' } : { name: 'login' })
   const tab = step.name === 'register' || step.name === 'verify' ? 'register' : 'login'
 
   return (
     <div className="mx-auto w-full max-w-md">
       <div className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
-        {step.name === 'login' || step.name === 'register' ? (
+        {(step.name === 'login' || step.name === 'register') && !native ? (
           <AuthTabs
             active={tab}
             onChange={(next) => setStep(next === 'register' ? { name: 'register' } : { name: 'login' })}

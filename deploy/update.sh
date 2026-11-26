@@ -41,7 +41,29 @@ main() {
   fi
 
   echo "== 4/5 Derleme ve başlatma (birkaç dakika sürebilir)"
-  "${compose[@]}" up -d --build
+  # What the machine has to build with, in the log: when a build fails for room or memory, this says so at once.
+  local free_mb
+  free_mb="$(df -Pm / | awk 'NR==2 {print $4}')"
+  echo "  Boş disk: ${free_mb} MB · Bellek: $(free -m | awk '/^Mem:/ {print $7 " MB kullanılabilir / " $2 " MB"}') · Takas: $(free -m | awk '/^Swap:/ {print $2 " MB"}')"
+  # Every build leaves the previous images and build cache behind; on a small disk they add up until a build has no
+  # room. Below 3 GB free, what no running container uses goes (the running site is not touched).
+  if [ "${free_mb:-0}" -lt 3072 ]; then
+    echo "  Disk azalmış: kullanılmayan Docker imajları ve derleme önbelleği temizleniyor"
+    docker builder prune -af > /dev/null || true
+    docker image prune -af > /dev/null || true
+    echo "  Temizlikten sonra boş disk: $(df -Pm / | awk 'NR==2 {print $4}') MB"
+  fi
+  local build_log
+  build_log="$(mktemp)"
+  if ! "${compose[@]}" up -d --build 2>&1 | tee "$build_log"; then
+    echo >&2
+    echo "HATA: derleme başarısız. Asıl hata satırları:" >&2
+    grep -n -i -E 'error|exception|killed|no space|out of memory|could not|timed out|refused|denied' "$build_log" | tail -25 >&2 || true
+    echo "Çalışan site eski sürümde kalmaya devam ediyor. Tüm kayıt: /var/log/s2000-update.log" >&2
+    rm -f "$build_log"
+    exit 1
+  fi
+  rm -f "$build_log"
 
   echo "== Sunucunun sağlıklı olması bekleniyor"
   local waited=0
@@ -58,6 +80,9 @@ main() {
 
   echo "== 5/5 Canlı kontrol"
   deploy/check.sh post
+
+  # The old images this build replaced are of no further use; dropping them keeps the disk from filling deploy by deploy.
+  docker image prune -f > /dev/null || true
 
   echo
   echo "Tamam: $before -> $after"
