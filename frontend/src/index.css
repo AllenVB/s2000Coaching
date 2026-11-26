@@ -59,6 +59,12 @@
   html {
     color-scheme: dark;
     scroll-behavior: smooth;
+    /* The page moves only up and down, and only when dragged: nothing wider than the screen can be panned into view
+       (clip, unlike hidden, keeps position: sticky working), and a sideways overscroll does not drag the page with it
+       or start the browser's back gesture by accident. Sideways movement belongs to the things built for it: the
+       tab pages, swipe-to-delete, tables that scroll. */
+    overflow-x: clip;
+    overscroll-behavior-x: none;
     /* No grey-blue flash over whatever a finger touches: the press itself answers (below). */
     -webkit-tap-highlight-color: transparent;
   }
@@ -80,7 +86,7 @@
     background-color: var(--color-canvas);
     color: var(--color-text-primary);
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* The display face carries the page, so it gets tightened once here rather than with a
