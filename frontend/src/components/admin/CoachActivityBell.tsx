@@ -3,11 +3,25 @@ import { Link } from 'react-router-dom'
 
 import { useCoachActivity } from '@/api/coachActivityApi'
 import { BellIcon } from '@/components/ui/icons'
+import { NotificationPanelHeader } from '@/components/ui/NotificationPanelHeader'
+import { SwipeToDelete } from '@/components/ui/SwipeToDelete'
 import { readStoredValue, writeStoredValue } from '@/lib/storage'
 import type { CoachActivity } from '@/types/coachActivity'
 import type { SetLog } from '@/types/training'
 
 const LAST_SEEN_KEY = 's2000.coachActivitySeenAt'
+/** Entries the coach swiped out of the bell on this device; capped, newest kept. */
+const HIDDEN_KEY = 's2000.coachActivityHidden'
+const HIDDEN_LIMIT = 300
+
+function readHidden(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(readStoredValue(localStorage, HIDDEN_KEY) ?? '[]')
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : []
+  } catch {
+    return []
+  }
+}
 
 /**
  * The bell in the management header: what members have entered, newest first, with a count of
@@ -23,7 +37,14 @@ export function CoachActivityBell() {
   const [seenAt, setSeenAt] = useState(() => readStoredValue(localStorage, LAST_SEEN_KEY) ?? '')
   const panelRef = useRef<HTMLDivElement>(null)
 
-  const entries = activity ?? []
+  // Swiping an entry away only takes it out of this bell: the workout it points to is the member's record and stays.
+  const [hidden, setHidden] = useState<string[]>(readHidden)
+  const hide = (ids: string[]) => {
+    const next = [...hidden, ...ids.filter((id) => !hidden.includes(id))].slice(-HIDDEN_LIMIT)
+    setHidden(next)
+    writeStoredValue(localStorage, HIDDEN_KEY, JSON.stringify(next))
+  }
+  const entries = useMemo(() => (activity ?? []).filter((entry) => !hidden.includes(entry.id)), [activity, hidden])
   const unread = useMemo(
     () => (seenAt ? entries.filter((entry) => entry.recordedAt > seenAt).length : entries.length),
     [entries, seenAt],
@@ -81,10 +102,12 @@ export function CoachActivityBell() {
 
       {isOpen ? (
         <div className="pop-in glass-menu z-50 overflow-hidden rounded-3xl max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(var(--safe-area-inset-top,env(safe-area-inset-top))+4.75rem)] sm:absolute sm:right-0 sm:top-11 sm:w-[min(22rem,calc(100vw-2rem))]">
-          <div className="border-b border-border bg-surface-elevated px-4 py-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-text-primary">Son Girilenler</p>
-            <p className="mt-0.5 text-xs text-text-muted">Üyelerin kaydettiği antrenmanlar</p>
-          </div>
+          <NotificationPanelHeader
+            title="Son Girilenler"
+            subtitle="Üyelerin kaydettiği antrenmanlar"
+            count={entries.length}
+            onClear={() => hide(entries.map((entry) => entry.id))}
+          />
           {entries.length === 0 ? (
             <p className="px-4 py-6 text-center text-xs italic text-text-muted">
               Henüz kayıt yok.
@@ -93,7 +116,9 @@ export function CoachActivityBell() {
             <ul className="max-h-[22rem] divide-y divide-border overflow-y-auto">
               {entries.map((entry) => (
                 <li key={entry.id}>
-                  <ActivityRow entry={entry} onNavigate={() => setOpen(false)} />
+                  <SwipeToDelete label="Bildirimi kaldır" onDelete={() => hide([entry.id])}>
+                    <ActivityRow entry={entry} onNavigate={() => setOpen(false)} />
+                  </SwipeToDelete>
                 </li>
               ))}
             </ul>
@@ -109,7 +134,7 @@ function ActivityRow({ entry, onNavigate }: { entry: CoachActivity; onNavigate: 
     <Link
       to={`/yonetim/ogrenciler/${entry.memberId}/antrenmanlar`}
       onClick={onNavigate}
-      className="block px-4 py-3 transition-colors hover:bg-surface-elevated"
+      className="block py-3 pl-4 pr-10 transition-colors hover:bg-surface-elevated"
     >
       <div className="flex items-baseline justify-between gap-2">
         <span className="truncate text-sm font-semibold text-text-primary">{entry.memberName}</span>

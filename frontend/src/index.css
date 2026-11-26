@@ -63,6 +63,14 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* A grid's items never grow wider than their track. By default a grid item is at least as wide as its longest
+     unbreakable line, so on a phone (one column, no explicit size) a long link in a truncated message preview widened
+     the column and pushed the whole page sideways. Truncation and wrapping now happen inside the item, as intended.
+     In the base layer: an item that sets its own min-width keeps it. */
+  :where(.grid, .inline-grid) > * {
+    min-width: 0;
+  }
+
   /* Taps act at once: no wait for a possible double-tap zoom on controls (pinch-zoom of the page still works). */
   :where(a, button, [role='tab'], [role='button'], summary, label, select, input, textarea) {
     touch-action: manipulation;

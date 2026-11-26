@@ -38,7 +38,7 @@ export function StudentOverviewTab() {
   const { member } = useMemberDetail()
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {/* Wide cards span both columns; the half-width ones are listed in pairs, so no card is left alone in a row. */}
       <AttentionCard memberId={member.id} />
       <PlansCard memberId={member.id} />
@@ -56,7 +56,7 @@ export function StudentOverviewTab() {
 
 function Card({ title, link, linkLabel, children, wide = false }: { title: string; link?: string; linkLabel?: string; children: ReactNode; wide?: boolean }) {
   return (
-    <section className={`rounded-2xl border border-border bg-surface p-4 sm:p-5 ${wide ? 'lg:col-span-2' : ''}`}>
+    <section className={`min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5 ${wide ? 'lg:col-span-2' : ''}`}>
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">{title}</h2>
         {link ? (

@@ -103,8 +103,10 @@ export function AdminMessagesPage() {
         </p>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <section className={`${selectedId ? 'hidden lg:block' : ''}`}>
+      {/* grid-cols-1 is minmax(0, 1fr): without it the phone's single column grows to fit its widest line, and a
+          preview holding a long link (truncated, so it never wraps) pushed the whole page sideways. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <section className={`${selectedId ? 'hidden lg:block' : ''} min-w-0`}>
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
