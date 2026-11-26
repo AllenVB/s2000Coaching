@@ -49,7 +49,7 @@ class SiteSettingsServiceTest {
 		assertThat(site.social().youtube()).isNull();
 		assertThat(site.social().whatsapp()).isNull();
 		assertThat(site.stats()).isNull();
-		assertThat(site.legal()).hasSize(4).allSatisfy(document -> assertThat(document.published()).isFalse());
+		assertThat(site.legal()).hasSize(5).allSatisfy(document -> assertThat(document.published()).isFalse());
 	}
 
 	@Test

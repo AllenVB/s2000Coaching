@@ -21,7 +21,8 @@ const TOPICS = [
   { label: 'Antrenman sorusu', draft: 'Antrenmanla ilgili bir sorum var: ' },
   { label: 'Beslenme sorusu', draft: 'Beslenmeyle ilgili bir sorum var: ' },
   { label: 'İstek / şikayet', draft: 'Programla ilgili isteğim / şikayetim: ' },
-  { label: 'Üyelik / ödeme', draft: 'Üyeliğimle ilgili bir sorum var: ' },
+  // Not "ödeme": inside the store apps nothing may point to paying, and a membership question covers it anyway.
+  { label: 'Üyelik sorusu', draft: 'Üyeliğimle ilgili bir sorum var: ' },
 ]
 
 /**
