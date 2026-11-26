@@ -4,6 +4,7 @@ import { useAdminSiteSettings, useUpdateLegal, useUpdateSocial } from '@/api/sit
 import { Button } from '@/components/ui/Button'
 import { Field, inputClasses, textareaClasses } from '@/components/ui/FormField'
 import { formatDate } from '@/lib/date'
+import { hasTemplate, legalTemplate, type LegalTemplateDetails } from '@/lib/legalTemplates'
 import type { AdminSiteSettings, LegalDocument } from '@/types/site'
 
 /** What the public site shows, edited without a deployment: social links, home-page figures, legal pages. */
@@ -86,26 +87,76 @@ function SocialCard({ settings }: { settings: AdminSiteSettings }) {
 
 /* ---------- legal pages ---------- */
 
+const DETAILS_KEY = 's2000.legal-details'
+
+function loadDetails(): LegalTemplateDetails {
+  const blank = { name: 'Süleyman Emre Arlı', email: '', address: '', site: 's2000coaching.me' }
+  try {
+    return { ...blank, ...(JSON.parse(window.localStorage.getItem(DETAILS_KEY) ?? '{}') as Partial<LegalTemplateDetails>) }
+  } catch {
+    return blank
+  }
+}
+
 function LegalCard({ documents }: { documents: LegalDocument[] }) {
+  const [details, setDetails] = useState<LegalTemplateDetails>(loadDetails)
+  const change = (patch: Partial<LegalTemplateDetails>) => {
+    const next = { ...details, ...patch }
+    setDetails(next)
+    try {
+      window.localStorage.setItem(DETAILS_KEY, JSON.stringify(next))
+    } catch {
+      // Not remembered; the fields still work.
+    }
+  }
+
   return (
     <Card title="Yasal Sayfalar">
       <p className="mt-2 text-xs leading-relaxed text-text-secondary">
-        Sitenin altındaki ve ödeme penceresindeki bağlantılar bu metinleri gösterir. Metni hukuk
-        danışmanının onayladığı haliyle yapıştır; sistem kendi başına bir metin yazmaz. Yazılmamış bir
-        sayfa ziyaretçiye "henüz yayınlanmadı" der. Metni silip kaydetmek sayfayı yayından kaldırır.
+        Sitenin altındaki, ödeme penceresindeki ve uygulamadaki bağlantılar bu metinleri gösterir. Yazılmamış bir sayfa
+        ziyaretçiye "henüz yayınlanmadı" der; metni silip kaydetmek sayfayı yayından kaldırır.
       </p>
+      <div className="mt-4 rounded-xl border border-border bg-surface-elevated/50 p-4">
+        <p className="text-xs font-bold uppercase tracking-wider text-text-primary">Hazır metinler için bilgilerin</p>
+        <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+          Aydınlatma metni, sağlık verisi açık rıza metni ve kullanım koşulları için KVKK'ya ve Kurulun 2026 tarihli ilke
+          kararına göre hazırlanmış metinler var. Veri sorumlusu olarak adını, başvuruların geleceği e-postayı ve adresini
+          yaz; "Hazır metni kullan" metni bu bilgilerle doldurur. Okuyup kaydet. Bu metinler hukuki danışmanlık değildir;
+          imkânın olduğunda bir avukata göstermen iyi olur.
+        </p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+          <input value={details.name} onChange={(event) => change({ name: event.target.value })} aria-label="Veri sorumlusu adı soyadı" placeholder="Ad soyad" className={inputClasses} />
+          <input value={details.email} onChange={(event) => change({ email: event.target.value })} aria-label="KVKK başvuru e-postası" placeholder="E-posta" type="email" className={inputClasses} />
+          <input value={details.address} onChange={(event) => change({ address: event.target.value })} aria-label="Yazışma adresi" placeholder="Adres" className={inputClasses} />
+        </div>
+      </div>
       <div className="mt-4 space-y-6">
         {documents.map((document) => (
-          <LegalEditor key={`${document.slug}-${document.updatedAt ?? 'new'}`} document={document} />
+          <LegalEditor key={`${document.slug}-${document.updatedAt ?? 'new'}`} document={document} details={details} />
         ))}
       </div>
     </Card>
   )
 }
 
-function LegalEditor({ document }: { document: LegalDocument }) {
+function LegalEditor({ document, details }: { document: LegalDocument; details: LegalTemplateDetails }) {
   const update = useUpdateLegal()
   const [content, setContent] = useState(document.content ?? '')
+  const detailsReady = details.name.trim() !== '' && /\S+@\S+\.\S+/.test(details.email) && details.address.trim() !== ''
+
+  const fillFromTemplate = () => {
+    const text = legalTemplate(document.slug, {
+      name: details.name.trim(),
+      email: details.email.trim(),
+      address: details.address.trim(),
+      site: details.site,
+    })
+    if (!text) return
+    if (content.trim() !== '' && !window.confirm(`${document.title} kutusundaki metin hazır metinle değiştirilsin mi? Kaydetmeden önce yayındaki hali değişmez.`)) {
+      return
+    }
+    setContent(text)
+  }
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -135,6 +186,11 @@ function LegalEditor({ document }: { document: LegalDocument }) {
         <Button type="submit" size="sm" disabled={update.isPending}>
           {update.isPending ? 'Kaydediliyor…' : 'Kaydet'}
         </Button>
+        {hasTemplate(document.slug) ? (
+          <Button type="button" size="sm" variant="secondary" onClick={fillFromTemplate} disabled={!detailsReady} title={detailsReady ? undefined : 'Önce yukarıya ad, e-posta ve adres yaz'}>
+            Hazır metni kullan
+          </Button>
+        ) : null}
         <a href={`/yasal/${document.slug}`} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-primary hover:underline">
           Sayfayı gör
         </a>

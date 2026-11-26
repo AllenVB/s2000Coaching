@@ -7,12 +7,16 @@ import { sourceFiles } from '@/testSupport/sourceFiles'
  * "siz"), which reads as two different companies. This keeps it one voice: it reads the real source files and fails,
  * naming the file and the word, when a "siz" form turns up again.
  *
- * <p>Two files are left out on purpose: the health-data consent and the story consent. They carry the wording a person
- * agrees to under KVKK, which the coach's lawyer approves; a consent statement does not change register because the
- * rest of the app did.
+ * <p>Three files are left out on purpose: the health-data consent, the story consent and the ready-made legal texts.
+ * They carry wording a person agrees to or is informed by under KVKK, written in the formal register legal texts use;
+ * a consent statement or a privacy notice does not change register because the rest of the app did.
  */
 
-const LEGAL = ['/src/components/member/HealthDataConsent.tsx', '/src/components/member/StoryConsentPanel.tsx']
+const LEGAL = [
+  '/src/components/member/HealthDataConsent.tsx',
+  '/src/components/member/StoryConsentPanel.tsx',
+  '/src/lib/legalTemplates.ts',
+]
 const LETTER = 'A-Za-zÇĞİÖŞÜçğıöşü'
 
 /** Words that end like a "siz" form but are not one: "henüz" is "yet", "deniz" is "sea". */

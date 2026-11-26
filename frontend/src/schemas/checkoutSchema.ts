@@ -7,7 +7,7 @@ export const checkoutSchema = z.object({
   cityAge: z.string().trim().max(120).optional().or(z.literal('')),
   kvkkConsent: z
     .boolean()
-    .refine((value) => value === true, { message: 'Devam etmek için KVKK onamını kabul etmelisin' }),
+    .refine((value) => value === true, { message: 'Devam etmek için sözleşmeyi kabul edip aydınlatma metnini okuduğunu işaretlemelisin' }),
 })
 
 export type CheckoutFormValues = z.infer<typeof checkoutSchema>

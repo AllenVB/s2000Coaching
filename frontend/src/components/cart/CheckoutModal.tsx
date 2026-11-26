@@ -284,12 +284,13 @@ export function CheckoutModal() {
                     <label htmlFor="kvkk-consent" className="text-xs leading-tight text-text-muted">
                       <a href="/yasal/mesafeli-satis" target="_blank" rel="noopener noreferrer" className="underline hover:text-text-primary">
                         Mesafeli Satış Sözleşmesi
-                      </a>{' '}
-                      ve{' '}
+                      </a>
+                      'ni okudum, kabul ediyorum.{' '}
+                      {/* The privacy notice is information, not something to accept (KVKK; Board decision 2026/347). */}
                       <a href="/yasal/kvkk" target="_blank" rel="noopener noreferrer" className="underline hover:text-text-primary">
-                        KVKK Aydınlatma Metnini
-                      </a>{' '}
-                      okudum, kabul ediyorum.
+                        KVKK Aydınlatma Metni
+                      </a>
+                      'ni okudum.
                     </label>
                   </div>
                   {errors.kvkkConsent ? <p className="text-xs text-error">{errors.kvkkConsent.message}</p> : null}
