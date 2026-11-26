@@ -68,17 +68,14 @@ export function AttentionPanel() {
         </section>
       ) : null}
 
-      <section className="rounded-2xl border border-border bg-surface p-6">
-        <h2 className="mb-1 text-sm font-bold uppercase tracking-wider text-text-primary">
-          İlgi Bekleyenler ({items.length})
+      <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">
+          İlgi Bekleyenler{items.length > 0 ? ` (${items.length})` : ''}
         </h2>
-        <p className="mb-4 text-xs text-text-muted">
-          En acilden başlayarak. Yeni katılan biri, katıldığı günden itibaren sayılır; plan verilmemiş
-          bir konuda kimse "kayıt yok" diye işaretlenmez.
-        </p>
+        {items.length > 0 ? <p className="mb-4 mt-1 text-xs text-text-muted">En acilden başlayarak.</p> : null}
 
         {items.length === 0 ? (
-          <p className="text-sm italic text-text-muted">Şu an ilgi bekleyen üye yok.</p>
+          <p className="mt-2 text-sm text-success">Herkes yolunda; şu an ilgi bekleyen kimse yok.</p>
         ) : (
           <ul className="space-y-2">
             {items.slice(0, SHOWN).map((item) => (

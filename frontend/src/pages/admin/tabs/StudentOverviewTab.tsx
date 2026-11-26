@@ -10,6 +10,7 @@ import { useMemberMessages, useSendCoachMessage } from '@/api/messagesApi'
 import { useMemberNutritionPlans } from '@/api/nutritionApi'
 import { useMemberQuestionnaire } from '@/api/questionnaireApi'
 import { useMemberPlans, useMemberWorkoutLogs } from '@/api/trainingApi'
+import { Disclosure } from '@/components/ui/Disclosure'
 import { MoodTrendCard } from '@/components/admin/MoodTrendCard'
 import { ProgressReportButton } from '@/components/plans/ProgressReportButton'
 import { useMemberMoods } from '@/api/moodApi'
@@ -38,18 +39,26 @@ export function StudentOverviewTab() {
   const { member } = useMemberDetail()
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      {/* Wide cards span both columns; the half-width ones are listed in pairs, so no card is left alone in a row. */}
-      <AttentionCard memberId={member.id} />
-      <PlansCard memberId={member.id} />
-      <ActivityCard memberId={member.id} />
-      <MeasurementsCard memberId={member.id} />
-      <CheckInCard memberId={member.id} />
-      <MessagesCard memberId={member.id} />
-      <MoodTrendCard memberId={member.id} />
-      <NotesCard memberId={member.id} />
-      <MembershipCard memberId={member.id} />
-      <QuestionnaireCard memberId={member.id} />
+    <div className="space-y-4">
+      {/* What a coach looks at every time: what needs doing, the plans, training and body lately, the package. */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* Wide cards span both columns; the half-width ones are listed in pairs, so no card is left alone in a row. */}
+        <AttentionCard memberId={member.id} />
+        <PlansCard memberId={member.id} />
+        <ActivityCard memberId={member.id} />
+        <MeasurementsCard memberId={member.id} />
+        <MembershipCard memberId={member.id} />
+      </div>
+      {/* The rest is a tap away rather than a long scroll every time. */}
+      <Disclosure title="Daha fazla" hint="Haftalık takip, mesajlar, günlük durum, notlar, anket">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <MoodTrendCard memberId={member.id} />
+          <CheckInCard memberId={member.id} />
+          <MessagesCard memberId={member.id} />
+          <NotesCard memberId={member.id} />
+          <QuestionnaireCard memberId={member.id} />
+        </div>
+      </Disclosure>
     </div>
   )
 }
@@ -103,7 +112,7 @@ function MembershipCard({ memberId }: { memberId: string }) {
   const { data: memberships } = useMemberMemberships(memberId)
   const current = memberships?.find((membership) => membership.active) ?? memberships?.[0]
   return (
-    <Card title="Üyelik" link="bilgiler" linkLabel="Yönet">
+    <Card title="Üyelik" link="bilgiler" linkLabel="Yönet" wide>
       {!memberships ? (
         <Muted>Yükleniyor…</Muted>
       ) : !current ? (
@@ -310,7 +319,7 @@ function NotesCard({ memberId }: { memberId: string }) {
   const add = useAddCoachNote(memberId)
   const [body, setBody] = useState('')
   return (
-    <Card title="Notların (yalnız sen görürsün)" link="notlar">
+    <Card title="Notların (yalnız sen görürsün)" link="notlar" wide>
       {(notes ?? []).length === 0 ? (
         <Muted>Not yok.</Muted>
       ) : (
