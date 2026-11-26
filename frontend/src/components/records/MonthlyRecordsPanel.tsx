@@ -203,7 +203,7 @@ function RecordCard({
                   {figure.label}
                 </th>
                 <td className="py-2 text-right text-text-primary">
-                  {value === null ? '—' : `${value} ${figure.unit}`}
+                  {value === null ? '—' : `${value.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} ${figure.unit}`}
                 </td>
               </tr>
             )

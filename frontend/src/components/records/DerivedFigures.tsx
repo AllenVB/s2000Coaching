@@ -2,6 +2,11 @@ import { derive } from '@/lib/bodyMetrics'
 import type { MemberGender } from '@/types/member'
 import type { MonthlyRecord } from '@/types/monthlyRecord'
 
+/** "23,0": a fixed number of decimals, with the Turkish comma. */
+function decimal(value: number, digits: number): string {
+  return value.toLocaleString('tr-TR', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+}
+
 /**
  * What follows from a month's figures, worked out on the spot: BMI, body fat, lean mass, FFMI and
  * shoulder-to-waist. Body fat is a tape-measure ESTIMATE (US Navy method) and so is everything built on
@@ -18,12 +23,12 @@ export function DerivedFigures({
 }) {
   const d = derive({ id: '', period: '', updatedAt: '', ...figures }, gender, profileHeightCm)
   const rows: [string, string | null][] = [
-    ['VKİ', d.bmi !== null ? d.bmi.toFixed(1) : null],
-    ['Yağ oranı (tahmin)', d.bodyFatPercent !== null ? `%${d.bodyFatPercent.toFixed(1)}` : null],
-    ['Yağsız kütle oranı', d.leanMassPercent !== null ? `%${d.leanMassPercent.toFixed(1)}` : null],
-    ['Yağsız kütle', d.leanMassKg !== null ? `${d.leanMassKg.toFixed(1)} kg` : null],
-    ['FFMI', d.ffmi !== null ? d.ffmi.toFixed(1) : null],
-    ['Omuz / bel oranı', d.shoulderWaistRatio !== null ? d.shoulderWaistRatio.toFixed(2) : null],
+    ['VKİ', d.bmi !== null ? decimal(d.bmi, 1) : null],
+    ['Yağ oranı (tahmin)', d.bodyFatPercent !== null ? `%${decimal(d.bodyFatPercent, 1)}` : null],
+    ['Yağsız kütle oranı', d.leanMassPercent !== null ? `%${decimal(d.leanMassPercent, 1)}` : null],
+    ['Yağsız kütle', d.leanMassKg !== null ? `${decimal(d.leanMassKg, 1)} kg` : null],
+    ['FFMI', d.ffmi !== null ? decimal(d.ffmi, 1) : null],
+    ['Omuz / bel oranı', d.shoulderWaistRatio !== null ? decimal(d.shoulderWaistRatio, 2) : null],
   ]
 
   return (
