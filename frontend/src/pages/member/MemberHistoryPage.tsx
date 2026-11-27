@@ -4,12 +4,14 @@ import { useSearchParams } from 'react-router-dom'
 import type { WorkoutLog } from '@/types/training'
 
 import { useDeleteMyWorkoutLog, useMyTrainingPlan, useMyTrainingStats, useMyWorkoutLogs } from '@/api/trainingApi'
+import { useMemberMealPhotos } from '@/api/mealPhotoApi'
 import { useMemberWeeklyNutrition } from '@/api/weeklyNutritionApi'
 import { ActivityLog } from '@/components/history/ActivityLog'
 import { DailyIntakeLog } from '@/components/history/DailyIntakeLog'
 import { WeekTracker } from '@/components/history/WeekTracker'
 import { WorkoutTableLogger } from '@/components/history/WorkoutTableLogger'
 import { HealthDataConsent } from '@/components/member/HealthDataConsent'
+import { MealPhotoDiary } from '@/components/nutrition/MealPhotoDiary'
 import { WeeklyNutritionAlbum } from '@/components/nutrition/WeeklyNutritionAlbum'
 import { TrainingStatsView } from '@/components/training/TrainingStatsView'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -63,8 +65,10 @@ export function MemberHistoryPage() {
 
 function NutritionHistory() {
   const weekly = useMemberWeeklyNutrition()
+  const meals = useMemberMealPhotos()
   return (
     <div className="space-y-10">
+      <MealPhotoDiary source={meals} />
       <DailyIntakeLog />
       <section>
         <h2 className="mb-1 text-sm font-bold uppercase tracking-wider text-text-primary">Haftalık Özet ve Fotoğraf</h2>

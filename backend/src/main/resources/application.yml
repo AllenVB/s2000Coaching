@@ -156,5 +156,11 @@ app:
     storage-path: ${PHOTO_STORAGE_PATH:./data/photos}
     max-size-bytes: ${PHOTO_MAX_SIZE_BYTES:8388608}
     max-per-member: ${PHOTO_MAX_PER_MEMBER:60}
+  meal-photos:
+    # How many photos one day can hold, and how long they are kept: a meal photo is for the coach to look at that
+    # week, and three months of them is plenty; older ones are deleted each night (0 keeps them for good).
+    max-per-day: ${MEAL_PHOTO_MAX_PER_DAY:8}
+    retention-days: ${MEAL_PHOTO_RETENTION_DAYS:90}
+    cleanup-cron: ${MEAL_PHOTO_CLEANUP_CRON:0 30 3 * * *}
   mail:
     from: ${MAIL_FROM:no-reply@s2000coaching.com}

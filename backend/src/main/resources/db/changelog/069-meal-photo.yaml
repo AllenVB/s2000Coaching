@@ -1,0 +1,37 @@
+databaseChangeLog:
+  - changeSet:
+      id: 090-create-meal-photo
+      author: s2000
+      comment: >-
+        Photos of the meals a member ate, by day and by meal (breakfast, lunch, ...). Like progress photos only
+        the storage keys live here: the photo itself (at most 1600 px, re-encoded without its metadata) and a
+        small copy for lists.
+      changes:
+        - createTable:
+            tableName: meal_photo
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints: { primaryKey: true, nullable: false }
+              - column:
+                  name: member_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_meal_photo_member
+                    references: member(id)
+              - column: { name: eaten_on, type: date, constraints: { nullable: false } }
+              - column: { name: slot, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: note, type: varchar(300) }
+              - column: { name: storage_key, type: varchar(300), constraints: { nullable: false } }
+              - column: { name: thumb_key, type: varchar(300), constraints: { nullable: false } }
+              - column: { name: size_bytes, type: bigint, constraints: { nullable: false } }
+              - column: { name: thumb_size_bytes, type: bigint, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamp with time zone, constraints: { nullable: false } }
+        - createIndex:
+            tableName: meal_photo
+            indexName: ix_meal_photo_member_day
+            columns:
+              - column: { name: member_id }
+              - column: { name: eaten_on }

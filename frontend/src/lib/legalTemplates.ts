@@ -58,9 +58,9 @@ Platformu nasıl kullandığınıza göre aşağıdaki veriler işlenir:
 - Kimlik: ad, soyad, yaş, cinsiyet.
 - İletişim: e-posta adresi, telefon numarası.
 - Müşteri işlem: satın alınan paket, sipariş ve ödeme durumu, üyelik başlangıç ve bitiş tarihleri, koçla yazışmalar. Kart bilgileriniz Platformda tutulmaz; kartla ödemede bilgileri doğrudan lisanslı ödeme kuruluşu alır.
-- Spor ve yaşam tarzı: hedefleriniz, antrenman geçmişiniz, ekipman bilgisi, antrenman programınız ve girdiğiniz antrenman kayıtları (tekrar, kilo), adım ve kardiyo kayıtları, beslenme kayıtları.
+- Spor ve yaşam tarzı: hedefleriniz, antrenman geçmişiniz, ekipman bilgisi, antrenman programınız ve girdiğiniz antrenman kayıtları (tekrar, kilo), adım ve kardiyo kayıtları, beslenme kayıtları ve öğün fotoğrafları.
 - Sağlık (özel nitelikli kişisel veri): boy, kilo, vücut çevre ölçüleri, bunlardan hesaplanan vücut yağ oranı tahmini, başlangıç anketindeki sağlık soruları (ör. hastalık, sakatlık, ilaç kullanımı), haftalık ve günlük durum bildirimleri (enerji, uyku, motivasyon, stres), ilerleme fotoğrafları ve mesajlarda paylaştığınız fotoğraf ve ses kayıtları. Bu veriler yalnızca açık rızanız bulunduğunda işlenir.
-- Görsel ve işitsel: ilerleme fotoğrafları, mesajlarda gönderdiğiniz fotoğraf ve ses kayıtları.
+- Görsel ve işitsel: ilerleme ve öğün fotoğrafları, mesajlarda gönderdiğiniz fotoğraf ve ses kayıtları.
 - İşlem güvenliği: oturum bilgisi, giriş kodları, uygulama bildirimleri için cihazınıza ait bildirim anahtarı.
 - Ziyaret istatistiği: sitenin herkese açık sayfalarını ziyaretiniz çerezsiz ve kimliğinizi belirlemeden sayılır; IP adresiniz kaydedilmez, yalnızca yaklaşık ülke ve şehir bilgisi tutulur. Ön değerlendirme formunu doldurduğunuzda veya hesap açtığınızda hangi bağlantıdan geldiğiniz ve yaklaşık şehriniz kaydınızla birlikte saklanır.
 
@@ -85,6 +85,7 @@ Barındırma, yedekleme ve bildirim hizmetleri yurt dışında bulunduğundan ve
 
 6. SAKLAMA SÜRELERİ
 - Hesap ve hizmet verileri: üyeliğiniz devam ettiği sürece. Hesabınızın silinmesini istediğinizde, kanunen saklanması gerekenler dışındaki tüm verileriniz (ölçümler, fotoğraflar, mesajlar, kayıtlar dâhil) en geç 30 gün içinde silinir.
+- Öğün fotoğrafları: fotoğrafın ait olduğu günden itibaren 90 gün; bu süre sonunda kendiliğinden silinir.
 - Fatura ve ödeme kayıtları: ilgili vergi ve ticaret mevzuatında öngörülen süre boyunca (genel olarak 10 yıl).
 - Ziyaret istatistikleri: 400 gün.
 - Yedekler: en fazla 14 gün; bu süre sonunda kendiliğinden silinir.
