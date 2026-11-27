@@ -315,6 +315,27 @@ az vm run-command invoke -g s2000-rg -n s2000-vm --command-id RunShellScript --s
   yine günde bir kez sayılır, yalnızca yeniden başlatma gününde aynı kişi iki kez sayılabilir.
 - Ölçümler `ANALYTICS_RETENTION_DAYS` (varsayılan 400) gün sonra silinir.
 
+## Eski fotoğraflardaki konum bilgisi
+
+Telefonla çekilen bir fotoğrafın içinde EXIF bilgisi bulunur: çekildiği yerin konumu (GPS) ve telefonun modeli. Üyelerin
+ilerleme fotoğrafları ve haftalık beslenme fotoğrafları artık yüklenirken yeniden kaydediliyor ve bu bilgi siliniyor. **Bu
+değişiklikten önce yüklenenler** ise olduğu gibi saklanıyor. Onları bir kez temizlemek için:
+
+1. Önce yedek alın: `deploy/backup.sh`.
+2. `deploy/.env` içine `PHOTO_CLEAN_STORED_EXIF=true` satırını ekleyin ve `docker compose -f deploy/docker-compose.yml up -d`
+   çalıştırın. Site hemen açılır; temizlik arka planda sürer.
+3. `docker compose -f deploy/docker-compose.yml logs -f backend` içinde "EXIF temizliği bitti" satırını bekleyin. Satırda kaç
+   fotoğrafın temizlendiği, kaçının zaten temiz olduğu ve kaçının okunamadığı yazar.
+4. Satırı `deploy/.env`'den silin ve yeniden `up -d` çalıştırın. Açık kalırsa her açılışta bütün fotoğrafları yeniden okur ama
+   bir şeyi bozmaz.
+
+Temizlenen fotoğraf yeni yüklemelerle aynı boyuta küçülür (ilerleme fotoğraflarında uzun kenar 2000, beslenme fotoğraflarında
+1600 piksel). **Okunamayan** fotoğraflar (örneğin WebP) olduğu gibi bırakılır ve günlükte "temizlenemedi" diye listelenir:
+onları silmek ya da tutmak sizin kararınız. Temizliği birden fazla çalıştırmak güvenlidir.
+
+Unutmayın: **eski yedekler** (`photos-*.tar.gz`) temizlenmemiş fotoğrafları içermeye devam eder. `BACKUP_KEEP_DAYS` günü
+geçince kendiliğinden silinirler; sunucu dışındaki kopyalar (`BACKUP_COPY_CMD`, Azure) kendi saklama sürelerine göre durur.
+
 ## Güvenlik özeti
 
 Hazır gelenler: yalnızca 80/443 açık; veritabanı ve backend dışarıdan görünmez; backend root olmayan kullanıcıyla

@@ -46,6 +46,8 @@ services:
       MIN_CLIENT_VERSION: ${MIN_CLIENT_VERSION:-0}
       ANALYTICS_SALT: ${ANALYTICS_SALT:-}
       GEOIP_DATABASE: ${GEOIP_DATABASE:-}
+      # One-off clean-up of photos stored before uploads were cleaned (docs/yayin-rehberi.md).
+      PHOTO_CLEAN_STORED_EXIF: ${PHOTO_CLEAN_STORED_EXIF:-false}
       APP_TIME_ZONE: ${APP_TIME_ZONE:-Europe/Istanbul}
       ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL is not set in deploy/.env}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}

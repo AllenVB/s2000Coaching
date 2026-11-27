@@ -156,5 +156,8 @@ app:
     storage-path: ${PHOTO_STORAGE_PATH:./data/photos}
     max-size-bytes: ${PHOTO_MAX_SIZE_BYTES:8388608}
     max-per-member: ${PHOTO_MAX_PER_MEMBER:60}
+    # One-off: on startup, re-encode progress and weekly food photos stored before uploads were
+    # cleaned, removing their EXIF (location, device). Safe to repeat; turn off once it has run.
+    clean-stored-exif: ${PHOTO_CLEAN_STORED_EXIF:false}
   mail:
     from: ${MAIL_FROM:no-reply@s2000coaching.com}

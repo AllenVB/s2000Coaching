@@ -106,6 +106,13 @@ public class ProgressPhoto {
 		this.note = note;
 	}
 
+	/** Points the row at a re-encoded copy of the same photo; used to clean photos stored before uploads were cleaned. */
+	public void replaceFile(String storageKey, String contentType, long sizeBytes) {
+		this.storageKey = storageKey;
+		this.contentType = contentType;
+		this.sizeBytes = sizeBytes;
+	}
+
 	public Instant getCreatedAt() {
 		return createdAt;
 	}

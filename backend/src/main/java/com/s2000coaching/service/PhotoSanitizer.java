@@ -173,6 +173,47 @@ public final class PhotoSanitizer {
 		return out;
 	}
 
+	/**
+	 * Whether {@code bytes} is a JPEG carrying nothing but the picture: no EXIF, XMP, ICC, maker
+	 * notes or comments — only the JFIF header that {@link #sanitize} itself writes. Anything else,
+	 * a PNG or bytes that cannot be parsed included, answers false. Lets a one-off clean-up skip
+	 * photos that were already cleaned on upload.
+	 */
+	public static boolean isBareJpeg(byte[] bytes) {
+		if (bytes.length < 4 || (bytes[0] & 0xFF) != 0xFF || (bytes[1] & 0xFF) != 0xD8) {
+			return false;
+		}
+		int pos = 2;
+		while (pos + 4 <= bytes.length) {
+			if ((bytes[pos] & 0xFF) != 0xFF) {
+				return false;
+			}
+			int marker = bytes[pos + 1] & 0xFF;
+			if (marker == 0xFF) {
+				pos++; // fill byte before a marker
+				continue;
+			}
+			if (marker == 0xDA) {
+				return true; // start of scan: every header has been seen
+			}
+			if (marker == 0xD9) {
+				return false; // end of image before any picture
+			}
+			int length = ((bytes[pos + 2] & 0xFF) << 8) | (bytes[pos + 3] & 0xFF);
+			if (length < 2 || pos + 2 + length > bytes.length) {
+				return false;
+			}
+			boolean jfif = marker == 0xE0 && length >= 7 && bytes[pos + 4] == 'J' && bytes[pos + 5] == 'F'
+					&& bytes[pos + 6] == 'I' && bytes[pos + 7] == 'F' && bytes[pos + 8] == 0;
+			boolean metadata = (marker >= 0xE0 && marker <= 0xEF && !jfif) || marker == 0xFE;
+			if (metadata) {
+				return false;
+			}
+			pos += 2 + length;
+		}
+		return false;
+	}
+
 	/** EXIF orientation 1..8, or 1 when there is none or it cannot be read. */
 	static int exifOrientation(byte[] jpeg) {
 		int pos = 2;

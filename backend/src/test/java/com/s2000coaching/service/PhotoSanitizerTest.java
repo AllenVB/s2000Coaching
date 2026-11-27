@@ -193,4 +193,33 @@ class PhotoSanitizerTest {
 				.isInstanceOf(BadRequestException.class)
 				.hasMessageContaining("WebP");
 	}
+
+	@Test
+	void shouldTellABareJpegFromOneThatCarriesMetadata() throws Exception {
+		byte[] fromPhone = withExif(image("jpeg", 40, 20, Color.RED), 6);
+
+		assertThat(PhotoSanitizer.isBareJpeg(fromPhone)).isFalse();
+		assertThat(PhotoSanitizer.isBareJpeg(PhotoSanitizer.sanitize(fromPhone).content())).isTrue();
+		assertThat(PhotoSanitizer.isBareJpeg(PhotoSanitizer.sanitizeAsJpeg(fromPhone, 100, 0.85f).content())).isTrue();
+	}
+
+	@Test
+	void shouldNotCallACommentedJpegOrAnythingElseBare() throws Exception {
+		byte[] jpeg = image("jpeg", 8, 8, Color.RED);
+		byte[] comment = "Konum: Kadikoy".getBytes(StandardCharsets.US_ASCII);
+		ByteArrayOutputStream withComment = new ByteArrayOutputStream();
+		withComment.write(jpeg, 0, 2);
+		withComment.write(0xFF);
+		withComment.write(0xFE);
+		withComment.write((comment.length + 2) >> 8);
+		withComment.write((comment.length + 2) & 0xFF);
+		withComment.writeBytes(comment);
+		withComment.write(jpeg, 2, jpeg.length - 2);
+
+		assertThat(PhotoSanitizer.isBareJpeg(withComment.toByteArray())).isFalse();
+		assertThat(PhotoSanitizer.isBareJpeg(image("png", 8, 8, Color.RED))).isFalse();
+		assertThat(PhotoSanitizer.isBareJpeg("RIFF....WEBPVP8 ".getBytes(StandardCharsets.US_ASCII))).isFalse();
+		assertThat(PhotoSanitizer.isBareJpeg(java.util.Arrays.copyOf(jpeg, 10))).isFalse();
+		assertThat(PhotoSanitizer.isBareJpeg(new byte[0])).isFalse();
+	}
 }
