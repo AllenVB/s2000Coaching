@@ -1,0 +1,106 @@
+# Builds the store apps in the cloud, without a Mac: Codemagic (codemagic.io) runs these on its macOS machines, which a
+# personal account gets 500 free minutes a month on. One build of each app takes roughly 10-15 minutes.
+#
+#   ios-testflight   → builds the iPhone app and uploads it to TestFlight (App Store Connect)
+#   android-play     → builds the Android app bundle and uploads it to Google Play's internal test track
+#
+# Both are started by hand from Codemagic ("Start new build"); nothing builds on its own. What has to be set up once in
+# Codemagic (an App Store Connect API key, the Android upload key, a Google Play service account) is in
+# docs/mobil-uygulama.md, "Codemagic ile derleme". No key or password is written in this file: Codemagic keeps them.
+#
+# Each build takes the next number the store expects (the newest TestFlight / Play build + 1), and the web part is
+# built with that number as VITE_CLIENT_VERSION, so the server's MIN_CLIENT_VERSION check sees the right build.
+
+definitions:
+  install: &install
+    name: Install packages
+    working_directory: frontend
+    script: npm ci
+
+workflows:
+  ios-testflight:
+    name: iPhone → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      # The name given to the App Store Connect API key under Codemagic → Team integrations.
+      app_store_connect: s2000 App Store Connect
+    environment:
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: me.s2000coaching.app
+      vars:
+        # The app's Apple ID: App Store Connect → the app → App Information → "Apple ID" (a number).
+        APP_STORE_APPLE_ID: 0000000000
+        MARKETING_VERSION: 1.0.0
+    scripts:
+      - *install
+      - name: Next build number
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          echo "BUILD_NUMBER=$((LATEST + 1))" >> "$CM_ENV"
+      - name: Build the web part for the app
+        working_directory: frontend
+        script: VITE_CLIENT_VERSION="$BUILD_NUMBER" npm run build:app
+      - name: Signing profiles
+        script: xcode-project use-profiles
+      - name: Build the app (.ipa)
+        script: |
+          xcode-project build-ipa \
+            --project frontend/ios/App/App.xcodeproj \
+            --scheme App \
+            --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD_NUMBER MARKETING_VERSION=$MARKETING_VERSION"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  android-play:
+    name: Android → Google Play (internal test)
+    # macOS, not Linux: Codemagic's free minutes are for its Mac machines only.
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      node: 22
+      java: 21
+      android_signing:
+        # The name the upload keystore was given under Codemagic → Code signing identities → Android keystores.
+        - s2000 upload key
+      groups:
+        # A variable group holding GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (the Play service account JSON, kept secure)
+        # and GOOGLE_SERVICES_JSON (frontend/android/app/google-services.json, base64; for Android notifications).
+        - google_play
+      vars:
+        PACKAGE_NAME: me.s2000coaching.app
+        VERSION_NAME: 1.0.0
+    scripts:
+      - *install
+      - name: Firebase file for notifications
+        script: |
+          if [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then
+            echo "$GOOGLE_SERVICES_JSON" | base64 --decode > frontend/android/app/google-services.json
+          else
+            echo "GOOGLE_SERVICES_JSON is not set: the app builds, but Android notifications will not work."
+          fi
+      - name: Next build number
+        script: |
+          LATEST=$(google-play get-latest-build-number --package-name "$PACKAGE_NAME" || echo 0)
+          echo "BUILD_NUMBER=$((LATEST + 1))" >> "$CM_ENV"
+      - name: Build the web part for the app
+        working_directory: frontend
+        script: VITE_CLIENT_VERSION="$BUILD_NUMBER" npm run build:app
+      - name: Build the app bundle (.aab)
+        working_directory: frontend/android
+        script: ./gradlew bundleRelease -PversionCode="$BUILD_NUMBER" -PversionName="$VERSION_NAME"
+    artifacts:
+      - frontend/android/app/build/outputs/bundle/release/*.aab
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        # Play keeps a first upload as a draft until the app's store listing is complete.
+        submit_as_draft: true

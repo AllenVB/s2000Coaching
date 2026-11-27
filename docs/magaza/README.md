@@ -12,6 +12,7 @@ Uygulamayı mağazalara gönderirken formlara yazılacak her şey bu sayfada. De
    - Okuyup kaydet.
 3. **Firebase** kurulmuş olmalı. Yoksa Android'de bildirim gelmez. Adımlar `docs/mobil-uygulama.md` dosyasındaki "Bildirimler (Firebase)" bölümünde.
 4. **İnceleme hesabı** hazır olmalı (aşağıda).
+   Uygulamaları Mac'siz derleyip mağazalara yüklemek için: `docs/mobil-uygulama.md` → "Codemagic ile derleme".
 5. **Google Play** kapalı testi: en az 12 kişi, 14 gün kesintisiz. Bu sırada gerçek telefonlarda dene.
 6. **Apple**: TestFlight ile dene, sonra incelemeye gönder.
 
