@@ -55,6 +55,42 @@ public final class PhotoSanitizer {
 		}
 	}
 
+	/**
+	 * Like {@link #sanitize}, but always a JPEG no wider or taller than {@code maxSide}: for photos kept in numbers
+	 * (a meal a few times a day), where a phone's 4000-pixel original would fill the disk for nothing.
+	 */
+	public static Sanitized sanitizeAsJpeg(byte[] original, int maxSide, float quality) {
+		String format = detectFormat(original);
+		BufferedImage decoded = decode(original, format);
+		int orientation = "jpeg".equals(format) ? exifOrientation(original) : 1;
+		BufferedImage upright = scaleDown(applyOrientation(decoded, orientation), maxSide);
+		try {
+			return new Sanitized(encodeJpeg(upright, quality), "image/jpeg");
+		} catch (IOException e) {
+			throw new BadRequestException("Fotoğraf işlenemedi.");
+		}
+	}
+
+	/** The image, shrunk to fit a {@code maxSide} square when it is larger; never enlarged. */
+	static BufferedImage scaleDown(BufferedImage image, int maxSide) {
+		int w = image.getWidth();
+		int h = image.getHeight();
+		int longest = Math.max(w, h);
+		if (longest <= maxSide) {
+			return image;
+		}
+		double scale = (double) maxSide / longest;
+		int nw = Math.max(1, (int) Math.round(w * scale));
+		int nh = Math.max(1, (int) Math.round(h * scale));
+		BufferedImage out = new BufferedImage(nw, nh, BufferedImage.TYPE_INT_ARGB);
+		var g = out.createGraphics();
+		g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+		g.setRenderingHint(java.awt.RenderingHints.KEY_RENDERING, java.awt.RenderingHints.VALUE_RENDER_QUALITY);
+		g.drawImage(image, 0, 0, nw, nh, null);
+		g.dispose();
+		return out;
+	}
+
 	private static String detectFormat(byte[] bytes) {
 		if (bytes.length > 3 && (bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8) {
 			return "jpeg";
@@ -192,6 +228,10 @@ public final class PhotoSanitizer {
 	}
 
 	private static byte[] encodeJpeg(BufferedImage image) throws IOException {
+		return encodeJpeg(image, JPEG_QUALITY);
+	}
+
+	private static byte[] encodeJpeg(BufferedImage image, float quality) throws IOException {
 		// JPEG has no alpha channel; flatten onto white rather than let the writer fail.
 		BufferedImage rgb = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_RGB);
 		var g = rgb.createGraphics();
@@ -204,7 +244,7 @@ public final class PhotoSanitizer {
 		try {
 			ImageWriteParam param = writer.getDefaultWriteParam();
 			param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-			param.setCompressionQuality(JPEG_QUALITY);
+			param.setCompressionQuality(quality);
 			ByteArrayOutputStream out = new ByteArrayOutputStream();
 			try (MemoryCacheImageOutputStream stream = new MemoryCacheImageOutputStream(out)) {
 				writer.setOutput(stream);

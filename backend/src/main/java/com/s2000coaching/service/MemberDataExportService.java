@@ -64,6 +64,7 @@ public class MemberDataExportService {
 	private final AppointmentService appointments;
 	private final SuccessStoryService stories;
 	private final ProgressPhotoService photos;
+	private final MealPhotoService mealPhotos;
 
 	public MemberDataExportService(ObjectMapper objectMapper, Clock clock, MembershipService memberships,
 			OrderRepository orders, QuestionnaireService questionnaire, MeasurementService measurements,
@@ -72,7 +73,7 @@ public class MemberDataExportService {
 			WeeklyNutritionService weeklyNutrition, MemberActivityService activity, MonthlyRecordService monthlyRecords,
 			FormCheckService formChecks, MessageService messages, MessageAttachmentService messageFiles,
 			MemberNotificationService notifications, AppointmentService appointments, SuccessStoryService stories,
-			ProgressPhotoService photos) {
+			ProgressPhotoService photos, MealPhotoService mealPhotos) {
 		this.objectMapper = objectMapper;
 		this.clock = clock;
 		this.memberships = memberships;
@@ -95,6 +96,7 @@ public class MemberDataExportService {
 		this.appointments = appointments;
 		this.stories = stories;
 		this.photos = photos;
+		this.mealPhotos = mealPhotos;
 	}
 
 	/** Called before the response starts, so a refusal is still an ordinary 400. */
@@ -108,6 +110,7 @@ public class MemberDataExportService {
 		var id = member.getId();
 		List<ProgressPhotoResponse> progressPhotos = photos.listForMember(id);
 		List<WeeklyNutritionResponse> weeks = weeklyNutrition.list(id);
+		List<com.s2000coaching.web.dto.MealPhotoResponse> meals = mealPhotos.list(id);
 		List<MessageResponse> thread = messages.threadForExport(id);
 
 		Map<String, Object> data = new LinkedHashMap<>();
@@ -130,6 +133,7 @@ public class MemberDataExportService {
 		data.put("randevular", appointments.bookingsOf(id));
 		data.put("basariHikayeleri", stories.listOwn(member));
 		data.put("ilerlemeFotograflari", progressPhotos);
+		data.put("ogunFotograflari", meals);
 		Map<String, Object> plans = new LinkedHashMap<>();
 		plans.put("antrenman", workouts.findActivePlan(id).orElse(null));
 		plans.put("beslenme", nutritionPlans.findActivePlan(id).orElse(null));
@@ -151,6 +155,11 @@ public class MemberDataExportService {
 					files += copy(zip, "fotograflar/haftalik-beslenme/" + week.weekStart() + "-" + shortId(week.id())
 							+ extension(stored.contentType()), stored.content());
 				}
+			}
+			for (var meal : meals) {
+				var stored = mealPhotos.readOwn(member, meal.id(), false);
+				files += copy(zip, "fotograflar/ogunler/" + meal.eatenOn() + "-" + meal.slot() + "-" + shortId(meal.id())
+						+ extension(stored.contentType()), stored.content());
 			}
 			for (MessageResponse message : thread) {
 				if (message.attachment() != null) {
@@ -206,7 +215,7 @@ public class MemberDataExportService {
 			                    aylık kayıtlar, haftalık takip, günlük durum, antrenman ve beslenme kayıtları,
 			                    adım/aktivite, form kontrolleri, koçunla yazışmaların, bildirimler, randevular,
 			                    başarı hikâyesi onayların ve şu anki planların. Her metin düzenleyicisiyle açılır.
-			fotograflar/        İlerleme fotoğrafların ve haftalık beslenme fotoğrafların.
+			fotograflar/        İlerleme fotoğrafların, haftalık beslenme ve öğün fotoğrafların.
 			mesaj-dosyalari/    Yazışmandaki fotoğraf ve sesli mesajlar ("ben": senin gönderdiklerin,
 			                    "koc": koçunun gönderdikleri).
 

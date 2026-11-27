@@ -5,9 +5,24 @@ import { CloseIcon } from '@/components/ui/icons'
 
 const STEPS = [1, 1.5, 2, 3, 4]
 
-/** A photo at full size with zoom buttons; tap the photo to step in. Esc or the backdrop closes it. */
+/** A progress photo at full size with zoom buttons; tap the photo to step in. Esc or the backdrop closes it. */
 export function PhotoLightbox({ photoId, caption, onClose }: { photoId: string; caption: string; onClose: () => void }) {
   const { url, error } = usePhotoObjectUrl(photoId)
+  return <ImageLightbox url={url} error={error} caption={caption} onClose={onClose} />
+}
+
+/** Any image already fetched (an object URL), full screen, with the same zoom and close as {@link PhotoLightbox}. */
+export function ImageLightbox({
+  url,
+  error,
+  caption,
+  onClose,
+}: {
+  url: string | null
+  error: Error | null
+  caption: string
+  onClose: () => void
+}) {
   const [step, setStep] = useState(0)
 
   useEffect(() => {

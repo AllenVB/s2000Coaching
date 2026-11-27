@@ -68,6 +68,7 @@ Koçunun sana özel hazırladığı antrenman, beslenme ve kardiyo planların he
 • Geçmiş Verilerim: son 3 ayın tüm antrenmanları, her setiyle.
 • Ölçümlerim: aylık vücut ölçüleri, haftalık takip ve ilerleme fotoğrafları. Vücut yağ oranı, yağsız kütle ve FFMI otomatik hesaplanır.
 • Beslenme planın: öğünler, miktarlar ve günlük hedefler.
+• Öğün fotoğrafları: yediğin öğünün fotoğrafını çek, koçun tabağını görsün.
 • Koçunla mesajlaşma: soru sor, fotoğraf veya sesli mesaj gönder, hareket formun için geri bildirim al.
 • Bildirimler: koçundan mesaj geldiğinde ve hatırlatmalarda haberin olur.
 • İnternet yokken de son planın açılır; kaydettiğin antrenman bağlantı gelince gönderilir.
