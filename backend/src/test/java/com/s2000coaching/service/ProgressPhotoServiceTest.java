@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -40,7 +41,8 @@ class ProgressPhotoServiceTest {
 
 	private static final long MAX_BYTES = 1024 * 1024;
 	private static final int MAX_PER_MEMBER = 3;
-	private static final byte[] JPEG = new byte[] { 1, 2, 3 };
+	/** A real, decodable photo: uploads are re-encoded, so fake bytes would be refused. */
+	private static final byte[] JPEG = TestPhotos.jpeg(40, 20);
 
 	@Mock
 	private ProgressPhotoRepository photoRepository;
@@ -94,19 +96,84 @@ class ProgressPhotoServiceTest {
 
 		@Test
 		void shouldStoreTheBytesAndKeepOnlyTheKey() {
-			when(photoStorage.store(JPEG, "image/jpeg")).thenReturn("ab/cd/key.jpg");
+			when(photoStorage.store(any(), eq("image/jpeg"))).thenReturn("ab/cd/key.jpg");
 			when(photoRepository.save(any())).thenAnswer(call -> call.getArgument(0));
 
 			var response = photoService.upload(member, LocalDate.now(), PhotoPose.ON, "image/jpeg", JPEG,
 					"  ilk fotoğraf  ");
 
 			assertThat(response.pose()).isEqualTo(PhotoPose.ON);
-			assertThat(response.sizeBytes()).isEqualTo(3);
 			assertThat(response.note()).isEqualTo("ilk fotoğraf");
 
 			var saved = ArgumentCaptor.forClass(ProgressPhoto.class);
 			verify(photoRepository).save(saved.capture());
 			assertThat(saved.getValue().getStorageKey()).isEqualTo("ab/cd/key.jpg");
+		}
+
+		/** A phone photo's EXIF says where it was taken; a body photo must not keep that. */
+		@Test
+		void shouldStoreTheCleanedPhotoWithoutLocationData() {
+			byte[] fromPhone = TestPhotos.phoneJpeg(40, 20, 1);
+			when(photoStorage.store(any(), any())).thenReturn("ab/cd/key.jpg");
+			when(photoRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+
+			var response = photoService.upload(member, LocalDate.now(), PhotoPose.ON, "image/jpeg", fromPhone, null);
+
+			var stored = ArgumentCaptor.forClass(byte[].class);
+			verify(photoStorage).store(stored.capture(), eq("image/jpeg"));
+			assertThat(TestPhotos.contains(stored.getValue(), TestPhotos.GPS_SECRET)).isFalse();
+			assertThat(TestPhotos.contains(stored.getValue(), "Exif")).isFalse();
+			// The size recorded is that of what was stored, not of what the client sent.
+			assertThat(response.sizeBytes()).isEqualTo(stored.getValue().length);
+		}
+
+		@Test
+		void shouldTurnASidewaysPhotoUpright() {
+			when(photoStorage.store(any(), any())).thenReturn("ab/cd/key.jpg");
+			when(photoRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+
+			photoService.upload(member, LocalDate.now(), PhotoPose.ON, "image/jpeg", TestPhotos.phoneJpeg(40, 20, 6),
+					null);
+
+			var stored = ArgumentCaptor.forClass(byte[].class);
+			verify(photoStorage).store(stored.capture(), any());
+			var image = TestPhotos.decode(stored.getValue());
+			assertThat(image.getWidth()).isEqualTo(20);
+			assertThat(image.getHeight()).isEqualTo(40);
+		}
+
+		@Test
+		void shouldShrinkAPhotoLargerThanTheComparisonNeeds() {
+			when(photoStorage.store(any(), any())).thenReturn("ab/cd/key.jpg");
+			when(photoRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+
+			photoService.upload(member, LocalDate.now(), PhotoPose.ON, "image/jpeg",
+					TestPhotos.jpeg(ProgressPhotoService.MAX_SIDE + 400, 1200), null);
+
+			var stored = ArgumentCaptor.forClass(byte[].class);
+			verify(photoStorage).store(stored.capture(), any());
+			var image = TestPhotos.decode(stored.getValue());
+			assertThat(image.getWidth()).isEqualTo(ProgressPhotoService.MAX_SIDE);
+			assertThat(image.getHeight()).isEqualTo(1000);
+		}
+
+		/** The declared type is never trusted: what is stored has to decode as a picture. */
+		@Test
+		void shouldRefuseBytesThatAreNotAPhotoWhateverTheDeclaredType() {
+			assertThatThrownBy(() -> photoService.upload(member, LocalDate.now(), PhotoPose.ON, "image/jpeg",
+					new byte[] { (byte) 0xFF, (byte) 0xD8, 1, 2, 3 }, null))
+					.isInstanceOf(BadRequestException.class);
+			verify(photoStorage, never()).store(any(), any());
+		}
+
+		/** WebP cannot be decoded by the JDK, so its metadata could not be removed. */
+		@Test
+		void shouldRefuseWebp() {
+			assertThatThrownBy(() -> photoService.upload(member, LocalDate.now(), PhotoPose.ON, "image/webp",
+					JPEG, null))
+					.isInstanceOf(BadRequestException.class)
+					.hasMessageContaining("JPEG veya PNG");
+			verify(photoStorage, never()).store(any(), any());
 		}
 
 		@Test
@@ -127,18 +194,20 @@ class ProgressPhotoServiceTest {
 			assertThatThrownBy(() -> photoService.upload(member, LocalDate.now(), PhotoPose.ON, contentType,
 					JPEG, null))
 					.isInstanceOf(BadRequestException.class)
-					.hasMessageContaining("JPEG, PNG veya WebP");
+					.hasMessageContaining("JPEG veya PNG");
 			verify(photoStorage, never()).store(any(), any());
 		}
 
+		/** A PNG is accepted whatever the casing of its type, and stored as a JPEG like every other photo. */
 		@Test
-		void shouldAcceptATypeWhateverItsCasing() {
-			when(photoStorage.store(any(), any())).thenReturn("ab/cd/key.png");
+		void shouldAcceptAPngWhateverItsCasingAndStoreItAsJpeg() {
+			when(photoStorage.store(any(), eq("image/jpeg"))).thenReturn("ab/cd/key.jpg");
 			when(photoRepository.save(any())).thenAnswer(call -> call.getArgument(0));
 
-			var response = photoService.upload(member, LocalDate.now(), PhotoPose.YAN, "IMAGE/PNG", JPEG, null);
+			var response = photoService.upload(member, LocalDate.now(), PhotoPose.YAN, "IMAGE/PNG",
+					TestPhotos.png(30, 30), null);
 
-			assertThat(response.contentType()).isEqualTo("image/png");
+			assertThat(response.contentType()).isEqualTo("image/jpeg");
 		}
 
 		@Test

@@ -30,9 +30,18 @@ public class ProgressPhotoService {
 
 	private static final Logger log = LoggerFactory.getLogger(ProgressPhotoService.class);
 
-	/** What a browser can display without conversion, and nothing that can carry a script. */
-	private static final Set<String> ALLOWED_CONTENT_TYPES =
-			Set.of("image/jpeg", "image/png", "image/webp");
+	/**
+	 * What {@link PhotoSanitizer} can decode, and nothing that can carry a script. No WebP: the JDK
+	 * cannot decode it, so its metadata could not be removed.
+	 */
+	private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of("image/jpeg", "image/png");
+
+	/**
+	 * Progress photos are compared side by side, month against month, so they keep more detail than
+	 * the food album does; a phone's 4000-pixel original is still far more than a comparison needs.
+	 */
+	static final int MAX_SIDE = 2000;
+	static final float JPEG_QUALITY = 0.9f;
 
 	private final ProgressPhotoRepository photoRepository;
 	private final PhotoStorage photoStorage;
@@ -66,7 +75,7 @@ public class ProgressPhotoService {
 	}
 
 	/**
-	 * Stores the bytes, then the row. Done in that order on purpose: a row pointing at
+	 * Cleans the photo (see {@link PhotoSanitizer}), stores the bytes, then the row. Done in that order on purpose: a row pointing at
 	 * nothing is a broken photo in the UI, while bytes with no row are invisible and
 	 * reclaimable, so a failure between the two should land on the harmless side.
 	 */
@@ -83,7 +92,7 @@ public class ProgressPhotoService {
 
 		String normalizedType = contentType == null ? "" : contentType.toLowerCase(Locale.ROOT).trim();
 		if (!ALLOWED_CONTENT_TYPES.contains(normalizedType)) {
-			throw new BadRequestException("Yalnızca JPEG, PNG veya WebP fotoğraf yükleyebilirsin.");
+			throw new BadRequestException("Yalnızca JPEG veya PNG fotoğraf yükleyebilirsin.");
 		}
 		if (content.length == 0) {
 			throw new BadRequestException("Fotoğraf dosyası boş.");
@@ -104,9 +113,14 @@ public class ProgressPhotoService {
 							.formatted(maxPerMember));
 		}
 
-		String storageKey = photoStorage.store(content, normalizedType);
+		// Re-encoded last, after the cheap checks: a phone photo's EXIF carries where it was taken and
+		// on which device, and a body photo must not keep that. The type stored is what was written,
+		// not what the client claimed.
+		PhotoSanitizer.Sanitized clean = PhotoSanitizer.sanitizeAsJpeg(content, MAX_SIDE, JPEG_QUALITY);
+		String storageKey = photoStorage.store(clean.content(), clean.contentType());
 		ProgressPhoto photo = photoRepository.save(new ProgressPhoto(UUID.randomUUID(), member, takenOn,
-				pose, storageKey, normalizedType, content.length, trimmedOrNull(note), Instant.now()));
+				pose, storageKey, clean.contentType(), clean.content().length, trimmedOrNull(note),
+				Instant.now()));
 		return ProgressPhotoResponse.from(photo);
 	}
 

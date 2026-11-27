@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Field, inputClasses } from '@/components/ui/FormField'
 import { PencilIcon, TrashIcon } from '@/components/ui/icons'
+import { PHOTO_ACCEPT, PHOTO_TYPE_ERROR, isAcceptedPhoto } from '@/lib/photoTypes'
 import { addDays, earliestWeek, formatAmount, formatWeek, macrosOf, mondayOf, recentWeeks } from '@/lib/weeklyNutrition'
 import type { WeeklyNutrition } from '@/types/weeklyNutrition'
 
@@ -310,8 +311,10 @@ function WeekForm({
 
   const pickPhoto = (picked: File | null) => {
     setError(null)
-    if (picked && picked.size > MAX_PHOTO_BYTES) {
-      setError('Fotoğraf en fazla 8 MB olabilir.')
+    const problem =
+      picked && !isAcceptedPhoto(picked) ? PHOTO_TYPE_ERROR : picked && picked.size > MAX_PHOTO_BYTES ? 'Fotoğraf en fazla 8 MB olabilir.' : null
+    if (problem) {
+      setError(problem)
       setPhoto(null)
       if (fileInput.current) {
         fileInput.current.value = ''
@@ -479,11 +482,11 @@ function WeekForm({
           />
         ) : null}
 
-        <Field label="Fotoğraf" hint="Haftaya tek fotoğraf · JPEG, PNG veya WebP · en fazla 8 MB">
+        <Field label="Fotoğraf" hint="Haftaya tek fotoğraf · JPEG veya PNG · en fazla 8 MB">
           <input
             ref={fileInput}
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept={PHOTO_ACCEPT}
             onChange={(event) => pickPhoto(event.target.files?.[0] ?? null)}
             className="block w-full text-xs text-text-secondary file:mr-3 file:h-9 file:cursor-pointer file:rounded-lg file:border-0 file:bg-surface-elevated file:px-3.5 file:text-xs file:font-semibold file:uppercase file:tracking-wide file:text-text-primary"
           />

@@ -6,11 +6,11 @@ import { useUploadMyPhoto } from '@/api/photosApi'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { currentMonthIso, todayIso } from '@/lib/date'
+import { PHOTO_ACCEPT, PHOTO_TYPE_ERROR, isAcceptedPhoto } from '@/lib/photoTypes'
 import { PHOTO_POSES } from '@/types/member'
 
 /** Mirrors `app.photos.max-size-bytes`; the server enforces it, this only says so earlier. */
 const MAX_BYTES = 8 * 1024 * 1024
-const ACCEPTED = 'image/jpeg,image/png,image/webp'
 
 /**
  * The monthly set: five fixed poses. The member picks all five, presses Kaydet and confirms once —
@@ -32,8 +32,10 @@ export function PhotoUploadForm({ photos }: { photos: ProgressPhoto[] }) {
   const pick = (pose: PhotoPose, file: File | null) => {
     setSaved(false)
     setFailure(null)
-    if (file && file.size > MAX_BYTES) {
-      setErrors((old) => ({ ...old, [pose]: 'Fotoğraf en fazla 8 MB olabilir.' }))
+    const problem =
+      file && !isAcceptedPhoto(file) ? PHOTO_TYPE_ERROR : file && file.size > MAX_BYTES ? 'Fotoğraf en fazla 8 MB olabilir.' : null
+    if (problem) {
+      setErrors((old) => ({ ...old, [pose]: problem }))
       setFiles((old) => ({ ...old, [pose]: undefined }))
       return
     }
@@ -98,7 +100,7 @@ export function PhotoUploadForm({ photos }: { photos: ProgressPhoto[] }) {
                   <>
                     <input
                       type="file"
-                      accept={ACCEPTED}
+                      accept={PHOTO_ACCEPT}
                       aria-label={`${label} fotoğrafı`}
                       onChange={(event) => pick(value, event.target.files?.[0] ?? null)}
                       className="mt-2 block w-full text-xs text-text-secondary file:mr-2 file:h-10 file:cursor-pointer file:rounded-lg file:border-0 file:bg-surface file:px-3 file:text-xs file:font-semibold file:uppercase file:tracking-wide file:text-text-primary"

@@ -131,4 +131,66 @@ class PhotoSanitizerTest {
 				.isInstanceOf(BadRequestException.class)
 				.hasMessageContaining("WebP");
 	}
+
+	@Test
+	void shouldShrinkToTheLongestSideAndDropExifWhenAskedForAJpeg() throws Exception {
+		byte[] original = withExif(image("jpeg", 300, 120, Color.RED), 1);
+
+		var clean = PhotoSanitizer.sanitizeAsJpeg(original, 100, 0.85f);
+
+		assertThat(clean.contentType()).isEqualTo("image/jpeg");
+		assertThat(contains(clean.content(), SECRET)).isFalse();
+		assertThat(contains(clean.content(), "Exif")).isFalse();
+		BufferedImage result = ImageIO.read(new ByteArrayInputStream(clean.content()));
+		assertThat(result.getWidth()).isEqualTo(100);
+		assertThat(result.getHeight()).isEqualTo(40);
+	}
+
+	/** The limit is on the upright photo's longer side, so rotating must not push it past. */
+	@Test
+	void shouldShrinkAndRotateASidewaysPhoto() throws Exception {
+		byte[] original = withExif(image("jpeg", 300, 120, Color.BLUE), 6);
+
+		var clean = PhotoSanitizer.sanitizeAsJpeg(original, 100, 0.85f);
+
+		BufferedImage result = ImageIO.read(new ByteArrayInputStream(clean.content()));
+		assertThat(result.getWidth()).isEqualTo(40);
+		assertThat(result.getHeight()).isEqualTo(100);
+	}
+
+	@Test
+	void shouldKeepTheSizeOfAPhotoThatIsAlreadySmallEnough() throws Exception {
+		var clean = PhotoSanitizer.sanitizeAsJpeg(image("jpeg", 64, 48, Color.RED), 100, 0.85f);
+
+		BufferedImage result = ImageIO.read(new ByteArrayInputStream(clean.content()));
+		assertThat(result.getWidth()).isEqualTo(64);
+		assertThat(result.getHeight()).isEqualTo(48);
+	}
+
+	/** Large enough that the reader subsamples while decoding; the result must still be the exact target. */
+	@Test
+	void shouldReachTheExactTargetWhenTheReaderSubsamples() throws Exception {
+		var clean = PhotoSanitizer.sanitizeAsJpeg(image("jpeg", 1000, 600, Color.GREEN), 100, 0.85f);
+
+		BufferedImage result = ImageIO.read(new ByteArrayInputStream(clean.content()));
+		assertThat(result.getWidth()).isEqualTo(100);
+		assertThat(result.getHeight()).isEqualTo(60);
+	}
+
+	@Test
+	void shouldTurnAPngIntoAJpegWhenAskedForOne() throws Exception {
+		var clean = PhotoSanitizer.sanitizeAsJpeg(image("png", 10, 10, Color.GREEN), 100, 0.85f);
+
+		assertThat(clean.contentType()).isEqualTo("image/jpeg");
+		assertThat(ImageIO.read(new ByteArrayInputStream(clean.content()))).isNotNull();
+	}
+
+	@Test
+	void shouldRefuseWebpWhenAskedForAJpegToo() {
+		byte[] webp = "RIFF....WEBPVP8 ".getBytes(StandardCharsets.US_ASCII);
+
+		assertThatThrownBy(() -> PhotoSanitizer.sanitizeAsJpeg(webp, 100, 0.85f))
+				.isInstanceOf(BadRequestException.class)
+				.hasMessageContaining("WebP");
+	}
 }

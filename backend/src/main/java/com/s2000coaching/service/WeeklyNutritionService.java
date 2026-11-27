@@ -38,8 +38,15 @@ public class WeeklyNutritionService implements MemberDataEraser {
 
 	private static final Logger log = LoggerFactory.getLogger(WeeklyNutritionService.class);
 
-	/** Same rule as progress photos: what a browser shows as it is, and nothing that can carry a script. */
-	private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
+	/**
+	 * Same rule as progress photos: what {@link PhotoSanitizer} can decode, and nothing that can carry
+	 * a script. No WebP, whose metadata could not be removed.
+	 */
+	private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of("image/jpeg", "image/png");
+
+	/** A plate of food needs less detail than a progress photo; album thumbnails are far smaller still. */
+	static final int MAX_PHOTO_SIDE = 1600;
+	static final float JPEG_QUALITY = 0.85f;
 
 	static final int MIN_CALORIES = 1;
 	static final int MAX_CALORIES = 100_000;
@@ -91,7 +98,7 @@ public class WeeklyNutritionService implements MemberDataEraser {
 		}
 		validateWeek(weekStart);
 		validateFigures(calories, carbsPercent, fatPercent, proteinPercent);
-		String contentType = photo == null ? null : validatePhoto(photo);
+		PhotoSanitizer.Sanitized clean = photo == null ? null : validateAndClean(photo);
 
 		Instant now = Instant.now(clock);
 		Optional<WeeklyNutrition> earlier = repository.findByMemberIdAndWeekStart(member.getId(), weekStart);
@@ -101,10 +108,11 @@ public class WeeklyNutritionService implements MemberDataEraser {
 
 		String oldKey = entry.getPhotoKey();
 		boolean replaced = false;
-		if (photo != null) {
+		if (clean != null) {
 			// Bytes first, then the row: a row pointing at nothing is a broken picture, bytes with no
 			// row are invisible and can be reclaimed.
-			entry.attachPhoto(photoStorage.store(photo.content(), contentType), contentType, photo.content().length);
+			entry.attachPhoto(photoStorage.store(clean.content(), clean.contentType()), clean.contentType(),
+					clean.content().length);
 			replaced = true;
 		} else if (removePhoto && entry.hasPhoto()) {
 			entry.clearPhoto();
@@ -191,20 +199,23 @@ public class WeeklyNutritionService implements MemberDataEraser {
 		}
 	}
 
-	/** Returns the normalised content type when the photo is acceptable. */
-	private String validatePhoto(PhotoUpload photo) {
+	/**
+	 * Checks the upload, then re-encodes it: a phone photo's EXIF carries where it was taken and on which
+	 * device, and that must not be kept. What is stored is the cleaned JPEG, with its own type and size.
+	 */
+	private PhotoSanitizer.Sanitized validateAndClean(PhotoUpload photo) {
 		String type = photo.contentType() == null ? "" : photo.contentType().toLowerCase(Locale.ROOT).trim();
 		if (!ALLOWED_CONTENT_TYPES.contains(type)) {
-			throw new BadRequestException("Yalnızca JPEG, PNG veya WebP fotoğraf yükleyebilirsin.");
+			throw new BadRequestException("Yalnızca JPEG veya PNG fotoğraf yükleyebilirsin.");
 		}
-		if (photo.content().length == 0) {
+		if (photo.content() == null || photo.content().length == 0) {
 			throw new BadRequestException("Fotoğraf dosyası boş.");
 		}
 		if (photo.content().length > maxPhotoBytes) {
 			throw new BadRequestException(
 					"Fotoğraf en fazla %d MB olabilir.".formatted(maxPhotoBytes / (1024 * 1024)));
 		}
-		return type;
+		return PhotoSanitizer.sanitizeAsJpeg(photo.content(), MAX_PHOTO_SIDE, JPEG_QUALITY);
 	}
 
 	private StoredPhoto readPhoto(WeeklyNutrition entry) {

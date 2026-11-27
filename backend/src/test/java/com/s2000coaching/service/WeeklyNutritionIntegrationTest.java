@@ -58,8 +58,8 @@ class WeeklyNutritionIntegrationTest {
 		Member member = newConsentedMember();
 		when(photoStorage.store(any(), any())).thenReturn("key-1", "key-2");
 
-		service.save(member, MONDAY, 14_000, 50, 30, 20, new PhotoUpload("image/png", new byte[] { 1 }), false);
-		service.save(member, MONDAY, 15_000, 40, 40, 20, new PhotoUpload("image/png", new byte[] { 2 }), false);
+		service.save(member, MONDAY, 14_000, 50, 30, 20, new PhotoUpload("image/png", TestPhotos.png(10, 10)), false);
+		service.save(member, MONDAY, 15_000, 40, 40, 20, new PhotoUpload("image/png", TestPhotos.png(12, 12)), false);
 
 		var rows = repository.findAllByMemberIdOrderByWeekStartDesc(member.getId());
 		assertThat(rows).hasSize(1);

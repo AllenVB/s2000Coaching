@@ -1,6 +1,8 @@
 package com.s2000coaching.service;
 
 import com.s2000coaching.exception.BadRequestException;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -8,6 +10,7 @@ import java.io.IOException;
 import java.util.Iterator;
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReadParam;
 import javax.imageio.ImageReader;
 import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
@@ -25,6 +28,10 @@ import javax.imageio.stream.MemoryCacheImageOutputStream;
  *
  * <p>JPEG and PNG only: the JDK has no WebP decoder, and a format that cannot be decoded
  * cannot be cleaned, so it is refused rather than published with its metadata intact.
+ *
+ * <p>{@link #sanitize} keeps the size and format; {@link #sanitizeAsJpeg} also shrinks the photo
+ * to a longest side and always writes JPEG, for member photos where a phone's full resolution only
+ * costs disk and bandwidth.
  */
 public final class PhotoSanitizer {
 
@@ -41,15 +48,39 @@ public final class PhotoSanitizer {
 
 	public static Sanitized sanitize(byte[] original) {
 		String format = detectFormat(original);
-		BufferedImage decoded = decode(original, format);
+		BufferedImage decoded = decode(original, format, Integer.MAX_VALUE);
 
 		int orientation = "jpeg".equals(format) ? exifOrientation(original) : 1;
 		BufferedImage upright = applyOrientation(decoded, orientation);
 
 		try {
 			return "jpeg".equals(format)
-					? new Sanitized(encodeJpeg(upright), "image/jpeg")
+					? new Sanitized(encodeJpeg(upright, JPEG_QUALITY), "image/jpeg")
 					: new Sanitized(encodePng(upright), "image/png");
+		} catch (IOException e) {
+			throw new BadRequestException("Fotoğraf işlenemedi.");
+		}
+	}
+
+	/**
+	 * Like {@link #sanitize}, but the result is always a JPEG whose longer side is at most
+	 * {@code maxSide} pixels (a smaller photo keeps its size). A PNG's transparency is flattened
+	 * onto white.
+	 */
+	public static Sanitized sanitizeAsJpeg(byte[] original, int maxSide, float quality) {
+		if (maxSide < 1 || !(quality > 0f && quality <= 1f)) {
+			throw new IllegalArgumentException("maxSide must be positive and quality in (0, 1]");
+		}
+		String format = detectFormat(original);
+		BufferedImage decoded = decode(original, format, maxSide);
+		// Shrink before rotating: the longer side is the same either way, and there are fewer pixels to move.
+		BufferedImage fitted = fitWithin(decoded, maxSide);
+
+		int orientation = "jpeg".equals(format) ? exifOrientation(original) : 1;
+		BufferedImage upright = applyOrientation(fitted, orientation);
+
+		try {
+			return new Sanitized(encodeJpeg(upright, quality), "image/jpeg");
 		} catch (IOException e) {
 			throw new BadRequestException("Fotoğraf işlenemedi.");
 		}
@@ -70,7 +101,12 @@ public final class PhotoSanitizer {
 				: "Dosya bir JPEG ya da PNG fotoğraf değil.");
 	}
 
-	private static BufferedImage decode(byte[] bytes, String format) {
+	/**
+	 * {@code maxSide} lets the reader skip pixels while decoding a photo far larger than will be
+	 * kept, which saves memory; it never subsamples below twice the target, so the smooth resize in
+	 * {@link #fitWithin} still has detail to work from.
+	 */
+	private static BufferedImage decode(byte[] bytes, String format, int maxSide) {
 		try (ImageInputStream input = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
 			Iterator<ImageReader> readers = ImageIO.getImageReadersByFormatName(format);
 			if (input == null || !readers.hasNext()) {
@@ -83,7 +119,13 @@ public final class PhotoSanitizer {
 				if (pixels > MAX_PIXELS) {
 					throw new BadRequestException("Fotoğrafın çözünürlüğü çok yüksek.");
 				}
-				return reader.read(0);
+				int longSide = Math.max(reader.getWidth(0), reader.getHeight(0));
+				int step = (int) Math.max(1L, longSide / (2L * maxSide));
+				ImageReadParam param = reader.getDefaultReadParam();
+				if (step > 1) {
+					param.setSourceSubsampling(step, step, 0, 0);
+				}
+				return reader.read(0, param);
 			} finally {
 				reader.dispose();
 			}
@@ -94,6 +136,41 @@ public final class PhotoSanitizer {
 			// Includes CMYK JPEGs, which the JDK reader refuses.
 			throw new BadRequestException("Fotoğraf okunamadı; dosya bozuk ya da desteklenmeyen bir türde.");
 		}
+	}
+
+	/**
+	 * Scales {@code src} down so its longer side is at most {@code maxSide}, halving in steps first:
+	 * a single big bilinear step samples too few source pixels and comes out jagged.
+	 */
+	static BufferedImage fitWithin(BufferedImage src, int maxSide) {
+		int longSide = Math.max(src.getWidth(), src.getHeight());
+		if (longSide <= maxSide) {
+			return src;
+		}
+		double scale = (double) maxSide / longSide;
+		int targetW = Math.max(1, (int) Math.round(src.getWidth() * scale));
+		int targetH = Math.max(1, (int) Math.round(src.getHeight() * scale));
+
+		BufferedImage current = src;
+		while (current.getWidth() / 2 >= targetW && current.getHeight() / 2 >= targetH) {
+			current = resize(current, current.getWidth() / 2, current.getHeight() / 2);
+		}
+		return current.getWidth() == targetW && current.getHeight() == targetH
+				? current
+				: resize(current, targetW, targetH);
+	}
+
+	private static BufferedImage resize(BufferedImage src, int w, int h) {
+		BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = out.createGraphics();
+		try {
+			g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+			g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+			g.drawImage(src, 0, 0, w, h, null);
+		} finally {
+			g.dispose();
+		}
+		return out;
 	}
 
 	/** EXIF orientation 1..8, or 1 when there is none or it cannot be read. */
@@ -191,7 +268,7 @@ public final class PhotoSanitizer {
 		return out;
 	}
 
-	private static byte[] encodeJpeg(BufferedImage image) throws IOException {
+	private static byte[] encodeJpeg(BufferedImage image, float quality) throws IOException {
 		// JPEG has no alpha channel; flatten onto white rather than let the writer fail.
 		BufferedImage rgb = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_RGB);
 		var g = rgb.createGraphics();
@@ -204,7 +281,7 @@ public final class PhotoSanitizer {
 		try {
 			ImageWriteParam param = writer.getDefaultWriteParam();
 			param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-			param.setCompressionQuality(JPEG_QUALITY);
+			param.setCompressionQuality(quality);
 			ByteArrayOutputStream out = new ByteArrayOutputStream();
 			try (MemoryCacheImageOutputStream stream = new MemoryCacheImageOutputStream(out)) {
 				writer.setOutput(stream);

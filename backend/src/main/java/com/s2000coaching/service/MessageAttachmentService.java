@@ -25,7 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class MessageAttachmentService implements MemberDataEraser {
 
-	static final Set<String> IMAGE_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
+	/** What PhotoSanitizer can decode. No WebP: the JDK cannot read it, so its metadata could not be removed. */
+	static final Set<String> IMAGE_TYPES = Set.of("image/jpeg", "image/png");
 	static final Set<String> AUDIO_TYPES = Set.of("audio/webm", "audio/mp4", "audio/aac", "audio/mpeg", "audio/ogg", "audio/x-m4a");
 	static final long MAX_AUDIO_BYTES = 3L * 1024 * 1024;
 	static final int MAX_AUDIO_SECONDS = 90;
@@ -107,7 +108,7 @@ public class MessageAttachmentService implements MemberDataEraser {
 		}
 		if (MessageAttachment.IMAGE.equals(kind)) {
 			if (!IMAGE_TYPES.contains(type)) {
-				throw new BadRequestException("Yalnızca JPEG, PNG veya WebP fotoğraf gönderilebilir.");
+				throw new BadRequestException("Yalnızca JPEG veya PNG fotoğraf gönderilebilir.");
 			}
 			if (content.length > maxImageBytes) {
 				throw new BadRequestException("Fotoğraf en fazla %d MB olabilir.".formatted(maxImageBytes / (1024 * 1024)));

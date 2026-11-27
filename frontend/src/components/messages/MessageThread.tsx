@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { textareaClasses } from '@/components/ui/FormField'
 import { QuickReplyBar, type QuickReply } from '@/components/messages/QuickReplyBar'
 import { formatDateTime } from '@/lib/date'
+import { PHOTO_ACCEPT } from '@/lib/photoTypes'
 import type { Message, MessageSender } from '@/types/message'
 import type { ThreadAttachments } from '@/api/messageAttachmentsApi'
 import { AttachmentView } from '@/components/messages/AttachmentView'
@@ -177,7 +178,7 @@ export function MessageThread({
                 📷 Fotoğraf
                 <input
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept={PHOTO_ACCEPT}
                   className="sr-only"
                   aria-label="Fotoğraf gönder"
                   onChange={(event) => {
