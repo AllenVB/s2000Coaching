@@ -234,3 +234,60 @@ denendi.
 Denenmeyen: gerçek bir telefonda ya da emülatörde çalıştırma (bu ortamda donanım sanallaştırma yok), Play Console'a
 yükleme ve gerçek bir Firebase projesine gönderim. İlk kapalı testte yukarıdaki listeye bakın.
 
+
+## Codemagic ile derleme (Mac gerekmez)
+
+`codemagic.yaml` iki iş tanımlar:
+- **iPhone → TestFlight:** uygulamayı derler ve App Store Connect'e yükler.
+- **Android → Google Play:** `.aab` dosyasını derler ve Play'in dahili test kanalına yükler.
+
+Codemagic kişisel hesaplara ayda 500 dakika ücretsiz Mac derlemesi veriyor; bir derleme 10–15 dakika sürer. Derleme
+numarasını Codemagic kendisi bulur: mağazadaki en yeni sürüm + 1. Yukarıdaki "Her sürümde" adımlarındaki elle numara
+artırma işi bu yolda gerekmez.
+
+### Bir kez yapılacaklar
+
+1. **Hesap:** [codemagic.io](https://codemagic.io)'ya GitHub ile gir, `s2000Coaching` deposunu ekle. Yapılandırma
+   olarak "codemagic.yaml" seçilir.
+2. **Apple anahtarı.** Bunun için App Store Connect'te uygulama kaydı yapılmış olmalı (yukarıda 4. adım).
+   1. App Store Connect → **Kullanıcılar ve Erişim → Entegrasyonlar → App Store Connect API** → yeni anahtar
+      oluştur, rolü **App Manager** olsun.
+   2. İnen **.p8** dosyası gizlidir; kimseyle paylaşma.
+   3. Codemagic → **Team settings → Team integrations → Developer Portal → Manage keys** → anahtarı
+      **`s2000 App Store Connect`** adıyla ekle: Issuer ID, Key ID ve .p8 dosyası.
+3. **Uygulamanın Apple ID'si.** App Store Connect → uygulama → Uygulama Bilgileri → **Apple Kimliği** (bir sayı).
+   Bunu `codemagic.yaml` içindeki `APP_STORE_APPLE_ID` satırına yaz. Gizli değil; istersen bana söyle, ben yazayım.
+4. **Android yükleme anahtarı (bir kez, hiç kaybetme).**
+   1. Kendi bilgisayarında oluştur:
+
+      ```bash
+      keytool -genkeypair -v -keystore s2000-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+      ```
+
+   2. Codemagic → **Code signing identities → Android keystores** → dosyayı **`s2000 upload key`** adıyla yükle;
+      şifreleri ve `upload` takma adını gir.
+   3. Dosyanın ve şifrenin bir yedeğini güvenli bir yerde sakla. Play "App Signing" açık olduğu için kaybedersen
+      Google'dan yenisini isteyebilirsin ama bu günler sürer.
+5. **Google Play hizmet hesabı.**
+   1. Google Cloud Console'da bir **hizmet hesabı** oluştur ve **JSON anahtarını** indir. Bu dosya gizlidir.
+   2. Play Console → **Kullanıcılar ve izinler** → hizmet hesabının e-postasını davet et; uygulamaya "sürüm
+      yayınlama" izni ver.
+   3. Codemagic → **Environment variables** → **`google_play`** adlı bir grup aç, içine iki değişken ekle:
+      - `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS`: hizmet hesabının JSON içeriği; **Secure** işaretli.
+      - `GOOGLE_SERVICES_JSON`: Firebase'in `google-services.json` dosyasının base64 hâli. Bunu
+        `base64 -w0 google-services.json` komutuyla çıkarırsın. Android bildirimleri için gerekli.
+6. **İlk Android yüklemesi elle yapılır.** Google, yeni bir uygulamanın ilk sürümünü yalnızca Play Console'dan kabul
+   ediyor.
+   1. "Android → Google Play" işini bir kez çalıştır.
+   2. Codemagic'te çıkan `.aab` dosyasını indir.
+   3. Play Console → Test → Dahili test → Yeni sürüm ile yükle.
+   4. Sonraki sürümler otomatik gider.
+
+### Her sürümde
+
+Codemagic → **Start new build** → işi seç ("iPhone → TestFlight" ya da "Android → Google Play") → Start.
+- **iPhone:** derleme 10–20 dakika sonra TestFlight'ta görünür.
+- **Android:** derleme dahili test kanalına taslak olarak düşer; Play Console'da "Yayınla" demek yeterli.
+
+Sürüm adını (ör. 1.0.1) değiştirmek için `codemagic.yaml` içindeki `MARKETING_VERSION` (iPhone) ve `VERSION_NAME`
+(Android) satırlarını değiştir.
