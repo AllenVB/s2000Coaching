@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 import { useMyMoods, useSaveTodayMood } from '@/api/moodApi'
+import { RECENT_RECORDS_ID } from '@/components/member/RecentRecordsCard'
 import { Button } from '@/components/ui/Button'
 import { todayIso } from '@/lib/date'
 import { faceOf, MOOD_FACES, MOOD_SCORES, type DailyMood, type MoodScore } from '@/types/mood'
@@ -17,6 +19,17 @@ export function MoodCheckInCard() {
   const today = moods?.find((mood) => mood.day === todayIso())
   const [editing, setEditing] = useState(false)
   const [answers, setAnswers] = useState<Answers>({})
+  const [params, setParams] = useSearchParams()
+
+  // "Haftam": the last seven days of answers, in Son Kayıtlarım further down the page.
+  const showWeek = () => {
+    const copy = new URLSearchParams(params)
+    copy.set('kayit', 'hissiyat')
+    setParams(copy, { replace: true })
+    window.requestAnimationFrame(() =>
+      document.getElementById(RECENT_RECORDS_ID)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    )
+  }
 
   if (isLoading || !moods) return null
 
@@ -31,17 +44,26 @@ export function MoodCheckInCard() {
             </span>
           ))}
         </p>
-        <button
-          type="button"
-          onClick={() => {
-            setAnswers({ energy: today.energy, sleep: today.sleep, motivation: today.motivation })
-            setEditing(true)
-            save.reset()
-          }}
-          className="inline-flex min-h-10 items-center text-xs font-semibold uppercase tracking-wide text-primary hover:underline"
-        >
-          Değiştir
-        </button>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={showWeek}
+            className="inline-flex min-h-10 items-center text-xs font-semibold uppercase tracking-wide text-text-secondary hover:text-primary hover:underline"
+          >
+            Haftam
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setAnswers({ energy: today.energy, sleep: today.sleep, motivation: today.motivation })
+              setEditing(true)
+              save.reset()
+            }}
+            className="inline-flex min-h-10 items-center text-xs font-semibold uppercase tracking-wide text-primary hover:underline"
+          >
+            Değiştir
+          </button>
+        </div>
       </section>
     )
   }

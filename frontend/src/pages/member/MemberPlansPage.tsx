@@ -9,6 +9,7 @@ import { FirstSteps } from '@/components/member/FirstSteps'
 import { GoalsCard } from '@/components/member/GoalsCard'
 import { MonthSummaryCard } from '@/components/member/MonthSummaryCard'
 import { MoodCheckInCard } from '@/components/member/MoodCheckInCard'
+import { RecentRecordsCard } from '@/components/member/RecentRecordsCard'
 import { TodayCard } from '@/components/member/TodayCard'
 import { UpcomingAppointmentBanner } from '@/components/appointments/UpcomingAppointmentBanner'
 import { RenewalNotice } from '@/components/member/MembershipCard'
@@ -63,6 +64,7 @@ export function MemberPlansPage() {
           {tab === 'kardiyo' ? <CardioProgram /> : null}
         </TabPanel>
       </div>
+      {member?.healthDataConsentAt ? <RecentRecordsCard /> : null}
       {member?.healthDataConsentAt ? <MonthSummaryCard /> : null}
       {member?.healthDataConsentAt ? <GoalsCard member={member} /> : null}
     </>
