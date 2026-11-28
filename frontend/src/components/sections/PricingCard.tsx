@@ -1,14 +1,14 @@
 import { Button } from '@/components/ui/Button'
 import { CheckIcon } from '@/components/ui/icons'
 import { useCart } from '@/context/CartContext'
-import { formatMinor } from '@/lib/money'
+import { formatMinor, discountPercent } from '@/lib/money'
 import type { CoachingPackage } from '@/types/package'
 
 export function PricingCard({ pkg }: { pkg: CoachingPackage }) {
   const { addToCart } = useCart()
   // A struck-through "old" price only when there is one: equal prices mean no discount.
   const hasDiscount = pkg.originalPriceMinor > pkg.priceMinor
-  const discountPercent = hasDiscount ? Math.round((1 - pkg.priceMinor / pkg.originalPriceMinor) * 100) : 0
+  const discount = hasDiscount ? discountPercent(pkg.priceMinor, pkg.originalPriceMinor) : 0
 
   if (pkg.featured) {
     return (
@@ -27,9 +27,9 @@ export function PricingCard({ pkg }: { pkg: CoachingPackage }) {
               <div className="flex flex-wrap items-baseline gap-2">
                 <span className="font-display text-3xl font-black text-primary">{formatMinor(pkg.priceMinor)}</span>
                 {hasDiscount ? <span className="text-sm text-text-muted line-through">{formatMinor(pkg.originalPriceMinor)}</span> : null}
-                {discountPercent > 0 ? (
+                {discount > 0 ? (
                   <span className="rounded-full bg-accent-orange/15 px-2 py-0.5 text-xs font-bold uppercase text-accent-orange">
-                    -%{discountPercent}
+                    -%{discount}
                   </span>
                 ) : null}
               </div>
@@ -63,11 +63,16 @@ export function PricingCard({ pkg }: { pkg: CoachingPackage }) {
         <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">{pkg.tagline}</p>
 
         <div className="my-6 border-t border-border pt-5">
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-2">
             <span className="font-display text-3xl font-extrabold text-text-primary">
               {formatMinor(pkg.priceMinor)}
             </span>
-            {hasDiscount ? <span className="text-xs text-text-muted line-through">{formatMinor(pkg.originalPriceMinor)}</span> : null}
+            {hasDiscount ? <span className="text-sm text-text-muted line-through">{formatMinor(pkg.originalPriceMinor)}</span> : null}
+            {discount > 0 ? (
+              <span className="rounded-full bg-accent-orange/15 px-2 py-0.5 text-xs font-bold uppercase text-accent-orange">
+                -%{discount}
+              </span>
+            ) : null}
           </div>
         </div>
 

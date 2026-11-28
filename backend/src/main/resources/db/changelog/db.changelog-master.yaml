@@ -148,3 +148,5 @@ databaseChangeLog:
       file: db/changelog/070-device-badge.yaml
   - include:
       file: db/changelog/071-order-start-consent.yaml
+  - include:
+      file: db/changelog/072-coaching-prices.yaml
