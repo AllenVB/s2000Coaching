@@ -3,6 +3,7 @@ package com.s2000coaching.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -47,13 +48,16 @@ class PushServiceTest {
 	private NativePushGateway androidGateway;
 
 	private PushService service;
+	@Mock
+	private com.s2000coaching.repository.MemberNotificationRepository notifications;
+
 	private Member member;
 
 	@BeforeEach
 	void setUp() {
 		org.mockito.Mockito.lenient().when(nativeGateway.platform()).thenReturn(DeviceToken.IOS);
 		org.mockito.Mockito.lenient().when(androidGateway.platform()).thenReturn(DeviceToken.ANDROID);
-		service = new PushService(repository, gateway, deviceTokens, List.of(nativeGateway, androidGateway));
+		service = new PushService(repository, gateway, deviceTokens, List.of(nativeGateway, androidGateway), notifications);
 		member = new Member(UUID.randomUUID(), "a@example.com", "Ahmet", "+905551112233", 180, new BigDecimal("80"),
 				"x", MemberStatus.ACTIVE, Instant.now());
 	}
@@ -123,8 +127,9 @@ class PushServiceTest {
 		when(nativeGateway.enabled()).thenReturn(true);
 		when(gateway.enabled()).thenReturn(false);
 		when(deviceTokens.findAllByMemberId(member.getId())).thenReturn(List.of(kept, gone));
-		when(nativeGateway.send(kept.getToken(), "Başlık", "Metin", "/uye")).thenReturn(PushGateway.Result.SENT);
-		when(nativeGateway.send(gone.getToken(), "Başlık", "Metin", "/uye")).thenReturn(PushGateway.Result.GONE);
+		when(notifications.countByMemberIdAndReadAtIsNull(member.getId())).thenReturn(3L);
+		when(nativeGateway.send(kept.getToken(), "Başlık", "Metin", "/uye", 3)).thenReturn(PushGateway.Result.SENT);
+		when(nativeGateway.send(gone.getToken(), "Başlık", "Metin", "/uye", 3)).thenReturn(PushGateway.Result.GONE);
 
 		assertThat(service.notify(member, "Başlık", "Metin", "/uye")).isTrue();
 		verify(deviceTokens).delete(gone);
@@ -163,10 +168,10 @@ class PushServiceTest {
 		when(deviceTokens.findAllByMemberId(member.getId())).thenReturn(List.of(iphone, android));
 		when(nativeGateway.enabled()).thenReturn(false);
 		when(androidGateway.enabled()).thenReturn(true);
-		when(androidGateway.send(android.getToken(), "Başlık", "Metin", "/uye")).thenReturn(PushGateway.Result.SENT);
+		when(androidGateway.send(eq(android.getToken()), eq("Başlık"), eq("Metin"), eq("/uye"), any())).thenReturn(PushGateway.Result.SENT);
 
 		assertThat(service.notify(member, "Başlık", "Metin", "/uye")).isTrue();
-		verify(nativeGateway, never()).send(anyString(), anyString(), anyString(), anyString());
+		verify(nativeGateway, never()).send(anyString(), anyString(), anyString(), anyString(), any());
 		// The iPhone stays registered: Apple being off on this server says nothing about the phone.
 		verify(deviceTokens, never()).delete(any());
 		assertThat(service.androidEnabled()).isTrue();
@@ -188,5 +193,37 @@ class PushServiceTest {
 		assertThatThrownBy(() -> service.registerDevice(member, token, "WINDOWS")).isInstanceOf(BadRequestException.class);
 		// Apple is off here, so an iPhone cannot register even with a valid token.
 		assertThatThrownBy(() -> service.registerDevice(member, "a".repeat(64), "IOS")).isInstanceOf(BadRequestException.class);
+	}
+
+	@Test
+	void shouldLeaveTheIconAloneOnAPhoneWhereTheMemberTurnedTheNumberOff() {
+		var numbered = new DeviceToken(UUID.randomUUID(), member, DeviceToken.IOS, "a".repeat(64), Instant.now());
+		var plain = new DeviceToken(UUID.randomUUID(), member, DeviceToken.IOS, "b".repeat(64), Instant.now());
+		plain.setBadge(false);
+		when(nativeGateway.enabled()).thenReturn(true);
+		when(gateway.enabled()).thenReturn(false);
+		when(deviceTokens.findAllByMemberId(member.getId())).thenReturn(List.of(numbered, plain));
+		when(notifications.countByMemberIdAndReadAtIsNull(member.getId())).thenReturn(2L);
+		when(nativeGateway.send(anyString(), anyString(), anyString(), anyString(), any())).thenReturn(PushGateway.Result.SENT);
+
+		service.notify(member, "Başlık", "Metin", "/uye");
+
+		verify(nativeGateway).send(numbered.getToken(), "Başlık", "Metin", "/uye", 2);
+		verify(nativeGateway).send(plain.getToken(), "Başlık", "Metin", "/uye", null);
+	}
+
+	@Test
+	void shouldKeepAPhonesBadgeChoiceUntilItIsChangedAgain() {
+		when(nativeGateway.enabled()).thenReturn(true);
+		String token = "d".repeat(64);
+		var existing = new DeviceToken(UUID.randomUUID(), member, DeviceToken.IOS, token, Instant.now());
+		when(deviceTokens.findByToken(token)).thenReturn(Optional.of(existing));
+
+		service.registerDevice(member, token, "IOS", false);
+		assertThat(existing.isBadge()).isFalse();
+		service.registerDevice(member, token, "IOS", null);
+		assertThat(existing.isBadge()).isFalse();
+		service.registerDevice(member, token, "IOS", true);
+		assertThat(existing.isBadge()).isTrue();
 	}
 }

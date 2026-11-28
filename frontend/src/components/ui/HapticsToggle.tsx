@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { SettingSwitch } from '@/components/ui/SettingSwitch'
 import { haptic, hapticsEnabled, hapticsSupported, setHapticsEnabled } from '@/lib/haptics'
 
 /**
@@ -22,31 +23,11 @@ export function HapticsToggle() {
   }
 
   return (
-    <div className="flex items-center justify-between gap-4">
-      <div>
-        <p className="text-sm font-semibold text-text-primary">Dokunuşta titreşim</p>
-        <p className="mt-0.5 text-xs leading-relaxed text-text-secondary">
-          Düğmelere dokununca hafif bir tık, kaydedince kısa bir onay titreşimi.
-        </p>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={enabled}
-        aria-label="Dokunuşta titreşim"
-        onClick={toggle}
-        data-haptic="off"
-        className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border transition-colors duration-300 ${
-          enabled ? 'border-primary bg-primary' : 'border-border-strong bg-surface-elevated'
-        }`}
-      >
-        <span
-          aria-hidden="true"
-          className={`absolute left-1 h-6 w-6 rounded-full bg-text-primary shadow transition-transform duration-500 ease-spring ${
-            enabled ? 'translate-x-6' : 'translate-x-0'
-          }`}
-        />
-      </button>
-    </div>
+    <SettingSwitch
+      label="Dokunuşta titreşim"
+      description="Düğmelere dokununca hafif bir tık, kaydedince kısa bir onay titreşimi."
+      checked={enabled}
+      onChange={toggle}
+    />
   )
 }

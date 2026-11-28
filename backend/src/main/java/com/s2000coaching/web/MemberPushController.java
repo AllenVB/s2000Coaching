@@ -46,7 +46,7 @@ public class MemberPushController {
 			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
 			@Valid @RequestBody DeviceRequest request) {
 		Member member = memberAuthService.requireMember(authorization);
-		pushService.registerDevice(member, request.token(), request.platform());
+		pushService.registerDevice(member, request.token(), request.platform(), request.badge());
 		return ResponseEntity.noContent().build();
 	}
 
@@ -85,6 +85,7 @@ public class MemberPushController {
 	}
 
 	/** {@code platform} is IOS or ANDROID; an iOS build from before Android leaves it out. */
-	public record DeviceRequest(@NotBlank @Size(max = 512) String token, @Size(max = 10) String platform) {
+	/** {@code badge}: whether the app icon shows the unread count on this phone; left out, it stays as it was. */
+	public record DeviceRequest(@NotBlank @Size(max = 512) String token, @Size(max = 10) String platform, Boolean badge) {
 	}
 }

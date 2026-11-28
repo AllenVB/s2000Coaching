@@ -1,10 +1,13 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
+import { applyShortcuts, shortcutUrl } from '@/lib/appShortcuts'
+
 /**
  * What only the app needs, set up once: light status-bar text over the dark pages, the tab bar stepping aside while
  * the keyboard is up, a tapped notification opening the page it is about (the server puts the path in the
- * notification as `url`), and on Android the back button. Renders nothing.
+ * notification as `url`, a phone reminder as `extra.url`), the icon's quick actions, and on Android the back button.
+ * Renders nothing.
  */
 export function NativeBridge() {
   const navigate = useNavigate()
@@ -46,6 +49,27 @@ export function NativeBridge() {
       })
       if (removed) void tapped.remove()
       else cleanups.push(() => void tapped.remove())
+
+      // A reminder the phone gave by itself (lib/localReminders): same rule, its page is in `extra.url`.
+      const { LocalNotifications } = await import('@capacitor/local-notifications')
+      const reminded = await LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
+        const url = (action.notification.extra as { url?: unknown } | undefined)?.url
+        if (typeof url === 'string' && url.startsWith('/') && !url.startsWith('//')) {
+          navigate(url)
+        }
+      })
+      if (removed) void reminded.remove()
+      else cleanups.push(() => void reminded.remove())
+
+      // The quick actions on a long press of the icon: put them there (or not), and open the page one stands for.
+      void applyShortcuts()
+      const { AppShortcuts } = await import('@capawesome/capacitor-app-shortcuts')
+      const shortcut = await AppShortcuts.addListener('click', ({ shortcutId }) => {
+        const url = shortcutUrl(shortcutId)
+        if (url) navigate(url)
+      })
+      if (removed) void shortcut.remove()
+      else cleanups.push(() => void shortcut.remove())
     })().catch(() => undefined)
     return () => {
       removed = true

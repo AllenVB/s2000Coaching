@@ -7,8 +7,10 @@ import com.s2000coaching.exception.BadRequestException;
 import com.s2000coaching.push.NativePushGateway;
 import com.s2000coaching.push.PushGateway;
 import com.s2000coaching.repository.DeviceTokenRepository;
+import com.s2000coaching.repository.MemberNotificationRepository;
 import com.s2000coaching.repository.PushSubscriptionRepository;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,9 +28,12 @@ public class PushService implements MemberDataEraser {
 	private final DeviceTokenRepository deviceTokenRepository;
 	/** One per app platform (APNs for iOS, Firebase for Android), by {@code DeviceToken} platform. */
 	private final java.util.Map<String, NativePushGateway> nativeGateways;
+	private final MemberNotificationRepository notificationRepository;
 
 	public PushService(PushSubscriptionRepository subscriptionRepository, PushGateway gateway,
-			DeviceTokenRepository deviceTokenRepository, java.util.List<NativePushGateway> nativeGateways) {
+			DeviceTokenRepository deviceTokenRepository, java.util.List<NativePushGateway> nativeGateways,
+			MemberNotificationRepository notificationRepository) {
+		this.notificationRepository = notificationRepository;
 		this.subscriptionRepository = subscriptionRepository;
 		this.gateway = gateway;
 		this.deviceTokenRepository = deviceTokenRepository;
@@ -91,6 +96,12 @@ public class PushService implements MemberDataEraser {
 	 */
 	@Transactional
 	public void registerDevice(Member member, String token, String platform) {
+		registerDevice(member, token, platform, null);
+	}
+
+	/** @param badge whether the app icon shows the unread count on this phone; null keeps what it was (on: new phone) */
+	@Transactional
+	public void registerDevice(Member member, String token, String platform, Boolean badge) {
 		String which = platform == null || platform.isBlank() ? DeviceToken.IOS : platform.trim().toUpperCase(java.util.Locale.ROOT);
 		if (!which.equals(DeviceToken.IOS) && !which.equals(DeviceToken.ANDROID)) {
 			throw new BadRequestException("Bilinmeyen cihaz türü.");
@@ -102,9 +113,15 @@ public class PushService implements MemberDataEraser {
 		if (!token.matches(shape)) {
 			throw new BadRequestException("Geçersiz cihaz anahtarı.");
 		}
-		deviceTokenRepository.findByToken(token).ifPresentOrElse(
-				existing -> existing.rebind(member),
-				() -> deviceTokenRepository.save(new DeviceToken(UUID.randomUUID(), member, which, token, Instant.now())));
+		DeviceToken existing = deviceTokenRepository.findByToken(token).orElse(null);
+		DeviceToken device = existing != null ? existing : new DeviceToken(UUID.randomUUID(), member, which, token, Instant.now());
+		device.rebind(member);
+		if (badge != null) {
+			device.setBadge(badge);
+		}
+		if (existing == null) {
+			deviceTokenRepository.save(device);
+		}
 	}
 
 	@Transactional
@@ -122,13 +139,18 @@ public class PushService implements MemberDataEraser {
 	@Transactional
 	public boolean notify(Member member, String title, String body, String url) {
 		boolean delivered = false;
-		for (DeviceToken device : deviceTokenRepository.findAllByMemberId(member.getId())) {
+		List<DeviceToken> devices = deviceTokenRepository.findAllByMemberId(member.getId());
+		// The number on the app icon: the bell's unread entries, this one included (it is written before the push).
+		Integer unread = devices.stream().anyMatch(DeviceToken::isBadge)
+				? (int) Math.min(999, notificationRepository.countByMemberIdAndReadAtIsNull(member.getId()))
+				: null;
+		for (DeviceToken device : devices) {
 			// Each phone through its own platform's service; one whose service is not set up is skipped, not dropped.
 			NativePushGateway native_ = nativeGateways.get(device.getPlatform());
 			if (native_ == null || !native_.enabled()) {
 				continue;
 			}
-			var result = native_.send(device.getToken(), title, body, url);
+			var result = native_.send(device.getToken(), title, body, url, device.isBadge() ? unread : null);
 			if (result == PushGateway.Result.SENT) {
 				delivered = true;
 			} else if (result == PushGateway.Result.GONE) {

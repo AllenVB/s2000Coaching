@@ -4,4 +4,6 @@
     <string name="title_activity_main">S. Emre ARLI</string>
     <string name="package_name">me.s2000coaching.app</string>
     <string name="custom_url_scheme">me.s2000coaching.app</string>
+    <!-- Health Connect shows this when the member asks how the app uses their step count. -->
+    <string name="health_connect_privacy_policy_url">https://s2000coaching.me/yasal/kvkk</string>
 </resources>

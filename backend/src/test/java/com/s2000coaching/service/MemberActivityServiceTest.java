@@ -85,4 +85,48 @@ class MemberActivityServiceTest {
 		assertThatThrownBy(() -> service.deleteOwn(member, theirs.getId())).isInstanceOf(NotFoundException.class);
 		verify(activityRepository, never()).delete(any());
 	}
+
+	@Test
+	void shouldImportOnlyTheStepsAndKeepTheCardioTheMemberTyped() {
+		member.grantHealthDataConsent(Instant.now());
+		LocalDate yesterday = LocalDate.now(java.time.ZoneId.of("Europe/Istanbul")).minusDays(1);
+		LocalDate today = yesterday.plusDays(1);
+		var typed = new MemberActivity(UUID.randomUUID(), member, yesterday, Instant.now());
+		typed.record(3000, 45, Instant.now());
+		when(activityRepository.findByMemberIdAndPerformedOn(member.getId(), yesterday)).thenReturn(Optional.of(typed));
+		when(activityRepository.findByMemberIdAndPerformedOn(member.getId(), today)).thenReturn(Optional.empty());
+		when(activityRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+
+		int changed = service.importSteps(member, java.util.List.of(
+				new com.s2000coaching.web.dto.ImportStepsRequest.Day(yesterday, 11_250),
+				new com.s2000coaching.web.dto.ImportStepsRequest.Day(today, 4_100)));
+
+		assertThat(changed).isEqualTo(2);
+		assertThat(typed.getSteps()).isEqualTo(11_250);
+		assertThat(typed.getCardioMinutes()).isEqualTo(45);
+	}
+
+	@Test
+	void shouldSkipEmptyFarAndUnchangedDaysWhenImporting() {
+		member.grantHealthDataConsent(Instant.now());
+		LocalDate today = LocalDate.now(java.time.ZoneId.of("Europe/Istanbul"));
+		var same = new MemberActivity(UUID.randomUUID(), member, today, Instant.now());
+		same.record(8000, null, Instant.now());
+		when(activityRepository.findByMemberIdAndPerformedOn(member.getId(), today)).thenReturn(Optional.of(same));
+
+		int changed = service.importSteps(member, java.util.List.of(
+				new com.s2000coaching.web.dto.ImportStepsRequest.Day(today, 8000),
+				new com.s2000coaching.web.dto.ImportStepsRequest.Day(today.minusDays(2), 0),
+				new com.s2000coaching.web.dto.ImportStepsRequest.Day(today.minusDays(60), 9000),
+				new com.s2000coaching.web.dto.ImportStepsRequest.Day(today.plusDays(5), 9000)));
+
+		assertThat(changed).isZero();
+		verify(activityRepository, never()).save(any());
+	}
+
+	@Test
+	void shouldRefuseToImportStepsWithoutHealthDataConsent() {
+		assertThatThrownBy(() -> service.importSteps(member, java.util.List.of()))
+				.isInstanceOf(BadRequestException.class);
+	}
 }

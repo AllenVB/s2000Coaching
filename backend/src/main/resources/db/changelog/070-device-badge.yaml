@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 091-device-token-badge
+      author: s2000
+      comment: >-
+        Whether a phone shows the number of unread notifications on the app icon. On by default; the member can turn
+        it off in the app, and the server then leaves the icon's number out of that phone's notifications.
+      changes:
+        - addColumn:
+            tableName: device_token
+            columns:
+              - column:
+                  name: badge
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints: { nullable: false }

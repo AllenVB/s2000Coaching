@@ -92,12 +92,13 @@ public class ApnsGateway implements NativePushGateway {
 	}
 
 	@Override
-	public PushGateway.Result send(String deviceToken, String title, String body, String url) {
+	public PushGateway.Result send(String deviceToken, String title, String body, String url, Integer badge) {
 		if (key == null) {
 			return PushGateway.Result.FAILED;
 		}
 		String payload = "{\"aps\":{\"alert\":{\"title\":" + quote(title) + ",\"body\":" + quote(body)
-				+ "},\"sound\":\"default\"},\"url\":" + quote(url) + "}";
+				+ "},\"sound\":\"default\"" + (badge == null ? "" : ",\"badge\":" + Math.max(0, badge)) + "},\"url\":"
+				+ quote(url) + "}";
 		try {
 			Response response = transport.post(URI.create(host + "/3/device/" + deviceToken),
 					Map.of("authorization", "bearer " + currentJwt(), "apns-topic", bundleId, "apns-push-type", "alert",

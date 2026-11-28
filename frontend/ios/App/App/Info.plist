@@ -67,10 +67,16 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>Ölçüm ve gelişim fotoğrafını çekip koçuna göndermek için kamerayı kullanır.</string>
+	<string>Ölçüm, gelişim ve öğün fotoğrafını çekip koçuna göndermek için kamerayı kullanır.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Galerindeki bir fotoğrafı seçip koçuna göndermek için kullanılır.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Koçuna sesli mesaj göndermek için mikrofonu kullanır.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Açtığın takdirde şifre yazmadan Face ID ile giriş yapmak için kullanılır.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Açtığın takdirde günlük adım sayını okuyup koçunun gördüğü adım kaydına yazmak için kullanılır. Başka hiçbir sağlık verisi okunmaz.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Uygulama Sağlık uygulamasına veri yazmaz; yalnızca açtığında adım sayını okur.</string>
 </dict>
 </plist>

@@ -84,6 +84,16 @@ class ApnsGatewayTest {
 	}
 
 	@Test
+	void shouldPutTheUnreadCountOnTheIconOnlyWhenGivenOne() throws Exception {
+		ApnsGateway apns = gateway(pem, true, Instant.now());
+		apns.send("a".repeat(64), "t", "b", "/uye", 4);
+		apns.send("a".repeat(64), "t", "b", "/uye", null);
+
+		assertThat(sent.get(0).body()).contains("\"sound\":\"default\",\"badge\":4}");
+		assertThat(sent.get(1).body()).doesNotContain("badge");
+	}
+
+	@Test
 	void shouldReuseTheSignedTokenForAWhile() throws Exception {
 		ApnsGateway apns = gateway(pem, false, Instant.now());
 		assertThat(apns.currentJwt()).isEqualTo(apns.currentJwt());

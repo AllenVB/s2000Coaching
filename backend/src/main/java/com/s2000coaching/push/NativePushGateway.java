@@ -8,5 +8,13 @@ public interface NativePushGateway {
 
 	boolean enabled();
 
-	PushGateway.Result send(String deviceToken, String title, String body, String url);
+	default PushGateway.Result send(String deviceToken, String title, String body, String url) {
+		return send(deviceToken, title, body, url, null);
+	}
+
+	/**
+	 * @param badge the number for the app icon (unread notifications), or null to leave the icon as it is: the
+	 *              member turned the number off on that phone
+	 */
+	PushGateway.Result send(String deviceToken, String title, String body, String url, Integer badge);
 }

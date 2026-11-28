@@ -97,6 +97,19 @@ class FcmGatewayTest {
 	}
 
 	@Test
+	void givesLaunchersTheUnreadCountWhenThereIsOne() throws Exception {
+		FcmGateway fcm = gateway(serviceAccount(), Clock.fixed(NOW, ZoneOffset.UTC));
+		fcm.send("device-token-1", "a", "b", "/uye", 5);
+		fcm.send("device-token-1", "a", "b", "/uye", null);
+
+		JsonNode counted = JSON.readTree(calls.get(1).body()).path("message").path("android").path("notification");
+		JsonNode plain = JSON.readTree(calls.get(2).body()).path("message").path("android").path("notification");
+		assertThat(counted.path("notification_count").asInt()).isEqualTo(5);
+		assertThat(plain.has("notification_count")).isFalse();
+		assertThat(plain.path("sound").asString()).isEqualTo("default");
+	}
+
+	@Test
 	void asksForANewTokenAfterFiftyMinutes() {
 		var now = new AtomicReference<>(NOW);
 		Clock clock = new Clock() {
