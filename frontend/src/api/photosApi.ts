@@ -9,6 +9,7 @@ import { useMemberAuth } from '@/context/MemberAuthContext'
 import { apiFetch, apiFetchObjectUrl, apiUpload } from '@/lib/api'
 import { adminHeaders } from '@/lib/adminSession'
 import { memberHeaders } from '@/lib/memberSession'
+import { shrinkImage } from '@/lib/shrinkImage'
 
 const MEMBER_KEY = ['member-photos']
 const adminKey = (memberId: string) => ['admin-member-photos', memberId]
@@ -38,9 +39,11 @@ export function useUploadMyPhoto() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ file, takenOn, pose, note }: UploadPhotoInput) => {
+    mutationFn: async ({ file, takenOn, pose, note }: UploadPhotoInput) => {
       const body = new FormData()
-      body.append('file', file)
+      // Sent as an upright JPEG: quicker on mobile data, and the server (which strips the photo's metadata) cannot
+      // read WebP.
+      body.append('file', await shrinkImage(file, 2400, 0.92), 'foto.jpg')
       body.append('takenOn', takenOn)
       body.append('pose', pose)
       if (note) {

@@ -34,6 +34,9 @@ public class ProgressPhotoService {
 	private static final Set<String> ALLOWED_CONTENT_TYPES =
 			Set.of("image/jpeg", "image/png", "image/webp");
 
+	/** The longest side a stored progress photo keeps: enough to compare two months side by side, zoomed in. */
+	static final int MAX_SIDE = 2400;
+
 	private final ProgressPhotoRepository photoRepository;
 	private final PhotoStorage photoStorage;
 	private final MemberService memberService;
@@ -104,9 +107,12 @@ public class ProgressPhotoService {
 							.formatted(maxPerMember));
 		}
 
-		String storageKey = photoStorage.store(content, normalizedType);
+		// Decoded and written out again: a phone photo's EXIF (where it was taken, the device) does not stay with a
+		// body photo, the picture is turned upright, and a 4000-pixel original is kept at a size that still shows detail.
+		PhotoSanitizer.Sanitized clean = PhotoSanitizer.sanitizeAsJpeg(content, MAX_SIDE, 0.9f);
+		String storageKey = photoStorage.store(clean.content(), clean.contentType());
 		ProgressPhoto photo = photoRepository.save(new ProgressPhoto(UUID.randomUUID(), member, takenOn,
-				pose, storageKey, normalizedType, content.length, trimmedOrNull(note), Instant.now()));
+				pose, storageKey, clean.contentType(), clean.content().length, trimmedOrNull(note), Instant.now()));
 		return ProgressPhotoResponse.from(photo);
 	}
 

@@ -8,6 +8,11 @@
  * - Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ (RG 10.03.2018);
  * - Kurulun 18.02.2026 tarihli, 2026/347 sayılı İlke Kararı: aydınlatma metni ile açık rıza metni ayrı düzenlenir,
  *   iç içe ya da tek onayla sunulmaz (so the health-data consent is a page of its own, "acik-riza").
+ * - 6502 sayılı Tüketicinin Korunması Hakkında Kanun m. 48 and the Mesafeli Sözleşmeler Yönetmeliği (RG 27.11.2014,
+ *   29188, as amended): pre-contract information, the 14-day right of withdrawal and its exception for services begun
+ *   with the consumer's approval before that period ends (m. 15/1-h), refunds within 14 days of the notice (for
+ *   "mesafeli-satis" and "iade"; the checkout records that approval separately and the order e-mail carries the
+ *   text to the buyer).
  *
  * What they describe has to stay true: if the hosting, the payment provider or what is collected changes, the text
  * changes with it.
@@ -22,10 +27,14 @@ export interface LegalTemplateDetails {
   address: string
   /** The site, e.g. s2000coaching.me. */
   site: string
+  /** A telephone for the seller block of the distance-sales contract; optional. */
+  phone?: string
+  /** Tax office and number (or T.C. kimlik no for a sole trader), when the coach has one; optional. */
+  taxInfo?: string
 }
 
 /** Which legal pages have a ready-made text. */
-export const TEMPLATE_SLUGS = ['kvkk', 'acik-riza', 'kullanim-kosullari'] as const
+export const TEMPLATE_SLUGS = ['kvkk', 'acik-riza', 'kullanim-kosullari', 'mesafeli-satis', 'iade'] as const
 
 export function hasTemplate(slug: string): boolean {
   return (TEMPLATE_SLUGS as readonly string[]).includes(slug)
@@ -39,6 +48,8 @@ export function legalTemplate(slug: string, d: LegalTemplateDetails): string | n
   if (slug === 'kvkk') return privacyNotice(d)
   if (slug === 'acik-riza') return healthConsent(d)
   if (slug === 'kullanim-kosullari') return terms(d)
+  if (slug === 'mesafeli-satis') return distanceSales(d)
+  if (slug === 'iade') return refunds(d)
   return null
 }
 
@@ -199,6 +210,112 @@ Koşullar güncellenebilir; güncel hâli her zaman bu sayfadadır. Önemli değ
 
 10. UYGULANACAK HUKUK VE İLETİŞİM
 Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır. Tüketici uyuşmazlıklarında Tüketici Hakem Heyetleri ve Tüketici Mahkemeleri yetkilidir. Sorularınız için: ${email}
+
+Son güncelleme: ${today()}`
+}
+
+/** The seller block both sales texts open with; phone and tax details only when given. */
+function sellerBlock({ name, email, address, site, phone, taxInfo }: LegalTemplateDetails): string {
+  return [
+    `Adı soyadı: ${name}`,
+    `Adres: ${address}`,
+    phone?.trim() ? `Telefon: ${phone.trim()}` : null,
+    `E-posta: ${email}`,
+    `İnternet sitesi: https://${site}`,
+    taxInfo?.trim() ? `Vergi bilgisi: ${taxInfo.trim()}` : null,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+function distanceSales(d: LegalTemplateDetails): string {
+  const { email, site } = d
+  return `ÖN BİLGİLENDİRME FORMU VE MESAFELİ SATIŞ SÖZLEŞMESİ
+
+Bu metin, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca, ${site} internet sitesi üzerinden satın alınan online koçluk paketlerine ilişkin ön bilgilendirmeyi ve sözleşme hükümlerini içerir. Siparişi tamamlamadan önce bu metni okuduğunuzu ve kabul ettiğinizi ödeme ekranında ayrıca onaylarsınız.
+
+BÖLÜM A — ÖN BİLGİLENDİRME
+
+1. SATICI / HİZMET SAĞLAYICI
+${sellerBlock(d)}
+(Bundan sonra "Koç" olarak anılacaktır.)
+
+2. HİZMETİN TEMEL NİTELİKLERİ
+Online koçluk hizmeti: Koç, alıcıya ("Danışan") özel antrenman, beslenme ve kardiyo programı hazırlar; ${site} internet sitesi ve mobil uygulaması ("Platform") üzerinden ilerlemeyi takip eder ve mesajlaşma yoluyla destek verir. Satın alınan paketin adı, süresi ve kapsamı, paket sayfasında ve ödeme ekranındaki sipariş özetinde gösterilir. Hizmet bir sağlık veya tıbbi hizmet değildir; tanı ve tedavi amacı taşımaz.
+
+3. FİYAT VE ÖDEME
+- Paketin tüm vergiler dahil toplam fiyatı, varsa uygulanan indirim kodu ile birlikte ödeme ekranındaki sipariş özetinde gösterilir. Hizmet dijital olarak sunulduğundan teslimat veya kargo ücreti yoktur.
+- Ödeme, ödeme ekranında sunulan yöntemlerle yapılır: banka havalesi / EFT (IBAN) ya da sunulduğu hâlde lisanslı ödeme kuruluşu aracılığıyla kart. Kart bilgileriniz Platformda saklanmaz.
+- Havale / EFT ile ödemede, ödeme Koç tarafından hesaba geçtiği görülerek onaylanır.
+
+4. HİZMETİN BAŞLAMASI VE SÜRESİ
+Üyelik, ödemenin onaylandığı anda başlar ve paketin süresi boyunca devam eder. Koç, üyelik başladıktan sonra makul süre içinde (başlangıç anketinin doldurulmasını takiben) programı hazırlayıp Platformda paylaşır.
+
+5. CAYMA HAKKI
+- Danışan, sözleşmenin kurulduğu günden itibaren 14 (on dört) gün içinde herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayma hakkına sahiptir.
+- Mesafeli Sözleşmeler Yönetmeliği'nin 15. maddesinin birinci fıkrasının (h) bendi uyarınca, cayma hakkı süresi sona ermeden önce Danışanın onayı ile ifasına başlanan hizmetlere ilişkin sözleşmelerde cayma hakkı kullanılamaz. Danışan, ödeme ekranında hizmetin cayma süresi dolmadan, ödemenin onaylanmasıyla hemen başlamasını ayrıca ve açıkça onaylar; bu onay ile hizmetin ifasına başlandığı andan itibaren cayma hakkı sona erer.
+- Hizmetin ifasına başlanmadan önce (örneğin havale henüz onaylanmadan ya da onay verilmemişken) cayma hakkı 14 günlük süre içinde kullanılabilir.
+- Cayma bildirimi, süre içinde ${email} adresine e-posta ile ya da yukarıdaki adrese yazılı olarak yapılır. Bildirimde ad soyad, sipariş numarası ve cayma talebi yer almalıdır.
+- Cayma hâlinde ödenen tutar, bildirimin Koça ulaştığı tarihten itibaren en geç 14 gün içinde, ödemede kullanılan yönteme uygun şekilde (kartla ödemede karta, havale / EFT'de Danışanın bildireceği IBAN'a) ve Danışana ek bir maliyet yüklenmeden iade edilir.
+
+6. ŞİKÂYET VE İTİRAZLAR
+Şikâyetlerinizi ${email} adresine iletebilirsiniz. Danışan, Ticaret Bakanlığınca her yıl ilan edilen parasal sınırlar dahilinde yerleşim yerindeki ya da işlemin yapıldığı yerdeki Tüketici Hakem Heyetine (e-Devlet üzerinden TÜBİS ile de başvurulabilir), bu sınırların üzerindeki uyuşmazlıklarda Tüketici Mahkemesine başvurabilir.
+
+BÖLÜM B — MESAFELİ SATIŞ SÖZLEŞMESİ
+
+MADDE 1 — TARAFLAR
+Satıcı / Hizmet Sağlayıcı: Bölüm A'nın 1. maddesinde bilgileri yazılı Koç.
+Alıcı / Danışan: Siparişi veren ve ödeme ekranında ad soyad, e-posta ve telefon bilgilerini yazan kişi.
+
+MADDE 2 — KONU
+Sözleşmenin konusu, Danışanın Platform üzerinden elektronik ortamda sipariş verdiği koçluk paketinin hizmet koşulları ile tarafların 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği'ne göre hak ve yükümlülükleridir. Sipariş özeti (paket adı, süresi, toplam fiyat, ödeme yöntemi, sipariş numarası ve tarihi) bu sözleşmenin ayrılmaz parçasıdır.
+
+MADDE 3 — SÖZLEŞMENİN KURULMASI VE SAKLANMASI
+Sözleşme, Danışanın ödeme ekranında bu metni onaylayıp siparişi tamamlamasıyla kurulur. Sipariş özeti, verilen onaylar ve bu metin, siparişin ardından Danışanın e-posta adresine gönderilir; Danışan bu e-postayı saklayabilir. Metin her zaman https://${site}/yasal/mesafeli-satis adresinde de görülebilir. Sözleşmenin dili Türkçedir.
+
+MADDE 4 — HİZMETİN İFASI
+- Koç, programı Danışanın başlangıç anketindeki bilgilere göre özenle hazırlar ve paket süresi boyunca Platform üzerinden takip ve destek verir.
+- Danışan, sağlık bilgilerini doğru ve eksiksiz vermekle, Kullanım Koşulları'ndaki sağlık uyarılarına uymakla ve gerekli hâllerde programa başlamadan önce hekim onayı almakla yükümlüdür.
+- Hizmetin sonuçları kişiden kişiye değişir; belirli bir sonuç garanti edilmez.
+
+MADDE 5 — CAYMA HAKKI
+Cayma hakkı, kullanılma şartları ve istisnası Bölüm A'nın 5. maddesinde ve İptal ve İade Koşulları sayfasında (https://${site}/yasal/iade) açıklandığı gibidir.
+
+MADDE 6 — AYIPLI HİZMET
+Hizmetin sözleşmeye aykırı ya da ayıplı ifası hâlinde Danışanın 6502 sayılı Kanun'dan doğan seçimlik hakları (hizmetin yeniden görülmesi, ayıp oranında bedel indirimi, sözleşmeden dönme) saklıdır.
+
+MADDE 7 — KİŞİSEL VERİLER
+Danışanın kişisel verileri KVKK Aydınlatma Metni'ne (https://${site}/yasal/kvkk) uygun olarak işlenir; sağlık verileri yalnızca ayrıca verilen açık rıza ile işlenir.
+
+MADDE 8 — UYUŞMAZLIKLAR
+Bu sözleşmeye Türkiye Cumhuriyeti hukuku uygulanır. Uyuşmazlıklarda Bölüm A'nın 6. maddesinde belirtilen Tüketici Hakem Heyetleri ve Tüketici Mahkemeleri yetkilidir.
+
+Son güncelleme: ${today()}`
+}
+
+function refunds(d: LegalTemplateDetails): string {
+  const { email, site } = d
+  return `İPTAL VE İADE KOŞULLARI
+
+Bu sayfa, ${site} üzerinden satın alınan online koçluk paketlerinde iptal, cayma ve iade koşullarını özetler. Ayrıntılar Ön Bilgilendirme Formu ve Mesafeli Satış Sözleşmesi'nde (https://${site}/yasal/mesafeli-satis) yer alır.
+
+1. ÖDEME ONAYLANMADAN ÖNCE
+Havale / EFT ile verilen ve ödemesi henüz onaylanmamış bir siparişten ücretsiz vazgeçebilirsiniz; ödeme yapmadıysanız siparişi yok saymanız yeterlidir, ödeme yaptıysanız aşağıdaki 4. maddedeki adrese yazmanız yeterlidir.
+
+2. 14 GÜNLÜK CAYMA HAKKI
+Sözleşmenin kurulduğu günden itibaren 14 gün içinde, gerekçe göstermeden cayabilirsiniz. Ödediğiniz tutarın tamamı iade edilir.
+
+3. HİZMET BAŞLADIKTAN SONRA
+Ödeme ekranında, hizmetin 14 günlük cayma süresi dolmadan ödemenin onaylanmasıyla hemen başlamasını ayrıca onaylarsınız. Mesafeli Sözleşmeler Yönetmeliği'nin 15. maddesinin birinci fıkrasının (h) bendi uyarınca, bu onayla hizmetin ifasına başlandığı andan itibaren cayma hakkı kullanılamaz. Hizmetin sözleşmeye aykırı ya da ayıplı sunulması hâlinde 6502 sayılı Kanun'dan doğan haklarınız (hizmetin yeniden görülmesi, bedel indirimi, sözleşmeden dönme) bundan etkilenmez.
+
+4. NASIL BAŞVURULUR
+Cayma, iptal veya iade talebinizi ${email} adresine e-posta ile iletin. Ad soyadınızı, sipariş numaranızı (sipariş e-postasında yazar) ve talebinizi yazın; havale / EFT ile ödediyseniz iadenin yapılacağı, adınıza kayıtlı IBAN'ı da ekleyin.
+
+5. İADE SÜRESİ VE YÖNTEMİ
+Haklı bir cayma veya iade talebinde tutar, talebin ulaşmasından itibaren en geç 14 gün içinde ödemede kullanılan yönteme uygun şekilde (kartla ödemede karta, havale / EFT'de bildirdiğiniz IBAN'a) ve size ek bir maliyet yüklenmeden iade edilir. Karta iadenin hesabınıza yansıma süresi bankanıza göre değişebilir.
+
+6. ŞİKÂYET
+Çözülemeyen uyuşmazlıklarda Ticaret Bakanlığınca ilan edilen parasal sınırlar dahilinde Tüketici Hakem Heyetine (e-Devlet üzerinden TÜBİS ile de) veya Tüketici Mahkemesine başvurabilirsiniz.
 
 Son güncelleme: ${today()}`
 }

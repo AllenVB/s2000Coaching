@@ -46,6 +46,9 @@ class OrderServiceTest {
 	@Mock
 	private CouponService couponService;
 
+	@Mock
+	private OrderConfirmationMail confirmationMail;
+
 	private CoachingPackage sixMonthPackage;
 
 	@BeforeEach
@@ -57,7 +60,7 @@ class OrderServiceTest {
 	private OrderService service(String iban) {
 		var bank = new BankTransferPaymentGateway(iban, iban.isBlank() ? "" : "Süleyman Arlı", "Banka");
 		return new OrderService(orderRepository, packageService,
-				new PaymentMethods(List.of(new MockPaymentGateway(), bank)), couponService, coachNotifier);
+				new PaymentMethods(List.of(new MockPaymentGateway(), bank)), couponService, coachNotifier, confirmationMail);
 	}
 
 	private CreateOrderRequest request(PaymentMethod method) {
@@ -141,5 +144,17 @@ class OrderServiceTest {
 			assertThat(captor.getValue().getPaymentMethod()).isEqualTo(PaymentMethod.IBAN);
 			assertThat(captor.getValue().getPaymentReference()).isEqualTo(captor.getValue().getOrderNumber());
 		}
+	}
+
+	@Test
+	void shouldKeepTheImmediateStartApprovalOnTheOrderAndMailTheBuyer() {
+		when(packageService.getActiveOrThrow(sixMonthPackage.getId())).thenReturn(sixMonthPackage);
+		when(orderRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+		var captor = org.mockito.ArgumentCaptor.forClass(com.s2000coaching.domain.Order.class);
+
+		service("").createOrder(BUYER, request(null), "203.0.113.9");
+
+		org.mockito.Mockito.verify(confirmationMail).sendAfterCommit(captor.capture());
+		assertThat(captor.getValue().isImmediateStartConsent()).isTrue();
 	}
 }

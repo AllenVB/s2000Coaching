@@ -27,8 +27,30 @@ describe('ready-made legal texts', () => {
   })
 
   it('offers templates only for the pages it has one for', () => {
-    expect(['kvkk', 'acik-riza', 'kullanim-kosullari'].every(hasTemplate)).toBe(true)
-    expect(hasTemplate('mesafeli-satis')).toBe(false)
-    expect(legalTemplate('mesafeli-satis', details)).toBeNull()
+    expect(['kvkk', 'acik-riza', 'kullanim-kosullari', 'mesafeli-satis', 'iade'].every(hasTemplate)).toBe(true)
+    expect(hasTemplate('cerez')).toBe(false)
+    expect(legalTemplate('cerez', details)).toBeNull()
+  })
+
+  it('gives the distance-sales text the pre-contract information, the 14 days and the exception for a started service', () => {
+    const text = legalTemplate('mesafeli-satis', { ...details, phone: '+90 555 111 22 33', taxInfo: '' })!
+    expect(text).toContain('ÖN BİLGİLENDİRME')
+    expect(text).toContain('MESAFELİ SATIŞ SÖZLEŞMESİ')
+    expect(text).toContain('Adı soyadı: Ad Soyad')
+    expect(text).toContain('Telefon: +90 555 111 22 33')
+    expect(text).not.toContain('Vergi bilgisi')
+    expect(text).toContain('14 (on dört) gün')
+    expect(text).toContain('(h) bendi')
+    expect(text).toContain('en geç 14 gün içinde')
+    expect(text).toContain('Tüketici Hakem Heyetine')
+    expect(text).toContain('https://s2000coaching.me/yasal/iade')
+  })
+
+  it('tells how to ask for a refund and where it goes', () => {
+    const text = legalTemplate('iade', details)!
+    expect(text).toContain('kvkk@ornek.com')
+    expect(text).toContain('sipariş numaranızı')
+    expect(text).toContain('IBAN')
+    expect(text).not.toContain('Telefon:')
   })
 })

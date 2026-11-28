@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 092-order-immediate-start-consent
+      author: s2000
+      comment: >-
+        The buyer's separate approval, given at checkout, that the coaching starts before the 14-day withdrawal period
+        ends (Mesafeli Sözleşmeler Yönetmeliği m. 15/1-h): the proof that the right of withdrawal ended once the
+        service began. Orders from before it was asked keep false.
+      changes:
+        - addColumn:
+            tableName: customer_order
+            columns:
+              - column:
+                  name: immediate_start_consent
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints: { nullable: false }

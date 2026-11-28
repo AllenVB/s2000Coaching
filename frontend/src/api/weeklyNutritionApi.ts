@@ -6,6 +6,7 @@ import { useMemberAuth } from '@/context/MemberAuthContext'
 import { adminHeaders } from '@/lib/adminSession'
 import { apiFetch, apiFetchObjectUrl, apiUpload } from '@/lib/api'
 import { memberHeaders } from '@/lib/memberSession'
+import { shrinkImage } from '@/lib/shrinkImage'
 import type { SaveWeeklyNutritionInput, WeeklyNutrition } from '@/types/weeklyNutrition'
 
 /** What the album needs, whoever is looking: the member (who can also save) or the coach. */
@@ -25,7 +26,7 @@ export interface WeeklyNutritionSource {
 const photoUrl = (base: string) => (entry: WeeklyNutrition) =>
   `${base}/${entry.id}/photo?v=${encodeURIComponent(entry.updatedAt)}`
 
-function toFormData(input: SaveWeeklyNutritionInput): FormData {
+async function toFormData(input: SaveWeeklyNutritionInput): Promise<FormData> {
   const body = new FormData()
   body.append('weekStart', input.weekStart)
   body.append('calories', String(input.calories))
@@ -33,7 +34,8 @@ function toFormData(input: SaveWeeklyNutritionInput): FormData {
   body.append('fatPercent', String(input.fatPercent))
   body.append('proteinPercent', String(input.proteinPercent))
   if (input.photo) {
-    body.append('photo', input.photo)
+    // An upright JPEG, like every photo the server keeps (it strips the metadata and cannot read WebP).
+    body.append('photo', await shrinkImage(input.photo, 1600), 'haftalik.jpg')
   }
   if (input.removePhoto) {
     body.append('removePhoto', 'true')
@@ -56,8 +58,8 @@ export function useMemberWeeklyNutrition(): WeeklyNutritionSource {
     enabled: Boolean(session),
   })
   const save = useMutation({
-    mutationFn: (input: SaveWeeklyNutritionInput) =>
-      apiUpload<WeeklyNutrition>('/api/member/weekly-nutrition', toFormData(input), memberHeaders(session!.token), 'PUT'),
+    mutationFn: async (input: SaveWeeklyNutritionInput) =>
+      apiUpload<WeeklyNutrition>('/api/member/weekly-nutrition', await toFormData(input), memberHeaders(session!.token), 'PUT'),
     onSuccess: refresh,
   })
   const remove = useMutation({

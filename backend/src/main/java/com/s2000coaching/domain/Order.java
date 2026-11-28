@@ -53,6 +53,13 @@ public class Order {
 	@Column(name = "created_at", nullable = false)
 	private Instant createdAt;
 
+	/**
+	 * The buyer approved, apart from the contract, that the coaching starts before the 14-day withdrawal period ends
+	 * (Mesafeli Sözleşmeler Yönetmeliği m. 15/1-h). False for orders from before this was asked.
+	 */
+	@Column(name = "immediate_start_consent", nullable = false)
+	private boolean immediateStartConsent;
+
 	@Enumerated(EnumType.STRING)
 	@Column(name = "payment_method", nullable = false, length = 20)
 	private PaymentMethod paymentMethod = PaymentMethod.MOCK;
@@ -91,6 +98,14 @@ public class Order {
 		this.status = status;
 		this.kvkkConsent = kvkkConsent;
 		this.createdAt = createdAt;
+	}
+
+	public boolean isImmediateStartConsent() {
+		return immediateStartConsent;
+	}
+
+	public void setImmediateStartConsent(boolean immediateStartConsent) {
+		this.immediateStartConsent = immediateStartConsent;
 	}
 
 	public UUID getId() {

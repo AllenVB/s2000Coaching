@@ -58,8 +58,8 @@ class WeeklyNutritionIntegrationTest {
 		Member member = newConsentedMember();
 		when(photoStorage.store(any(), any())).thenReturn("key-1", "key-2");
 
-		service.save(member, MONDAY, 14_000, 50, 30, 20, new PhotoUpload("image/png", new byte[] { 1 }), false);
-		service.save(member, MONDAY, 15_000, 40, 40, 20, new PhotoUpload("image/png", new byte[] { 2 }), false);
+		service.save(member, MONDAY, 14_000, 50, 30, 20, new PhotoUpload("image/png", png(20, 10)), false);
+		service.save(member, MONDAY, 15_000, 40, 40, 20, new PhotoUpload("image/png", png(30, 15)), false);
 
 		var rows = repository.findAllByMemberIdOrderByWeekStartDesc(member.getId());
 		assertThat(rows).hasSize(1);
@@ -96,5 +96,17 @@ class WeeklyNutritionIntegrationTest {
 		service.eraseAllOf(member.getId());
 
 		assertThat(repository.findAllByMemberIdOrderByWeekStartDesc(member.getId())).isEmpty();
+	}
+
+	/** A real (tiny) PNG: every photo is decoded and written out again, so made-up bytes are refused. */
+	private static byte[] png(int width, int height) {
+		try {
+			var out = new java.io.ByteArrayOutputStream();
+			javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(width, height,
+					java.awt.image.BufferedImage.TYPE_INT_RGB), "png", out);
+			return out.toByteArray();
+		} catch (java.io.IOException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 }
