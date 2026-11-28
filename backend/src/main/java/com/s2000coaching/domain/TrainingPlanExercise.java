@@ -45,6 +45,24 @@ public class TrainingPlanExercise {
 	@Column(name = "set_types", length = 120)
 	private String setTypes;
 
+	/**
+	 * For each DROP set, how it drops: "count:reps:percent" ("2:8-10:20" is two drops of 8-10 reps, 20 % lighter each
+	 * time), joined with | in set order and empty for the other sets. Null when no set is a drop set.
+	 */
+	@Column(name = "set_drops", length = 400)
+	private String setDrops;
+
+	/**
+	 * Cluster groups of consecutive sets: "from-to:restSeconds:repStep" joined with ; ("1-2:15:-2" is sets 1 and 2
+	 * done as a cluster, 15 s apart, the second 2 reps fewer). repStep may be empty. Null when there is none.
+	 */
+	@Column(name = "set_clusters", length = 200)
+	private String setClusters;
+
+	/** Done back to back with the next exercise of the day, without rest between them (a superset). */
+	@Column(name = "superset_next", nullable = false)
+	private boolean supersetNext;
+
 	@Column(name = "target_weight_kg", precision = 6, scale = 2)
 	private BigDecimal targetWeightKg;
 
@@ -124,6 +142,30 @@ public class TrainingPlanExercise {
 
 	public void setSetTypes(String setTypes) {
 		this.setTypes = setTypes;
+	}
+
+	public String getSetDrops() {
+		return setDrops;
+	}
+
+	public void setSetDrops(String setDrops) {
+		this.setDrops = setDrops;
+	}
+
+	public String getSetClusters() {
+		return setClusters;
+	}
+
+	public void setSetClusters(String setClusters) {
+		this.setClusters = setClusters;
+	}
+
+	public boolean isSupersetNext() {
+		return supersetNext;
+	}
+
+	public void setSupersetNext(boolean supersetNext) {
+		this.supersetNext = supersetNext;
 	}
 
 	public BigDecimal getTargetWeightKg() {

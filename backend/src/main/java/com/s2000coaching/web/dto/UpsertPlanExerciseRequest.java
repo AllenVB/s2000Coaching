@@ -22,24 +22,37 @@ public record UpsertPlanExerciseRequest(
 		@Min(1) @Max(20) Integer setCount,
 		@Size(max = 40) String reps,
 		@Size(max = 10) List<@Size(max = 16) String> setReps,
-		/** The kind of each set, in the same order: NORMAL, ISINMA, HISSETME, TUKENIS, BACKOFF; blank or missing = NORMAL. */
+		/** The kind of each set, in the same order: NORMAL, ISINMA, HISSETME, TUKENIS, BACKOFF, DROP; blank or missing = NORMAL. */
 		@Size(max = 10) List<@Size(max = 12) String> setTypes,
 		@DecimalMin("0.0") @DecimalMax("999.0") BigDecimal targetWeightKg,
 		@Min(0) @Max(900) Integer restSeconds,
-		@Size(max = 2000) String note) {
+		@Size(max = 2000) String note,
+		/** For each set in order: how a DROP set drops; null for the other sets. */
+		@Size(max = 10) List<SetDrop> drops,
+		/** Groups of consecutive sets done as clusters. */
+		@Size(max = 5) List<SetCluster> clusters,
+		/** Done back to back with the next exercise of the day (a superset). */
+		Boolean supersetWithNext) {
 
 	/** Most sets one exercise can have. */
 	public static final int MAX_SETS = 10;
 
+	/** Without drops, clusters or a superset (callers from before those existed). */
+	public UpsertPlanExerciseRequest(UUID exerciseId, String exerciseName, Integer setCount, String reps,
+			List<String> setReps, List<String> setTypes, BigDecimal targetWeightKg, Integer restSeconds, String note) {
+		this(exerciseId, exerciseName, setCount, reps, setReps, setTypes, targetWeightKg, restSeconds, note, null, null,
+				null);
+	}
+
 	/** The legacy shape: a set count and one free-text reps for all of them. */
 	public UpsertPlanExerciseRequest(UUID exerciseId, Integer setCount, String reps, BigDecimal targetWeightKg,
 			Integer restSeconds, String note) {
-		this(exerciseId, null, setCount, reps, null, null, targetWeightKg, restSeconds, note);
+		this(exerciseId, null, setCount, reps, null, null, targetWeightKg, restSeconds, note, null, null, null);
 	}
 
 	/** Per-set reps with every set a working set (callers from before set kinds). */
 	public UpsertPlanExerciseRequest(UUID exerciseId, String exerciseName, Integer setCount, String reps,
 			List<String> setReps, BigDecimal targetWeightKg, Integer restSeconds, String note) {
-		this(exerciseId, exerciseName, setCount, reps, setReps, null, targetWeightKg, restSeconds, note);
+		this(exerciseId, exerciseName, setCount, reps, setReps, null, targetWeightKg, restSeconds, note, null, null, null);
 	}
 }

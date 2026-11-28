@@ -4,11 +4,20 @@ import { useAddPlanExercise, useDeletePlanExercise, useUpdatePlanExercise } from
 import { ExerciseImageEditor } from '@/components/training/ExerciseImage'
 import { ExerciseVideoEditor } from '@/components/training/ExerciseVideoEditor'
 import { SetTypeInfo } from '@/components/training/SetTypeInfo'
+import { ClusterEditor, DropFields } from '@/components/training/SetSystemFields'
+import {
+  clustersToSend,
+  defaultDrop,
+  draftOfCluster,
+  parseStep,
+  type ClusterDraft,
+  type DropDraft,
+} from '@/lib/setSystemDrafts'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { inputClasses } from '@/components/ui/FormField'
 import { PlusIcon, TrashIcon } from '@/components/ui/icons'
-import { MAX_SETS, SET_TYPES, type PlanExercise, type SetType } from '@/types/training'
+import { applyRepStep, MAX_SETS, SET_TYPES, type PlanExercise, type SetType } from '@/types/training'
 
 /** Changes whenever the saved prescription does, so a saved form restarts from what the server now holds. */
 export function exerciseVersion(planExercise: PlanExercise): string {
@@ -16,6 +25,9 @@ export function exerciseVersion(planExercise: PlanExercise): string {
     planExercise.exercise.name,
     (planExercise.setReps ?? []).join('|'),
     (planExercise.setTypes ?? []).join('|'),
+    JSON.stringify(planExercise.drops ?? []),
+    JSON.stringify(planExercise.clusters ?? []),
+    planExercise.supersetWithNext ? 'ss' : '',
     planExercise.reps,
     planExercise.setCount,
     planExercise.targetWeightKg,
@@ -61,6 +73,12 @@ export function ExerciseForm({
   const [kinds, setKinds] = useState<SetType[]>(() =>
     initialSets(planExercise).map((_rep, index) => planExercise?.setTypes?.[index] ?? 'NORMAL'),
   )
+  // How each drop set drops, kept the same length as the sets; null under the other sets.
+  const [drops, setDrops] = useState<(DropDraft | null)[]>(() =>
+    initialSets(planExercise).map((_rep, index) => planExercise?.drops?.[index] ?? null),
+  )
+  const [clusters, setClusters] = useState<ClusterDraft[]>(() => (planExercise?.clusters ?? []).map(draftOfCluster))
+  const [superset, setSuperset] = useState(planExercise?.supersetWithNext ?? false)
   const [weight, setWeight] = useState(planExercise?.targetWeightKg != null ? String(planExercise.targetWeightKg) : '')
   const [rest, setRest] = useState(planExercise?.restSeconds != null ? String(planExercise.restSeconds) : '')
   const [note, setNote] = useState(planExercise?.note ?? '')
@@ -77,13 +95,31 @@ export function ExerciseForm({
     if (sets.length >= MAX_SETS) return
     setSets((current) => [...current, ''])
     setKinds((current) => [...current, 'NORMAL'])
+    setDrops((current) => [...current, null])
   }
   const removeSet = (index: number) => {
     setSets((current) => current.filter((_rep, at) => at !== index))
     setKinds((current) => current.filter((_kind, at) => at !== index))
+    setDrops((current) => current.filter((_drop, at) => at !== index))
+    // A cluster that reached the removed set no longer holds together; it goes with it.
+    setClusters((current) => current.filter((cluster) => cluster.toSet < index + 1 || cluster.fromSet > index + 1).map((cluster) =>
+      cluster.fromSet > index + 1 ? { ...cluster, fromSet: cluster.fromSet - 1, toSet: cluster.toSet - 1 } : cluster,
+    ))
   }
-  const setKind = (index: number, value: SetType) =>
+  const setKind = (index: number, value: SetType) => {
     setKinds((current) => current.map((kind, at) => (at === index ? value : kind)))
+    // Choosing "drop set" opens its three boxes, started from the set's own reps; another kind closes them.
+    setDrops((current) =>
+      current.map((drop, at) => (at !== index ? drop : value === 'DROP' ? (drop ?? defaultDrop(sets[index] ?? '')) : null)),
+    )
+  }
+  const setDrop = (index: number, value: DropDraft) => setDrops((current) => current.map((drop, at) => (at === index ? value : drop)))
+  // A cluster's rep step fills its later sets from the first one (10 and -2 make 10, 8, 6).
+  const applyStep = (cluster: ClusterDraft) => {
+    const step = parseStep(cluster.step)
+    if (step === null || Number.isNaN(step)) return
+    setSets((current) => applyRepStep(current, { fromSet: cluster.fromSet, toSet: cluster.toSet, repStep: step }))
+  }
 
   const save = (event: React.FormEvent) => {
     event.preventDefault()
@@ -113,13 +149,29 @@ export function ExerciseForm({
       return
     }
 
+    const kept = kinds.slice(0, last + 1)
+    const sentDrops = kept.map((kind, index) => (kind === 'DROP' ? drops[index] ?? null : null))
+    const missingDrop = sentDrops.findIndex((drop, index) => kept[index] === 'DROP' && (!drop || drop.reps.trim() === ''))
+    if (missingDrop >= 0) {
+      setError(`${missingDrop + 1}.set drop set: düşüş tekrarını yaz.`)
+      return
+    }
+    const checkedClusters = clustersToSend(clusters, last + 1)
+    if ('error' in checkedClusters) {
+      setError(checkedClusters.error)
+      return
+    }
+
     const input = {
       // The same name keeps the catalogue entry (and its video) by id; a new name finds or makes one.
       ...(planExercise && typedName === planExercise.exercise.name
         ? { exerciseId: planExercise.exercise.id }
         : { exerciseName: typedName }),
       setReps: trimmed.slice(0, last + 1),
-      setTypes: kinds.slice(0, last + 1),
+      setTypes: kept,
+      drops: sentDrops.map((drop) => (drop ? { ...drop, reps: drop.reps.trim() } : null)),
+      clusters: checkedClusters.clusters,
+      supersetWithNext: superset,
       targetWeightKg: weightValue,
       restSeconds: restValue,
       note: note.trim() || null,
@@ -138,6 +190,9 @@ export function ExerciseForm({
             setName('')
             setSets([''])
             setKinds(['NORMAL'])
+            setDrops([null])
+            setClusters([])
+            setSuperset(false)
             setWeight('')
             setRest('')
             setNote('')
@@ -193,22 +248,24 @@ export function ExerciseForm({
         <>
           <ul className="mt-3 space-y-2">
             {sets.map((rep, index) => (
-              <li key={index} className="flex items-center gap-2">
-                <span className="w-14 shrink-0 text-xs font-semibold text-text-secondary">{index + 1}.set</span>
+              <li key={index}>
+              {/* A grid, not a row of fixed widths: on a phone the reps box keeps room for "8-10" and the kind its name. */}
+              <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1.5fr)_auto_1rem] items-center gap-1.5 sm:grid-cols-[3.5rem_minmax(0,1fr)_11rem_auto_1rem] sm:gap-2">
+                <span className="text-xs font-semibold text-text-secondary">{index + 1}.set</span>
                 <input
                   value={rep}
                   onChange={(event) => setRep(index, event.target.value)}
                   type="text"
                   maxLength={16}
-                  placeholder="Tekrar (örn. 8-10)"
+                  placeholder="Tekrar"
                   aria-label={`${name.trim() || 'Egzersiz'} ${index + 1}.set tekrar`}
-                  className={`${inputClasses} min-w-0 flex-1`}
+                  className={`${inputClasses} min-w-0`}
                 />
                 <select
                   value={kinds[index] ?? 'NORMAL'}
                   onChange={(event) => setKind(index, event.target.value as SetType)}
                   aria-label={`${index + 1}.set türü`}
-                  className={`${inputClasses} w-32 shrink-0 sm:w-44`}
+                  className={`${inputClasses} min-w-0`}
                 >
                   {SET_TYPES.map((type) => (
                     <option key={type.value} value={type.value}>
@@ -229,6 +286,12 @@ export function ExerciseForm({
                 ) : (
                   <span className="w-4" />
                 )}
+              </div>
+              {kinds[index] === 'DROP' && drops[index] ? (
+                <div className="sm:pl-16">
+                  <DropFields setNumber={index + 1} value={drops[index]!} onChange={(next) => setDrop(index, next)} />
+                </div>
+              ) : null}
               </li>
             ))}
           </ul>
@@ -248,6 +311,23 @@ export function ExerciseForm({
               <span className="text-xs text-text-muted">En fazla {MAX_SETS} set</span>
             )}
           </div>
+
+          <ClusterEditor sets={sets.length} clusters={clusters} onChange={setClusters} onStep={applyStep} />
+
+          <label className="mt-3 flex cursor-pointer items-start gap-2.5 rounded-lg border border-border p-3">
+            <input
+              type="checkbox"
+              checked={superset}
+              onChange={(event) => setSuperset(event.target.checked)}
+              className="mt-0.5"
+            />
+            <span>
+              <span className="block text-sm font-semibold text-text-primary">Sonraki hareketle süper set</span>
+              <span className="block text-xs text-text-muted">
+                Bu hareket ve listede altındaki hareket dinlenmeden art arda yapılır; dinlenme ikisinden sonra verilir.
+              </span>
+            </span>
+          </label>
 
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-[110px_130px_1fr]">
             <input

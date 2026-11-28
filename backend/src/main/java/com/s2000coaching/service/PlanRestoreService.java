@@ -109,7 +109,8 @@ public class PlanRestoreService {
 			for (JsonNode exercise : sorted(day.path("exercises"), "displayOrder")) {
 				training.addExercise(dayId, new UpsertPlanExerciseRequest(null, text(exercise.path("exercise"), "name"),
 						integer(exercise, "setCount"), text(exercise, "reps"), strings(exercise, "setReps"),
-						strings(exercise, "setTypes"), decimal(exercise, "targetWeightKg"), integer(exercise, "restSeconds"), text(exercise, "note")));
+						strings(exercise, "setTypes"), decimal(exercise, "targetWeightKg"), integer(exercise, "restSeconds"), text(exercise, "note"),
+						drops(exercise), clusters(exercise), exercise.path("supersetWithNext").asBoolean(false)));
 			}
 		}
 		if (previouslyActive != null) {
@@ -204,5 +205,29 @@ public class PlanRestoreService {
 			return null;
 		}
 		return StreamSupport.stream(value.spliterator(), false).map(JsonNode::asString).toList();
+	}
+
+	/** The drop of each set from a snapshot; snapshots from before drop sets have none. */
+	private static List<com.s2000coaching.web.dto.SetDrop> drops(JsonNode exercise) {
+		if (!exercise.path("drops").isArray()) {
+			return null;
+		}
+		List<com.s2000coaching.web.dto.SetDrop> result = new ArrayList<>();
+		for (JsonNode drop : exercise.path("drops")) {
+			result.add(drop.isObject()
+					? new com.s2000coaching.web.dto.SetDrop(integer(drop, "count"), text(drop, "reps"), integer(drop, "percent"))
+					: null);
+		}
+		return result;
+	}
+
+	/** The clusters from a snapshot; snapshots from before clusters have none. */
+	private static List<com.s2000coaching.web.dto.SetCluster> clusters(JsonNode exercise) {
+		List<com.s2000coaching.web.dto.SetCluster> result = new ArrayList<>();
+		for (JsonNode cluster : exercise.path("clusters")) {
+			result.add(new com.s2000coaching.web.dto.SetCluster(cluster.path("fromSet").asInt(), cluster.path("toSet").asInt(),
+					integer(cluster, "restSeconds"), integer(cluster, "repStep")));
+		}
+		return result;
 	}
 }

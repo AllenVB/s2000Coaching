@@ -19,8 +19,14 @@ public record PlanExerciseResponse(
 		int setCount,
 		String reps,
 		List<String> setReps,
-		/** The kind of each set, as long as {@code setReps}: NORMAL, ISINMA, HISSETME, TUKENIS or BACKOFF. */
+		/** The kind of each set, as long as {@code setReps}: NORMAL, ISINMA, HISSETME, TUKENIS, BACKOFF or DROP. */
 		List<String> setTypes,
+		/** As long as {@code setReps}: how each DROP set drops, null for the other sets. */
+		List<SetDrop> drops,
+		/** Groups of consecutive sets done as clusters; empty when there are none. */
+		List<SetCluster> clusters,
+		/** Done back to back with the next exercise of the day (a superset). */
+		boolean supersetWithNext,
 		BigDecimal targetWeightKg,
 		Integer restSeconds,
 		String note,

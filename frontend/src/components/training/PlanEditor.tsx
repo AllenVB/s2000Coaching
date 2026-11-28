@@ -21,7 +21,20 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { inputClasses } from '@/components/ui/FormField'
 import { ChevronDownIcon, PencilIcon, PlusIcon, TrashIcon } from '@/components/ui/icons'
 import { SetTypeInfo } from '@/components/training/SetTypeInfo'
-import { MAX_DAYS, MAX_SETS, SET_TYPES, prescriptionOf, type PlanDay, type PlanExercise, type SetType, type TrainingPlan } from '@/types/training'
+import { DropFields } from '@/components/training/SetSystemFields'
+import { defaultDrop, type DropDraft } from '@/lib/setSystemDrafts'
+import {
+  MAX_DAYS,
+  MAX_SETS,
+  SET_TYPES,
+  prescriptionOf,
+  setSystemsSummary,
+  supersetLabels,
+  type PlanDay,
+  type PlanExercise,
+  type SetType,
+  type TrainingPlan,
+} from '@/types/training'
 
 /**
  * The training plan as cards, one per day, built by dragging: an exercise moves up or down its day or into another
@@ -263,6 +276,9 @@ function DayCard({
     }
   }
 
+  // A1/A2 beside exercises done back to back (a superset), in the order they are listed.
+  const supersets = supersetLabels(exercises)
+
   return (
     <section
       ref={sortable.setNodeRef}
@@ -328,7 +344,11 @@ function DayCard({
           <SortableContext id={day.id} items={exercises.map((exercise) => exercise.id)} strategy={verticalListSortingStrategy}>
             <ul className="space-y-1.5">
               {exercises.map((exercise) => (
-                <SortableExercise key={`${exercise.id}-${exerciseVersion(exercise)}`} exercise={exercise} />
+                <SortableExercise
+                  key={`${exercise.id}-${exerciseVersion(exercise)}`}
+                  exercise={exercise}
+                  superset={supersets.get(exercise.id)}
+                />
               ))}
             </ul>
           </SortableContext>
@@ -356,7 +376,7 @@ function DayCard({
   )
 }
 
-function SortableExercise({ exercise }: { exercise: PlanExercise }) {
+function SortableExercise({ exercise, superset }: { exercise: PlanExercise; superset?: string }) {
   const sortable = useSortable({ id: exercise.id, data: { kind: 'item' } })
   const remove = useDeletePlanExercise()
   const [editing, setEditing] = useState(false)
@@ -367,6 +387,7 @@ function SortableExercise({ exercise }: { exercise: PlanExercise }) {
     <li ref={sortable.setNodeRef} style={style} className={sortable.isDragging ? 'opacity-30' : ''}>
       <ExerciseLine
         exercise={exercise}
+        superset={superset}
         handle={
           <DragHandle
             label={`${exercise.exercise.name} hareketini taşı`}
@@ -420,15 +441,19 @@ function SortableExercise({ exercise }: { exercise: PlanExercise }) {
 
 function ExerciseLine({
   exercise,
+  superset,
   handle,
   actions,
   floating = false,
 }: {
   exercise: PlanExercise
+  /** "A1", "A2": the exercise is part of a superset. */
+  superset?: string
   handle?: React.ReactNode
   actions?: React.ReactNode
   floating?: boolean
 }) {
+  const extras = setSystemsSummary(exercise)
   return (
     <div
       className={`flex items-center gap-1 rounded-xl border bg-surface-elevated pr-1 ${
@@ -437,8 +462,16 @@ function ExerciseLine({
     >
       {handle}
       <div className="min-w-0 flex-1 py-2">
-        <p className="truncate text-sm font-semibold text-text-primary">{exercise.exercise.name}</p>
+        <p className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-text-primary">
+          {superset ? (
+            <span className="shrink-0 rounded-md bg-primary/15 px-1.5 py-0.5 text-xs font-bold text-primary" title="Süper set">
+              {superset}
+            </span>
+          ) : null}
+          <span className="truncate">{exercise.exercise.name}</span>
+        </p>
         <p className="truncate text-xs text-text-secondary">{prescriptionOf(exercise)}</p>
+        {extras ? <p className="truncate text-xs text-primary/90">{extras}</p> : null}
       </div>
       {actions}
     </div>
@@ -457,6 +490,7 @@ function QuickAddExercise({ dayId }: { dayId: string }) {
   const [count, setCount] = useState(0)
   const [reps, setReps] = useState<string[]>([])
   const [kinds, setKinds] = useState<SetType[]>([])
+  const [drops, setDrops] = useState<(DropDraft | null)[]>([])
   const [error, setError] = useState<string | null>(null)
   const listId = `katalog-${dayId}`
 
@@ -465,6 +499,7 @@ function QuickAddExercise({ dayId }: { dayId: string }) {
     setCount(next)
     setReps((current) => Array.from({ length: next }, (_, index) => current[index] ?? ''))
     setKinds((current) => Array.from({ length: next }, (_, index) => current[index] ?? 'NORMAL'))
+    setDrops((current) => Array.from({ length: next }, (_, index) => current[index] ?? null))
     setError(null)
   }
 
@@ -485,6 +520,11 @@ function QuickAddExercise({ dayId }: { dayId: string }) {
       setError(`Set ${missing + 1} için tekrar yaz (örn. 8 ya da 8-10).`)
       return
     }
+    const missingDrop = kinds.findIndex((kind, index) => kind === 'DROP' && !drops[index]?.reps.trim())
+    if (missingDrop >= 0) {
+      setError(`Set ${missingDrop + 1} drop set: düşüş tekrarını yaz.`)
+      return
+    }
     add.mutate(
       {
         dayId,
@@ -492,6 +532,7 @@ function QuickAddExercise({ dayId }: { dayId: string }) {
           exerciseName: typed,
           setReps: reps.map((value) => value.trim()),
           setTypes: kinds,
+          drops: kinds.map((kind, index) => (kind === 'DROP' && drops[index] ? { ...drops[index]!, reps: drops[index]!.reps.trim() } : null)),
           targetWeightKg: null,
           restSeconds: null,
           note: null,
@@ -503,6 +544,7 @@ function QuickAddExercise({ dayId }: { dayId: string }) {
           setCount(0)
           setReps([])
           setKinds([])
+          setDrops([])
         },
         onError: (failure) => setError(failure.message),
       },
@@ -546,7 +588,8 @@ function QuickAddExercise({ dayId }: { dayId: string }) {
       {count > 0 ? (
         <ol className="mt-2 space-y-1.5" aria-label="Setler">
           {reps.map((value, index) => (
-            <li key={index} className="grid grid-cols-[44px_minmax(0,1fr)_minmax(0,1.3fr)_auto] items-center gap-1.5">
+            <li key={index}>
+            <div className="grid grid-cols-[44px_minmax(0,1fr)_minmax(0,1.3fr)_auto] items-center gap-1.5">
               <span className="text-xs font-semibold text-text-secondary">Set {index + 1}</span>
               <input
                 value={value}
@@ -558,9 +601,13 @@ function QuickAddExercise({ dayId }: { dayId: string }) {
               />
               <select
                 value={kinds[index] ?? 'NORMAL'}
-                onChange={(event) =>
-                  setKinds((current) => current.map((kind, at) => (at === index ? (event.target.value as SetType) : kind)))
-                }
+                onChange={(event) => {
+                  const kind = event.target.value as SetType
+                  setKinds((current) => current.map((old, at) => (at === index ? kind : old)))
+                  setDrops((current) =>
+                    current.map((drop, at) => (at !== index ? drop : kind === 'DROP' ? (drop ?? defaultDrop(reps[index] ?? '')) : null)),
+                  )
+                }}
                 aria-label={`Set ${index + 1} türü`}
                 className={inputClasses}
               >
@@ -571,6 +618,16 @@ function QuickAddExercise({ dayId }: { dayId: string }) {
                 ))}
               </select>
               <SetTypeInfo type={kinds[index]} />
+            </div>
+            {kinds[index] === 'DROP' && drops[index] ? (
+              <div className="pl-[50px]">
+                <DropFields
+                  setNumber={index + 1}
+                  value={drops[index]!}
+                  onChange={(next) => setDrops((current) => current.map((drop, at) => (at === index ? next : drop)))}
+                />
+              </div>
+            ) : null}
             </li>
           ))}
         </ol>
@@ -578,7 +635,7 @@ function QuickAddExercise({ dayId }: { dayId: string }) {
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <p className="px-1 text-xs text-text-muted">
-          {count > 0 ? 'Her setin tekrarını yaz ve türünü seç; kilo, dinlenme ve not için ekledikten sonra kaleme bas.' : 'Adını yaz, sonra set sayısını seç.'}
+          {count > 0 ? 'Her setin tekrarını yaz ve türünü seç; kilo, dinlenme, küme, süper set ve not için ekledikten sonra kaleme bas.' : 'Adını yaz, sonra set sayısını seç.'}
         </p>
         <button
           type="submit"

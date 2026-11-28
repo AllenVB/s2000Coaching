@@ -7,7 +7,7 @@ import { formatDate, todayIso } from '@/lib/date'
 import { haptic } from '@/lib/haptics'
 import { previousSets, setText } from '@/lib/workoutStats'
 import { SetTypeInfo } from '@/components/training/SetTypeInfo'
-import { setTypeShort, type TrainingPlan, type WorkoutLog } from '@/types/training'
+import { setSystemsSummary, setTypeName, setTypeShort, supersetLabels, type TrainingPlan, type WorkoutLog } from '@/types/training'
 
 interface Cell {
   reps: string
@@ -248,6 +248,8 @@ function LoggerTable({
     save.mutate({ dayId: day.id, performedOn: date, note: existing?.note ?? null, sets })
   }
 
+  const supersets = supersetLabels(day.exercises)
+
   if (day.exercises.length === 0) {
     return <p className="mt-4 text-sm italic text-text-muted">Bu güne henüz egzersiz eklenmedi.</p>
   }
@@ -257,9 +259,19 @@ function LoggerTable({
       <ul className="divide-y divide-border">
         {day.exercises.map((planExercise) => {
           const hasKinds = (planExercise.setTypes ?? []).some((kind) => setTypeShort(kind) !== '')
+          const superset = supersets.get(planExercise.id)
+          const extras = setSystemsSummary(planExercise)
           return (
             <li key={planExercise.id} className="py-3 first:pt-0 last:pb-0">
-              <h3 className="text-sm font-semibold text-text-primary">{planExercise.exercise.name}</h3>
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+                {superset ? (
+                  <span className="rounded-md bg-primary/15 px-1.5 py-0.5 text-xs font-bold text-primary" title="Süper set">
+                    {superset}
+                  </span>
+                ) : null}
+                {planExercise.exercise.name}
+              </h3>
+              {extras ? <p className="mt-0.5 text-xs text-text-secondary">{extras}</p> : null}
               <LastTime
                 last={previous.get(planExercise.id) ?? null}
                 onCopy={(weights) =>
@@ -291,14 +303,14 @@ function LoggerTable({
                           when any set of the exercise has a kind, so the boxes of a row still line up. */}
                       {hasKinds ? (
                         <div className="mb-1 flex h-6 items-center gap-1">
-                          {setTypeShort(planExercise.setTypes?.[index]) ? (
-                            <>
-                              <span className="truncate text-xs font-semibold capitalize text-primary">
-                                {setTypeShort(planExercise.setTypes?.[index])}
-                              </span>
-                              <SetTypeInfo type={planExercise.setTypes?.[index]} />
-                            </>
-                          ) : null}
+                          <span
+                            className={`truncate text-xs font-semibold capitalize ${
+                              setTypeShort(planExercise.setTypes?.[index]) ? 'text-primary' : 'text-text-secondary'
+                            }`}
+                          >
+                            {setTypeName(planExercise.setTypes?.[index])}
+                          </span>
+                          <SetTypeInfo type={planExercise.setTypes?.[index]} />
                         </div>
                       ) : null}
                       <UnitInput

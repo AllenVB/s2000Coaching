@@ -47,6 +47,18 @@ class PlanChangeSummaryTest {
 	}
 
 	@Test
+	void shouldTellTheMemberAboutADropSetAClusterAndASuperset() {
+		String before = "{'exercise':{'name':'Squat'},'setReps':['10','8'],'setTypes':['NORMAL','NORMAL'],'restSeconds':90,'targetWeightKg':null}";
+		String after = "{'exercise':{'name':'Squat'},'setReps':['10','8'],'setTypes':['NORMAL','DROP'],'restSeconds':90,'targetWeightKg':null,"
+				+ "'drops':[null,{'count':2,'reps':'8-10','percent':20}],'clusters':[{'fromSet':1,'toSet':2,'restSeconds':15,'repStep':-2}],"
+				+ "'supersetWithNext':true}";
+		String text = PlanChangeSummary.describe("TRAINING",
+				json("{'name':'P','days':[{'name':'Leg','exercises':[" + before + "]}]}"),
+				json("{'name':'P','days':[{'name':'Leg','exercises':[" + after + "]}]}"));
+		assertThat(text).contains("10 / 8 (drop) · 90 sn · 2.set drop 2×8-10 %20 · küme 1-2 (15 sn) · süper set");
+	}
+
+	@Test
 	void shouldListNutritionTargetsMealsAndAmounts() {
 		JsonNode before = json("{'targetCalories':2400,'waterLiters':3.0,'meals':[{'name':'Sabah','dayType':'TRAINING','items':[{'name':'Yulaf','amount':'60 g'}]},"
 				+ "{'name':'Sabah','dayType':'REST','items':[]}]}");

@@ -67,6 +67,12 @@ export interface PlanExercise {
   setReps?: string[]
   /** The kind of each set, as long as {@link setReps}. Absent from plans cached before set kinds existed. */
   setTypes?: SetType[]
+  /** As long as {@link setReps}: how each drop set drops, null for the other sets. Absent from older plans. */
+  drops?: (SetDrop | null)[]
+  /** Groups of consecutive sets done as clusters. Absent from older plans. */
+  clusters?: SetCluster[]
+  /** Done back to back with the next exercise of the day (a superset). */
+  supersetWithNext?: boolean
   targetWeightKg: number | null
   restSeconds: number | null
   note: string | null
@@ -123,6 +129,10 @@ export interface UpsertPlanExerciseInput {
   setReps: string[]
   /** The kind of each set, in the same order; a missing one is a working set. */
   setTypes?: SetType[]
+  /** For each set in order: how a drop set drops; null for the others. */
+  drops?: (SetDrop | null)[]
+  clusters?: SetCluster[]
+  supersetWithNext?: boolean
   setCount?: number
   reps?: string
   targetWeightKg?: number | null
@@ -187,7 +197,27 @@ export interface WeekVolume {
 }
 
 /** What a set is for: a working set, or one of the kinds the coach marks. */
-export type SetType = 'NORMAL' | 'ISINMA' | 'HISSETME' | 'TUKENIS' | 'BACKOFF'
+export type SetType = 'NORMAL' | 'ISINMA' | 'HISSETME' | 'TUKENIS' | 'BACKOFF' | 'DROP'
+
+/** How a drop set goes on after its main set: `count` drops of `reps` each, the weight `percent` lower every time. */
+export interface SetDrop {
+  count: number
+  reps: string
+  percent: number
+}
+
+/** Sets `fromSet`–`toSet` (1-based) done as one cluster: `restSeconds` apart, each `repStep` reps more (or fewer). */
+export interface SetCluster {
+  fromSet: number
+  toSet: number
+  restSeconds: number
+  repStep: number | null
+}
+
+/** The limits the server checks too. */
+export const MAX_DROPS = 5
+export const DROP_PERCENTS = [5, 10, 15, 20, 25, 30, 35, 40, 50, 60] as const
+export const CLUSTER_REST_RANGE = { min: 5, max: 180 } as const
 
 /** Each kind with its name, the word shown beside a set, and what the member is told to do in it. */
 export const SET_TYPES: { value: SetType; label: string; short: string; description: string }[] = [
@@ -195,38 +225,101 @@ export const SET_TYPES: { value: SetType; label: string; short: string; descript
     value: 'NORMAL',
     label: 'Çalışma seti',
     short: '',
-    description:
-      'Programın asıl seti. Yazılan tekrar aralığında, formu bozmadan ve 1-2 tekrar yedekte kalacak şekilde çalış.',
+    description: 'Efor yüksek olsun. Formu bozmadan RIR 1 civarına (1 tekrar daha yapabilecek kadar) yaklaşmak için tüm eforunu ver.',
   },
   {
     value: 'ISINMA',
     label: 'Isınma seti',
     short: 'ısınma',
-    description:
-      'Çalışma ağırlığının yaklaşık %40-60’ı ile kası ve eklemleri harekete hazırla. Yorulmadan, kontrollü ve akıcı yap.',
+    description: 'Çalışma setinden %20 daha hafif ağırlıkla yap. Yorulmadan sadece kasını harekete alıştır.',
   },
   {
     value: 'HISSETME',
     label: 'Kası hissetme seti',
     short: 'hissetme',
-    description:
-      'Hafif-orta ağırlıkla, yavaş tempoda yap ve çalışan kası her tekrarda kasılırken hissetmeye odaklan. Tükenişe gitme.',
+    description: 'Çalışma setindeki ağırlığın yarısıyla yap. Yorulmadan harekete adapte ol.',
   },
   {
     value: 'TUKENIS',
     label: 'Tükeniş seti',
     short: 'tükeniş',
-    description:
-      'Formu bozmadan, bir tekrar daha yapamayacağın noktaya kadar devam et. Bu sette tüm eforunu ver.',
+    description: 'Son tekrarlarda formun bozulabilir. Çalışma setinden daha ağır kiloyla çalışmaya özen göster.',
   },
   {
     value: 'BACKOFF',
     label: 'Backoff set',
     short: 'backoff',
+    description: 'Formu asla bozma. Çalışma setinden %30 hafif ağırlıkla yap ve RIR 2’ye (2 tekrar daha yapabilecek kadar) gelene kadar devam et.',
+  },
+  {
+    value: 'DROP',
+    label: 'Drop set',
+    short: 'drop',
     description:
-      'Ağırlığı yaklaşık %30 oranında azaltarak hareket formunu tam yapacak şekilde tüm eforunu ver.',
+      'Seti yazılan tekrara kadar yap, dinlenmeden ağırlığı koçunun yazdığı oranda azaltıp düşüş tekrarını yap; düşüş sayısı kadar sürdür.',
   },
 ]
+
+/** The word for a set's kind wherever every set is named, a working set included: "çalışma", "ısınma"… */
+export function setTypeName(type: string | undefined): string {
+  return setTypeShort(type) || 'çalışma'
+}
+
+/** "2 düşüş × 8-10 tekrar, her düşüşte %20 hafiflet". */
+export function dropText(drop: SetDrop): string {
+  const reps = /^[\d\s\-–]+$/.test(drop.reps) ? `${drop.reps} tekrar` : drop.reps
+  return `${drop.count} düşüş × ${reps}, her düşüşte ağırlığı %${drop.percent} azalt`
+}
+
+/** "1.–2. set küme: aralarında 15 sn dinlen, her sette 2 tekrar az". */
+export function clusterText(cluster: SetCluster): string {
+  const step =
+    cluster.repStep == null || cluster.repStep === 0
+      ? ''
+      : `, her sette ${Math.abs(cluster.repStep)} tekrar ${cluster.repStep < 0 ? 'az' : 'fazla'}`
+  return `${cluster.fromSet}.–${cluster.toSet}. set küme: aralarında ${cluster.restSeconds} sn dinlen${step}`
+}
+
+/** The cluster set `index` (0-based) belongs to, if any. */
+export function clusterOfSet(exercise: Pick<PlanExercise, 'clusters'>, index: number): SetCluster | undefined {
+  return (exercise.clusters ?? []).find((cluster) => index + 1 >= cluster.fromSet && index + 1 <= cluster.toSet)
+}
+
+/**
+ * Superset labels for a day's exercises in order: linked ones get A1, A2 (then B1, B2…), the rest nothing. An exercise
+ * marked to go with the next one at the end of the day has nobody to go with and gets no label.
+ */
+export function supersetLabels(exercises: readonly Pick<PlanExercise, 'id' | 'supersetWithNext'>[]): Map<string, string> {
+  const labels = new Map<string, string>()
+  let group = 0
+  let index = 0
+  while (index < exercises.length) {
+    let end = index
+    while (end < exercises.length - 1 && exercises[end].supersetWithNext) end += 1
+    if (end > index) {
+      const letter = String.fromCharCode(65 + (group % 26))
+      for (let at = index; at <= end; at += 1) labels.set(exercises[at].id, `${letter}${at - index + 1}`)
+      group += 1
+    }
+    index = end + 1
+  }
+  return labels
+}
+
+/**
+ * The reps of a cluster's later sets worked out from its first: 10 with a step of -2 makes 10, 8, 6. Only when the
+ * first is a plain number; otherwise the sets are left as they are.
+ */
+export function applyRepStep(sets: readonly string[], cluster: Pick<SetCluster, 'fromSet' | 'toSet' | 'repStep'>): string[] {
+  const first = sets[cluster.fromSet - 1]?.trim() ?? ''
+  if (cluster.repStep == null || !/^\d+$/.test(first)) return [...sets]
+  const base = Number(first)
+  return sets.map((rep, index) => {
+    const position = index + 1
+    if (position <= cluster.fromSet || position > cluster.toSet) return rep
+    return String(Math.max(1, base + cluster.repStep! * (position - cluster.fromSet)))
+  })
+}
 
 /** "ısınma", "tükeniş"…; empty for a working set (or an unknown value from a newer server). */
 export function setTypeShort(type: string | undefined): string {
@@ -254,5 +347,18 @@ export function prescriptionOf(exercise: PlanExercise): string {
   const parts = [sets]
   if (exercise.targetWeightKg != null) parts.push(`${String(exercise.targetWeightKg).replace('.', ',')} kg`)
   if (exercise.restSeconds != null) parts.push(`${exercise.restSeconds} sn`)
+  return parts.join(' · ')
+}
+
+/** "Drop: 4.set 2×8-10 %20 · Küme: 1–2 (15 sn, -2)" — one line for the coach's list; empty without either. */
+export function setSystemsSummary(exercise: Pick<PlanExercise, 'drops' | 'clusters'>): string {
+  const parts: string[] = []
+  ;(exercise.drops ?? []).forEach((drop, index) => {
+    if (drop) parts.push(`Drop: ${index + 1}.set ${drop.count}×${drop.reps} %${drop.percent}`)
+  })
+  for (const cluster of exercise.clusters ?? []) {
+    const step = cluster.repStep ? `, ${cluster.repStep > 0 ? '+' : ''}${cluster.repStep}` : ''
+    parts.push(`Küme: ${cluster.fromSet}–${cluster.toSet} (${cluster.restSeconds} sn${step})`)
+  }
   return parts.join(' · ')
 }
