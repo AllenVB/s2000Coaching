@@ -25,8 +25,8 @@ class CoachingPackageRepositoryTest {
 		assertThat(packages).isSortedAccordingTo((a, b) -> a.getDisplayOrder() - b.getDisplayOrder());
 		// One, three and six months; the three-month tier is the highlighted one.
 		assertThat(packages).extracting(p -> p.getSlug()).containsExactly("kocluk-1-ay", "kocluk-3-ay", "kocluk-6-ay");
-		assertThat(packages).extracting(p -> p.getPriceMinor()).containsExactly(299000L, 749000L, 1249000L);
-		assertThat(packages).extracting(p -> p.getOriginalPriceMinor()).containsExactly(350000L, 1200000L, 1900000L);
+		assertThat(packages).extracting(p -> p.getPriceMinor()).containsExactly(299000L, 799000L, 1499000L);
+		assertThat(packages).extracting(p -> p.getOriginalPriceMinor()).containsExactly(400000L, 1200000L, 2400000L);
 		assertThat(packages).extracting(p -> p.isFeatured()).containsExactly(false, true, false);
 		assertThat(packages.get(1).getFeatures()).hasSize(6);
 	}
