@@ -13,6 +13,11 @@ import { MemberAuthProvider, useMemberAuth } from '@/context/MemberAuthContext'
 import { ChartIcon, ChatIcon, DumbbellIcon, HistoryIcon, UserIcon } from '@/components/ui/icons'
 import { forgetNativePushDevice } from '@/api/pushApi'
 import { isNativeApp } from '@/lib/native'
+import { clearAppBadge } from '@/lib/appBadge'
+import { markSignedOutByHand } from '@/lib/biometricLogin'
+import { forgetDeviceSettings, reminderSettings } from '@/lib/deviceSettings'
+import { applyReminders } from '@/lib/localReminders'
+import { MemberNativeSync } from '@/components/member/MemberNativeSync'
 
 /**
  * The header shows the first name only. On one line, "Muhammed Ali Yıldırım" is 218px wide and the header has 87–157px
@@ -68,7 +73,14 @@ function MemberAreaShell() {
     // Sign out locally regardless of the response: the stored token is useless to us either way.
     clearCachedPlan(session.member.id)
     // In the app, this phone stops getting this member's notifications (needs the session, so it goes first).
-    if (isNativeApp()) await forgetNativePushDevice(session.token)
+    if (isNativeApp()) {
+      markSignedOutByHand()
+      await forgetNativePushDevice(session.token)
+      // The icon's number and this member's own reminders and step import do not stay for whoever signs in next.
+      void clearAppBadge()
+      forgetDeviceSettings()
+      void applyReminders(reminderSettings()).catch(() => undefined)
+    }
     logout.mutate({ token: session.token }, { onSettled: () => signOut() })
   }
 
@@ -91,6 +103,8 @@ function MemberAreaShell() {
           </>
         }
       />
+
+      {isNativeApp() ? <MemberNativeSync /> : null}
 
       {online ? null : (
         <p className="bg-warning/15 px-4 py-2 text-center print:hidden text-xs font-medium text-warning">

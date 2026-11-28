@@ -58,10 +58,10 @@ Platformu nasıl kullandığınıza göre aşağıdaki veriler işlenir:
 - Kimlik: ad, soyad, yaş, cinsiyet.
 - İletişim: e-posta adresi, telefon numarası.
 - Müşteri işlem: satın alınan paket, sipariş ve ödeme durumu, üyelik başlangıç ve bitiş tarihleri, koçla yazışmalar. Kart bilgileriniz Platformda tutulmaz; kartla ödemede bilgileri doğrudan lisanslı ödeme kuruluşu alır.
-- Spor ve yaşam tarzı: hedefleriniz, antrenman geçmişiniz, ekipman bilgisi, antrenman programınız ve girdiğiniz antrenman kayıtları (tekrar, kilo), adım ve kardiyo kayıtları, beslenme kayıtları ve öğün fotoğrafları.
+- Spor ve yaşam tarzı: hedefleriniz, antrenman geçmişiniz, ekipman bilgisi, antrenman programınız ve girdiğiniz antrenman kayıtları (tekrar, kilo), adım ve kardiyo kayıtları (mobil uygulamada isterseniz telefonunuzun sağlık uygulamasından — Apple Sağlık ya da Health Connect — yalnızca günlük adım sayınız okunur; başka hiçbir sağlık verisi okunmaz ve sağlık uygulamasına veri yazılmaz), beslenme kayıtları ve öğün fotoğrafları.
 - Sağlık (özel nitelikli kişisel veri): boy, kilo, vücut çevre ölçüleri, bunlardan hesaplanan vücut yağ oranı tahmini, başlangıç anketindeki sağlık soruları (ör. hastalık, sakatlık, ilaç kullanımı), haftalık ve günlük durum bildirimleri (enerji, uyku, motivasyon, stres), ilerleme fotoğrafları ve mesajlarda paylaştığınız fotoğraf ve ses kayıtları. Bu veriler yalnızca açık rızanız bulunduğunda işlenir.
 - Görsel ve işitsel: ilerleme ve öğün fotoğrafları, mesajlarda gönderdiğiniz fotoğraf ve ses kayıtları.
-- İşlem güvenliği: oturum bilgisi, giriş kodları, uygulama bildirimleri için cihazınıza ait bildirim anahtarı.
+- İşlem güvenliği: oturum bilgisi, giriş kodları, uygulama bildirimleri için cihazınıza ait bildirim anahtarı. Mobil uygulamada yüz tanıma ya da parmak iziyle girişi açarsanız biyometrik veriniz Platforma hiç gelmez; doğrulamayı telefonunuz yapar ve giriş bilgileriniz yalnızca telefonunuzun güvenli kasasında saklanır.
 - Ziyaret istatistiği: sitenin herkese açık sayfalarını ziyaretiniz çerezsiz ve kimliğinizi belirlemeden sayılır; IP adresiniz kaydedilmez, yalnızca yaklaşık ülke ve şehir bilgisi tutulur. Ön değerlendirme formunu doldurduğunuzda veya hesap açtığınızda hangi bağlantıdan geldiğiniz ve yaklaşık şehriniz kaydınızla birlikte saklanır.
 
 3. İŞLEME AMAÇLARI VE HUKUKİ SEBEPLER

@@ -21,6 +21,22 @@ Kararların gerekçesi [mobil-uygulama-fizibilite.md](mobil-uygulama-fizibilite.
 - **Klavye.** Bir alana dokununca sayfa klavyenin üstüne sığar, alt sekme çubuğu yazarken gizlenir.
 - **Dinlenme sayacı.** Süre bitince telefon kilitli olsa da bildirim gelir (ilk kullanımda bildirim izni sorulur).
 - **Ziyaretçi sayacı ve çevrimdışı önbellek (service worker) uygulamada çalışmaz.**
+- **Bu Telefonda (Profil → Bildirimler).** Yalnızca uygulamada görünen, hepsi isteğe bağlı ayarlar. Her biri o
+  telefona özeldir:
+  - **Face ID / parmak iziyle giriş:** Şifreyle girişten sonra bir kez sorulur ("Şimdi değil" denirse bir daha
+    sorulmaz; Profil'den açılabilir). E-posta ve şifre telefonun güvenli kasasında (iOS Keychain, Android Keystore)
+    biyometrik kilitle saklanır; giriş, şifre yazılmış gibi sunucuya gider. Sitede şifre değişirse kayıtlı giriş
+    silinir ve şifreyle girmek gerekir. Giriş ekranı açılınca yüz/parmak kendiliğinden istenir; elle "Çıkış Yap"
+    denmişse istenmez.
+  - **İkonda okunmamış sayısı:** Zildeki okunmamış bildirim sayısı. Uygulama kapalıyken sayıyı bildirimin kendisi
+    taşır (sunucu her bildirimde gönderir); kapatan telefona sayı gönderilmez. Açık.
+  - **İkonda hızlı eylemler:** İkona basılı tutunca "Bugünkü antrenman", "Öğün fotoğrafı ekle", "Koçuna yaz". Açık.
+  - **Adımlarımı telefondan al:** Apple Sağlık / Health Connect'ten **yalnızca günlük adım sayısı** okunur; uygulama
+    her açıldığında (en fazla yarım saatte bir) son 7 gün Kardiyo & Adım kaydına yazılır. Elle yazılmış kardiyo
+    dakikalarına dokunulmaz. Kapalı; açılınca telefon izin ister.
+  - **Hatırlatmalar:** Antrenman (seçilen günler ve saat), öğün/beslenme kaydı ve su (her gün, seçilen saatte).
+    Bunları sunucu değil telefon kendisi verir; dokununca ilgili sayfa açılır. Kapalı.
+  - Çıkış yapınca bu telefondaki hatırlatmalar, adım aktarımı ve ikon sayısı temizlenir; Face ID kaydı kalır.
 
 ## Bir kez yapılacaklar
 
@@ -35,7 +51,8 @@ Certificates, Identifiers & Profiles → Identifiers → **+** → App IDs → A
 
 - Bundle ID: `me.s2000coaching.app` (Explicit). Başka bir kimlik isterseniz `frontend/capacitor.config.ts`
   içindeki `appId`'yi ve Xcode'daki Bundle Identifier'ı aynı değere çevirin.
-- Capabilities listesinde **Push Notifications** işaretli olsun.
+- Capabilities listesinde **Push Notifications** ve **HealthKit** işaretli olsun. HealthKit, isteğe bağlı adım
+  aktarımı içindir; işaretli değilse imzalama (Codemagic dahil) "entitlement" hatası verir.
 
 ### 3. Bildirim anahtarı (.p8)
 
@@ -140,6 +157,13 @@ farkları:
   Android'in kendi penceresiyle sorulur. Ek açıklama metni gerekmez.
 - **Yedekleme kapalı.** Android uygulama verisini (oturum, son plan) Google Drive'a yedeklemez; telefon değişince
   üye tekrar giriş yapar.
+- **En düşük sürüm Android 8.0.** Health Connect (adım aktarımı) Android 8.0 ve üstünü istediği için `minSdk` 26.
+  Android 8 öncesi telefonlar (bugün çok azınlık) uygulamayı kuramaz.
+- **Health Connect izinleri.** Adım aktarımı için yalnızca `READ_STEPS` istenir; eklentinin getirdiği diğer sağlık
+  izinleri (`AndroidManifest.xml` içinde `tools:node="remove"`) çıkarılmıştır. Play Console → Uygulama içeriği →
+  **Sağlık uygulamaları / Health Connect** beyanında yalnızca "Adımlar (okuma)" seçilir ve gerekçe olarak "Koçun
+  günlük adım hedefini takip edebilmesi için öğrencinin adım sayısı, öğrenci açarsa okunur" yazılır. Android 13 ve
+  öncesinde Health Connect Play Store'dan ayrıca yüklenmelidir; uygulama bunu söyler.
 - **Bildirimler.** Android'de Firebase (FCM) ile gelir (aşağıda "Bildirimler (Firebase)"). Sunucuda Firebase
   anahtarı yokken Profil → Bildirimler uygulamada "kapalı" görünür ve uygulama kendini kaydetmeye çalışmaz:
   Firebase dosyası olmayan bir uygulamada kayıt denemesi uygulamayı kapatırdı.
@@ -291,3 +315,16 @@ Codemagic → **Start new build** → işi seç ("iPhone → TestFlight" ya da "
 
 Sürüm adını (ör. 1.0.1) değiştirmek için `codemagic.yaml` içindeki `MARKETING_VERSION` (iPhone) ve `VERSION_NAME`
 (Android) satırlarını değiştir.
+
+## Telefon özelliklerinde denenenler, denenmeyenler
+
+Denenen:
+- Sunucu: ikondaki sayının bildirime eklenmesi (APNs `aps.badge`, FCM `notification_count`), telefonun "sayı kapalı"
+  seçiminin saklanması, adım aktarımının yalnızca adımı yazıp kardiyoyu koruması (birim testleri ve gerçek API).
+- Uygulama: ayarların saklanması, hatırlatma zamanlarının hesaplanması (birim testleri); Android derlemesi
+  (`assembleDebug`) ve birleştirilmiş manifestte sağlık izinlerinden yalnızca `READ_STEPS` kalması; "Bu Telefonda"
+  kartının 390 px ekranda görünümü.
+
+Denenmeyen (gerçek telefon gerekir): Face ID / parmak izi penceresi, Apple Sağlık / Health Connect izni ve okuma,
+ikondaki sayı, hızlı eylemler ve yerel hatırlatmaların gerçekten çalması. İlk TestFlight / dahili test sürümünde
+Profil → Bildirimler → Bu Telefonda'daki her ayarı bir kez açıp deneyin.

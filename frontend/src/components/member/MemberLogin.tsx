@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import {
@@ -8,7 +8,8 @@ import {
   useResetMemberPassword,
   useVerifyMemberCode,
 } from '@/api/memberAuthApi'
-import { useAccountLogin } from '@/api/accountAuthApi'
+import { useAccountLogin, type AccountSession } from '@/api/accountAuthApi'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { AuthTabs } from '@/components/auth/AuthTabs'
 import { Button } from '@/components/ui/Button'
 import { Field, inputClasses, textareaClasses } from '@/components/ui/FormField'
@@ -18,6 +19,19 @@ import { CheckIcon, ShieldIcon } from '@/components/ui/icons'
 import { useAdminAuth } from '@/context/AdminAuthContext'
 import { useMemberAuth } from '@/context/MemberAuthContext'
 import { ApiError } from '@/lib/api'
+import {
+  BiometricCancelled,
+  BiometricLoginGone,
+  biometricDeclined,
+  biometricInfo,
+  clearSignedOutByHand,
+  signedOutByHand,
+  forgetLogin,
+  hasSavedLogin,
+  readLogin,
+  rememberBiometricDeclined,
+  saveLogin,
+} from '@/lib/biometricLogin'
 import { isNativeApp } from '@/lib/native'
 import {
   loginSchema,
@@ -134,30 +148,104 @@ function LoginForm({
   const { signIn: signInCoach } = useAdminAuth()
   const login = useAccountLogin()
   const requestCode = useRequestMemberCode()
+  const biometric = useBiometricLogin()
+  // A member who just signed in with their password, being asked whether Face ID should do it next time.
+  const [offer, setOffer] = useState<{ account: Extract<AccountSession, { role: 'MEMBER' }>; values: LoginFormValues } | null>(null)
+  const [offerError, setOfferError] = useState<string | null>(null)
+  const [offerBusy, setOfferBusy] = useState(false)
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<LoginFormValues>({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '' } })
 
-  const onSubmit = (values: LoginFormValues) => {
+  // Opening the app on the sign-in screen asks for the face or finger straight away, as banking apps do; not right
+  // after the member signed out on purpose, when they may want to sign in as someone else.
+  const { ready: biometricReady, autoStarted, run: runBiometric } = biometric
+  useEffect(() => {
+    if (!biometricReady || autoStarted.current || signedOutByHand()) return
+    autoStarted.current = true
+    void runBiometric((values) => signInWith(values, true))
+    // signInWith is recreated each render; the first ready render is the one that counts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [biometricReady, autoStarted, runBiometric])
+
+  const finish = (account: AccountSession) => {
+    clearSignedOutByHand()
+    if (account.role === 'COACH') signInCoach(account.coach)
+    else signInMember(account.member)
+  }
+
+  const signInWith = (values: LoginFormValues, viaBiometric: boolean) => {
     login.mutate(values, {
       // The server says whose sign-in this was; the page then sends each to their own area.
-      onSuccess: (account) => (account.role === 'COACH' ? signInCoach(account.coach) : signInMember(account.member)),
+      onSuccess: (account) => {
+        // In the app, a student who typed their password may keep it behind Face ID for next time (asked once).
+        if (!viaBiometric && account.role === 'MEMBER' && biometric.canOffer) {
+          setOffer({ account, values })
+          return
+        }
+        finish(account)
+      },
       onError: (error) => {
         // Right password, address never confirmed: send a fresh code and ask for it.
         if (error instanceof ApiError && error.status === 403) {
           requestCode.mutate({ email: values.email })
           onNeedsVerification(values.email)
         }
+        // The saved password no longer works (changed on the site): forget it, so the button stops failing.
+        if (viaBiometric && error instanceof ApiError && error.status === 401) void biometric.forget()
       },
     })
+  }
+
+  const acceptOffer = async () => {
+    if (!offer) return
+    setOfferBusy(true)
+    setOfferError(null)
+    try {
+      await saveLogin(offer.values.email, offer.values.password)
+      finish(offer.account)
+    } catch (error) {
+      if (error instanceof BiometricCancelled) {
+        setOfferBusy(false)
+        return
+      }
+      setOfferError(error instanceof Error ? error.message : 'Açılamadı.')
+      setOfferBusy(false)
+    }
+  }
+
+  const declineOffer = () => {
+    if (!offer) return
+    rememberBiometricDeclined()
+    finish(offer.account)
   }
 
   return (
     <>
       <Heading title="Giriş Yap" text="E-posta adresin ve şifrenle giriş yap." />
-      <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)}>
+
+      {biometric.ready ? (
+        <div className="mt-6">
+          <Button
+            type="button"
+            className="w-full"
+            disabled={login.isPending || biometric.busy}
+            onClick={() => void biometric.run((values) => signInWith(values, true))}
+          >
+            {biometric.busy ? 'Bekleniyor…' : `${capitalize(biometric.label)} ile giriş`}
+          </Button>
+          {biometric.error ? (
+            <p role="alert" className="mt-2 text-xs text-error">
+              {biometric.error}
+            </p>
+          ) : null}
+          <p className="mt-4 text-center text-xs uppercase tracking-wider text-text-muted">ya da şifrenle</p>
+        </div>
+      ) : null}
+
+      <form className="mt-6 space-y-4" onSubmit={handleSubmit((values) => signInWith(values, false))}>
         <Field label="E-Posta Adresi" error={errors.email?.message}>
           <input {...register('email')} type="email" autoComplete="email" className={inputClasses} />
         </Field>
@@ -171,7 +259,7 @@ function LoginForm({
           </p>
         ) : null}
 
-        <Button type="submit" className="w-full" disabled={login.isPending}>
+        <Button type="submit" variant={biometric.ready ? 'secondary' : undefined} className="w-full" disabled={login.isPending}>
           {login.isPending ? 'Giriş yapılıyor…' : 'Giriş Yap'}
         </Button>
 
@@ -185,8 +273,80 @@ function LoginForm({
           </p>
         </div>
       </form>
+
+      {offer ? (
+        <ConfirmDialog
+          title={`${capitalize(biometric.label)} ile giriş`}
+          description={`Bir dahaki sefere şifre yazmadan ${biometric.label} ile gir. Şifren yalnızca bu telefonun güvenli kasasında, ${biometric.label} kilidiyle saklanır. İstediğin an Profil → Bildirimler'den kapatabilirsin.`}
+          confirmLabel="Evet, aç"
+          cancelLabel="Şimdi değil"
+          isPending={offerBusy}
+          error={offerError}
+          onConfirm={() => void acceptOffer()}
+          onCancel={declineOffer}
+        />
+      ) : null}
     </>
   )
+}
+
+const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase('tr-TR') + text.slice(1)
+
+/**
+ * Face ID / fingerprint sign-in on the login screen, in the app: shown when this phone has a saved login, and started
+ * by itself once when the screen opens (not right after the member signed out on purpose).
+ */
+function useBiometricLogin() {
+  const native = isNativeApp()
+  const [info, setInfo] = useState<{ available: boolean; label: string; saved: boolean } | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const autoStarted = useRef(false)
+
+  useEffect(() => {
+    if (!native) return
+    let cancelled = false
+    void Promise.all([biometricInfo(), hasSavedLogin()]).then(([found, saved]) => {
+      if (!cancelled) setInfo({ ...found, saved })
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [native])
+
+  const run = useCallback(
+    async (signIn: (values: LoginFormValues) => void) => {
+      if (!info) return
+      setBusy(true)
+      setError(null)
+      try {
+        signIn(await readLogin(info.label))
+      } catch (cause) {
+        if (cause instanceof BiometricLoginGone) setInfo({ ...info, saved: false })
+        if (!(cause instanceof BiometricCancelled)) setError(cause instanceof Error ? cause.message : 'Giriş yapılamadı.')
+      } finally {
+        setBusy(false)
+      }
+    },
+    [info],
+  )
+
+  const forget = useCallback(async () => {
+    await forgetLogin()
+    setInfo((current) => (current ? { ...current, saved: false } : current))
+    setError('Şifren değişmiş olabilir; şifrenle gir, sonra yeniden açabilirsin.')
+  }, [])
+
+  return {
+    ready: Boolean(info?.available && info.saved),
+    canOffer: Boolean(info?.available && !info.saved && !biometricDeclined()),
+    label: info?.label ?? '',
+    busy,
+    error,
+    run,
+    forget,
+    autoStarted,
+  }
 }
 
 /* ---------- sign up ---------- */

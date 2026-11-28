@@ -103,7 +103,7 @@ public class FcmGateway implements NativePushGateway {
 	}
 
 	@Override
-	public PushGateway.Result send(String deviceToken, String title, String body, String url) {
+	public PushGateway.Result send(String deviceToken, String title, String body, String url, Integer badge) {
 		if (key == null) {
 			return PushGateway.Result.FAILED;
 		}
@@ -115,7 +115,13 @@ public class FcmGateway implements NativePushGateway {
 		message.put("notification", notification);
 		// The app reads the path from the data when the notification is tapped (pushNotificationActionPerformed).
 		message.put("data", Map.of("url", url == null ? "/uye" : url));
-		message.put("android", Map.of("priority", "HIGH", "notification", Map.of("sound", "default")));
+		Map<String, Object> androidNotification = new LinkedHashMap<>();
+		androidNotification.put("sound", "default");
+		// The number some launchers show on the icon; Android itself shows a dot while a notification is unread.
+		if (badge != null && badge > 0) {
+			androidNotification.put("notification_count", badge);
+		}
+		message.put("android", Map.of("priority", "HIGH", "notification", androidNotification));
 		try {
 			Response response = transport.post(
 					URI.create("https://fcm.googleapis.com/v1/projects/" + projectId + "/messages:send"),

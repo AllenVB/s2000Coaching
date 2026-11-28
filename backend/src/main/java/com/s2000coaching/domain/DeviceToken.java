@@ -30,6 +30,10 @@ public class DeviceToken {
 	@Column(nullable = false, unique = true, length = 512)
 	private String token;
 
+	/** Whether this phone shows the unread count on the app icon; the member can turn it off in the app. */
+	@Column(nullable = false)
+	private boolean badge = true;
+
 	@Column(name = "created_at", nullable = false)
 	private Instant createdAt;
 
@@ -47,6 +51,14 @@ public class DeviceToken {
 	/** The same phone, now signed in as someone else (or again): its notifications follow the new member. */
 	public void rebind(Member member) {
 		this.member = member;
+	}
+
+	public boolean isBadge() {
+		return badge;
+	}
+
+	public void setBadge(boolean badge) {
+		this.badge = badge;
 	}
 
 	public UUID getId() {

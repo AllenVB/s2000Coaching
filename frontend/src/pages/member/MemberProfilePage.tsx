@@ -14,11 +14,13 @@ import { PasswordChecklist } from '@/components/ui/PasswordChecklist'
 import { PasswordInput } from '@/components/ui/PasswordInput'
 import { PageHeading } from '@/components/ui/PageHeading'
 import { SectionTabs } from '@/components/ui/SectionTabs'
+import { AppSettingsCard } from '@/components/member/AppSettingsCard'
 import { DataExportCard } from '@/components/member/DataExportCard'
 import { HapticsToggle } from '@/components/ui/HapticsToggle'
 import { hapticsSupported } from '@/lib/haptics'
 import { useMemberProfileSync } from '@/hooks/useMemberProfileSync'
 import { formatDate } from '@/lib/date'
+import { isNativeApp } from '@/lib/native'
 import {
   changePasswordSchema,
   updateMyProfileSchema,
@@ -78,6 +80,7 @@ export function MemberProfilePage() {
           <>
             <RemindersCard member={member} />
             <AppAndNotificationsCard />
+            {isNativeApp() ? <AppSettingsCard /> : null}
           </>
         ) : null}
         {active === 'guvenlik' ? (

@@ -105,6 +105,9 @@ Password: <şifre>
 
 Account deletion: Profile (Profil) → Security (Güvenlik) → "Hesabımı sil".
 Health data (measurements, photos) is only collected after the separate explicit consent shown in Measurements.
+Apple Health: optional and off by default. Profile (Profil) → Notifications (Bildirimler) → "Adımlarımı telefondan
+al" reads the daily step count only (nothing else) and writes it to the client's step log, which their coach sees.
+The app never writes to Apple Health.
 ```
 
 ## Apple "App Privacy" (Uygulama Gizliliği) cevapları
@@ -119,12 +122,16 @@ Health data (measurements, photos) is only collected after the separate explicit
 | Tür | Alt tür |
 |---|---|
 | Contact Info | Name, Email Address, Phone Number |
-| Health & Fitness | Health, Fitness |
+| Health & Fitness | Health, Fitness (Apple Sağlık'tan okunan günlük adım sayısı dahil; öğrenci açarsa) |
 | User Content | Photos or Videos, Audio Data, Other User Content (mesajlar) |
 | Identifiers | User ID |
 | Purchases | Purchase History (üyelik durumu) |
 
 Usage Data, Diagnostics, Location, Financial Info, Browsing History: **toplanmıyor**.
+- Face ID / parmak izi verisi uygulamaya hiç gelmez (telefon doğrular); "toplanan veri" sayılmaz.
+- **HealthKit:** Apple, HealthKit kullanan uygulamalardan sağlık özelliğinin arayüzde açıkça görünmesini ve gizlilik
+  politikasında anlatılmasını ister. Profil → Bildirimler → Bu Telefonda → "Adımlarımı telefondan al" bu özelliktir;
+  İnceleme notuna da aşağıdaki satır eklendi.
 - Uygulamada ziyaretçi sayacı çalışmaz.
 - Kart bilgisi uygulamaya hiç gelmez.
 
@@ -138,7 +145,7 @@ Usage Data, Diagnostics, Location, Financial Info, Browsing History: **toplanmı
 | Kategori | Tür | Zorunlu mu | Amaç |
 |---|---|---|---|
 | Kişisel bilgiler | Ad, E-posta adresi, Telefon numarası | Zorunlu | Uygulama işlevi, Hesap yönetimi |
-| Sağlık ve fitness | Sağlık bilgisi, Fitness bilgisi | İsteğe bağlı (açık rıza) | Uygulama işlevi |
+| Sağlık ve fitness | Sağlık bilgisi, Fitness bilgisi (Health Connect'ten günlük adım dahil) | İsteğe bağlı (açık rıza) | Uygulama işlevi |
 | Fotoğraflar ve videolar | Fotoğraflar | İsteğe bağlı | Uygulama işlevi |
 | Ses dosyaları | Ses kayıtları | İsteğe bağlı | Uygulama işlevi |
 | Mesajlar | Diğer uygulama içi mesajlar | İsteğe bağlı | Uygulama işlevi |

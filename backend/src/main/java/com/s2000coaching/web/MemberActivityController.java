@@ -44,6 +44,15 @@ public class MemberActivityController {
 		return activityService.save(member, request);
 	}
 
+	/** The phone's own step counts (Apple Health / Health Connect), sent by the app when the member turned it on. */
+	@PostMapping("/api/member/activity/steps")
+	public java.util.Map<String, Integer> importSteps(
+			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+			@Valid @RequestBody com.s2000coaching.web.dto.ImportStepsRequest request) {
+		Member member = memberAuthService.requireMember(authorization);
+		return java.util.Map.of("changed", activityService.importSteps(member, request.days()));
+	}
+
 	@DeleteMapping("/api/member/activity/{activityId}")
 	public ResponseEntity<Void> delete(
 			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
