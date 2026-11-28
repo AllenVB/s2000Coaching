@@ -32,8 +32,12 @@ public class OrderService {
 	private final CouponService couponService;
 	private final CoachNotifier coachNotifier;
 
+	private final OrderConfirmationMail confirmationMail;
+
 	public OrderService(OrderRepository orderRepository, PackageService packageService,
-			PaymentMethods paymentMethods, CouponService couponService, CoachNotifier coachNotifier) {
+			PaymentMethods paymentMethods, CouponService couponService, CoachNotifier coachNotifier,
+			OrderConfirmationMail confirmationMail) {
+		this.confirmationMail = confirmationMail;
 		this.coachNotifier = coachNotifier;
 		this.couponService = couponService;
 		this.orderRepository = orderRepository;
@@ -69,6 +73,7 @@ public class OrderService {
 		// The buyer is known from their session, so the order has an owner from the start instead
 		// of being matched to a member by e-mail later on.
 		order.setMember(buyer);
+		order.setImmediateStartConsent(request.immediateStartConsent());
 
 		if (coupon != null) {
 			order.setCouponCode(coupon.getCode());
@@ -82,6 +87,8 @@ public class OrderService {
 		order.setPaymentReference(initiation.reference());
 
 		Order saved = orderRepository.save(order);
+		// The buyer's copy of the contract and of what they approved (sent once the order is committed).
+		confirmationMail.sendAfterCommit(saved);
 		// A card payment rings when it is paid (IyzicoCallbackService); a transfer has to be checked by hand, so now.
 		if (saved.getStatus() == OrderStatus.AWAITING_TRANSFER) {
 			coachNotifier.transferAwaiting(saved.getCustomerName(), coachingPackage.getName());

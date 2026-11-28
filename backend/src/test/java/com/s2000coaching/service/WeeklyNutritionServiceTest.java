@@ -35,7 +35,19 @@ class WeeklyNutritionServiceTest {
 
 	/** Friday 30 October 2026: this week began on Monday 26 October. */
 	private static final LocalDate THIS_MONDAY = LocalDate.of(2026, 10, 26);
-	private static final byte[] JPEG = { (byte) 0xFF, (byte) 0xD8, 1, 2, 3 };
+	private static final byte[] JPEG = jpeg(40, 30);
+	/** A real (tiny) JPEG: the service decodes every upload, so made-up bytes are refused. */
+	private static byte[] jpeg(int width, int height) {
+		try {
+			var image = new java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_RGB);
+			var out = new java.io.ByteArrayOutputStream();
+			javax.imageio.ImageIO.write(image, "jpeg", out);
+			return out.toByteArray();
+		} catch (java.io.IOException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
 
 	@Mock
 	private WeeklyNutritionRepository repository;
@@ -143,7 +155,7 @@ class WeeklyNutritionServiceTest {
 	@Test
 	void shouldStoreAPhotoAndKeepOnlyItsKey() {
 		noEarlierWeek(THIS_MONDAY);
-		when(photoStorage.store(JPEG, "image/jpeg")).thenReturn("key-1");
+		when(photoStorage.store(any(), eq("image/jpeg"))).thenReturn("key-1");
 
 		var response = service.save(member, THIS_MONDAY, 14_000, 50, 30, 20, new PhotoUpload("image/jpeg", JPEG), false);
 
@@ -166,7 +178,7 @@ class WeeklyNutritionServiceTest {
 		var existing = new WeeklyNutrition(UUID.randomUUID(), member, THIS_MONDAY, 10_000, 40, 40, 20, Instant.now());
 		existing.attachPhoto("old-key", "image/png", 10);
 		when(repository.findByMemberIdAndWeekStart(member.getId(), THIS_MONDAY)).thenReturn(Optional.of(existing));
-		when(photoStorage.store(JPEG, "image/jpeg")).thenReturn("new-key");
+		when(photoStorage.store(any(), eq("image/jpeg"))).thenReturn("new-key");
 
 		var response = service.save(member, THIS_MONDAY, 14_000, 50, 30, 20, new PhotoUpload("image/jpeg", JPEG), false);
 

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -40,7 +41,19 @@ class ProgressPhotoServiceTest {
 
 	private static final long MAX_BYTES = 1024 * 1024;
 	private static final int MAX_PER_MEMBER = 3;
-	private static final byte[] JPEG = new byte[] { 1, 2, 3 };
+	private static final byte[] JPEG = jpeg(40, 30);
+	/** A real (tiny) JPEG: the service decodes every upload, so made-up bytes are refused. */
+	private static byte[] jpeg(int width, int height) {
+		try {
+			var image = new java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_RGB);
+			var out = new java.io.ByteArrayOutputStream();
+			javax.imageio.ImageIO.write(image, "jpeg", out);
+			return out.toByteArray();
+		} catch (java.io.IOException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
 
 	@Mock
 	private ProgressPhotoRepository photoRepository;
@@ -94,14 +107,14 @@ class ProgressPhotoServiceTest {
 
 		@Test
 		void shouldStoreTheBytesAndKeepOnlyTheKey() {
-			when(photoStorage.store(JPEG, "image/jpeg")).thenReturn("ab/cd/key.jpg");
+			when(photoStorage.store(any(), eq("image/jpeg"))).thenReturn("ab/cd/key.jpg");
 			when(photoRepository.save(any())).thenAnswer(call -> call.getArgument(0));
 
 			var response = photoService.upload(member, LocalDate.now(), PhotoPose.ON, "image/jpeg", JPEG,
 					"  ilk fotoğraf  ");
 
 			assertThat(response.pose()).isEqualTo(PhotoPose.ON);
-			assertThat(response.sizeBytes()).isEqualTo(3);
+			assertThat(response.sizeBytes()).isPositive();
 			assertThat(response.note()).isEqualTo("ilk fotoğraf");
 
 			var saved = ArgumentCaptor.forClass(ProgressPhoto.class);
@@ -132,13 +145,36 @@ class ProgressPhotoServiceTest {
 		}
 
 		@Test
-		void shouldAcceptATypeWhateverItsCasing() {
-			when(photoStorage.store(any(), any())).thenReturn("ab/cd/key.png");
+		void shouldAcceptATypeWhateverItsCasingAndKeepAJpeg() {
+			when(photoStorage.store(any(), any())).thenReturn("ab/cd/key.jpg");
 			when(photoRepository.save(any())).thenAnswer(call -> call.getArgument(0));
 
 			var response = photoService.upload(member, LocalDate.now(), PhotoPose.YAN, "IMAGE/PNG", JPEG, null);
 
-			assertThat(response.contentType()).isEqualTo("image/png");
+			// Whatever came in is written out again as a bare JPEG: no EXIF, no location.
+			assertThat(response.contentType()).isEqualTo("image/jpeg");
+		}
+
+		@Test
+		void shouldShrinkAHugePhotoAndNeverStoreTheOriginalBytes() throws Exception {
+			byte[] big = jpeg(4000, 3000);
+			var stored = org.mockito.ArgumentCaptor.forClass(byte[].class);
+			when(photoStorage.store(stored.capture(), eq("image/jpeg"))).thenReturn("ab/cd/key.jpg");
+			when(photoRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+
+			photoService.upload(member, LocalDate.now(), PhotoPose.ON, "image/jpeg", big, null);
+
+			var image = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(stored.getValue()));
+			assertThat(image.getWidth()).isEqualTo(ProgressPhotoService.MAX_SIDE);
+			assertThat(stored.getValue()).isNotEqualTo(big);
+		}
+
+		@Test
+		void shouldRefuseBytesThatAreNotAPicture() {
+			assertThatThrownBy(() -> photoService.upload(member, LocalDate.now(), PhotoPose.ON, "image/jpeg",
+					new byte[] { 1, 2, 3 }, null))
+					.isInstanceOf(BadRequestException.class);
+			verify(photoStorage, never()).store(any(), any());
 		}
 
 		@Test

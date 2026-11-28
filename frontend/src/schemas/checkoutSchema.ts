@@ -8,6 +8,10 @@ export const checkoutSchema = z.object({
   kvkkConsent: z
     .boolean()
     .refine((value) => value === true, { message: 'Devam etmek için sözleşmeyi kabul edip aydınlatma metnini okuduğunu işaretlemelisin' }),
+  // A separate tick, not folded into the contract one: the regulation asks for the buyer's own approval of an early start.
+  immediateStartConsent: z
+    .boolean()
+    .refine((value) => value === true, { message: 'Koçluğun hemen başlayabilmesi için bu onayı vermelisin' }),
 })
 
 export type CheckoutFormValues = z.infer<typeof checkoutSchema>

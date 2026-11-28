@@ -41,7 +41,7 @@ export function CheckoutModal() {
     formState: { errors },
   } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: { customerName: '', email: '', phone: '', cityAge: '', kvkkConsent: false },
+    defaultValues: { customerName: '', email: '', phone: '', cityAge: '', kvkkConsent: false, immediateStartConsent: false },
   })
 
   // A signed-in member renewing should not retype who they are: fill what the account already knows.
@@ -51,7 +51,7 @@ export function CheckoutModal() {
     }
     const member = readMemberSession()?.member
     if (member) {
-      reset({ customerName: member.fullName, email: member.email, phone: member.phone, cityAge: '', kvkkConsent: false })
+      reset({ customerName: member.fullName, email: member.email, phone: member.phone, cityAge: '', kvkkConsent: false, immediateStartConsent: false })
     }
   }, [isCheckoutOpen, reset])
 
@@ -95,6 +95,7 @@ export function CheckoutModal() {
       cityAge: values.cityAge || undefined,
       packageId: selectedPackage.id,
       kvkkConsent: values.kvkkConsent,
+      immediateStartConsent: values.immediateStartConsent,
       paymentMethod: method ?? undefined,
       couponCode: coupon?.code,
     })
@@ -283,7 +284,7 @@ export function CheckoutModal() {
                     />
                     <label htmlFor="kvkk-consent" className="text-xs leading-tight text-text-muted">
                       <a href="/yasal/mesafeli-satis" target="_blank" rel="noopener noreferrer" className="underline hover:text-text-primary">
-                        Mesafeli Satış Sözleşmesi
+                        Ön Bilgilendirme Formu ve Mesafeli Satış Sözleşmesi
                       </a>
                       'ni okudum, kabul ediyorum.{' '}
                       {/* The privacy notice is information, not something to accept (KVKK; Board decision 2026/347). */}
@@ -294,6 +295,24 @@ export function CheckoutModal() {
                     </label>
                   </div>
                   {errors.kvkkConsent ? <p className="text-xs text-error">{errors.kvkkConsent.message}</p> : null}
+
+                  <div className="flex items-start gap-2">
+                    <input
+                      {...register('immediateStartConsent')}
+                      id="immediate-start-consent"
+                      type="checkbox"
+                      className="mt-0.5 rounded border-border-strong bg-surface text-primary focus:ring-0"
+                    />
+                    <label htmlFor="immediate-start-consent" className="text-xs leading-tight text-text-muted">
+                      Koçluğun 14 günlük cayma süresi dolmadan, ödememin onaylanmasıyla hemen başlamasını istiyorum.
+                      Hizmet başladıktan sonra cayma hakkımın sona ereceğini biliyorum (
+                      <a href="/yasal/iade" target="_blank" rel="noopener noreferrer" className="underline hover:text-text-primary">
+                        İptal ve İade Koşulları
+                      </a>
+                      ).
+                    </label>
+                  </div>
+                  {errors.immediateStartConsent ? <p className="text-xs text-error">{errors.immediateStartConsent.message}</p> : null}
 
                   {createOrder.isError ? (
                     <p className="text-xs text-error">

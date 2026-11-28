@@ -5,6 +5,8 @@ export interface CreateOrderInput {
   cityAge?: string
   packageId: string
   kvkkConsent: boolean
+  /** Coaching may start before the 14-day withdrawal period ends (Mesafeli Sözleşmeler Yönetmeliği m. 15/1-h). */
+  immediateStartConsent: boolean
   /** Omitted means the first method the shop offers. */
   paymentMethod?: PaymentMethod
   /** Optional discount code. */

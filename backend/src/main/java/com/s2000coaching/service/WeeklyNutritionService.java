@@ -41,6 +41,7 @@ public class WeeklyNutritionService implements MemberDataEraser {
 	/** Same rule as progress photos: what a browser shows as it is, and nothing that can carry a script. */
 	private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
 
+	static final int MAX_PHOTO_SIDE = 1600;
 	static final int MIN_CALORIES = 1;
 	static final int MAX_CALORIES = 100_000;
 	/** How far back a week may be filled in; a typo in the year should not create a 1970 entry. */
@@ -91,7 +92,9 @@ public class WeeklyNutritionService implements MemberDataEraser {
 		}
 		validateWeek(weekStart);
 		validateFigures(calories, carbsPercent, fatPercent, proteinPercent);
-		String contentType = photo == null ? null : validatePhoto(photo);
+		if (photo != null) {
+			validatePhoto(photo);
+		}
 
 		Instant now = Instant.now(clock);
 		Optional<WeeklyNutrition> earlier = repository.findByMemberIdAndWeekStart(member.getId(), weekStart);
@@ -104,7 +107,10 @@ public class WeeklyNutritionService implements MemberDataEraser {
 		if (photo != null) {
 			// Bytes first, then the row: a row pointing at nothing is a broken picture, bytes with no
 			// row are invisible and can be reclaimed.
-			entry.attachPhoto(photoStorage.store(photo.content(), contentType), contentType, photo.content().length);
+			// Without the phone's EXIF (location, device), upright, and at most MAX_PHOTO_SIDE pixels.
+			PhotoSanitizer.Sanitized clean = PhotoSanitizer.sanitizeAsJpeg(photo.content(), MAX_PHOTO_SIDE, 0.85f);
+			entry.attachPhoto(photoStorage.store(clean.content(), clean.contentType()), clean.contentType(),
+					clean.content().length);
 			replaced = true;
 		} else if (removePhoto && entry.hasPhoto()) {
 			entry.clearPhoto();

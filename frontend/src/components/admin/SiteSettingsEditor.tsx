@@ -90,7 +90,7 @@ function SocialCard({ settings }: { settings: AdminSiteSettings }) {
 const DETAILS_KEY = 's2000.legal-details'
 
 function loadDetails(): LegalTemplateDetails {
-  const blank = { name: 'Süleyman Emre Arlı', email: '', address: '', site: 's2000coaching.me' }
+  const blank = { name: 'Süleyman Emre Arlı', email: '', address: '', site: 's2000coaching.me', phone: '', taxInfo: '' }
   try {
     return { ...blank, ...(JSON.parse(window.localStorage.getItem(DETAILS_KEY) ?? '{}') as Partial<LegalTemplateDetails>) }
   } catch {
@@ -119,15 +119,19 @@ function LegalCard({ documents }: { documents: LegalDocument[] }) {
       <div className="mt-4 rounded-xl border border-border bg-surface-elevated/50 p-4">
         <p className="text-xs font-bold uppercase tracking-wider text-text-primary">Hazır metinler için bilgilerin</p>
         <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-          Aydınlatma metni, sağlık verisi açık rıza metni ve kullanım koşulları için KVKK'ya ve Kurulun 2026 tarihli ilke
-          kararına göre hazırlanmış metinler var. Veri sorumlusu olarak adını, başvuruların geleceği e-postayı ve adresini
-          yaz; "Hazır metni kullan" metni bu bilgilerle doldurur. Okuyup kaydet. Bu metinler hukuki danışmanlık değildir;
-          imkânın olduğunda bir avukata göstermen iyi olur.
+          Bütün yasal sayfalar için hazır metin var: aydınlatma metni, sağlık verisi açık rıza metni ve kullanım
+          koşulları KVKK'ya ve Kurulun 2026 tarihli ilke kararına; mesafeli satış sözleşmesi ve iade koşulları Tüketicinin
+          Korunması Hakkında Kanun ile Mesafeli Sözleşmeler Yönetmeliği'ne göre hazırlandı. Adını, başvuruların geleceği
+          e-postayı ve adresini yaz; satış metinleri için telefonunu ve varsa vergi bilgini de ekle. "Hazır metni kullan"
+          metni bu bilgilerle doldurur. Okuyup kaydet. Bu metinler hukuki danışmanlık değildir; imkânın olduğunda bir
+          avukata göstermen iyi olur.
         </p>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
           <input value={details.name} onChange={(event) => change({ name: event.target.value })} aria-label="Veri sorumlusu adı soyadı" placeholder="Ad soyad" className={inputClasses} />
           <input value={details.email} onChange={(event) => change({ email: event.target.value })} aria-label="KVKK başvuru e-postası" placeholder="E-posta" type="email" className={inputClasses} />
           <input value={details.address} onChange={(event) => change({ address: event.target.value })} aria-label="Yazışma adresi" placeholder="Adres" className={inputClasses} />
+          <input value={details.phone ?? ''} onChange={(event) => change({ phone: event.target.value })} aria-label="Telefon (satış metinleri için)" placeholder="Telefon (satış metinleri için)" type="tel" className={inputClasses} />
+          <input value={details.taxInfo ?? ''} onChange={(event) => change({ taxInfo: event.target.value })} aria-label="Vergi dairesi ve numarası (varsa)" placeholder="Vergi dairesi / no (varsa)" className={`${inputClasses} sm:col-span-2`} />
         </div>
       </div>
       <div className="mt-4 space-y-6">
@@ -150,6 +154,8 @@ function LegalEditor({ document, details }: { document: LegalDocument; details: 
       email: details.email.trim(),
       address: details.address.trim(),
       site: details.site,
+      phone: details.phone?.trim() ?? '',
+      taxInfo: details.taxInfo?.trim() ?? '',
     })
     if (!text) return
     if (content.trim() !== '' && !window.confirm(`${document.title} kutusundaki metin hazır metinle değiştirilsin mi? Kaydetmeden önce yayındaki hali değişmez.`)) {
