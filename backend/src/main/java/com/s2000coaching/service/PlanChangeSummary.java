@@ -17,7 +17,7 @@ public final class PlanChangeSummary {
 
 	static final int MAX_LINES = 15;
 	private static final Map<String, String> SET_KIND_LABELS = Map.of("ISINMA", "ısınma", "HISSETME", "hissetme",
-			"TUKENIS", "tükeniş", "BACKOFF", "backoff");
+			"TUKENIS", "tükeniş", "BACKOFF", "backoff", "DROP", "drop");
 
 	private PlanChangeSummary() {
 	}
@@ -148,6 +148,22 @@ public final class PlanChangeSummary {
 		}
 		if (exercise.path("restSeconds").isNumber()) {
 			line.append(" · ").append(exercise.path("restSeconds").asInt()).append(" sn");
+		}
+		// Drops, clusters and a superset change how the exercise is done: the member hears about them too.
+		int set = 0;
+		for (JsonNode drop : exercise.path("drops")) {
+			set++;
+			if (drop.isObject()) {
+				line.append(" · ").append(set).append(".set drop ").append(drop.path("count").asInt()).append("×")
+						.append(text(drop, "reps")).append(" %").append(drop.path("percent").asInt());
+			}
+		}
+		for (JsonNode cluster : exercise.path("clusters")) {
+			line.append(" · küme ").append(cluster.path("fromSet").asInt()).append("-").append(cluster.path("toSet").asInt())
+					.append(" (").append(cluster.path("restSeconds").asInt()).append(" sn)");
+		}
+		if (exercise.path("supersetWithNext").asBoolean(false)) {
+			line.append(" · süper set");
 		}
 		return line.toString();
 	}

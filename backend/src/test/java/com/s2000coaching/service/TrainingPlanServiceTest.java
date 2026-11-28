@@ -194,6 +194,28 @@ class TrainingPlanServiceTest {
 		assertThat(response.days().get(0).exercises().get(0).setReps()).containsExactly("8", "8", "6");
 	}
 
+	@Test
+	void shouldCarryDropsClustersAndSupersetsIntoACopiedPlan() {
+		TrainingPlan template = templateWithOneExercise();
+		var source = template.getDays().get(0).getExercises().get(0);
+		source.setSetReps("8|8|6");
+		source.setSetTypes("NORMAL|NORMAL|DROP");
+		source.setSetDrops("||2:6:25");
+		source.setSetClusters("1-2:20:");
+		source.setSupersetNext(true);
+		when(memberService.requireMember(member.getId())).thenReturn(member);
+		when(planRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+		when(planRepository.findById(template.getId())).thenReturn(Optional.of(template));
+		when(planRepository.findAllByMemberIdOrderByCreatedAtDesc(member.getId())).thenReturn(List.of());
+
+		var copied = trainingPlanService.createForMember(member.getId(),
+				new UpsertTrainingPlanRequest("Kopya", null), template.getId(), false).days().get(0).exercises().get(0);
+
+		assertThat(copied.drops().get(2)).isEqualTo(new com.s2000coaching.web.dto.SetDrop(2, "6", 25));
+		assertThat(copied.clusters()).containsExactly(new com.s2000coaching.web.dto.SetCluster(1, 2, 20, null));
+		assertThat(copied.supersetWithNext()).isTrue();
+	}
+
 	@Nested
 	class PerSetReps {
 
@@ -237,6 +259,33 @@ class TrainingPlanServiceTest {
 			TrainingPlanExercise plain = day.getExercises().get(1);
 			assertThat(plain.getSetTypes()).isNull();
 			assertThat(TrainingPlanMapper.setTypesOf(plain)).containsExactly("NORMAL", "NORMAL");
+		}
+
+		@Test
+		void shouldKeepDropsClustersAndASupersetAndCarryThemIntoTheResponse() {
+			trainingPlanService.addExercise(day.getId(), new UpsertPlanExerciseRequest(squat.getId(), null, null, null,
+					List.of("10", "8", "6", "12"), List.of("NORMAL", "NORMAL", "NORMAL", "DROP"), null, 90, null,
+					java.util.Arrays.asList(null, null, null, new com.s2000coaching.web.dto.SetDrop(2, "8-10", 20)),
+					List.of(new com.s2000coaching.web.dto.SetCluster(1, 2, 15, -2)), true));
+
+			TrainingPlanExercise saved = day.getExercises().get(0);
+			assertThat(saved.getSetTypes()).isEqualTo("NORMAL|NORMAL|NORMAL|DROP");
+			assertThat(saved.getSetDrops()).isEqualTo("|||2:8-10:20");
+			assertThat(saved.getSetClusters()).isEqualTo("1-2:15:-2");
+			assertThat(saved.isSupersetNext()).isTrue();
+
+			var response = TrainingPlanMapper.toExerciseResponse(saved, List.of(), List.of());
+			assertThat(response.drops()).containsExactly(null, null, null, new com.s2000coaching.web.dto.SetDrop(2, "8-10", 20));
+			assertThat(response.clusters()).containsExactly(new com.s2000coaching.web.dto.SetCluster(1, 2, 15, -2));
+			assertThat(response.supersetWithNext()).isTrue();
+		}
+
+		@Test
+		void shouldRefuseADropSetWithoutItsDrops() {
+			assertThatThrownBy(() -> trainingPlanService.addExercise(day.getId(), new UpsertPlanExerciseRequest(squat.getId(),
+					null, null, null, List.of("10"), List.of("DROP"), null, null, null)))
+					.isInstanceOf(com.s2000coaching.exception.BadRequestException.class)
+					.hasMessageContaining("drop set");
 		}
 
 		@Test

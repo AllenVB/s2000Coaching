@@ -7,7 +7,7 @@ import { ExerciseProgressLine } from '@/components/training/ExerciseProgressLine
 import { RestTimer } from '@/components/training/RestTimer'
 import { SetTypeInfo } from '@/components/training/SetTypeInfo'
 import { ArrowLeftIcon } from '@/components/ui/icons'
-import { setTypeShort } from '@/types/training'
+import { clusterOfSet, clusterText, dropText, setTypeName, setTypeShort, supersetLabels } from '@/types/training'
 
 /** One day of the assigned programme, to read: the exercises with their image, video, sets and notes. */
 export function MemberWorkoutDayPage() {
@@ -28,6 +28,8 @@ export function MemberWorkoutDayPage() {
       </>
     )
   }
+  // A1/A2 beside exercises done back to back (a superset).
+  const supersets = supersetLabels(day.exercises)
 
   return (
     <>
@@ -46,10 +48,23 @@ export function MemberWorkoutDayPage() {
       </div>
 
       <div className="space-y-4">
-        {day.exercises.map((planExercise) => (
-          <section key={planExercise.id} className="rounded-2xl border border-border bg-surface p-5">
+        {day.exercises.map((planExercise, exerciseIndex) => {
+          const superset = supersets.get(planExercise.id)
+          const next = planExercise.supersetWithNext && superset ? day.exercises[exerciseIndex + 1] : undefined
+          return (
+          <section
+            key={planExercise.id}
+            className={`rounded-2xl border bg-surface p-5 ${superset ? 'border-primary/40' : 'border-border'}`}
+          >
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-semibold text-text-primary">{planExercise.exercise.name}</h2>
+              <h2 className="flex items-center gap-2 font-semibold text-text-primary">
+                {superset ? (
+                  <span className="rounded-md bg-primary/15 px-1.5 py-0.5 text-xs font-bold text-primary" title="Süper set">
+                    {superset}
+                  </span>
+                ) : null}
+                {planExercise.exercise.name}
+              </h2>
               {planExercise.targetWeightKg !== null ? (
                 <span className="text-xs text-text-muted">Hedef: {planExercise.targetWeightKg} kg</span>
               ) : null}
@@ -67,25 +82,50 @@ export function MemberWorkoutDayPage() {
               <ExerciseVideo exercise={planExercise.exercise} />
             </div>
 
+            {next ? (
+              <p className="mb-3 rounded-lg bg-primary/10 px-3 py-2 text-xs leading-relaxed text-text-primary">
+                <span className="font-semibold text-primary">Süper set:</span> bu hareketi bitirince dinlenmeden{' '}
+                <span className="font-semibold">{next.exercise.name}</span> hareketine geç; dinlenmeyi ikisinden sonra ver.
+              </p>
+            ) : null}
+
             <ul className="space-y-1.5">
-              {Array.from({ length: planExercise.setCount }, (_unused, index) => (
-                <li key={index} className="flex items-center gap-3 text-sm">
-                  <span className="w-12 shrink-0 text-xs font-semibold uppercase tracking-wider text-text-muted">
-                    {index + 1}. set
-                  </span>
-                  <span className="text-text-primary">{repsText(planExercise.setReps?.[index] || planExercise.reps)}</span>
-                  <SetKind type={planExercise.setTypes?.[index]} />
-                </li>
-              ))}
+              {Array.from({ length: planExercise.setCount }, (_unused, index) => {
+                const drop = planExercise.drops?.[index]
+                const cluster = clusterOfSet(planExercise, index)
+                return (
+                  <li key={index} className="text-sm">
+                    <div className="flex items-center gap-3">
+                      <span className="w-12 shrink-0 text-xs font-semibold uppercase tracking-wider text-text-muted">
+                        {index + 1}. set
+                      </span>
+                      <span className="text-text-primary">{repsText(planExercise.setReps?.[index] || planExercise.reps)}</span>
+                      <SetKind type={planExercise.setTypes?.[index]} />
+                      {cluster ? (
+                        <span className="rounded-full border border-border px-2 py-0.5 text-xs font-semibold text-text-secondary">küme</span>
+                      ) : null}
+                    </div>
+                    {drop ? <p className="ml-15 mt-0.5 text-xs text-text-secondary">↳ {dropText(drop)}</p> : null}
+                  </li>
+                )
+              })}
             </ul>
 
-            {planExercise.restSeconds ? (
+            {(planExercise.clusters ?? []).map((cluster) => (
+              <div key={`${cluster.fromSet}-${cluster.toSet}`} className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-elevated px-3 py-2">
+                <p className="text-xs text-text-secondary">{clusterText(cluster)}.</p>
+                <RestTimer seconds={cluster.restSeconds} exerciseName={planExercise.exercise.name} />
+              </div>
+            ))}
+
+            {planExercise.restSeconds && !next ? (
               <div className="mt-3">
                 <RestTimer seconds={planExercise.restSeconds} exerciseName={planExercise.exercise.name} />
               </div>
             ) : null}
           </section>
-        ))}
+          )
+        })}
         {day.exercises.length === 0 ? (
           <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
             Bu güne henüz egzersiz eklenmedi.
@@ -101,15 +141,18 @@ function repsText(value: string): string {
   return /^[\d\s\-–]+$/.test(value) ? `${value} tekrar` : value
 }
 
-/** "Tükeniş" with its "i", beside a set the coach marked; nothing beside a plain working set. */
+/** The set's kind with its "i" (how to do it), a working set's "çalışma" included, so every set says what it asks. */
 function SetKind({ type }: { type: string | undefined }) {
-  const short = setTypeShort(type)
-  if (!short) {
-    return null
-  }
+  const marked = setTypeShort(type) !== ''
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold capitalize text-primary">{short}</span>
+      <span
+        className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${
+          marked ? 'bg-primary/10 text-primary' : 'bg-surface-elevated text-text-secondary'
+        }`}
+      >
+        {setTypeName(type)}
+      </span>
       <SetTypeInfo type={type} />
     </span>
   )

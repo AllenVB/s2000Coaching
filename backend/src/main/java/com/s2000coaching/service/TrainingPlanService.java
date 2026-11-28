@@ -229,6 +229,9 @@ public class TrainingPlanService {
 				request.restSeconds(), blankToNull(request.note()));
 		planExercise.setSetReps(prescription.setReps());
 		planExercise.setSetTypes(prescription.setTypes());
+		planExercise.setSetDrops(prescription.setDrops());
+		planExercise.setSetClusters(prescription.setClusters());
+		planExercise.setSupersetNext(Boolean.TRUE.equals(request.supersetWithNext()));
 		day.getExercises().add(planExercise);
 		day.getPlan().setUpdatedAt(Instant.now());
 		return TrainingPlanMapper.toResponse(day.getPlan());
@@ -243,6 +246,9 @@ public class TrainingPlanService {
 		planExercise.setReps(prescription.reps());
 		planExercise.setSetReps(prescription.setReps());
 		planExercise.setSetTypes(prescription.setTypes());
+		planExercise.setSetDrops(prescription.setDrops());
+		planExercise.setSetClusters(prescription.setClusters());
+		planExercise.setSupersetNext(Boolean.TRUE.equals(request.supersetWithNext()));
 		planExercise.setTargetWeightKg(request.targetWeightKg());
 		planExercise.setRestSeconds(request.restSeconds());
 		planExercise.setNote(blankToNull(request.note()));
@@ -279,6 +285,9 @@ public class TrainingPlanService {
 						sourceExercise.getNote());
 				copy.setSetReps(sourceExercise.getSetReps());
 				copy.setSetTypes(sourceExercise.getSetTypes());
+				copy.setSetDrops(sourceExercise.getSetDrops());
+				copy.setSetClusters(sourceExercise.getSetClusters());
+				copy.setSupersetNext(sourceExercise.isSupersetNext());
 				day.getExercises().add(copy);
 			}
 		}
@@ -290,11 +299,13 @@ public class TrainingPlanService {
 	}
 
 	/** The sets and reps as stored: how many sets, the text shown for them, the per-set list and their kinds. */
-	private record Prescription(int setCount, String reps, String setReps, String setTypes) {
+	private record Prescription(int setCount, String reps, String setReps, String setTypes, String setDrops,
+			String setClusters) {
 	}
 
 	/** The kinds a set can be; anything else is refused. NORMAL is a working set. */
-	static final java.util.Set<String> SET_TYPES = java.util.Set.of("NORMAL", "ISINMA", "HISSETME", "TUKENIS", "BACKOFF");
+	static final java.util.Set<String> SET_TYPES = java.util.Set.of("NORMAL", "ISINMA", "HISSETME", "TUKENIS", "BACKOFF",
+			"DROP");
 
 	/**
 	 * Per-set targets win when any is given: they must be filled from set 1 without a gap
@@ -311,7 +322,8 @@ public class TrainingPlanService {
 			if (request.setCount() == null || request.reps() == null || request.reps().isBlank()) {
 				throw new BadRequestException("En az Set 1'in tekrarını gir.");
 			}
-			return new Prescription(request.setCount(), request.reps().trim(), null, null);
+			// Drops and clusters belong to per-set targets; the older one-line shape has none.
+			return new Prescription(request.setCount(), request.reps().trim(), null, null, null, null);
 		}
 
 		int filled = 0;
@@ -340,7 +352,8 @@ public class TrainingPlanService {
 			kinds.add(kind);
 		}
 		String storedKinds = kinds.stream().allMatch("NORMAL"::equals) ? null : String.join("|", kinds);
-		return new Prescription(filled, String.join("-", sets), String.join("|", sets), storedKinds);
+		return new Prescription(filled, String.join("-", sets), String.join("|", sets), storedKinds,
+				SetSystems.encodeDrops(kinds, request.drops()), SetSystems.encodeClusters(request.clusters(), filled));
 	}
 
 	private void deleteLogsForDays(List<UUID> dayIds) {

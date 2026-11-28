@@ -5,7 +5,16 @@ import boldUrl from '@/lib/pdf/fonts/Inter-Bold.ttf?url'
 import regularUrl from '@/lib/pdf/fonts/Inter-Regular.ttf?url'
 import { INTENSITY_LABELS, weeklyMinutes, type CardioPlan } from '@/types/cardio'
 import { DAY_TYPES, mealsOfDay, targetsOf, type Meal, type NutritionPlan } from '@/types/nutrition'
-import { SET_TYPES, setTypeShort, type PlanExercise, type TrainingPlan } from '@/types/training'
+import {
+  SET_TYPES,
+  clusterText,
+  dropText,
+  setTypeName,
+  setTypeShort,
+  supersetLabels,
+  type PlanExercise,
+  type TrainingPlan,
+} from '@/types/training'
 
 /**
  * The plans as a PDF, built in the browser: A4, light paper, a dark cover band on the first page and one section per
@@ -334,20 +343,22 @@ const CHIP_PAD = 2.4
 const CHIP_GAP = 1.6
 
 /**
- * The sets of an exercise as pills. Sets written one by one keep one pill each (so "15 · ısınma", "8", "6 · tükeniş"
- * read in order); identical working sets fold into one "4 set × 10"; the older single prescription stays as it was.
+ * The sets of an exercise as pills, each with what kind of set it is ("çalışma" included, so no set is left unnamed on
+ * paper). Sets written one by one keep one pill each (so "15 · ısınma", "8 · çalışma", "6 · tükeniş" read in order);
+ * identical working sets fold into one "4 set × 10 · çalışma"; the older single prescription stays as it was.
  */
 export function chipsOf(exercise: PlanExercise): Chip[] {
   const perSet = exercise.setReps ?? []
   const kinds = exercise.setTypes ?? []
   if (perSet.length === 0) {
-    return [{ lead: `${exercise.setCount} set ×`, main: exercise.reps }]
+    // Written the older way (a count and one reps): every set of it is a working set.
+    return [{ lead: `${exercise.setCount} set ×`, main: exercise.reps, kind: 'çalışma' }]
   }
   const marked = kinds.some((kind) => setTypeShort(kind) !== '')
   if (!marked && perSet.every((rep) => rep === perSet[0])) {
-    return [{ lead: `${perSet.length} set ×`, main: perSet[0] }]
+    return [{ lead: `${perSet.length} set ×`, main: perSet[0], kind: 'çalışma' }]
   }
-  return perSet.map((rep, index) => ({ main: rep, kind: setTypeShort(kinds[index]) || undefined }))
+  return perSet.map((rep, index) => ({ main: rep, kind: setTypeName(kinds[index]) }))
 }
 
 function chipWidth(doc: jsPDF, chip: Chip): number {
@@ -411,7 +422,25 @@ const NAME_WIDTH = 62
  * One exercise on one line: its number and name, the set pills beside the name, the rest between sets on the right,
  * and the coach's note (if any) under it all.
  */
-function exerciseRow(writer: Writer, exercise: PlanExercise, index: number, isLast: boolean) {
+/** Under an exercise on paper: its drops, clusters and superset partner, then the coach's note. */
+export function exerciseNotes(exercise: PlanExercise, superset?: { label: string; next?: string }): string[] {
+  const lines: string[] = []
+  if (superset?.next) lines.push(`Süper set (${superset.label}): bitirince dinlenmeden ${superset.next} hareketine geç.`)
+  ;(exercise.drops ?? []).forEach((drop, at) => {
+    if (drop) lines.push(`${at + 1}. set drop set: ${dropText(drop)}.`)
+  })
+  for (const cluster of exercise.clusters ?? []) lines.push(`${clusterText(cluster)}.`)
+  if (exercise.note) lines.push(exercise.note)
+  return lines
+}
+
+function exerciseRow(
+  writer: Writer,
+  exercise: PlanExercise,
+  index: number,
+  isLast: boolean,
+  superset?: { label: string; next?: string },
+) {
   const { doc } = writer
   const nameX = MARGIN + NAME_INDENT
   const chipsX = nameX + NAME_WIDTH + 4
@@ -420,7 +449,9 @@ function exerciseRow(writer: Writer, exercise: PlanExercise, index: number, isLa
   const nameLines = doc.splitTextToSize(exercise.exercise.name, NAME_WIDTH) as string[]
   const chips = layoutChips(doc, chipsOf(exercise), chipsWidth)
   doc.setFont('Inter', 'normal').setFontSize(8)
-  const noteLines = exercise.note ? (doc.splitTextToSize(exercise.note, writer.right - REST_COLUMN - nameX) as string[]) : []
+  const noteLines = exerciseNotes(exercise, superset).flatMap(
+    (line) => doc.splitTextToSize(line, writer.right - REST_COLUMN - nameX) as string[],
+  )
 
   const nameHeight = 4.6 + (nameLines.length - 1) * 4.6
   const chipsHeight = chips.lines * CHIP_HEIGHT + (chips.lines - 1) * 1.4
@@ -433,7 +464,7 @@ function exerciseRow(writer: Writer, exercise: PlanExercise, index: number, isLa
   // The name's first line and the first line of pills share a middle.
   const middle = top + PAD + CHIP_HEIGHT / 2
   doc.setFont('Inter', 'bold').setFontSize(8.5).setTextColor(...ORANGE)
-  doc.text(String(index + 1).padStart(2, '0'), MARGIN, middle + 1.2)
+  doc.text(superset?.label ?? String(index + 1).padStart(2, '0'), MARGIN, middle + 1.2)
   doc.setFont('Inter', 'bold').setFontSize(10).setTextColor(...INK)
   doc.text(nameLines, nameX, middle + 1.3, { lineHeightFactor: 1.3 })
 
@@ -473,7 +504,12 @@ function writeTraining(writer: Writer, plan: TrainingPlan) {
       writer.paragraph('Bu güne hareket eklenmedi.', 8.5)
       return
     }
-    exercises.forEach((exercise, index) => exerciseRow(writer, exercise, index, index === exercises.length - 1))
+    const labels = supersetLabels(exercises)
+    exercises.forEach((exercise, index) => {
+      const label = labels.get(exercise.id)
+      const next = exercise.supersetWithNext && label ? exercises[index + 1]?.exercise.name : undefined
+      exerciseRow(writer, exercise, index, index === exercises.length - 1, label ? { label, next } : undefined)
+    })
     writer.y += 4
   })
   writeSetKinds(writer, plan)
@@ -481,8 +517,13 @@ function writeTraining(writer: Writer, plan: TrainingPlan) {
 
 /** What each kind of set used in the plan asks for, so the pills read on paper the way the "i" explains them on screen. */
 function writeSetKinds(writer: Writer, plan: TrainingPlan) {
-  const used = new Set(plan.days.flatMap((day) => day.exercises.flatMap((exercise) => exercise.setTypes ?? [])))
-  const kinds = SET_TYPES.filter((kind) => kind.value !== 'NORMAL' && used.has(kind.value))
+  // Every kind a pill names, "çalışma" included: each one's line on paper says how to do it.
+  const used = new Set(
+    plan.days.flatMap((day) =>
+      day.exercises.flatMap((exercise) => ['NORMAL', ...(exercise.setTypes ?? [])]),
+    ),
+  )
+  const kinds = SET_TYPES.filter((kind) => used.has(kind.value))
   if (kinds.length === 0) return
   const { doc } = writer
   const textX = MARGIN + 40

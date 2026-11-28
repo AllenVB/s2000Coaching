@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 094-training-set-systems
+      author: s2000
+      comment: >-
+        Drop sets, clusters and supersets in a training plan. set_drops: for each DROP set (a new set kind) how many
+        drops, of how many reps, how many percent lighter each time ("2:8-10:20"), joined with | in set order.
+        set_clusters: groups of consecutive sets done as a cluster with their own short rest and an optional rep step
+        between them ("1-2:15:-2", joined with ;). superset_next: done back to back with the next exercise of the day.
+        Existing exercises have none of these.
+      changes:
+        - addColumn:
+            tableName: training_plan_exercise
+            columns:
+              - column: { name: set_drops, type: "varchar(400)" }
+              - column: { name: set_clusters, type: "varchar(200)" }
+              - column:
+                  name: superset_next
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints: { nullable: false }
