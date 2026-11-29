@@ -56,4 +56,15 @@ describe('plan PDF set pills', () => {
       'Yavaş in.',
     ])
   })
+
+  it('puts each set’s weight percentage on its pill', () => {
+    expect(chipsOf(exercise({ setReps: ['12', '8', '8'], setTypes: ['ISINMA', 'NORMAL', 'NORMAL'], setWeightPercents: [70, 100, null] }))).toEqual([
+      { main: '12', kind: 'ısınma', weight: '%70' },
+      { main: '8', kind: 'çalışma', weight: '%100' },
+      { main: '8', kind: 'çalışma' },
+    ])
+    expect(chipsOf(exercise({ setReps: ['10', '10', '10'], setWeightPercents: [100, 100, 100] }))).toEqual([
+      { lead: '3 set ×', main: '10', kind: 'çalışma', weight: '%100' },
+    ])
+  })
 })

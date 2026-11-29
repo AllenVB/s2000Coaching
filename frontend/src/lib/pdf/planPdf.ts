@@ -334,6 +334,8 @@ interface Chip {
   main: string
   /** Shown before `main`, quieter: "4 set ×". */
   lead?: string
+  /** Shown after `main`, quieter: the weight as a share of the working weight, "%70". */
+  weight?: string
   /** Shown after `main`, in the brand colour: "ısınma". */
   kind?: string
 }
@@ -354,11 +356,20 @@ export function chipsOf(exercise: PlanExercise): Chip[] {
     // Written the older way (a count and one reps): every set of it is a working set.
     return [{ lead: `${exercise.setCount} set ×`, main: exercise.reps, kind: 'çalışma' }]
   }
+  const weights = exercise.setWeightPercents ?? []
+  const weightOf = (index: number) => (weights[index] != null ? `%${weights[index]}` : undefined)
   const marked = kinds.some((kind) => setTypeShort(kind) !== '')
-  if (!marked && perSet.every((rep) => rep === perSet[0])) {
-    return [{ lead: `${perSet.length} set ×`, main: perSet[0], kind: 'çalışma' }]
+  const sameWeight = perSet.every((_rep, index) => weights[index] === weights[0])
+  if (!marked && sameWeight && perSet.every((rep) => rep === perSet[0])) {
+    const folded: Chip = { lead: `${perSet.length} set ×`, main: perSet[0], kind: 'çalışma' }
+    if (weightOf(0)) folded.weight = weightOf(0)
+    return [folded]
   }
-  return perSet.map((rep, index) => ({ main: rep, kind: setTypeName(kinds[index]) }))
+  return perSet.map((rep, index) => {
+    const chip: Chip = { main: rep, kind: setTypeName(kinds[index]) }
+    if (weightOf(index)) chip.weight = weightOf(index)
+    return chip
+  })
 }
 
 function chipWidth(doc: jsPDF, chip: Chip): number {
@@ -368,6 +379,10 @@ function chipWidth(doc: jsPDF, chip: Chip): number {
   doc.setFont('Inter', 'normal').setFontSize(7.5)
   if (chip.lead) width += doc.getTextWidth(chip.lead) + 1.2
   if (chip.kind) width += doc.getTextWidth(chip.kind) + 1.6
+  if (chip.weight) {
+    doc.setFont('Inter', 'bold').setFontSize(7.5)
+    width += doc.getTextWidth(chip.weight) + 1.6
+  }
   return width
 }
 
@@ -400,6 +415,11 @@ function drawChip(doc: jsPDF, chip: Chip, x: number, y: number, w: number) {
   doc.setFont('Inter', 'bold').setFontSize(8.5).setTextColor(...INK)
   doc.text(chip.main, cursor, baseline)
   cursor += doc.getTextWidth(chip.main) + 1.6
+  if (chip.weight) {
+    doc.setFont('Inter', 'bold').setFontSize(7.5).setTextColor(...MUTED)
+    doc.text(chip.weight, cursor, baseline)
+    cursor += doc.getTextWidth(chip.weight) + 1.6
+  }
   if (chip.kind) {
     doc.setFont('Inter', 'normal').setFontSize(7.5).setTextColor(...ORANGE)
     doc.text(chip.kind, cursor, baseline)
@@ -517,23 +537,27 @@ function writeTraining(writer: Writer, plan: TrainingPlan) {
 
 /** What each kind of set used in the plan asks for, so the pills read on paper the way the "i" explains them on screen. */
 function writeSetKinds(writer: Writer, plan: TrainingPlan) {
-  // Every kind a pill names, "çalışma" included: each one's line on paper says how to do it.
-  const used = new Set(
-    plan.days.flatMap((day) =>
-      day.exercises.flatMap((exercise) => ['NORMAL', ...(exercise.setTypes ?? [])]),
-    ),
-  )
-  const kinds = SET_TYPES.filter((kind) => used.has(kind.value))
-  if (kinds.length === 0) return
+  // Every kind's card, whether this plan uses it or not: the paper is also the member's reference for the kinds.
+  const kinds = SET_TYPES
+  if (plan.days.every((day) => day.exercises.length === 0)) return
   const { doc } = writer
   const textX = MARGIN + 40
   doc.setFont('Inter', 'normal').setFontSize(8)
   const rows = kinds.map((kind) => ({ kind, lines: doc.splitTextToSize(kind.description, writer.right - 5 - textX) as string[] }))
-  writer.ensure(16 + rows.reduce((total, row) => total + row.lines.length * 3.8 + 4, 0))
+  const intro = doc.splitTextToSize(
+    'Setlerin yanındaki yüzde (%70 gibi), çalışma setinde kullandığın ağırlığa göredir: çalışma setinde 100 kg kullanıyorsan %70, 70 kg demektir. RIR, setin sonunda yapabileceğin kalan tekrar sayısıdır.',
+    writer.right - MARGIN - 10,
+  ) as string[]
+  const introHeight = intro.length * 3.8 + 3
+  writer.ensure(16 + introHeight + rows.reduce((total, row) => total + row.lines.length * 3.8 + 4, 0))
   writer.y += 4
-  doc.setFillColor(...CHIP).roundedRect(MARGIN, writer.y, writer.right - MARGIN, 10 + rows.reduce((total, row) => total + row.lines.length * 3.8 + 3.5, 0), 2.5, 2.5, 'F')
-  caps(doc, 'Set türleri', MARGIN + 5, writer.y + 7, { size: 6.5 })
-  let y = writer.y + 13
+  doc
+    .setFillColor(...CHIP)
+    .roundedRect(MARGIN, writer.y, writer.right - MARGIN, 10 + introHeight + rows.reduce((total, row) => total + row.lines.length * 3.8 + 3.5, 0), 2.5, 2.5, 'F')
+  caps(doc, 'Set türleri ve ağırlık yüzdeleri', MARGIN + 5, writer.y + 7, { size: 6.5 })
+  doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...MUTED)
+  doc.text(intro, MARGIN + 5, writer.y + 13, { lineHeightFactor: 1.4 })
+  let y = writer.y + 13 + introHeight
   for (const { kind, lines } of rows) {
     doc.setFont('Inter', 'bold').setFontSize(8).setTextColor(...ORANGE)
     doc.text(kind.label, MARGIN + 5, y)

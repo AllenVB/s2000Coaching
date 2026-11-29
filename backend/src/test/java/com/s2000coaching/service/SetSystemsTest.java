@@ -69,4 +69,23 @@ class SetSystemsTest {
 				.hasMessageContaining("tekrar farkı");
 		assertThat(SetSystems.encodeClusters(List.of(), 3)).isNull();
 	}
+
+	@Test
+	void shouldStoreEachSetsWeightPercentAndReadItBack() {
+		String stored = SetSystems.encodeWeightPercents(Arrays.asList(70, 100, null, 85, 90), 4);
+
+		// A percentage for a set that is not there (the fifth) goes with it.
+		assertThat(stored).isEqualTo("70|100||85");
+		assertThat(SetSystems.decodeWeightPercents(stored, 4)).containsExactly(70, 100, null, 85);
+		assertThat(SetSystems.decodeWeightPercents(null, 2)).containsExactly(null, null);
+		assertThat(SetSystems.encodeWeightPercents(Arrays.asList(null, null), 2)).isNull();
+	}
+
+	@Test
+	void shouldRefuseAWeightPercentOutOfRange() {
+		assertThatThrownBy(() -> SetSystems.encodeWeightPercents(List.of(0), 1))
+				.isInstanceOf(BadRequestException.class).hasMessageContaining("ağırlık yüzdesi");
+		assertThatThrownBy(() -> SetSystems.encodeWeightPercents(List.of(100, 250), 2))
+				.hasMessageContaining("2.set");
+	}
 }

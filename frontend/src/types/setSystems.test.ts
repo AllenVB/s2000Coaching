@@ -41,3 +41,18 @@ describe('set systems', () => {
     expect(applyRepStep(['8-10', ''], { fromSet: 1, toSet: 2, repStep: -1 })).toEqual(['8-10', ''])
   })
 })
+
+describe('weight percentages', async () => {
+  const { setSystemsSummary, weightPercentText } = await import('./training')
+
+  it('reads a set’s weight, with the kilos when there is a target', () => {
+    expect(weightPercentText(70)).toBe('%70')
+    expect(weightPercentText(70, 80)).toBe('%70 (≈56 kg)')
+    expect(weightPercentText(85, 61)).toBe('%85 (≈52 kg)')
+  })
+
+  it('lists the weights in the coach’s one-line summary', () => {
+    expect(setSystemsSummary({ setWeightPercents: [70, 100, null] })).toBe('Ağırlık: %70 / %100 / –')
+    expect(setSystemsSummary({ setWeightPercents: [null, null] })).toBe('')
+  })
+})

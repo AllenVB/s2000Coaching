@@ -21,6 +21,8 @@ public record PlanExerciseResponse(
 		List<String> setReps,
 		/** The kind of each set, as long as {@code setReps}: NORMAL, ISINMA, HISSETME, TUKENIS, BACKOFF or DROP. */
 		List<String> setTypes,
+		/** As long as {@code setReps}: each set's weight as a percentage of the working weight, null where none. */
+		List<Integer> setWeightPercents,
 		/** As long as {@code setReps}: how each DROP set drops, null for the other sets. */
 		List<SetDrop> drops,
 		/** Groups of consecutive sets done as clusters; empty when there are none. */

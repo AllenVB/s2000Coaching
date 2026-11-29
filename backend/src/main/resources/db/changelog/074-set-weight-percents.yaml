@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: 095-training-set-weight-percents
+      author: s2000
+      comment: >-
+        The weight of each set as a percentage of the working weight (çalışma seti %100, ısınma %70 ...), joined
+        with | in set order and empty for a set without one. Null when no set has one.
+      changes:
+        - addColumn:
+            tableName: training_plan_exercise
+            columns:
+              - column: { name: set_weight_percents, type: "varchar(60)" }
