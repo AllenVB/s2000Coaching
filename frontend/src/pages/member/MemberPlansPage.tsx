@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { useMyCardioPlan } from '@/api/cardioApi'
@@ -46,7 +46,7 @@ export function MemberPlansPage() {
       <PageHeading
         title="Planlarım"
         description="Koçunun hazırladığı antrenman, beslenme ve kardiyo planların. Yaptıklarını Antrenman Verilerim'e yazarsın."
-        action={hasPlan ? <PdfButton onDownload={() => download({ training, nutrition, cardio })} /> : null}
+        action={hasPlan ? <PdfButton label="Tümünü PDF indir" onDownload={() => download({ training, nutrition, cardio })} /> : null}
       />
       <RenewalNotice />
       <UpcomingAppointmentBanner />
@@ -59,9 +59,9 @@ export function MemberPlansPage() {
       <div className="mt-6">
         <SectionTabs label="Plan türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />
         <TabPanel tabs={TABS} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })}>
-          {tab === 'antrenman' ? <TrainingProgram /> : null}
-          {tab === 'beslenme' ? <NutritionProgram /> : null}
-          {tab === 'kardiyo' ? <CardioProgram /> : null}
+          {tab === 'antrenman' ? <TrainingProgram download={download} /> : null}
+          {tab === 'beslenme' ? <NutritionProgram download={download} /> : null}
+          {tab === 'kardiyo' ? <CardioProgram download={download} /> : null}
         </TabPanel>
       </div>
       {member?.healthDataConsentAt ? <RecentRecordsCard /> : null}
@@ -71,7 +71,7 @@ export function MemberPlansPage() {
   )
 }
 
-function TrainingProgram() {
+function TrainingProgram({ download }: { download: Download }) {
   const { data: plan, isLoading, isError, error } = useMyTrainingPlan()
 
   if (isLoading) {
@@ -95,8 +95,7 @@ function TrainingProgram() {
 
   return (
     <section>
-      <h2 className="text-lg font-bold text-text-primary">{plan.name}</h2>
-      {plan.note ? <p className="mt-1 text-sm text-text-secondary">{plan.note}</p> : null}
+      <PlanTitle name={plan.name} note={plan.note} pdf={<PdfButton label="Antrenman PDF" onDownload={() => download({ training: plan })} />} />
       <div className="mt-4 space-y-3">
         {plan.days.map((day) => (
           <Link
@@ -121,7 +120,7 @@ function TrainingProgram() {
   )
 }
 
-function NutritionProgram() {
+function NutritionProgram({ download }: { download: Download }) {
   const { data: plan, isLoading, isError, error } = useMyNutritionPlan()
   const [dayType, setDayType] = useState<NutritionDayType>('TRAINING')
 
@@ -146,10 +145,7 @@ function NutritionProgram() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-bold text-text-primary">{plan.name}</h2>
-        {plan.note ? <p className="mt-1 text-sm text-text-secondary">{plan.note}</p> : null}
-      </div>
+      <PlanTitle name={plan.name} note={plan.note} pdf={<PdfButton label="Beslenme PDF" onDownload={() => download({ nutrition: plan })} />} />
       <DayTypeTabs value={dayType} onChange={setDayType} />
       <section className="rounded-2xl border border-border bg-surface p-6">
         <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-text-primary">
@@ -162,7 +158,7 @@ function NutritionProgram() {
   )
 }
 
-function CardioProgram() {
+function CardioProgram({ download }: { download: Download }) {
   const { data: plan, isLoading, isError, error } = useMyCardioPlan()
 
   if (isLoading) {
@@ -183,5 +179,27 @@ function CardioProgram() {
       />
     )
   }
-  return <CardioPlanView plan={plan} />
+  return (
+    <>
+      <div className="mb-3 flex justify-end">
+        <PdfButton label="Kardiyo PDF" onDownload={() => download({ cardio: plan })} />
+      </div>
+      <CardioPlanView plan={plan} />
+    </>
+  )
+}
+
+type Download = ReturnType<typeof usePlanDownload>
+
+/** A plan's name and note, with its own PDF button beside them. */
+function PlanTitle({ name, note, pdf }: { name: string; note: string | null; pdf: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="text-lg font-bold text-text-primary">{name}</h2>
+        {note ? <p className="mt-1 text-sm text-text-secondary">{note}</p> : null}
+      </div>
+      {pdf}
+    </div>
+  )
 }
