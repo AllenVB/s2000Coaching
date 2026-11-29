@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { chipsOf, exerciseNotes, restText } from '@/lib/pdf/planPdf'
-import type { PlanExercise } from '@/types/training'
+import { exerciseNotes, restText, setCellsOf } from '@/lib/pdf/planPdf'
+import type { PlanExercise, SetType } from '@/types/training'
 
 function exercise(fields: Partial<PlanExercise>): PlanExercise {
   return {
@@ -17,28 +17,28 @@ function exercise(fields: Partial<PlanExercise>): PlanExercise {
   } as PlanExercise
 }
 
-describe('plan PDF set pills', () => {
-  it('folds identical working sets into one pill', () => {
-    expect(chipsOf(exercise({ setReps: ['10', '10', '10', '10'] }))).toEqual([{ lead: '4 set ×', main: '10', kind: 'çalışma' }])
+describe('plan PDF set boxes', () => {
+  it('folds identical working sets into one box', () => {
+    expect(setCellsOf(exercise({ setReps: ['10', '10', '10', '10'] }))).toEqual([{ label: '4 set', reps: '10', type: 'NORMAL' }])
   })
 
-  it('keeps a pill per set, with its kind, once any set is marked', () => {
-    expect(chipsOf(exercise({ setReps: ['15', '8', '6'], setTypes: ['ISINMA', 'NORMAL', 'TUKENIS'] }))).toEqual([
-      { main: '15', kind: 'ısınma' },
-      { main: '8', kind: 'çalışma' },
-      { main: '6', kind: 'tükeniş' },
+  it('keeps a box per set, with its kind, once any set is marked', () => {
+    expect(setCellsOf(exercise({ setReps: ['15', '8', '6'], setTypes: ['ISINMA', 'NORMAL', 'TUKENIS'] }))).toEqual([
+      { label: '1. set', reps: '15', type: 'ISINMA' },
+      { label: '2. set', reps: '8', type: 'NORMAL' },
+      { label: '3. set', reps: '6', type: 'TUKENIS' },
     ])
   })
 
   it('shows an exercise written the older way as it was', () => {
-    expect(chipsOf(exercise({ setReps: [] }))).toEqual([{ lead: '3 set ×', main: '8-12', kind: 'çalışma' }])
+    expect(setCellsOf(exercise({ setReps: [] }))).toEqual([{ label: '3 set', reps: '8-12', type: 'NORMAL' }])
   })
 
   it('writes the rest in minutes where it reads better', () => {
     expect([45, 60, 90, 120, 150].map(restText)).toEqual(['45 sn', '1 dk', '1 dk 30 sn', '2 dk', '2 dk 30 sn'])
   })
 
-  it('writes drops, clusters and the superset partner under the exercise, before the coach’s note', () => {
+  it('writes the superset partner, drops and clusters under the exercise with their labels, before the coach’s note', () => {
     const notes = exerciseNotes(
       exercise({
         setReps: ['10', '8', '12'],
@@ -50,21 +50,25 @@ describe('plan PDF set pills', () => {
       { label: 'A1', next: 'Lateral Raise' },
     )
     expect(notes).toEqual([
-      'Süper set (A1): bitirince dinlenmeden Lateral Raise hareketine geç.',
-      '3. set drop set: 2 düşüş × 8 tekrar, her düşüşte ağırlığı %20 azalt.',
-      '1.–2. set küme: aralarında 15 sn dinlen, her sette 2 tekrar az.',
-      'Yavaş in.',
+      { label: 'Süper set', text: 'Bitirince dinlenmeden Lateral Raise hareketine geç; dinlenmeyi ikisinden sonra ver.' },
+      { label: 'Drop', text: '3. set: 2 düşüş × 8 tekrar, her düşüşte ağırlığı %20 azalt.' },
+      { label: 'Küme', text: '1.–2. set: aralarında 15 sn dinlen, her sette 2 tekrar az.' },
+      { label: 'Not', text: 'Yavaş in.' },
     ])
   })
 
-  it('puts each set’s weight percentage on its pill', () => {
-    expect(chipsOf(exercise({ setReps: ['12', '8', '8'], setTypes: ['ISINMA', 'NORMAL', 'NORMAL'], setWeightPercents: [70, 100, null] }))).toEqual([
-      { main: '12', kind: 'ısınma', weight: '%70' },
-      { main: '8', kind: 'çalışma', weight: '%100' },
-      { main: '8', kind: 'çalışma' },
+  it('puts each set’s weight percentage in its box', () => {
+    expect(setCellsOf(exercise({ setReps: ['12', '8', '8'], setTypes: ['ISINMA', 'NORMAL', 'NORMAL'], setWeightPercents: [70, 100, null] }))).toEqual([
+      { label: '1. set', reps: '12', type: 'ISINMA', weight: '%70' },
+      { label: '2. set', reps: '8', type: 'NORMAL', weight: '%100' },
+      { label: '3. set', reps: '8', type: 'NORMAL' },
     ])
-    expect(chipsOf(exercise({ setReps: ['10', '10', '10'], setWeightPercents: [100, 100, 100] }))).toEqual([
-      { lead: '3 set ×', main: '10', kind: 'çalışma', weight: '%100' },
+    expect(setCellsOf(exercise({ setReps: ['10', '10', '10'], setWeightPercents: [100, 100, 100] }))).toEqual([
+      { label: '3 set', reps: '10', type: 'NORMAL', weight: '%100' },
     ])
+  })
+
+  it('reads an unknown kind as a working set', () => {
+    expect(setCellsOf(exercise({ setReps: ['10', '8'], setTypes: ['ISINMA', 'BILINMEYEN' as SetType] }))[1].type).toBe('NORMAL')
   })
 })
