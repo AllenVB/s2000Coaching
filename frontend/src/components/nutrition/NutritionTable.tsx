@@ -38,7 +38,11 @@ function BlockTable({ title, blocks, emptyText }: { title: string; blocks: Meal[
       {blocks.length === 0 ? (
         <p className="p-5 text-sm italic text-text-muted">{emptyText}</p>
       ) : (
-        <table className="w-full border-collapse text-sm">
+        <table className="w-full table-fixed border-collapse text-sm">
+          <colgroup>
+            <col />
+            <col className="w-[42%] sm:w-2/5" />
+          </colgroup>
           <thead className="sr-only">
             <tr>
               <th scope="col">Besin</th>
@@ -77,13 +81,13 @@ function BlockTable({ title, blocks, emptyText }: { title: string; blocks: Meal[
               ) : (
                 block.items.map((item) => (
                   <tr key={item.id} className="border-t border-border/60 first:border-t-0">
-                    <td className="px-5 py-2.5 align-top text-text-primary">
+                    <td className="py-2.5 pl-5 pr-2 align-top text-text-primary [overflow-wrap:anywhere]">
                       {item.name}
                       {item.note ? (
                         <span className="block text-xs text-text-secondary">{item.note}</span>
                       ) : null}
                     </td>
-                    <td className="w-2/5 px-5 py-2.5 text-right align-top font-semibold text-text-primary">
+                    <td className="py-2.5 pl-2 pr-5 text-right align-top font-semibold text-text-primary [overflow-wrap:anywhere]">
                       {item.amount ? item.amount : <span className="font-normal text-text-muted">—</span>}
                     </td>
                   </tr>
