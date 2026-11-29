@@ -1,10 +1,10 @@
 import { jsPDF } from 'jspdf'
-import { autoTable, type CellInput, type RowInput } from 'jspdf-autotable'
+import { autoTable, type RowInput } from 'jspdf-autotable'
 
 import boldUrl from '@/lib/pdf/fonts/Inter-Bold.ttf?url'
 import regularUrl from '@/lib/pdf/fonts/Inter-Regular.ttf?url'
-import { INTENSITY_LABELS, weeklyMinutes, type CardioPlan } from '@/types/cardio'
-import { DAY_TYPES, mealsOfDay, targetsOf, type Meal, type NutritionPlan } from '@/types/nutrition'
+import { INTENSITY_LABELS, weeklyMinutes, type CardioIntensity, type CardioPlan, type CardioSession } from '@/types/cardio'
+import { DAY_TYPES, mealCalories, mealsOfDay, targetsOf, type Meal, type NutritionPlan } from '@/types/nutrition'
 import {
   SET_TYPES,
   clusterText,
@@ -44,9 +44,10 @@ const FAINT: Rgb = [168, 161, 156]
 const LINE: Rgb = [232, 227, 222]
 const CHIP: Rgb = [245, 242, 239]
 const NIGHT: Rgb = [21, 19, 18]
-const MEAL_FILL: Rgb = [246, 241, 236]
-const MEAL_ALT: Rgb = [249, 246, 243]
-const MEAL_RULE: Rgb = [196, 188, 181]
+/** The warm paper of framed panels (card heads, figure boxes, notes). */
+const PAPER: Rgb = [249, 247, 244]
+/** A second accent beside the brand orange: supplements, calm figures. */
+const TEAL: Rgb = [13, 118, 108]
 const MARGIN = 16
 const TOP = 26
 const BOTTOM = 22
@@ -140,18 +141,36 @@ export function drawCover(writer: Writer, cover: Cover) {
   writer.y = COVER_HEIGHT + 8
   const stats = (cover.stats ?? []).slice(0, 4)
   if (stats.length > 0) {
-    const column = (width - 2 * MARGIN) / stats.length
-    stats.forEach((stat, index) => {
-      const x = MARGIN + index * column
-      if (index > 0) doc.setDrawColor(...LINE).setLineWidth(0.25).line(x, writer.y + 1, x, writer.y + 13)
-      const left = index > 0 ? x + 6 : x
-      doc.setFont('Inter', 'bold').setFontSize(20).setTextColor(...INK)
-      doc.text(stat.value, left, writer.y + 8)
-      caps(doc, stat.label, left, writer.y + 13, { size: 6.5, color: MUTED })
-    })
-    writer.y += 22
-    doc.setDrawColor(...LINE).setLineWidth(0.25).line(MARGIN, writer.y - 4, width - MARGIN, writer.y - 4)
+    figureBoxes(writer, stats.map((stat) => ({ ...stat, accent: ORANGE })))
+    writer.y += 2
   }
+}
+
+export interface Figure {
+  value: string
+  label: string
+  /** The thin bar along the box's top. */
+  accent?: Rgb
+}
+
+/** A row of framed figure boxes, each a big value over a small label: the cover's numbers, a day's targets. */
+export function figureBoxes(writer: Writer, figures: Figure[], height = 17) {
+  const { doc } = writer
+  if (figures.length === 0) return
+  writer.ensure(height + 4)
+  const gap = 3
+  const width = (writer.right - MARGIN - gap * (figures.length - 1)) / figures.length
+  figures.forEach((figure, index) => {
+    const x = MARGIN + index * (width + gap)
+    const y = writer.y
+    doc.setFillColor(...PAPER).setDrawColor(...LINE).setLineWidth(0.3).roundedRect(x, y, width, height, 2, 2, 'FD')
+    doc.setFillColor(...(figure.accent ?? ORANGE)).roundedRect(x + 4, y, Math.min(14, width - 8), 0.9, 0.45, 0.45, 'F')
+    doc.setFont('Inter', 'bold').setFontSize(height > 15 ? 16 : 13).setTextColor(...INK)
+    const value = (doc.splitTextToSize(figure.value, width - 8) as string[])[0]
+    doc.text(value, x + 4, y + height * 0.55)
+    caps(doc, figure.label, x + 4, y + height - 3.6, { size: 5.8, color: MUTED })
+  })
+  writer.y += height + 5
 }
 
 /**
@@ -320,7 +339,31 @@ export class Writer {
     this.doc.setFont('Inter', 'bold').setFontSize(18).setTextColor(...INK)
     const lines = this.doc.splitTextToSize(name, this.right - MARGIN) as string[]
     this.doc.text(lines, MARGIN, this.y + 11)
-    this.y += 11 + (lines.length - 1) * 7 + 5
+    this.y += 11 + (lines.length - 1) * 7
+    // A short brand-coloured rule under the title.
+    this.doc.setFillColor(...ORANGE).roundedRect(MARGIN, this.y + 2.6, 16, 1, 0.5, 0.5, 'F')
+    this.y += 8
+  }
+
+  /** The coach's note on a plan, framed in warm paper with an orange edge. */
+  noteBox(text: string, label = 'Koçun notu') {
+    const inner = this.right - MARGIN - 12
+    this.doc.setFont('Inter', 'normal').setFontSize(8.5)
+    const lines = this.doc.splitTextToSize(text, inner) as string[]
+    const height = 10.5 + lines.length * 4
+    this.ensure(height + 4)
+    const top = this.y
+    this.doc.setFillColor(...PAPER).setDrawColor(...LINE).setLineWidth(0.3).roundedRect(MARGIN, top, this.right - MARGIN, height, 2, 2, 'FD')
+    this.doc.setFillColor(...ORANGE).roundedRect(MARGIN, top, 1.4, height, 0.7, 0.7, 'F')
+    caps(this.doc, label, MARGIN + 6, top + 5.4, { size: 6 })
+    this.doc.setFont('Inter', 'normal').setFontSize(8.5).setTextColor(...INK)
+    this.doc.text(lines, MARGIN + 6, top + 10, { lineHeightFactor: 1.45 })
+    this.y = top + height + 5
+  }
+
+  /** Where the writing area ends on a page. */
+  get bottom(): number {
+    return this.doc.internal.pageSize.getHeight() - BOTTOM
   }
 
   /** A titled block: a day of the week, a kind of day, a part of a report. */
@@ -661,7 +704,7 @@ function writeLegend(writer: Writer) {
 
 function writeTraining(writer: Writer, plan: TrainingPlan) {
   writer.section('Antrenman programı', plan.name)
-  if (plan.note) writer.paragraph(plan.note)
+  if (plan.note) writer.noteBox(plan.note)
   const days = [...plan.days].sort((a, b) => a.dayOrder - b.dayOrder)
   if (days.some((day) => day.exercises.length > 0)) writeLegend(writer)
   days.forEach((day, dayIndex) => {
@@ -727,72 +770,257 @@ function writeSetKinds(writer: Writer, plan: TrainingPlan) {
   }
 }
 
+const MACRO_COLORS = {
+  calories: ORANGE,
+  protein: SET_COLORS.ISINMA.ink,
+  carbs: SET_COLORS.DROP.ink,
+  fat: SET_COLORS.HISSETME.ink,
+  water: SET_COLORS.NORMAL.ink,
+} satisfies Record<string, Rgb>
+
 function writeNutrition(writer: Writer, plan: NutritionPlan) {
   writer.section('Beslenme programı', plan.name)
-  if (plan.note) writer.paragraph(plan.note)
-  if (plan.waterLiters != null) writer.paragraph(`Su: günde ${String(plan.waterLiters).replace('.', ',')} litre`)
-  for (const { value: dayType, label } of DAY_TYPES) {
-    const blocks = mealsOfDay(plan, dayType).sort((a, b) => a.displayOrder - b.displayOrder)
-    if (blocks.length === 0) continue
-    const targets = targetsOf(plan, dayType)
-    const goal = [
-      targets.calories != null ? `${targets.calories} kcal` : null,
-      targets.proteinG != null ? `P ${targets.proteinG} g` : null,
-      targets.carbsG != null ? `K ${targets.carbsG} g` : null,
-      targets.fatG != null ? `Y ${targets.fatG} g` : null,
-    ].filter(Boolean)
-    writer.band(label, goal.length > 0 ? goal.join('  ·  ') : undefined, 'Günlük hedef')
-    const meals = blocks.filter((block) => block.kind === 'MEAL')
-    const supplements = blocks.filter((block) => block.kind === 'SUPPLEMENT')
-    if (meals.length > 0) writer.table(['Öğün', 'Besin', 'Miktar', 'Not'], rowsOf(meals), { 0: 40, 1: 66, 2: 32 })
-    if (supplements.length > 0) writer.table(['Supplement', 'Ürün', 'Miktar', 'Not'], rowsOf(supplements), { 0: 40, 1: 66, 2: 32 })
+  if (plan.note) writer.noteBox(plan.note)
+  const days = DAY_TYPES.map(({ value, label }) => ({ value, label, blocks: mealsOfDay(plan, value).sort((a, b) => a.displayOrder - b.displayOrder) })).filter(
+    (day) => day.blocks.length > 0,
+  )
+  if (days.length === 0) {
+    writer.paragraph('Bu plana henüz öğün eklenmedi.', 8.5)
+    return
   }
+  days.forEach(({ value: dayType, label, blocks }, dayIndex) => {
+    // Training days and rest days each start on a page of their own.
+    if (dayIndex > 0) writer.newPage()
+    const meals = blocks.filter((block) => block.kind !== 'SUPPLEMENT')
+    const supplements = blocks.filter((block) => block.kind === 'SUPPLEMENT')
+    writer.ensure(60)
+    writer.band(label, `${meals.length} öğün${supplements.length > 0 ? ` · ${supplements.length} supplement` : ''}`, 'Beslenme')
+
+    const targets = targetsOf(plan, dayType)
+    const figures: Figure[] = []
+    if (targets.calories != null) figures.push({ value: `${targets.calories.toLocaleString('tr-TR')}`, label: 'kcal hedef', accent: MACRO_COLORS.calories })
+    if (targets.proteinG != null) figures.push({ value: `${targets.proteinG} g`, label: 'Protein', accent: MACRO_COLORS.protein })
+    if (targets.carbsG != null) figures.push({ value: `${targets.carbsG} g`, label: 'Karbonhidrat', accent: MACRO_COLORS.carbs })
+    if (targets.fatG != null) figures.push({ value: `${targets.fatG} g`, label: 'Yağ', accent: MACRO_COLORS.fat })
+    if (plan.waterLiters != null) figures.push({ value: `${String(plan.waterLiters).replace('.', ',')} L`, label: 'Su / gün', accent: MACRO_COLORS.water })
+    figureBoxes(writer, figures, 15)
+
+    meals.forEach((meal, index) => mealCard(writer, meal, String(index + 1).padStart(2, '0'), ORANGE))
+    // The "Supplementler" caption travels with the first supplement card, so it never ends a page alone.
+    supplements.forEach((block, index) => mealCard(writer, block, `S${index + 1}`, TEAL, index === 0 ? 'Supplementler' : undefined))
+  })
 }
 
-/** One row per food; the block's name spans its rows, and every other meal is shaded, so each meal reads as one group. */
-function rowsOf(blocks: Meal[]): RowInput[] {
-  return blocks.flatMap((block, blockIndex) => {
-    const items = [...block.items].sort((a, b) => a.displayOrder - b.displayOrder)
-    const name = block.timeHint ? `${block.name}\n${block.timeHint}` : block.name
-    const shaded = blockIndex % 2 === 1 ? { fillColor: MEAL_ALT } : {}
-    // A firmer rule over a meal's first row, where one meal ends and the next begins.
-    const rule = blockIndex > 0 ? { lineWidth: { top: 0.45, bottom: 0.2 }, lineColor: MEAL_RULE } : {}
-    const nameCell = (rowSpan: number): CellInput => ({ content: name, rowSpan, styles: { fontStyle: 'bold', fillColor: MEAL_FILL, ...rule } })
-    if (items.length === 0) {
-      const shade = { ...shaded, ...rule }
-      return [[nameCell(1), { content: '—', styles: shade }, { content: '', styles: shade }, { content: block.note ?? '', styles: shade }] satisfies CellInput[]]
+const MEAL_PAD = 4
+/** Where a meal's food names start: after the number badge. */
+const MARGIN_IN = 17
+const MEAL_HEAD = 10
+const AMOUNT_W = 52
+
+/**
+ * One meal as a framed card: a warm head with its number, name, time and calories, then one line per food with a
+ * dotted leader to its amount (as on a menu), then the coach's note. A meal too long for the page goes on with a
+ * "devam" head on the next.
+ */
+function mealCard(writer: Writer, meal: Meal, badge: string, accent: Rgb, caption?: string) {
+  const { doc } = writer
+  const x = MARGIN
+  const width = writer.right - MARGIN
+  const nameX = x + MARGIN_IN
+  const amountRight = x + width - MEAL_PAD
+  const nameWidth = width - MARGIN_IN - MEAL_PAD - AMOUNT_W - 4
+  const items = [...meal.items].sort((a, b) => a.displayOrder - b.displayOrder)
+
+  type Row = { height: number; draw: (y: number) => void }
+  const rows: Row[] = items.map((item) => {
+    doc.setFont('Inter', 'normal').setFontSize(9)
+    const nameLines = doc.splitTextToSize(item.name, nameWidth) as string[]
+    doc.setFont('Inter', 'bold').setFontSize(9)
+    const amountLines = item.amount ? (doc.splitTextToSize(item.amount, AMOUNT_W) as string[]) : []
+    doc.setFont('Inter', 'normal').setFontSize(7.5)
+    const noteLines = item.note ? (doc.splitTextToSize(item.note, nameWidth) as string[]) : []
+    const textHeight = Math.max(nameLines.length, amountLines.length, 1) * 4.2 + noteLines.length * 3.5
+    const height = textHeight + 3.6
+    return {
+      height,
+      draw: (y) => {
+        const base = y + 4.6
+        doc.setFont('Inter', 'normal').setFontSize(9).setTextColor(...INK)
+        doc.text(nameLines, nameX, base, { lineHeightFactor: 1.32 })
+        if (amountLines.length > 0) {
+          doc.setFont('Inter', 'bold').setFontSize(9).setTextColor(...INK)
+          doc.text(amountLines, amountRight, base, { align: 'right', lineHeightFactor: 1.32 })
+          // A dotted leader from the name's first line to the amount.
+          doc.setFont('Inter', 'normal').setFontSize(9)
+          const from = nameX + doc.getTextWidth(nameLines[0]) + 2
+          doc.setFont('Inter', 'bold').setFontSize(9)
+          const to = amountRight - doc.getTextWidth(amountLines[0]) - 2
+          if (nameLines.length === 1 && to - from > 4) {
+            doc.setDrawColor(...FAINT).setLineWidth(0.25).setLineDashPattern([0.3, 1.1], 0).line(from, base - 0.6, to, base - 0.6)
+            doc.setLineDashPattern([], 0)
+          }
+        } else {
+          doc.setFont('Inter', 'normal').setFontSize(9).setTextColor(...FAINT)
+          doc.text('—', amountRight, base, { align: 'right' })
+        }
+        if (noteLines.length > 0) {
+          doc.setFont('Inter', 'normal').setFontSize(7.5).setTextColor(...MUTED)
+          doc.text(noteLines, nameX, base + Math.max(nameLines.length, 1) * 4.2 - 0.6, { lineHeightFactor: 1.3 })
+        }
+      },
     }
-    return items.map((item, index): CellInput[] => {
-      const shade = index === 0 ? { ...shaded, ...rule } : shaded
-      const cells: CellInput[] = [
-        { content: item.name, styles: shade },
-        { content: item.amount ?? '', styles: { textColor: MUTED, ...shade } },
-        { content: item.note ?? '', styles: { textColor: MUTED, ...shade } },
-      ]
-      return index === 0 ? [nameCell(items.length), ...cells] : cells
-    })
   })
+  if (rows.length === 0) {
+    rows.push({
+      height: 8,
+      draw: (y) => {
+        doc.setFont('Inter', 'normal').setFontSize(8.5).setTextColor(...MUTED)
+        doc.text('Bu öğüne henüz besin eklenmedi.', nameX, y + 5)
+      },
+    })
+  }
+  if (meal.note) {
+    doc.setFont('Inter', 'normal').setFontSize(8)
+    const lines = doc.splitTextToSize(meal.note, width - MARGIN_IN - MEAL_PAD - 14) as string[]
+    rows.push({
+      height: lines.length * 3.7 + 7,
+      draw: (y) => {
+        doc.setFillColor(...PAPER).roundedRect(nameX - 2, y + 1.5, amountRight - nameX + 2, lines.length * 3.7 + 4.2, 1.2, 1.2, 'F')
+        doc.setFont('Inter', 'bold').setFontSize(7.5).setTextColor(...accent)
+        doc.text('Not', nameX, y + 5.4)
+        doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...INK)
+        doc.text(lines, nameX + 10, y + 5.4, { lineHeightFactor: 1.35 })
+      },
+    })
+  }
+
+  const calories = mealCalories(meal)
+  const frame = (top: number, bottom: number) => {
+    doc.setDrawColor(...LINE).setLineWidth(0.3).roundedRect(x, top, width, bottom - top, 2.2, 2.2, 'S')
+    doc.setFillColor(...accent).roundedRect(x, top, 1.5, bottom - top, 0.75, 0.75, 'F')
+  }
+  const head = (top: number, continued: boolean) => {
+    doc.setFillColor(...PAPER).roundedRect(x, top, width, MEAL_HEAD, 2.2, 2.2, 'F')
+    doc.rect(x, top + MEAL_HEAD - 2.2, width, 2.2, 'F')
+    doc.setDrawColor(...LINE).setLineWidth(0.25).line(x, top + MEAL_HEAD, x + width, top + MEAL_HEAD)
+    doc.setFillColor(...accent).roundedRect(x + 4.5, top + 2.3, 8, 5.4, 1.2, 1.2, 'F')
+    doc.setFont('Inter', 'bold').setFontSize(7).setTextColor(255, 255, 255)
+    doc.text(badge, x + 8.5, top + 5.9, { align: 'center' })
+    doc.setFont('Inter', 'bold').setFontSize(10).setTextColor(...INK)
+    const title = continued ? `${meal.name} (devam)` : meal.name
+    doc.text((doc.splitTextToSize(title, width - 70) as string[])[0], nameX, top + 6.6)
+    let right = x + width - MEAL_PAD
+    if (calories > 0 && !continued) {
+      doc.setFont('Inter', 'bold').setFontSize(8).setTextColor(...MUTED)
+      const text = `~${calories.toLocaleString('tr-TR')} kcal`
+      doc.text(text, right, top + 6.5, { align: 'right' })
+      right -= doc.getTextWidth(text) + 3
+    }
+    if (meal.timeHint && !continued) {
+      doc.setFont('Inter', 'bold').setFontSize(7.5)
+      const w = doc.getTextWidth(meal.timeHint) + 5
+      doc.setFillColor(255, 255, 255).setDrawColor(...LINE).setLineWidth(0.25).roundedRect(right - w, top + 2.4, w, 5.2, 2.6, 2.6, 'FD')
+      doc.setTextColor(...INK).text(meal.timeHint, right - w / 2, top + 5.9, { align: 'center' })
+    }
+  }
+
+  // A meal that fits on a page is kept whole (moved to the next page if need be); only a longer one is split.
+  const captionHeight = caption ? 8.5 : 0
+  const total = captionHeight + MEAL_HEAD + 1 + rows.reduce((sum, row) => sum + row.height, 0) + MEAL_PAD
+  writer.ensure(total <= writer.bottom - TOP ? total : captionHeight + MEAL_HEAD + rows[0].height + MEAL_PAD)
+  if (caption) {
+    caps(doc, caption, MARGIN, writer.y + 4.5, { size: 6.5, color: accent })
+    writer.y += captionHeight
+  }
+  let top = writer.y
+  head(top, false)
+  let y = top + MEAL_HEAD + 1
+  rows.forEach((row, index) => {
+    if (y + row.height + MEAL_PAD > writer.bottom) {
+      frame(top, y + 1.5)
+      writer.newPage()
+      top = writer.y
+      head(top, true)
+      y = top + MEAL_HEAD + 1
+    } else if (index > 0 && index < items.length) {
+      doc.setDrawColor(...LINE).setLineWidth(0.2).line(nameX, y, amountRight, y)
+    }
+    row.draw(y)
+    y += row.height
+  })
+  const bottom = y + 1.5
+  frame(top, bottom)
+  writer.y = bottom + 3.5
+}
+
+/** Light, medium and hard read in calm green, amber and red. */
+const INTENSITY_COLORS: Record<CardioIntensity, { ink: Rgb; tint: Rgb }> = {
+  HAFIF: SET_COLORS.HISSETME,
+  ORTA: SET_COLORS.DROP,
+  YUKSEK: SET_COLORS.TUKENIS,
 }
 
 function writeCardio(writer: Writer, plan: CardioPlan) {
   writer.section('Kardiyo planı', plan.name)
-  if (plan.note) writer.paragraph(plan.note)
+  if (plan.note) writer.noteBox(plan.note)
   const minutes = weeklyMinutes(plan)
-  writer.band('Seanslar', minutes > 0 ? `Haftada toplam ${minutes} dk` : undefined, 'Haftalık')
+  writer.band('Seanslar', `${plan.sessions.length} seans`, 'Haftalık')
+  const figures: Figure[] = [{ value: String(plan.sessions.length), label: 'Seans / hafta', accent: ORANGE }]
+  if (minutes > 0) figures.push({ value: `${minutes} dk`, label: 'Toplam süre', accent: TEAL })
+  figureBoxes(writer, figures, 15)
   if (plan.sessions.length === 0) {
     writer.paragraph('Bu plana seans eklenmedi.', 8.5)
     return
   }
-  writer.table(
-    ['Gün', 'Aktivite', 'Süre', 'Yoğunluk', 'Hedef', 'Not'],
-    plan.sessions.map((session) => [
-      { content: session.dayLabel ?? '', styles: { textColor: MUTED } },
-      { content: session.activity, styles: { fontStyle: 'bold' } },
-      session.durationMinutes ? `${session.durationMinutes} dk` : '',
-      session.intensity ? INTENSITY_LABELS[session.intensity] : '',
-      session.target ?? '',
-      { content: session.note ?? '', styles: { textColor: MUTED } },
-    ]),
-    { 0: 28, 1: 36, 2: 16, 3: 22, 4: 34 },
-  )
+  plan.sessions.forEach((session) => cardioCard(writer, session))
+}
+
+/** One session as a framed row: the day in a dark tag, the activity, its minutes and intensity, then target and note. */
+function cardioCard(writer: Writer, session: CardioSession) {
+  const { doc } = writer
+  const x = MARGIN
+  const width = writer.right - MARGIN
+  const textX = x + 34
+  const textWidth = width - 34 - 48
+  doc.setFont('Inter', 'normal').setFontSize(8)
+  const extra = [
+    session.target ? { label: 'Hedef', lines: doc.splitTextToSize(session.target, textWidth - 12) as string[] } : null,
+    session.note ? { label: 'Not', lines: doc.splitTextToSize(session.note, textWidth - 12) as string[] } : null,
+  ].filter((entry): entry is { label: string; lines: string[] } => entry !== null)
+  const height = 13 + extra.reduce((total, entry) => total + entry.lines.length * 3.7 + 1, 0)
+  writer.ensure(height + 3)
+  const top = writer.y
+  doc.setFillColor(255, 255, 255).setDrawColor(...LINE).setLineWidth(0.3).roundedRect(x, top, width, height, 2.2, 2.2, 'FD')
+
+  // Day.
+  doc.setFillColor(...NIGHT).roundedRect(x + 4, top + 3.8, 26, 6, 1.4, 1.4, 'F')
+  doc.setFont('Inter', 'bold').setFontSize(7.5).setTextColor(255, 255, 255)
+  doc.text((doc.splitTextToSize(session.dayLabel || 'Gün', 24) as string[])[0], x + 17, top + 7.8, { align: 'center' })
+  // Activity.
+  doc.setFont('Inter', 'bold').setFontSize(10.5).setTextColor(...INK)
+  doc.text((doc.splitTextToSize(session.activity, textWidth) as string[])[0], textX, top + 8.3)
+  // Minutes and intensity on the right.
+  let right = x + width - 4
+  if (session.intensity) {
+    const { ink, tint } = INTENSITY_COLORS[session.intensity]
+    const label = INTENSITY_LABELS[session.intensity]
+    doc.setFont('Inter', 'bold').setFontSize(7.5)
+    const w = doc.getTextWidth(label) + 6
+    doc.setFillColor(...tint).roundedRect(right - w, top + 3.9, w, 5.8, 2.9, 2.9, 'F')
+    doc.setTextColor(...ink).text(label, right - w / 2, top + 7.8, { align: 'center' })
+    right -= w + 3
+  }
+  if (session.durationMinutes) {
+    doc.setFont('Inter', 'bold').setFontSize(11).setTextColor(...INK)
+    doc.text(`${session.durationMinutes} dk`, right, top + 8.4, { align: 'right' })
+  }
+  let y = top + 13.4
+  for (const entry of extra) {
+    doc.setFont('Inter', 'bold').setFontSize(7.5).setTextColor(...(entry.label === 'Hedef' ? TEAL : MUTED))
+    doc.text(entry.label, textX, y)
+    doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...INK)
+    doc.text(entry.lines, textX + 12, y, { lineHeightFactor: 1.35 })
+    y += entry.lines.length * 3.7 + 1
+  }
+  writer.y = top + height + 3
 }
