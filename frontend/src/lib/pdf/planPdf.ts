@@ -290,11 +290,15 @@ export class Writer {
     }
   }
 
+  /** A new page, unless the writer is already at the top of an empty one. */
   newPage() {
-    if (this.y > TOP) {
-      this.doc.addPage()
-      this.y = TOP
-    }
+    if (this.y > TOP) this.breakPage()
+  }
+
+  /** A new page, always. */
+  breakPage() {
+    this.doc.addPage()
+    this.y = TOP
   }
 
   /**
@@ -924,10 +928,12 @@ function mealCard(writer: Writer, meal: Meal, badge: string, accent: Rgb, captio
     }
   }
 
-  // A meal that fits on a page is kept whole (moved to the next page if need be); only a longer one is split.
+  // A meal is one block: if it fits on a page it is never split, it moves to the next page whole.
   const captionHeight = caption ? 8.5 : 0
   const total = captionHeight + MEAL_HEAD + 1 + rows.reduce((sum, row) => sum + row.height, 0) + MEAL_PAD
-  writer.ensure(total <= writer.bottom - TOP ? total : captionHeight + MEAL_HEAD + rows[0].height + MEAL_PAD)
+  if (total <= writer.bottom - TOP) writer.ensure(total)
+  // Longer than a whole page (rare): start it on a fresh page so it breaks only where it has to.
+  else writer.newPage()
   if (caption) {
     caps(doc, caption, MARGIN, writer.y + 4.5, { size: 6.5, color: accent })
     writer.y += captionHeight
@@ -938,7 +944,8 @@ function mealCard(writer: Writer, meal: Meal, badge: string, accent: Rgb, captio
   rows.forEach((row, index) => {
     if (y + row.height + MEAL_PAD > writer.bottom) {
       frame(top, y + 1.5)
-      writer.newPage()
+      // Always a new page here: the card's rows are tracked in `y`, not in the writer, so newPage() could not tell.
+      writer.breakPage()
       top = writer.y
       head(top, true)
       y = top + MEAL_HEAD + 1
