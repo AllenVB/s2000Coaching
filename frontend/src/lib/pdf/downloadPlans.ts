@@ -10,3 +10,17 @@ export async function downloadPlans(input: PlanPdfInput, today = new Date()): Pr
   const date = today.toLocaleDateString('sv-SE')
   await savePdf(blob, `${fileSlug(input.memberName ?? 'sablon')}-${what}-${date}.pdf`)
 }
+
+/**
+ * Loads the PDF code and font in the background while the page is idle, so pressing a PDF button builds the file at
+ * once. Failures are left for the press itself to report.
+ */
+export function preloadPdfTools(): void {
+  const load = () => {
+    import('@/lib/pdf/planPdf')
+      .then(({ loadFonts }) => loadFonts())
+      .catch(() => undefined)
+  }
+  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(load, { timeout: 4000 })
+  else window.setTimeout(load, 1500)
+}

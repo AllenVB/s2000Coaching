@@ -6,10 +6,24 @@ export async function savePdf(blob: Blob, fileName: string): Promise<void> {
 }
 
 /**
+ * The file is built, but the phone wants a fresh tap before it opens the share sheet: Safari lets a page share only
+ * right after a tap, and building the file took longer than that. Show a button that calls {@link handOver}.
+ */
+export class TapToSave extends Error {
+  readonly file: File
+
+  constructor(file: File) {
+    super('Dosya hazır; kaydetmek için dokun.')
+    this.name = 'TapToSave'
+    this.file = file
+  }
+}
+
+/**
  * Hands a finished file to the person. In the app the file is written to the app's cache and the phone's own share
  * sheet opens (the app's web view can neither download nor use the browser's sharing). On a phone browser the share
- * sheet comes up (save to Files, send on WhatsApp, print); elsewhere, and whenever sharing is not possible, the file
- * is downloaded.
+ * sheet comes up (save to Files, send on WhatsApp, print); if the phone says the tap that started it has expired, a
+ * {@link TapToSave} is thrown so the page can ask for one more tap. Elsewhere the file is downloaded.
  */
 export async function saveFile(blob: Blob, fileName: string, type: string): Promise<void> {
   if (isNativeApp()) {
@@ -17,18 +31,48 @@ export async function saveFile(blob: Blob, fileName: string, type: string): Prom
     return
   }
   const file = new File([blob], fileName, { type })
-  const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
-  if (touch && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+  if (canShareFile(file)) {
     try {
-      await navigator.share({ files: [file], title: fileName.replace(/\.[a-z0-9]+$/i, '') })
+      await navigator.share({ files: [file], title: titleOf(fileName) })
       return
     } catch (error) {
-      // Closing the share sheet is a choice, not a failure; anything else falls back to a download.
-      if (error instanceof DOMException && error.name === 'AbortError') {
-        return
-      }
+      // Closing the share sheet is a choice, not a failure.
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      // The tap has expired while the file was built: a download does nothing in a home-screen app on an iPhone,
+      // so ask for one more tap instead.
+      if (error instanceof DOMException && error.name === 'NotAllowedError') throw new TapToSave(file)
     }
   }
+  download(blob, fileName)
+}
+
+/**
+ * Hands over a file that is already built. Call it straight from a tap with nothing awaited before it, so the phone
+ * still counts the tap and opens the share sheet.
+ */
+export async function handOver(file: File): Promise<void> {
+  if (canShareFile(file)) {
+    try {
+      await navigator.share({ files: [file], title: titleOf(file.name) })
+      return
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return
+    }
+  }
+  download(file, file.name)
+}
+
+/** Only on a touch screen: a computer that can share (Windows, a Mac) would show a sheet instead of downloading. */
+function canShareFile(file: File): boolean {
+  const touch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+  return touch && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })
+}
+
+function titleOf(fileName: string): string {
+  return fileName.replace(/\.[a-z0-9]+$/i, '')
+}
+
+function download(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
@@ -70,7 +114,7 @@ async function shareFromApp(blob: Blob, fileName: string): Promise<void> {
   const [{ Directory, Filesystem }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')])
   const written = await Filesystem.writeFile({ path: fileName, data: await base64Of(blob), directory: Directory.Cache })
   try {
-    await Share.share({ title: fileName.replace(/\.[a-z0-9]+$/i, ''), files: [written.uri] })
+    await Share.share({ title: titleOf(fileName), files: [written.uri] })
   } catch (error) {
     // Closing the share sheet is a choice, not a failure.
     if (error instanceof Error && /cancel/i.test(error.message)) return

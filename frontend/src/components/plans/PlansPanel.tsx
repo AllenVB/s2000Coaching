@@ -4,10 +4,11 @@ import { useMembers } from '@/api/adminMembersApi'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { inputClasses } from '@/components/ui/FormField'
-import { DownloadIcon, PencilIcon, PlusIcon, TrashIcon, UsersIcon } from '@/components/ui/icons'
+import { PencilIcon, PlusIcon, TrashIcon, UsersIcon } from '@/components/ui/icons'
 import { formatMemberNumber } from '@/types/member'
 import type { PlanKind } from '@/api/planHistoryApi'
 import { NotifyStudentDialog } from '@/components/plans/NotifyStudentDialog'
+import { PdfButton } from '@/components/plans/PdfButton'
 import { PlanHistoryDialog } from '@/components/plans/PlanHistoryDialog'
 
 /** What every kind of plan (training, nutrition, cardio) offers the panel. */
@@ -175,12 +176,7 @@ export function PlansPanel<P extends PlanLike>(props: PlansPanelProps<P>) {
                   Aktif yap
                 </Button>
               ) : null}
-              {props.download ? (
-                <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => void run(() => props.download!(selected))}>
-                  <DownloadIcon className="h-4 w-4" />
-                  PDF
-                </Button>
-              ) : null}
+              {props.download ? <PdfButton label="PDF" disabled={busy} onDownload={() => props.download!(selected)} /> : null}
               {memberId && selected.active ? (
                 <Button type="button" size="sm" variant="secondary" onClick={() => setNotifying(true)}>
                   Öğrenciye bildir

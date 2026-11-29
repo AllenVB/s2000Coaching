@@ -1,8 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+
+import { ReadyFileButton } from '@/components/ui/ReadyFileButton'
 
 import { todayIso } from '@/lib/date'
 import { buildProgressReport } from '@/lib/progressReport'
-import { fileSlug, saveFile } from '@/lib/pdf/savePdf'
+import { preloadPdfTools } from '@/lib/pdf/downloadPlans'
+import { TapToSave, fileSlug, saveFile } from '@/lib/pdf/savePdf'
 import type { CheckIn } from '@/types/checkIn'
 import type { Measurement } from '@/types/measurement'
 import type { DailyMood } from '@/types/mood'
@@ -22,7 +25,12 @@ export interface ProgressData {
 export function ProgressReportButton({ memberName, data, label = 'Aylık rapor (PDF)' }: { memberName: string; data: ProgressData; label?: string }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [file, setFile] = useState<File | null>(null)
   const ready = Boolean(data.measurements && data.workouts && data.checkIns && data.moods)
+
+  useEffect(() => {
+    preloadPdfTools()
+  }, [])
 
   const download = async () => {
     setBusy(true)
@@ -41,12 +49,16 @@ export function ProgressReportButton({ memberName, data, label = 'Aylık rapor (
       const blob = await buildProgressPdf(report)
       await saveFile(blob, `${fileSlug(memberName)}-aylik-rapor-${today}.pdf`, 'application/pdf')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Rapor hazırlanamadı.')
+      if (cause instanceof TapToSave) setFile(cause.file)
+      else setError(cause instanceof Error ? cause.message : 'Rapor hazırlanamadı.')
     } finally {
       setBusy(false)
     }
   }
 
+  if (file) {
+    return <ReadyFileButton file={file} onDone={() => setFile(null)} />
+  }
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <button

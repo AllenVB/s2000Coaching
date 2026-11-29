@@ -61,6 +61,20 @@ async function base64Of(url: string): Promise<string> {
   return btoa(binary)
 }
 
+let fonts: Promise<[string, string]> | null = null
+
+/**
+ * The two cuts of the font, fetched once per visit. Building a PDF then takes a fraction of a second, which matters on
+ * an iPhone: the share sheet opens only if it is asked for soon after the tap.
+ */
+export function loadFonts(): Promise<[string, string]> {
+  fonts ??= Promise.all([base64Of(regularUrl), base64Of(boldUrl)]).catch((error: unknown) => {
+    fonts = null
+    throw error
+  })
+  return fonts
+}
+
 /** "25 Kasım 2026" */
 function longDate(date: Date): string {
   return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -69,7 +83,7 @@ function longDate(date: Date): string {
 /** A4 with the Turkish-capable font loaded, and a writer at the top of the first page. Shared by every PDF here. */
 export async function openDocument(title: string): Promise<{ doc: jsPDF; writer: Writer }> {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
-  const [regular, bold] = await Promise.all([base64Of(regularUrl), base64Of(boldUrl)])
+  const [regular, bold] = await loadFonts()
   doc.addFileToVFS('Inter-Regular.ttf', regular)
   doc.addFileToVFS('Inter-Bold.ttf', bold)
   doc.addFont('Inter-Regular.ttf', 'Inter', 'normal')
