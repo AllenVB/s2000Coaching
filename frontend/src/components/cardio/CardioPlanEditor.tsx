@@ -7,7 +7,7 @@ import { useSaveCardioPlan } from '@/api/cardioApi'
 import { DragHandle } from '@/components/plans/DragParts'
 import { usePlanSensors } from '@/components/plans/dnd'
 import { Button } from '@/components/ui/Button'
-import { inputClasses } from '@/components/ui/FormField'
+import { inputClasses, textareaClasses } from '@/components/ui/FormField'
 import { PlusIcon, TrashIcon } from '@/components/ui/icons'
 import {
   ACTIVITY_SUGGESTIONS,
@@ -117,7 +117,7 @@ export function CardioPlanEditor({ plan }: { plan: CardioPlan }) {
 
   return (
     <div className="space-y-3">
-      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:items-start">
         <label className="block">
           <span className="mb-1 block text-xs font-semibold text-text-secondary">Plan adı</span>
           <input
@@ -129,12 +129,14 @@ export function CardioPlanEditor({ plan }: { plan: CardioPlan }) {
         </label>
         <label className="block">
           <span className="mb-1 block text-xs font-semibold text-text-secondary">Genel not (üye görür)</span>
-          <input
+          {/* A note is often a sentence or two: it wraps instead of running out of a one-line box. */}
+          <textarea
             value={draft.note}
             onChange={(event) => setDraft({ ...draft, note: event.target.value })}
             maxLength={2000}
+            rows={2}
             placeholder="Örn. Ağırlıktan sonra ya da ayrı bir saatte"
-            className={inputClasses}
+            className={`${textareaClasses} !min-h-11 resize-y [field-sizing:content]`}
           />
         </label>
       </div>
@@ -239,6 +241,8 @@ function SessionRow({
           listeners={sortable.listeners}
           setActivatorNodeRef={sortable.setActivatorNodeRef}
         />
+        {/* On a phone the row is narrow: the day and the activity get a line each and minutes share one with the
+            intensity, so "Eğimli yürüyüş" or "Cumartesi" is never cut off. */}
         <div className="grid min-w-0 flex-1 grid-cols-2 gap-1.5 sm:grid-cols-[130px_minmax(0,1fr)_90px_110px]">
           <input
             value={session.dayLabel ?? ''}
@@ -247,7 +251,7 @@ function SessionRow({
             maxLength={40}
             placeholder="Gün"
             aria-label={`${index + 1}. seans günü`}
-            className={inputClasses}
+            className={`${inputClasses} col-span-2 sm:col-span-1`}
           />
           <input
             value={session.activity}
@@ -256,7 +260,7 @@ function SessionRow({
             maxLength={80}
             placeholder="Ne? (örn. Yürüyüş)"
             aria-label={`${index + 1}. seans aktivitesi`}
-            className={inputClasses}
+            className={`${inputClasses} col-span-2 sm:col-span-1`}
           />
           <input
             value={session.durationMinutes ?? ''}
@@ -289,7 +293,7 @@ function SessionRow({
             maxLength={120}
             placeholder="Hedef (örn. nabız 120-140)"
             aria-label={`${index + 1}. seans hedefi`}
-            className={`${inputClasses} col-span-2 sm:col-span-2`}
+            className={`${inputClasses} col-span-2`}
           />
           <input
             value={session.note ?? ''}
@@ -297,7 +301,7 @@ function SessionRow({
             maxLength={1000}
             placeholder="Not"
             aria-label={`${index + 1}. seans notu`}
-            className={`${inputClasses} col-span-2 sm:col-span-2`}
+            className={`${inputClasses} col-span-2`}
           />
         </div>
         <button

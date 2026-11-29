@@ -1,7 +1,7 @@
 import { DndContext, MeasuringStrategy, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react'
 
 import {
   useAddMeal,
@@ -32,6 +32,9 @@ import {
 // Cells look like plain text until pointed at, so a filled plan reads like the printed one.
 const cellClasses =
   'h-9 w-full rounded-md border border-transparent bg-transparent px-2 text-sm text-text-primary transition-colors hover:border-border focus:border-primary focus:bg-surface'
+// A food's name and amount wrap onto more lines instead of being cut off in a narrow cell (a phone).
+const growingCellClasses =
+  'block min-h-9 w-full resize-none overflow-hidden rounded-md border border-transparent bg-transparent px-2 py-[0.4rem] text-sm leading-snug text-text-primary transition-colors [field-sizing:content] hover:border-border focus:border-primary focus:bg-surface'
 // An empty amount is what the coach still has to write, so it stands out.
 const emptyAmountClasses = 'border-dashed !border-primary/50 bg-primary/5 placeholder:text-primary/70'
 
@@ -283,7 +286,14 @@ function BlockTable({ block, items }: { block: Meal; items: MealItem[] }) {
         </button>
       </div>
 
-      <table className="w-full border-collapse">
+      {/* Fixed columns: left to itself the browser squeezed the amount to a sliver on a phone ("250 g" read "25"). */}
+      <table className="w-full table-fixed border-collapse">
+        <colgroup>
+          <col className="w-10" />
+          <col />
+          <col className="w-[40%] sm:w-[34%]" />
+          <col className="w-12" />
+        </colgroup>
         <thead className="sr-only">
           <tr>
             <th scope="col">Taşı</th>
@@ -333,14 +343,14 @@ function ItemRow({ item }: { item: MealItem }) {
   const style = { transform: CSS.Translate.toString(sortable.transform), transition: sortable.transition }
   const update = useUpdateMealItem()
   const remove = useDeleteMealItem()
-  const nameRef = useRef<HTMLInputElement>(null)
-  const amountRef = useRef<HTMLInputElement>(null)
+  const nameRef = useRef<HTMLTextAreaElement>(null)
+  const amountRef = useRef<HTMLTextAreaElement>(null)
 
   // Both cells are read from the page every time, never from `item`: the server replaces the
   // whole row, so a save that carried a stale sibling value would quietly undo the other edit.
   const save = () => {
-    const name = nameRef.current?.value.trim() ?? ''
-    const amount = amountRef.current?.value.trim() ?? ''
+    const name = oneLine(nameRef.current?.value ?? '')
+    const amount = oneLine(amountRef.current?.value ?? '')
     if (name.length === 0) {
       if (nameRef.current) nameRef.current.value = item.name
       return
@@ -371,7 +381,7 @@ function ItemRow({ item }: { item: MealItem }) {
         style={style}
         className={`border-t border-border/60 first:border-t-0 ${sortable.isDragging ? 'opacity-30' : ''}`}
       >
-        <td className="w-9 py-1 pl-1">
+        <td className="py-1 pl-1">
           <DragHandle
             label={`${item.name} kalemini taşı`}
             attributes={sortable.attributes}
@@ -379,31 +389,31 @@ function ItemRow({ item }: { item: MealItem }) {
             setActivatorNodeRef={sortable.setActivatorNodeRef}
           />
         </td>
-        <td className="w-3/5 px-2 py-1">
-          <input
+        <td className="px-1.5 py-1">
+          <GrowingCell
             ref={nameRef}
             defaultValue={item.name}
             onBlur={save}
             onKeyDown={blurOnEnter}
             maxLength={160}
-            aria-label={`${item.name} adı`}
-            className={cellClasses}
+            label={`${item.name} adı`}
+            className={growingCellClasses}
           />
         </td>
-        <td className="px-2 py-1">
-          <input
+        <td className="px-1.5 py-1">
+          <GrowingCell
             ref={amountRef}
             defaultValue={item.amount ?? ''}
             onBlur={save}
             onKeyDown={jumpToNextAmount}
             maxLength={60}
             placeholder="gram?"
-            data-amount
-            aria-label={`${item.name} miktarı`}
-            className={`${cellClasses} ${isEmpty ? emptyAmountClasses : ''}`}
+            amount
+            label={`${item.name} miktarı`}
+            className={`${growingCellClasses} ${isEmpty ? emptyAmountClasses : ''}`}
           />
         </td>
-        <td className="w-10 px-2 py-1 text-right">
+        <td className="py-1 pr-1 text-right">
           <button
             type="button"
             onClick={() => remove.mutate({ itemId: item.id })}
@@ -463,8 +473,8 @@ function AddItemRow({ mealId }: { mealId: string }) {
   return (
     <>
       <tr className="border-t border-dashed border-border bg-surface-elevated/40">
-        <td className="w-9" />
-        <td className="w-3/5 px-2 py-1">
+        <td />
+        <td className="px-1.5 py-1">
           <input
             ref={nameRef}
             onKeyDown={addOnEnter}
@@ -474,7 +484,7 @@ function AddItemRow({ mealId }: { mealId: string }) {
             className={cellClasses}
           />
         </td>
-        <td className="px-2 py-1">
+        <td className="px-1.5 py-1">
           <input
             ref={amountRef}
             onKeyDown={addOnEnter}
@@ -484,7 +494,7 @@ function AddItemRow({ mealId }: { mealId: string }) {
             className={cellClasses}
           />
         </td>
-        <td className="w-10 px-2 py-1 text-right">
+        <td className="py-1 pr-1 text-right">
           <button
             type="button"
             onClick={add}
@@ -507,7 +517,60 @@ function AddItemRow({ mealId }: { mealId: string }) {
   )
 }
 
-function blurOnEnter(event: React.KeyboardEvent<HTMLInputElement>) {
+type Field = HTMLInputElement | HTMLTextAreaElement
+
+/** A text a cell holds on one line: a pasted line break becomes a space. */
+function oneLine(text: string): string {
+  return text.replace(/\s*\n\s*/g, ' ').trim()
+}
+
+/**
+ * A table cell's text box that grows downwards with its text, so a long food name or amount wraps instead of being
+ * cut off. Browsers that size boxes to their content do it in CSS; for the others the height follows the text here.
+ */
+function GrowingCell({
+  ref,
+  label,
+  amount = false,
+  ...props
+}: {
+  ref: Ref<HTMLTextAreaElement>
+  label: string
+  amount?: boolean
+  defaultValue: string
+  onBlur: () => void
+  onKeyDown: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void
+  maxLength: number
+  placeholder?: string
+  className: string
+}) {
+  const own = useRef<HTMLTextAreaElement>(null)
+  const fit = () => {
+    const box = own.current
+    if (!box || CSS_FIELD_SIZING) return
+    box.style.height = 'auto'
+    box.style.height = `${box.scrollHeight}px`
+  }
+  useLayoutEffect(fit)
+  return (
+    <textarea
+      {...props}
+      ref={(node) => {
+        own.current = node
+        if (typeof ref === 'function') ref(node)
+        else if (ref) ref.current = node
+      }}
+      rows={1}
+      aria-label={label}
+      data-amount={amount ? '' : undefined}
+      onInput={fit}
+    />
+  )
+}
+
+const CSS_FIELD_SIZING = typeof window !== 'undefined' && typeof window.CSS?.supports === 'function' && window.CSS.supports('field-sizing', 'content')
+
+function blurOnEnter(event: React.KeyboardEvent<Field>) {
   if (event.key === 'Enter') {
     event.preventDefault()
     event.currentTarget.blur()
@@ -515,13 +578,13 @@ function blurOnEnter(event: React.KeyboardEvent<HTMLInputElement>) {
 }
 
 /** Enter moves down to the next amount cell (which saves this one on blur); on the last, it just saves. */
-function jumpToNextAmount(event: React.KeyboardEvent<HTMLInputElement>) {
+function jumpToNextAmount(event: React.KeyboardEvent<Field>) {
   if (event.key !== 'Enter') {
     return
   }
   event.preventDefault()
   const root = event.currentTarget.closest('[data-nutrition-editor]')
-  const cells = Array.from(root?.querySelectorAll<HTMLInputElement>('input[data-amount]') ?? [])
+  const cells = Array.from(root?.querySelectorAll<Field>('[data-amount]') ?? [])
   const next = cells[cells.indexOf(event.currentTarget) + 1]
   if (next) {
     next.focus()

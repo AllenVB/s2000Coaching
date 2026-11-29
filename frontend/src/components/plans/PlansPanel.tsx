@@ -162,7 +162,7 @@ export function PlansPanel<P extends PlanLike>(props: PlansPanelProps<P>) {
                   }}
                 />
               ) : (
-                <button type="button" onClick={() => setRenaming(true)} className="group flex min-h-10 items-center gap-2 text-left">
+                <button type="button" onClick={() => setRenaming(true)} className="group flex min-h-10 max-w-full min-w-0 items-center gap-2 text-left">
                   <span className="truncate font-semibold text-text-primary">{selected.name}</span>
                   <PencilIcon className="h-3.5 w-3.5 shrink-0 text-text-muted group-hover:text-text-primary" />
                 </button>
