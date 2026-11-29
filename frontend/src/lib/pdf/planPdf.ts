@@ -13,6 +13,7 @@ import {
   setTypeShort,
   supersetLabels,
   type PlanExercise,
+  type SetType,
   type TrainingPlan,
 } from '@/types/training'
 
@@ -42,8 +43,10 @@ const MUTED: Rgb = [124, 117, 112]
 const FAINT: Rgb = [168, 161, 156]
 const LINE: Rgb = [232, 227, 222]
 const CHIP: Rgb = [245, 242, 239]
-const CHIP_ACCENT: Rgb = [253, 236, 227]
 const NIGHT: Rgb = [21, 19, 18]
+const MEAL_FILL: Rgb = [246, 241, 236]
+const MEAL_ALT: Rgb = [249, 246, 243]
+const MEAL_RULE: Rgb = [196, 188, 181]
 const MARGIN = 16
 const TOP = 26
 const BOTTOM = 22
@@ -254,6 +257,43 @@ export class Writer {
     }
   }
 
+  newPage() {
+    if (this.y > TOP) {
+      this.doc.addPage()
+      this.y = TOP
+    }
+  }
+
+  /**
+   * A dark band edge to edge of the writing area: an orange tag ("1. GÜN"), the title in white, an aside on the right.
+   * Marks where a day (or a part) starts, so the parts of a plan never run into each other.
+   */
+  band(title: string, aside?: string, tag?: string) {
+    const height = 11
+    this.ensure(height + 14)
+    const top = this.y + 2
+    this.doc.setFillColor(...NIGHT).roundedRect(MARGIN, top, this.right - MARGIN, height, 2, 2, 'F')
+    let x = MARGIN + 3.5
+    if (tag) {
+      const upper = tag.toLocaleUpperCase('tr-TR')
+      this.doc.setFont('Inter', 'bold').setFontSize(6.5)
+      const tagWidth = this.doc.getTextWidth(upper) + 0.45 * Math.max(0, upper.length - 1) + 5
+      this.doc.setFillColor(...ORANGE).roundedRect(x, top + 2.8, tagWidth, 5.4, 1.2, 1.2, 'F')
+      caps(this.doc, tag, x + 2.5, top + 6.6, { size: 6.5, color: [255, 255, 255] })
+      x += tagWidth + 3.5
+    }
+    this.doc.setFont('Inter', 'normal').setFontSize(8)
+    const asideWidth = aside ? this.doc.getTextWidth(aside) + 6 : 0
+    this.doc.setFont('Inter', 'bold').setFontSize(11.5).setTextColor(255, 255, 255)
+    const fitted = (this.doc.splitTextToSize(title, this.right - 3.5 - asideWidth - x) as string[])[0]
+    this.doc.text(fitted, x, top + 7.3)
+    if (aside) {
+      this.doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...FAINT)
+      this.doc.text(aside, this.right - 3.5, top + 7.1, { align: 'right' })
+    }
+    this.y = top + height + 4
+  }
+
   /** A plan's title. The first follows the cover; each later one starts a fresh page. */
   section(kind: string, name: string) {
     if (this.sections > 0 && this.y > TOP) {
@@ -317,7 +357,8 @@ export class Writer {
       headStyles: {
         fontStyle: 'bold',
         fontSize: 6.8,
-        textColor: MUTED,
+        textColor: INK,
+        fillColor: CHIP,
         lineColor: INK,
         lineWidth: { bottom: 0.3 },
         cellPadding: { top: 2, bottom: 2, left: 1.5, right: 2.5 },
@@ -329,101 +370,49 @@ export class Writer {
   }
 }
 
-/** One pill of a set line: the reps in bold, and the kind of set after it when there is one. */
-interface Chip {
-  main: string
-  /** Shown before `main`, quieter: "4 set ×". */
-  lead?: string
-  /** Shown after `main`, quieter: the weight as a share of the working weight, "%70". */
-  weight?: string
-  /** Shown after `main`, in the brand colour: "ısınma". */
-  kind?: string
+/** Each kind of set's own colour on paper: the text/edge colour and a light tint for its box. */
+export const SET_COLORS: Record<SetType, { ink: Rgb; tint: Rgb }> = {
+  NORMAL: { ink: [51, 65, 85], tint: [237, 240, 245] },
+  ISINMA: { ink: [29, 100, 216], tint: [228, 238, 253] },
+  HISSETME: { ink: [13, 132, 118], tint: [222, 244, 240] },
+  TUKENIS: { ink: [200, 30, 45], tint: [253, 228, 230] },
+  BACKOFF: { ink: [112, 64, 200], tint: [238, 232, 252] },
+  DROP: { ink: [181, 110, 0], tint: [253, 241, 214] },
 }
 
-const CHIP_HEIGHT = 5.8
-const CHIP_PAD = 2.4
-const CHIP_GAP = 1.6
+function setTypeOf(type: string | undefined): SetType {
+  return SET_TYPES.some((entry) => entry.value === type) ? (type as SetType) : 'NORMAL'
+}
+
+/** One box of an exercise's set row: which set, its reps, its weight share and its kind. */
+export interface SetCell {
+  /** "1. set", or "4 set" for identical working sets folded into one box. */
+  label: string
+  reps: string
+  /** The weight as a share of the working set's: "%70". */
+  weight?: string
+  type: SetType
+}
 
 /**
- * The sets of an exercise as pills, each with what kind of set it is ("çalışma" included, so no set is left unnamed on
- * paper). Sets written one by one keep one pill each (so "15 · ısınma", "8 · çalışma", "6 · tükeniş" read in order);
- * identical working sets fold into one "4 set × 10 · çalışma"; the older single prescription stays as it was.
+ * The sets of an exercise as boxes, in order, each with its kind ("çalışma" included, so no set is left unnamed on
+ * paper). Identical working sets fold into one "4 set" box; the older single prescription stays one box.
  */
-export function chipsOf(exercise: PlanExercise): Chip[] {
+export function setCellsOf(exercise: PlanExercise): SetCell[] {
   const perSet = exercise.setReps ?? []
   const kinds = exercise.setTypes ?? []
   if (perSet.length === 0) {
     // Written the older way (a count and one reps): every set of it is a working set.
-    return [{ lead: `${exercise.setCount} set ×`, main: exercise.reps, kind: 'çalışma' }]
+    return [{ label: `${exercise.setCount} set`, reps: exercise.reps, type: 'NORMAL' }]
   }
   const weights = exercise.setWeightPercents ?? []
-  const weightOf = (index: number) => (weights[index] != null ? `%${weights[index]}` : undefined)
+  const withWeight = (cell: SetCell, index: number): SetCell => (weights[index] != null ? { ...cell, weight: `%${weights[index]}` } : cell)
   const marked = kinds.some((kind) => setTypeShort(kind) !== '')
   const sameWeight = perSet.every((_rep, index) => weights[index] === weights[0])
   if (!marked && sameWeight && perSet.every((rep) => rep === perSet[0])) {
-    const folded: Chip = { lead: `${perSet.length} set ×`, main: perSet[0], kind: 'çalışma' }
-    if (weightOf(0)) folded.weight = weightOf(0)
-    return [folded]
+    return [withWeight({ label: `${perSet.length} set`, reps: perSet[0], type: 'NORMAL' }, 0)]
   }
-  return perSet.map((rep, index) => {
-    const chip: Chip = { main: rep, kind: setTypeName(kinds[index]) }
-    if (weightOf(index)) chip.weight = weightOf(index)
-    return chip
-  })
-}
-
-function chipWidth(doc: jsPDF, chip: Chip): number {
-  let width = 2 * CHIP_PAD
-  doc.setFont('Inter', 'bold').setFontSize(8.5)
-  width += doc.getTextWidth(chip.main)
-  doc.setFont('Inter', 'normal').setFontSize(7.5)
-  if (chip.lead) width += doc.getTextWidth(chip.lead) + 1.2
-  if (chip.kind) width += doc.getTextWidth(chip.kind) + 1.6
-  if (chip.weight) {
-    doc.setFont('Inter', 'bold').setFontSize(7.5)
-    width += doc.getTextWidth(chip.weight) + 1.6
-  }
-  return width
-}
-
-/** Where each pill goes, wrapping onto further lines within `width`; returns the lines' count too. */
-function layoutChips(doc: jsPDF, chips: Chip[], width: number): { placed: { chip: Chip; dx: number; line: number; w: number }[]; lines: number } {
-  const placed: { chip: Chip; dx: number; line: number; w: number }[] = []
-  let dx = 0
-  let line = 0
-  for (const chip of chips) {
-    const w = chipWidth(doc, chip)
-    if (dx > 0 && dx + w > width) {
-      line += 1
-      dx = 0
-    }
-    placed.push({ chip, dx, line, w })
-    dx += w + CHIP_GAP
-  }
-  return { placed, lines: line + 1 }
-}
-
-function drawChip(doc: jsPDF, chip: Chip, x: number, y: number, w: number) {
-  doc.setFillColor(...(chip.kind ? CHIP_ACCENT : CHIP)).roundedRect(x, y, w, CHIP_HEIGHT, 1.6, 1.6, 'F')
-  const baseline = y + CHIP_HEIGHT / 2 + 1.1
-  let cursor = x + CHIP_PAD
-  if (chip.lead) {
-    doc.setFont('Inter', 'normal').setFontSize(7.5).setTextColor(...MUTED)
-    doc.text(chip.lead, cursor, baseline)
-    cursor += doc.getTextWidth(chip.lead) + 1.2
-  }
-  doc.setFont('Inter', 'bold').setFontSize(8.5).setTextColor(...INK)
-  doc.text(chip.main, cursor, baseline)
-  cursor += doc.getTextWidth(chip.main) + 1.6
-  if (chip.weight) {
-    doc.setFont('Inter', 'bold').setFontSize(7.5).setTextColor(...MUTED)
-    doc.text(chip.weight, cursor, baseline)
-    cursor += doc.getTextWidth(chip.weight) + 1.6
-  }
-  if (chip.kind) {
-    doc.setFont('Inter', 'normal').setFontSize(7.5).setTextColor(...ORANGE)
-    doc.text(chip.kind, cursor, baseline)
-  }
+  return perSet.map((rep, index) => withWeight({ label: `${index + 1}. set`, reps: rep, type: setTypeOf(kinds[index]) }, index))
 }
 
 /** "90 sn", "2 dk", "2 dk 30 sn". */
@@ -434,138 +423,294 @@ export function restText(seconds: number): string {
   return rest === 0 ? `${minutes} dk` : `${minutes} dk ${rest} sn`
 }
 
-const REST_COLUMN = 24
-const NAME_INDENT = 10
-const NAME_WIDTH = 62
-
-/**
- * One exercise on one line: its number and name, the set pills beside the name, the rest between sets on the right,
- * and the coach's note (if any) under it all.
- */
-/** Under an exercise on paper: its drops, clusters and superset partner, then the coach's note. */
-export function exerciseNotes(exercise: PlanExercise, superset?: { label: string; next?: string }): string[] {
-  const lines: string[] = []
-  if (superset?.next) lines.push(`Süper set (${superset.label}): bitirince dinlenmeden ${superset.next} hareketine geç.`)
-  ;(exercise.drops ?? []).forEach((drop, at) => {
-    if (drop) lines.push(`${at + 1}. set drop set: ${dropText(drop)}.`)
-  })
-  for (const cluster of exercise.clusters ?? []) lines.push(`${clusterText(cluster)}.`)
-  if (exercise.note) lines.push(exercise.note)
-  return lines
+/** A labelled line under an exercise's sets. */
+export interface ExerciseNote {
+  label: 'Süper set' | 'Drop' | 'Küme' | 'Not'
+  text: string
 }
 
-function exerciseRow(
-  writer: Writer,
-  exercise: PlanExercise,
-  index: number,
-  isLast: boolean,
-  superset?: { label: string; next?: string },
-) {
-  const { doc } = writer
-  const nameX = MARGIN + NAME_INDENT
-  const chipsX = nameX + NAME_WIDTH + 4
-  const chipsWidth = writer.right - REST_COLUMN - chipsX
+/** Under an exercise on paper: its superset partner, drops and clusters, then the coach's note — each with its label. */
+export function exerciseNotes(exercise: PlanExercise, superset?: { label: string; next?: string }): ExerciseNote[] {
+  const notes: ExerciseNote[] = []
+  if (superset?.next) {
+    notes.push({ label: 'Süper set', text: `Bitirince dinlenmeden ${superset.next} hareketine geç; dinlenmeyi ikisinden sonra ver.` })
+  }
+  ;(exercise.drops ?? []).forEach((drop, at) => {
+    if (drop) notes.push({ label: 'Drop', text: `${at + 1}. set: ${dropText(drop)}.` })
+  })
+  for (const cluster of exercise.clusters ?? []) notes.push({ label: 'Küme', text: `${clusterText(cluster).replace(' küme:', ':')}.` })
+  if (exercise.note) notes.push({ label: 'Not', text: exercise.note })
+  return notes
+}
+
+const NOTE_COLORS: Record<ExerciseNote['label'], Rgb> = {
+  'Süper set': ORANGE,
+  Drop: SET_COLORS.DROP.ink,
+  Küme: SET_COLORS.NORMAL.ink,
+  Not: INK,
+}
+
+const CARD_PAD_X = 4
+const CARD_PAD_Y = 3.6
+const BADGE_W = 8.5
+const BADGE_H = 5.6
+const REST_W = 34
+/** The name's column when the sets sit beside it. */
+const NAME_COL = 58
+const CELL_H = 13.5
+const CELL_GAP = 1.8
+const CELL_MIN = 22
+const NOTE_LABEL_W = 17
+const NOTE_LINE = 3.6
+const LINK_GAP = 7.5
+const CARD_GAP = 3.2
+
+/** Reps that are only numbers ("10", "8-12") read with "tekrar" after them; anything else ("max", "30 sn") as written. */
+function repsUnit(reps: string): string {
+  return /^[\d\s\-–]+$/.test(reps) ? 'tekrar' : ''
+}
+
+function cellWidth(doc: jsPDF, cell: SetCell): number {
   doc.setFont('Inter', 'bold').setFontSize(10)
-  const nameLines = doc.splitTextToSize(exercise.exercise.name, NAME_WIDTH) as string[]
-  const chips = layoutChips(doc, chipsOf(exercise), chipsWidth)
-  doc.setFont('Inter', 'normal').setFontSize(8)
-  const noteLines = exerciseNotes(exercise, superset).flatMap(
-    (line) => doc.splitTextToSize(line, writer.right - REST_COLUMN - nameX) as string[],
-  )
+  let line = doc.getTextWidth(cell.reps)
+  const unit = repsUnit(cell.reps)
+  if (unit) {
+    doc.setFont('Inter', 'normal').setFontSize(6.5)
+    line += 1 + doc.getTextWidth(unit)
+  }
+  if (cell.weight) {
+    doc.setFont('Inter', 'bold').setFontSize(8.5)
+    line += 2.5 + doc.getTextWidth(cell.weight)
+  }
+  return Math.max(CELL_MIN, line + 6)
+}
 
-  const nameHeight = 4.6 + (nameLines.length - 1) * 4.6
-  const chipsHeight = chips.lines * CHIP_HEIGHT + (chips.lines - 1) * 1.4
-  const noteHeight = noteLines.length > 0 ? 1.8 + noteLines.length * 3.7 : 0
-  const PAD = 3.4
-  const height = PAD + Math.max(nameHeight, chipsHeight) + noteHeight + PAD
-  writer.ensure(height)
+/** Where each set box goes, wrapping onto further rows within `width`. */
+function layoutCells(doc: jsPDF, cells: SetCell[], width: number) {
+  const placed: { cell: SetCell; dx: number; row: number; w: number }[] = []
+  let dx = 0
+  let row = 0
+  for (const cell of cells) {
+    const w = Math.min(width, cellWidth(doc, cell))
+    if (dx > 0 && dx + w > width) {
+      row += 1
+      dx = 0
+    }
+    placed.push({ cell, dx, row, w })
+    dx += w + CELL_GAP
+  }
+  return { placed, rows: row + 1 }
+}
 
-  const top = writer.y
-  // The name's first line and the first line of pills share a middle.
-  const middle = top + PAD + CHIP_HEIGHT / 2
-  doc.setFont('Inter', 'bold').setFontSize(8.5).setTextColor(...ORANGE)
-  doc.text(superset?.label ?? String(index + 1).padStart(2, '0'), MARGIN, middle + 1.2)
+/** A set's box: a stripe and tint in its kind's colour, "1. SET" on top, the reps big, the weight share, the kind. */
+function drawCell(doc: jsPDF, cell: SetCell, x: number, y: number, w: number) {
+  const { ink, tint } = SET_COLORS[cell.type]
+  const stripe = 1.3
+  doc.setFillColor(...ink).roundedRect(x, y, w, CELL_H, 1.4, 1.4, 'F')
+  doc.setFillColor(...tint).roundedRect(x + stripe, y, w - stripe, CELL_H, 1.4, 1.4, 'F')
+  doc.rect(x + stripe, y, 1.6, CELL_H, 'F')
+  const left = x + stripe + 2.2
+  caps(doc, cell.label, left, y + 4, { size: 5.5, color: MUTED })
   doc.setFont('Inter', 'bold').setFontSize(10).setTextColor(...INK)
-  doc.text(nameLines, nameX, middle + 1.3, { lineHeightFactor: 1.3 })
+  doc.text(cell.reps, left, y + 8.6)
+  const unit = repsUnit(cell.reps)
+  if (unit) {
+    const after = left + doc.getTextWidth(cell.reps) + 1
+    doc.setFont('Inter', 'normal').setFontSize(6.5).setTextColor(...MUTED)
+    doc.text(unit, after, y + 8.6)
+  }
+  if (cell.weight) {
+    doc.setFont('Inter', 'bold').setFontSize(8.5).setTextColor(...ink)
+    doc.text(cell.weight, x + w - 2, y + 8.6, { align: 'right' })
+  }
+  doc.setFont('Inter', 'bold').setFontSize(6.5).setTextColor(...ink)
+  doc.text(setTypeName(cell.type), left, y + 11.9)
+}
 
-  for (const { chip, dx, line, w } of chips.placed) {
-    drawChip(doc, chip, chipsX + dx, top + PAD + line * (CHIP_HEIGHT + 1.4), w)
+/**
+ * One exercise as a card: a numbered head with the name and the rest between sets, a row of set boxes coloured by
+ * kind, then its labelled notes. Exercises of a superset carry an orange edge.
+ */
+function exerciseCard(writer: Writer, exercise: PlanExercise, index: number, superset?: { label: string; next?: string }, linkFrom?: { page: number; y: number }) {
+  const { doc } = writer
+  const x = MARGIN
+  const width = writer.right - MARGIN
+  const inner = width - 2 * CARD_PAD_X
+  const nameX = x + CARD_PAD_X + BADGE_W + 3
+  const rest = exercise.restSeconds != null && exercise.restSeconds > 0 ? restText(exercise.restSeconds) : null
+
+  // Few sets sit on the name's line, to the right of a name column; more wrap onto rows under the name.
+  const restSpace = rest ? REST_W : 0
+  const inlineX = nameX + NAME_COL
+  const inlineWidth = x + width - CARD_PAD_X - restSpace - inlineX
+  const inlineCells = layoutCells(doc, setCellsOf(exercise), inlineWidth)
+  const inline = inlineCells.rows === 1
+  doc.setFont('Inter', 'bold').setFontSize(10.5)
+  const nameWidth = inline ? NAME_COL - 4 : x + width - CARD_PAD_X - restSpace - nameX
+  const nameLines = doc.splitTextToSize(exercise.exercise.name, nameWidth) as string[]
+  const cells = inline ? inlineCells : layoutCells(doc, setCellsOf(exercise), inner)
+  doc.setFont('Inter', 'normal').setFontSize(7.8)
+  const notes = exerciseNotes(exercise, superset).map((note) => ({
+    note,
+    lines: doc.splitTextToSize(note.text, inner - 6 - NOTE_LABEL_W) as string[],
+  }))
+
+  const nameHeight = Math.max(BADGE_H, nameLines.length * 4.8)
+  const cellsHeight = cells.rows * CELL_H + (cells.rows - 1) * CELL_GAP
+  const bodyHeight = inline ? Math.max(nameHeight, CELL_H) : nameHeight + 3 + cellsHeight
+  const notesInner = notes.reduce((total, { lines }) => total + lines.length * NOTE_LINE, 0) + (notes.length - 1) * 1.4
+  const notesHeight = notes.length > 0 ? 3 + notesInner + 4.2 : 0
+  const height = CARD_PAD_Y + bodyHeight + notesHeight + CARD_PAD_Y
+
+  const page = doc.getNumberOfPages()
+  writer.ensure(height)
+  const top = writer.y
+  // A superset's partner right below on the same page: join the two cards with a labelled line.
+  if (linkFrom && linkFrom.page === doc.getNumberOfPages() && page === linkFrom.page) {
+    doc.setDrawColor(...ORANGE).setLineWidth(0.6).line(x + 5, linkFrom.y, x + 5, top)
+    caps(doc, 'Süper set · dinlenmeden geç', x + 8, linkFrom.y + (top - linkFrom.y) / 2 + 1, { size: 5.5 })
   }
 
-  if (exercise.restSeconds != null && exercise.restSeconds > 0) {
-    caps(doc, 'Dinlenme', writer.right, middle - 1.6, { size: 5.5, color: FAINT, align: 'right' })
-    doc.setFont('Inter', 'bold').setFontSize(9.5).setTextColor(...INK)
-    doc.text(restText(exercise.restSeconds), writer.right, middle + 2.8, { align: 'right' })
+  doc.setFillColor(255, 255, 255).setDrawColor(...LINE).setLineWidth(0.3).roundedRect(x, top, width, height, 2.2, 2.2, 'FD')
+  if (superset) {
+    doc.setFillColor(...ORANGE).roundedRect(x, top, 1.6, height, 0.8, 0.8, 'F')
   }
 
-  if (noteLines.length > 0) {
-    doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...MUTED)
-    doc.text(noteLines, nameX, top + PAD + Math.max(nameHeight, chipsHeight) + 3.4, { lineHeightFactor: 1.35 })
+  // Head: number (or A1/A2), name, rest — centred on the set boxes when they share the line.
+  const middle = inline ? top + CARD_PAD_Y + bodyHeight / 2 : top + CARD_PAD_Y + BADGE_H / 2
+  const badgeY = middle - BADGE_H / 2
+  const nameTop = inline ? middle - (nameLines.length - 1) * 2.4 : middle
+  doc.setFillColor(...(superset ? ORANGE : NIGHT)).roundedRect(x + CARD_PAD_X, badgeY, BADGE_W, BADGE_H, 1.3, 1.3, 'F')
+  doc.setFont('Inter', 'bold').setFontSize(7.5).setTextColor(255, 255, 255)
+  doc.text(superset?.label ?? String(index + 1).padStart(2, '0'), x + CARD_PAD_X + BADGE_W / 2, middle + 1.2, { align: 'center' })
+  doc.setFont('Inter', 'bold').setFontSize(10.5).setTextColor(...INK)
+  doc.text(nameLines, nameX, nameTop + 1.4, { lineHeightFactor: 1.3 })
+  if (rest) {
+    const right = x + width - CARD_PAD_X
+    doc.setFont('Inter', 'bold').setFontSize(9).setTextColor(...INK)
+    const restWidth = doc.getTextWidth(rest)
+    doc.text(rest, right, middle + 1.3, { align: 'right' })
+    caps(doc, 'Dinlenme', right - restWidth - 2, middle + 1.1, { size: 5.5, color: FAINT, align: 'right' })
+  }
+
+  // Sets.
+  const cellsTop = inline ? top + CARD_PAD_Y + (bodyHeight - CELL_H) / 2 : top + CARD_PAD_Y + nameHeight + 3
+  const cellsX = inline ? inlineX : x + CARD_PAD_X
+  for (const { cell, dx, row, w } of cells.placed) {
+    drawCell(doc, cell, cellsX + dx, cellsTop + row * (CELL_H + CELL_GAP), w)
+  }
+
+  // Notes, each with its label in a column of its own.
+  if (notes.length > 0) {
+    const boxTop = top + CARD_PAD_Y + bodyHeight + 3
+    doc.setFillColor(...CHIP).roundedRect(x + CARD_PAD_X, boxTop, inner, notesInner + 4.2, 1.4, 1.4, 'F')
+    let y = boxTop + 4.6
+    for (const { note, lines } of notes) {
+      doc.setFont('Inter', 'bold').setFontSize(7.5).setTextColor(...NOTE_COLORS[note.label])
+      doc.text(note.label, x + CARD_PAD_X + 3, y)
+      doc.setFont('Inter', 'normal').setFontSize(7.8).setTextColor(...INK)
+      doc.text(lines, x + CARD_PAD_X + 3 + NOTE_LABEL_W, y, { lineHeightFactor: 1.35 })
+      y += lines.length * NOTE_LINE + 1.4
+    }
   }
 
   writer.y = top + height
-  if (!isLast) {
-    doc.setDrawColor(...LINE).setLineWidth(0.2).line(nameX, writer.y, writer.right, writer.y)
+}
+
+/** The colour key under the programme's title: one swatch per kind of set, and how the percentages read. */
+function writeLegend(writer: Writer) {
+  const { doc } = writer
+  writer.ensure(16)
+  const top = writer.y + 1
+  caps(doc, 'Set renkleri', MARGIN, top + 3.4, { size: 6, color: MUTED })
+  let x = MARGIN + 24
+  let y = top
+  for (const kind of SET_TYPES) {
+    const name = setTypeName(kind.value)
+    doc.setFont('Inter', 'bold').setFontSize(7.5)
+    const w = doc.getTextWidth(name) + 9
+    if (x + w > writer.right) {
+      x = MARGIN + 24
+      y += 6.5
+    }
+    const { ink, tint } = SET_COLORS[kind.value]
+    doc.setFillColor(...tint).roundedRect(x, y, w, 5, 1.2, 1.2, 'F')
+    doc.setFillColor(...ink).roundedRect(x + 1.6, y + 1.5, 2, 2, 0.5, 0.5, 'F')
+    doc.setTextColor(...ink).text(name, x + 5, y + 3.5)
+    x += w + 1.8
   }
+  writer.y = y + 8
+  doc.setFont('Inter', 'normal').setFontSize(7.5).setTextColor(...MUTED)
+  doc.text('Kutudaki yüzde (%70 gibi), çalışma setinde kullandığın ağırlığa göredir. Set türlerinin açıklaması en sondadır.', MARGIN, writer.y)
+  writer.y += 5
 }
 
 function writeTraining(writer: Writer, plan: TrainingPlan) {
   writer.section('Antrenman programı', plan.name)
   if (plan.note) writer.paragraph(plan.note)
   const days = [...plan.days].sort((a, b) => a.dayOrder - b.dayOrder)
+  if (days.some((day) => day.exercises.length > 0)) writeLegend(writer)
   days.forEach((day, dayIndex) => {
     const exercises = [...day.exercises].sort((a, b) => a.displayOrder - b.displayOrder)
     const sets = exercises.reduce((total, exercise) => total + setsOf(exercise), 0)
-    // Keep a day's title with its first exercise rather than alone at the foot of a page.
-    writer.ensure(48)
-    writer.heading(day.name, exercises.length > 0 ? `${exercises.length} hareket · ${sets} set` : undefined, `${dayIndex + 1}. gün`)
+    // Each day on a page of its own, so a day reads (and prints) as one sheet.
+    if (dayIndex > 0) writer.newPage()
+    writer.ensure(50)
+    writer.band(day.name, exercises.length > 0 ? `${exercises.length} hareket · ${sets} set` : undefined, `${dayIndex + 1}. gün`)
     if (day.note) writer.paragraph(day.note, 8.5)
     if (exercises.length === 0) {
       writer.paragraph('Bu güne hareket eklenmedi.', 8.5)
       return
     }
     const labels = supersetLabels(exercises)
+    let link: { page: number; y: number } | undefined
     exercises.forEach((exercise, index) => {
       const label = labels.get(exercise.id)
       const next = exercise.supersetWithNext && label ? exercises[index + 1]?.exercise.name : undefined
-      exerciseRow(writer, exercise, index, index === exercises.length - 1, label ? { label, next } : undefined)
+      exerciseCard(writer, exercise, index, label ? { label, next } : undefined, link)
+      if (next) {
+        link = { page: writer.doc.getNumberOfPages(), y: writer.y }
+        writer.y += LINK_GAP
+      } else {
+        link = undefined
+        writer.y += CARD_GAP
+      }
     })
-    writer.y += 4
   })
   writeSetKinds(writer, plan)
 }
 
-/** What each kind of set used in the plan asks for, so the pills read on paper the way the "i" explains them on screen. */
+/** What each kind of set asks for, in its own colour, so the boxes read on paper the way the "i" explains them on screen. */
 function writeSetKinds(writer: Writer, plan: TrainingPlan) {
   // Every kind's card, whether this plan uses it or not: the paper is also the member's reference for the kinds.
-  const kinds = SET_TYPES
   if (plan.days.every((day) => day.exercises.length === 0)) return
   const { doc } = writer
-  const textX = MARGIN + 40
+  const labelX = MARGIN + 6
+  const textX = MARGIN + 42
   doc.setFont('Inter', 'normal').setFontSize(8)
-  const rows = kinds.map((kind) => ({ kind, lines: doc.splitTextToSize(kind.description, writer.right - 5 - textX) as string[] }))
-  const intro = doc.splitTextToSize(
-    'Setlerin yanındaki yüzde (%70 gibi), çalışma setinde kullandığın ağırlığa göredir: çalışma setinde 100 kg kullanıyorsan %70, 70 kg demektir. RIR, setin sonunda yapabileceğin kalan tekrar sayısıdır.',
-    writer.right - MARGIN - 10,
-  ) as string[]
-  const introHeight = intro.length * 3.8 + 3
-  writer.ensure(16 + introHeight + rows.reduce((total, row) => total + row.lines.length * 3.8 + 4, 0))
+  const rows = SET_TYPES.map((kind) => ({ kind, lines: doc.splitTextToSize(kind.description, writer.right - 4 - textX) as string[] }))
+  const rowHeight = (lines: string[]) => Math.max(1, lines.length) * 3.8 + 5
+  const intro =
+    'Setlerin yanındaki yüzde (%70 gibi), çalışma setinde kullandığın ağırlığa göredir: çalışma setinde 100 kg kullanıyorsan %70, 70 kg demektir. RIR, setin sonunda yapabileceğin kalan tekrar sayısıdır.'
+  doc.setFont('Inter', 'normal').setFontSize(8.5)
+  const introLines = doc.splitTextToSize(intro, writer.right - MARGIN) as string[]
+  writer.ensure(20 + introLines.length * 4.2 + rows.reduce((total, row) => total + rowHeight(row.lines) + 2, 0))
   writer.y += 4
-  doc
-    .setFillColor(...CHIP)
-    .roundedRect(MARGIN, writer.y, writer.right - MARGIN, 10 + introHeight + rows.reduce((total, row) => total + row.lines.length * 3.8 + 3.5, 0), 2.5, 2.5, 'F')
-  caps(doc, 'Set türleri ve ağırlık yüzdeleri', MARGIN + 5, writer.y + 7, { size: 6.5 })
-  doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...MUTED)
-  doc.text(intro, MARGIN + 5, writer.y + 13, { lineHeightFactor: 1.4 })
-  let y = writer.y + 13 + introHeight
+  writer.band('Set türleri ve ağırlık yüzdeleri', undefined, 'Rehber')
+  writer.paragraph(intro, 8.5)
+  writer.y += 1
   for (const { kind, lines } of rows) {
-    doc.setFont('Inter', 'bold').setFontSize(8).setTextColor(...ORANGE)
-    doc.text(kind.label, MARGIN + 5, y)
+    const { ink, tint } = SET_COLORS[kind.value]
+    const h = rowHeight(lines)
+    doc.setFillColor(...ink).roundedRect(MARGIN, writer.y, writer.right - MARGIN, h, 1.6, 1.6, 'F')
+    doc.setFillColor(...tint).roundedRect(MARGIN + 1.6, writer.y, writer.right - MARGIN - 1.6, h, 1.6, 1.6, 'F')
+    doc.rect(MARGIN + 1.6, writer.y, 1.8, h, 'F')
+    doc.setFont('Inter', 'bold').setFontSize(8.5).setTextColor(...ink)
+    doc.text(kind.label, labelX, writer.y + 5.6)
     doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...INK)
-    doc.text(lines, textX, y, { lineHeightFactor: 1.4 })
-    y += lines.length * 3.8 + 3.5
+    doc.text(lines, textX, writer.y + 5.6, { lineHeightFactor: 1.4 })
+    writer.y += h + 2
   }
-  writer.y = y + 2
 }
 
 function writeNutrition(writer: Writer, plan: NutritionPlan) {
@@ -582,7 +727,7 @@ function writeNutrition(writer: Writer, plan: NutritionPlan) {
       targets.carbsG != null ? `K ${targets.carbsG} g` : null,
       targets.fatG != null ? `Y ${targets.fatG} g` : null,
     ].filter(Boolean)
-    writer.heading(label, goal.length > 0 ? goal.join('  ·  ') : undefined, 'Günlük hedef')
+    writer.band(label, goal.length > 0 ? goal.join('  ·  ') : undefined, 'Günlük hedef')
     const meals = blocks.filter((block) => block.kind === 'MEAL')
     const supplements = blocks.filter((block) => block.kind === 'SUPPLEMENT')
     if (meals.length > 0) writer.table(['Öğün', 'Besin', 'Miktar', 'Not'], rowsOf(meals), { 0: 40, 1: 66, 2: 32 })
@@ -590,17 +735,27 @@ function writeNutrition(writer: Writer, plan: NutritionPlan) {
   }
 }
 
-/** One row per food; the block's name spans its rows, so a meal reads as one group. */
+/** One row per food; the block's name spans its rows, and every other meal is shaded, so each meal reads as one group. */
 function rowsOf(blocks: Meal[]): RowInput[] {
-  return blocks.flatMap((block) => {
+  return blocks.flatMap((block, blockIndex) => {
     const items = [...block.items].sort((a, b) => a.displayOrder - b.displayOrder)
     const name = block.timeHint ? `${block.name}\n${block.timeHint}` : block.name
+    const shaded = blockIndex % 2 === 1 ? { fillColor: MEAL_ALT } : {}
+    // A firmer rule over a meal's first row, where one meal ends and the next begins.
+    const rule = blockIndex > 0 ? { lineWidth: { top: 0.45, bottom: 0.2 }, lineColor: MEAL_RULE } : {}
+    const nameCell = (rowSpan: number): CellInput => ({ content: name, rowSpan, styles: { fontStyle: 'bold', fillColor: MEAL_FILL, ...rule } })
     if (items.length === 0) {
-      return [[{ content: name, styles: { fontStyle: 'bold' } }, '—', '', block.note ?? ''] satisfies CellInput[]]
+      const shade = { ...shaded, ...rule }
+      return [[nameCell(1), { content: '—', styles: shade }, { content: '', styles: shade }, { content: block.note ?? '', styles: shade }] satisfies CellInput[]]
     }
     return items.map((item, index): CellInput[] => {
-      const cells: CellInput[] = [item.name, { content: item.amount ?? '', styles: { textColor: MUTED } }, { content: item.note ?? '', styles: { textColor: MUTED } }]
-      return index === 0 ? [{ content: name, rowSpan: items.length, styles: { fontStyle: 'bold' } }, ...cells] : cells
+      const shade = index === 0 ? { ...shaded, ...rule } : shaded
+      const cells: CellInput[] = [
+        { content: item.name, styles: shade },
+        { content: item.amount ?? '', styles: { textColor: MUTED, ...shade } },
+        { content: item.note ?? '', styles: { textColor: MUTED, ...shade } },
+      ]
+      return index === 0 ? [nameCell(items.length), ...cells] : cells
     })
   })
 }
@@ -609,7 +764,7 @@ function writeCardio(writer: Writer, plan: CardioPlan) {
   writer.section('Kardiyo planı', plan.name)
   if (plan.note) writer.paragraph(plan.note)
   const minutes = weeklyMinutes(plan)
-  writer.heading('Seanslar', minutes > 0 ? `Haftada toplam ${minutes} dk` : undefined)
+  writer.band('Seanslar', minutes > 0 ? `Haftada toplam ${minutes} dk` : undefined, 'Haftalık')
   if (plan.sessions.length === 0) {
     writer.paragraph('Bu plana seans eklenmedi.', 8.5)
     return
