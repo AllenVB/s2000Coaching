@@ -258,7 +258,10 @@ function LoggerTable({
     <form onSubmit={submit} noValidate className="mt-5">
       <ul className="divide-y divide-border">
         {day.exercises.map((planExercise) => {
-          const hasKinds = (planExercise.setTypes ?? []).some((kind) => setTypeShort(kind) !== '')
+          // The kind-and-weight line shows when any set has a kind or a weight percentage.
+          const hasKinds =
+            (planExercise.setTypes ?? []).some((kind) => setTypeShort(kind) !== '') ||
+            (planExercise.setWeightPercents ?? []).some((percent) => percent != null)
           const superset = supersets.get(planExercise.id)
           const extras = setSystemsSummary(planExercise)
           return (
@@ -310,6 +313,9 @@ function LoggerTable({
                           >
                             {setTypeName(planExercise.setTypes?.[index])}
                           </span>
+                          {planExercise.setWeightPercents?.[index] != null ? (
+                            <span className="shrink-0 text-xs font-semibold text-text-muted">%{planExercise.setWeightPercents[index]}</span>
+                          ) : null}
                           <SetTypeInfo type={planExercise.setTypes?.[index]} />
                         </div>
                       ) : null}

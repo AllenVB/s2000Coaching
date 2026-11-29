@@ -149,7 +149,16 @@ public final class PlanChangeSummary {
 		if (exercise.path("restSeconds").isNumber()) {
 			line.append(" · ").append(exercise.path("restSeconds").asInt()).append(" sn");
 		}
-		// Drops, clusters and a superset change how the exercise is done: the member hears about them too.
+		// Weights, drops, clusters and a superset change how the exercise is done: the member hears about them too.
+		List<String> weights = new ArrayList<>();
+		int position = 0;
+		for (JsonNode percent : exercise.path("setWeightPercents")) {
+			position++;
+			if (percent.isNumber()) weights.add(position + ".set %" + percent.asInt());
+		}
+		if (!weights.isEmpty()) {
+			line.append(" · ağırlık ").append(String.join(", ", weights));
+		}
 		int set = 0;
 		for (JsonNode drop : exercise.path("drops")) {
 			set++;

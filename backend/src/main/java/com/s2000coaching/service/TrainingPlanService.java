@@ -230,6 +230,7 @@ public class TrainingPlanService {
 		planExercise.setSetReps(prescription.setReps());
 		planExercise.setSetTypes(prescription.setTypes());
 		planExercise.setSetDrops(prescription.setDrops());
+		planExercise.setSetWeightPercents(prescription.setWeightPercents());
 		planExercise.setSetClusters(prescription.setClusters());
 		planExercise.setSupersetNext(Boolean.TRUE.equals(request.supersetWithNext()));
 		day.getExercises().add(planExercise);
@@ -247,6 +248,7 @@ public class TrainingPlanService {
 		planExercise.setSetReps(prescription.setReps());
 		planExercise.setSetTypes(prescription.setTypes());
 		planExercise.setSetDrops(prescription.setDrops());
+		planExercise.setSetWeightPercents(prescription.setWeightPercents());
 		planExercise.setSetClusters(prescription.setClusters());
 		planExercise.setSupersetNext(Boolean.TRUE.equals(request.supersetWithNext()));
 		planExercise.setTargetWeightKg(request.targetWeightKg());
@@ -286,6 +288,7 @@ public class TrainingPlanService {
 				copy.setSetReps(sourceExercise.getSetReps());
 				copy.setSetTypes(sourceExercise.getSetTypes());
 				copy.setSetDrops(sourceExercise.getSetDrops());
+				copy.setSetWeightPercents(sourceExercise.getSetWeightPercents());
 				copy.setSetClusters(sourceExercise.getSetClusters());
 				copy.setSupersetNext(sourceExercise.isSupersetNext());
 				day.getExercises().add(copy);
@@ -300,7 +303,7 @@ public class TrainingPlanService {
 
 	/** The sets and reps as stored: how many sets, the text shown for them, the per-set list and their kinds. */
 	private record Prescription(int setCount, String reps, String setReps, String setTypes, String setDrops,
-			String setClusters) {
+			String setClusters, String setWeightPercents) {
 	}
 
 	/** The kinds a set can be; anything else is refused. NORMAL is a working set. */
@@ -323,7 +326,7 @@ public class TrainingPlanService {
 				throw new BadRequestException("En az Set 1'in tekrarını gir.");
 			}
 			// Drops and clusters belong to per-set targets; the older one-line shape has none.
-			return new Prescription(request.setCount(), request.reps().trim(), null, null, null, null);
+			return new Prescription(request.setCount(), request.reps().trim(), null, null, null, null, null);
 		}
 
 		int filled = 0;
@@ -353,7 +356,8 @@ public class TrainingPlanService {
 		}
 		String storedKinds = kinds.stream().allMatch("NORMAL"::equals) ? null : String.join("|", kinds);
 		return new Prescription(filled, String.join("-", sets), String.join("|", sets), storedKinds,
-				SetSystems.encodeDrops(kinds, request.drops()), SetSystems.encodeClusters(request.clusters(), filled));
+				SetSystems.encodeDrops(kinds, request.drops()), SetSystems.encodeClusters(request.clusters(), filled),
+				SetSystems.encodeWeightPercents(request.setWeightPercents(), filled));
 	}
 
 	private void deleteLogsForDays(List<UUID> dayIds) {

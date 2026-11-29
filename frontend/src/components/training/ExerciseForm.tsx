@@ -17,7 +17,15 @@ import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { inputClasses } from '@/components/ui/FormField'
 import { PlusIcon, TrashIcon } from '@/components/ui/icons'
-import { applyRepStep, MAX_SETS, SET_TYPES, type PlanExercise, type SetType } from '@/types/training'
+import {
+  applyRepStep,
+  DEFAULT_WEIGHT_PERCENT,
+  MAX_SETS,
+  MAX_WEIGHT_PERCENT,
+  SET_TYPES,
+  type PlanExercise,
+  type SetType,
+} from '@/types/training'
 
 /** Changes whenever the saved prescription does, so a saved form restarts from what the server now holds. */
 export function exerciseVersion(planExercise: PlanExercise): string {
@@ -25,6 +33,7 @@ export function exerciseVersion(planExercise: PlanExercise): string {
     planExercise.exercise.name,
     (planExercise.setReps ?? []).join('|'),
     (planExercise.setTypes ?? []).join('|'),
+    JSON.stringify(planExercise.setWeightPercents ?? []),
     JSON.stringify(planExercise.drops ?? []),
     JSON.stringify(planExercise.clusters ?? []),
     planExercise.supersetWithNext ? 'ss' : '',
@@ -73,6 +82,13 @@ export function ExerciseForm({
   const [kinds, setKinds] = useState<SetType[]>(() =>
     initialSets(planExercise).map((_rep, index) => planExercise?.setTypes?.[index] ?? 'NORMAL'),
   )
+  // Each set's weight as a percentage of the working weight, as typed; kept the same length as the sets.
+  const [weights, setWeights] = useState<string[]>(() =>
+    initialSets(planExercise).map((_rep, index) => {
+      const percent = planExercise?.setWeightPercents?.[index]
+      return percent != null ? String(percent) : ''
+    }),
+  )
   // How each drop set drops, kept the same length as the sets; null under the other sets.
   const [drops, setDrops] = useState<(DropDraft | null)[]>(() =>
     initialSets(planExercise).map((_rep, index) => planExercise?.drops?.[index] ?? null),
@@ -96,11 +112,13 @@ export function ExerciseForm({
     setSets((current) => [...current, ''])
     setKinds((current) => [...current, 'NORMAL'])
     setDrops((current) => [...current, null])
+    setWeights((current) => [...current, ''])
   }
   const removeSet = (index: number) => {
     setSets((current) => current.filter((_rep, at) => at !== index))
     setKinds((current) => current.filter((_kind, at) => at !== index))
     setDrops((current) => current.filter((_drop, at) => at !== index))
+    setWeights((current) => current.filter((_weight, at) => at !== index))
     // A cluster that reached the removed set no longer holds together; it goes with it.
     setClusters((current) => current.filter((cluster) => cluster.toSet < index + 1 || cluster.fromSet > index + 1).map((cluster) =>
       cluster.fromSet > index + 1 ? { ...cluster, fromSet: cluster.fromSet - 1, toSet: cluster.toSet - 1 } : cluster,
@@ -108,6 +126,11 @@ export function ExerciseForm({
   }
   const setKind = (index: number, value: SetType) => {
     setKinds((current) => current.map((kind, at) => (at === index ? value : kind)))
+    // An empty weight box takes the kind's usual percentage (ısınma 80, hissetme 50…); one the coach wrote stays.
+    const suggested = DEFAULT_WEIGHT_PERCENT[value]
+    setWeights((current) =>
+      current.map((weight, at) => (at === index && weight.trim() === '' && suggested != null ? String(suggested) : weight)),
+    )
     // Choosing "drop set" opens its three boxes, started from the set's own reps; another kind closes them.
     setDrops((current) =>
       current.map((drop, at) => (at !== index ? drop : value === 'DROP' ? (drop ?? defaultDrop(sets[index] ?? '')) : null)),
@@ -156,6 +179,14 @@ export function ExerciseForm({
       setError(`${missingDrop + 1}.set drop set: düşüş tekrarını yaz.`)
       return
     }
+    const sentWeights = weights.slice(0, last + 1).map((text) => (text.trim() === '' ? null : Number(text.trim().replace('%', ''))))
+    const badWeight = sentWeights.findIndex(
+      (percent) => percent !== null && !(Number.isInteger(percent) && percent >= 1 && percent <= MAX_WEIGHT_PERCENT),
+    )
+    if (badWeight >= 0) {
+      setError(`${badWeight + 1}.set: ağırlık yüzdesini 1 ile ${MAX_WEIGHT_PERCENT} arasında tam sayı olarak yaz (örn. 70).`)
+      return
+    }
     const checkedClusters = clustersToSend(clusters, last + 1)
     if ('error' in checkedClusters) {
       setError(checkedClusters.error)
@@ -169,6 +200,7 @@ export function ExerciseForm({
         : { exerciseName: typedName }),
       setReps: trimmed.slice(0, last + 1),
       setTypes: kept,
+      setWeightPercents: sentWeights,
       drops: sentDrops.map((drop) => (drop ? { ...drop, reps: drop.reps.trim() } : null)),
       clusters: checkedClusters.clusters,
       supersetWithNext: superset,
@@ -191,6 +223,7 @@ export function ExerciseForm({
             setSets([''])
             setKinds(['NORMAL'])
             setDrops([null])
+            setWeights([''])
             setClusters([])
             setSuperset(false)
             setWeight('')
@@ -246,11 +279,15 @@ export function ExerciseForm({
         </p>
       ) : (
         <>
-          <ul className="mt-3 space-y-2">
+          <p className="mt-3 text-xs text-text-muted">
+            Her set için tekrar, ağırlık yüzdesi (çalışma setinin ağırlığına göre: çalışma %100, ısınma %70 gibi) ve set türü.
+          </p>
+          <ul className="mt-2 space-y-2">
             {sets.map((rep, index) => (
               <li key={index}>
               {/* A grid, not a row of fixed widths: on a phone the reps box keeps room for "8-10" and the kind its name. */}
-              <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1.5fr)_auto_1rem] items-center gap-1.5 sm:grid-cols-[3.5rem_minmax(0,1fr)_11rem_auto_1rem] sm:gap-2">
+              {/* Phone: number, reps, weight %, "i" and delete on one line, the kind under them. Wider: all on one line. */}
+              <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_5rem_auto_1rem] items-center gap-1.5 sm:grid-cols-[3.5rem_minmax(0,1fr)_5.5rem_11rem_auto_1rem] sm:gap-2">
                 <span className="text-xs font-semibold text-text-secondary">{index + 1}.set</span>
                 <input
                   value={rep}
@@ -261,11 +298,29 @@ export function ExerciseForm({
                   aria-label={`${name.trim() || 'Egzersiz'} ${index + 1}.set tekrar`}
                   className={`${inputClasses} min-w-0`}
                 />
+                <label className="relative min-w-0">
+                  <span className="sr-only">{index + 1}.set ağırlık yüzdesi</span>
+                  <span aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-text-muted">
+                    %
+                  </span>
+                  <input
+                    value={weights[index] ?? ''}
+                    onChange={(event) =>
+                      setWeights((current) => current.map((weight, at) => (at === index ? event.target.value : weight)))
+                    }
+                    inputMode="numeric"
+                    maxLength={4}
+                    placeholder="ağırlık"
+                    title="Çalışma setindeki ağırlığa göre yüzde (çalışma 100, ısınma 70 gibi)"
+                    aria-label={`${index + 1}.set ağırlık yüzdesi`}
+                    className={`${inputClasses} min-w-0 pl-6`}
+                  />
+                </label>
                 <select
                   value={kinds[index] ?? 'NORMAL'}
                   onChange={(event) => setKind(index, event.target.value as SetType)}
                   aria-label={`${index + 1}.set türü`}
-                  className={`${inputClasses} min-w-0`}
+                  className={`${inputClasses} col-span-2 col-start-2 row-start-2 min-w-0 sm:col-span-1 sm:col-start-4 sm:row-start-1`}
                 >
                   {SET_TYPES.map((type) => (
                     <option key={type.value} value={type.value}>

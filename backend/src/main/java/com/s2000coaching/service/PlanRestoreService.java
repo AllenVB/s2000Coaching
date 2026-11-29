@@ -110,7 +110,8 @@ public class PlanRestoreService {
 				training.addExercise(dayId, new UpsertPlanExerciseRequest(null, text(exercise.path("exercise"), "name"),
 						integer(exercise, "setCount"), text(exercise, "reps"), strings(exercise, "setReps"),
 						strings(exercise, "setTypes"), decimal(exercise, "targetWeightKg"), integer(exercise, "restSeconds"), text(exercise, "note"),
-						drops(exercise), clusters(exercise), exercise.path("supersetWithNext").asBoolean(false)));
+						drops(exercise), clusters(exercise), exercise.path("supersetWithNext").asBoolean(false),
+						weightPercents(exercise)));
 			}
 		}
 		if (previouslyActive != null) {
@@ -227,6 +228,18 @@ public class PlanRestoreService {
 		for (JsonNode cluster : exercise.path("clusters")) {
 			result.add(new com.s2000coaching.web.dto.SetCluster(cluster.path("fromSet").asInt(), cluster.path("toSet").asInt(),
 					integer(cluster, "restSeconds"), integer(cluster, "repStep")));
+		}
+		return result;
+	}
+
+	/** Each set's weight percentage from a snapshot; snapshots from before them have none. */
+	private static List<Integer> weightPercents(JsonNode exercise) {
+		if (!exercise.path("setWeightPercents").isArray()) {
+			return null;
+		}
+		List<Integer> result = new ArrayList<>();
+		for (JsonNode percent : exercise.path("setWeightPercents")) {
+			result.add(percent.isNumber() ? percent.asInt() : null);
 		}
 		return result;
 	}

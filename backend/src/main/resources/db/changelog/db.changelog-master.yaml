@@ -152,3 +152,5 @@ databaseChangeLog:
       file: db/changelog/072-coaching-prices.yaml
   - include:
       file: db/changelog/073-set-systems.yaml
+  - include:
+      file: db/changelog/074-set-weight-percents.yaml
