@@ -3,7 +3,7 @@ import { autoTable, type RowInput } from 'jspdf-autotable'
 
 import boldUrl from '@/lib/pdf/fonts/Inter-Bold.ttf?url'
 import regularUrl from '@/lib/pdf/fonts/Inter-Regular.ttf?url'
-import { INTENSITY_LABELS, weeklyMinutes, type CardioIntensity, type CardioPlan, type CardioSession } from '@/types/cardio'
+import { INTENSITY_LABELS, weeklyMinutes, type CardioPlan, type CardioSession } from '@/types/cardio'
 import { DAY_TYPES, mealCalories, mealsOfDay, targetsOf, type Meal, type NutritionPlan } from '@/types/nutrition'
 import {
   SET_TYPES,
@@ -46,8 +46,6 @@ const CHIP: Rgb = [245, 242, 239]
 const NIGHT: Rgb = [21, 19, 18]
 /** The warm paper of framed panels (card heads, figure boxes, notes). */
 const PAPER: Rgb = [249, 247, 244]
-/** A second accent beside the brand orange: supplements, calm figures. */
-const TEAL: Rgb = [13, 118, 108]
 const MARGIN = 16
 const TOP = 26
 const BOTTOM = 22
@@ -431,16 +429,6 @@ export class Writer {
   }
 }
 
-/** Each kind of set's own colour on paper: the text/edge colour and a light tint for its box. */
-export const SET_COLORS: Record<SetType, { ink: Rgb; tint: Rgb }> = {
-  NORMAL: { ink: [51, 65, 85], tint: [237, 240, 245] },
-  ISINMA: { ink: [29, 100, 216], tint: [228, 238, 253] },
-  HISSETME: { ink: [13, 132, 118], tint: [222, 244, 240] },
-  TUKENIS: { ink: [200, 30, 45], tint: [253, 228, 230] },
-  BACKOFF: { ink: [112, 64, 200], tint: [238, 232, 252] },
-  DROP: { ink: [181, 110, 0], tint: [253, 241, 214] },
-}
-
 function setTypeOf(type: string | undefined): SetType {
   return SET_TYPES.some((entry) => entry.value === type) ? (type as SetType) : 'NORMAL'
 }
@@ -504,12 +492,6 @@ export function exerciseNotes(exercise: PlanExercise, superset?: { label: string
   return notes
 }
 
-const NOTE_COLORS: Record<ExerciseNote['label'], Rgb> = {
-  'Süper set': ORANGE,
-  Drop: SET_COLORS.DROP.ink,
-  Küme: SET_COLORS.NORMAL.ink,
-  Not: INK,
-}
 
 const CARD_PAD_X = 4
 const CARD_PAD_Y = 3.6
@@ -563,14 +545,13 @@ function layoutCells(doc: jsPDF, cells: SetCell[], width: number) {
   return { placed, rows: row + 1 }
 }
 
-/** A set's box: a stripe and tint in its kind's colour, "1. SET" on top, the reps big, the weight share, the kind. */
+/**
+ * A set's box, the same plain frame for every kind (the kind is written in it): "1. SET" on top, the reps big, the
+ * weight share in the brand colour, the kind under the reps.
+ */
 function drawCell(doc: jsPDF, cell: SetCell, x: number, y: number, w: number) {
-  const { ink, tint } = SET_COLORS[cell.type]
-  const stripe = 1.3
-  doc.setFillColor(...ink).roundedRect(x, y, w, CELL_H, 1.4, 1.4, 'F')
-  doc.setFillColor(...tint).roundedRect(x + stripe, y, w - stripe, CELL_H, 1.4, 1.4, 'F')
-  doc.rect(x + stripe, y, 1.6, CELL_H, 'F')
-  const left = x + stripe + 2.2
+  doc.setFillColor(...PAPER).setDrawColor(...LINE).setLineWidth(0.3).roundedRect(x, y, w, CELL_H, 1.4, 1.4, 'FD')
+  const left = x + 2.6
   caps(doc, cell.label, left, y + 4, { size: 5.5, color: MUTED })
   doc.setFont('Inter', 'bold').setFontSize(10).setTextColor(...INK)
   doc.text(cell.reps, left, y + 8.6)
@@ -581,10 +562,10 @@ function drawCell(doc: jsPDF, cell: SetCell, x: number, y: number, w: number) {
     doc.text(unit, after, y + 8.6)
   }
   if (cell.weight) {
-    doc.setFont('Inter', 'bold').setFontSize(8.5).setTextColor(...ink)
-    doc.text(cell.weight, x + w - 2, y + 8.6, { align: 'right' })
+    doc.setFont('Inter', 'bold').setFontSize(8.5).setTextColor(...ORANGE)
+    doc.text(cell.weight, x + w - 2.2, y + 8.6, { align: 'right' })
   }
-  doc.setFont('Inter', 'bold').setFontSize(6.5).setTextColor(...ink)
+  doc.setFont('Inter', 'bold').setFontSize(6.5).setTextColor(...MUTED)
   doc.text(setTypeName(cell.type), left, y + 11.9)
 }
 
@@ -667,7 +648,7 @@ function exerciseCard(writer: Writer, exercise: PlanExercise, index: number, sup
     doc.setFillColor(...CHIP).roundedRect(x + CARD_PAD_X, boxTop, inner, notesInner + 4.2, 1.4, 1.4, 'F')
     let y = boxTop + 4.6
     for (const { note, lines } of notes) {
-      doc.setFont('Inter', 'bold').setFontSize(7.5).setTextColor(...NOTE_COLORS[note.label])
+      doc.setFont('Inter', 'bold').setFontSize(7.5).setTextColor(...(note.label === 'Not' ? INK : ORANGE))
       doc.text(note.label, x + CARD_PAD_X + 3, y)
       doc.setFont('Inter', 'normal').setFontSize(7.8).setTextColor(...INK)
       doc.text(lines, x + CARD_PAD_X + 3 + NOTE_LABEL_W, y, { lineHeightFactor: 1.35 })
@@ -678,32 +659,13 @@ function exerciseCard(writer: Writer, exercise: PlanExercise, index: number, sup
   writer.y = top + height
 }
 
-/** The colour key under the programme's title: one swatch per kind of set, and how the percentages read. */
+/** One line under the programme's title on how the percentages in the set boxes read. */
 function writeLegend(writer: Writer) {
   const { doc } = writer
-  writer.ensure(16)
-  const top = writer.y + 1
-  caps(doc, 'Set renkleri', MARGIN, top + 3.4, { size: 6, color: MUTED })
-  let x = MARGIN + 24
-  let y = top
-  for (const kind of SET_TYPES) {
-    const name = setTypeName(kind.value)
-    doc.setFont('Inter', 'bold').setFontSize(7.5)
-    const w = doc.getTextWidth(name) + 9
-    if (x + w > writer.right) {
-      x = MARGIN + 24
-      y += 6.5
-    }
-    const { ink, tint } = SET_COLORS[kind.value]
-    doc.setFillColor(...tint).roundedRect(x, y, w, 5, 1.2, 1.2, 'F')
-    doc.setFillColor(...ink).roundedRect(x + 1.6, y + 1.5, 2, 2, 0.5, 0.5, 'F')
-    doc.setTextColor(...ink).text(name, x + 5, y + 3.5)
-    x += w + 1.8
-  }
-  writer.y = y + 8
+  writer.ensure(10)
   doc.setFont('Inter', 'normal').setFontSize(7.5).setTextColor(...MUTED)
-  doc.text('Kutudaki yüzde (%70 gibi), çalışma setinde kullandığın ağırlığa göredir. Set türlerinin açıklaması en sondadır.', MARGIN, writer.y)
-  writer.y += 5
+  doc.text('Kutudaki yüzde (%70 gibi), çalışma setinde kullandığın ağırlığa göredir. Set türlerinin açıklaması en sondadır.', MARGIN, writer.y + 2)
+  writer.y += 7
 }
 
 function writeTraining(writer: Writer, plan: TrainingPlan) {
@@ -761,12 +723,9 @@ function writeSetKinds(writer: Writer, plan: TrainingPlan) {
   writer.paragraph(intro, 8.5)
   writer.y += 1
   for (const { kind, lines } of rows) {
-    const { ink, tint } = SET_COLORS[kind.value]
     const h = rowHeight(lines)
-    doc.setFillColor(...ink).roundedRect(MARGIN, writer.y, writer.right - MARGIN, h, 1.6, 1.6, 'F')
-    doc.setFillColor(...tint).roundedRect(MARGIN + 1.6, writer.y, writer.right - MARGIN - 1.6, h, 1.6, 1.6, 'F')
-    doc.rect(MARGIN + 1.6, writer.y, 1.8, h, 'F')
-    doc.setFont('Inter', 'bold').setFontSize(8.5).setTextColor(...ink)
+    doc.setFillColor(...PAPER).setDrawColor(...LINE).setLineWidth(0.3).roundedRect(MARGIN, writer.y, writer.right - MARGIN, h, 1.6, 1.6, 'FD')
+    doc.setFont('Inter', 'bold').setFontSize(8.5).setTextColor(...INK)
     doc.text(kind.label, labelX, writer.y + 5.6)
     doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...INK)
     doc.text(lines, textX, writer.y + 5.6, { lineHeightFactor: 1.4 })
@@ -774,13 +733,6 @@ function writeSetKinds(writer: Writer, plan: TrainingPlan) {
   }
 }
 
-const MACRO_COLORS = {
-  calories: ORANGE,
-  protein: SET_COLORS.ISINMA.ink,
-  carbs: SET_COLORS.DROP.ink,
-  fat: SET_COLORS.HISSETME.ink,
-  water: SET_COLORS.NORMAL.ink,
-} satisfies Record<string, Rgb>
 
 function writeNutrition(writer: Writer, plan: NutritionPlan) {
   writer.section('Beslenme programı', plan.name)
@@ -802,16 +754,16 @@ function writeNutrition(writer: Writer, plan: NutritionPlan) {
 
     const targets = targetsOf(plan, dayType)
     const figures: Figure[] = []
-    if (targets.calories != null) figures.push({ value: `${targets.calories.toLocaleString('tr-TR')}`, label: 'kcal hedef', accent: MACRO_COLORS.calories })
-    if (targets.proteinG != null) figures.push({ value: `${targets.proteinG} g`, label: 'Protein', accent: MACRO_COLORS.protein })
-    if (targets.carbsG != null) figures.push({ value: `${targets.carbsG} g`, label: 'Karbonhidrat', accent: MACRO_COLORS.carbs })
-    if (targets.fatG != null) figures.push({ value: `${targets.fatG} g`, label: 'Yağ', accent: MACRO_COLORS.fat })
-    if (plan.waterLiters != null) figures.push({ value: `${String(plan.waterLiters).replace('.', ',')} L`, label: 'Su / gün', accent: MACRO_COLORS.water })
+    if (targets.calories != null) figures.push({ value: `${targets.calories.toLocaleString('tr-TR')}`, label: 'kcal hedef', accent: ORANGE })
+    if (targets.proteinG != null) figures.push({ value: `${targets.proteinG} g`, label: 'Protein', accent: ORANGE })
+    if (targets.carbsG != null) figures.push({ value: `${targets.carbsG} g`, label: 'Karbonhidrat', accent: ORANGE })
+    if (targets.fatG != null) figures.push({ value: `${targets.fatG} g`, label: 'Yağ', accent: ORANGE })
+    if (plan.waterLiters != null) figures.push({ value: `${String(plan.waterLiters).replace('.', ',')} L`, label: 'Su / gün', accent: ORANGE })
     figureBoxes(writer, figures, 15)
 
     meals.forEach((meal, index) => mealCard(writer, meal, String(index + 1).padStart(2, '0'), ORANGE))
     // The "Supplementler" caption travels with the first supplement card, so it never ends a page alone.
-    supplements.forEach((block, index) => mealCard(writer, block, `S${index + 1}`, TEAL, index === 0 ? 'Supplementler' : undefined))
+    supplements.forEach((block, index) => mealCard(writer, block, `S${index + 1}`, NIGHT, index === 0 ? 'Supplementler' : undefined))
   })
 }
 
@@ -960,12 +912,6 @@ function mealCard(writer: Writer, meal: Meal, badge: string, accent: Rgb, captio
   writer.y = bottom + 3.5
 }
 
-/** Light, medium and hard read in calm green, amber and red. */
-const INTENSITY_COLORS: Record<CardioIntensity, { ink: Rgb; tint: Rgb }> = {
-  HAFIF: SET_COLORS.HISSETME,
-  ORTA: SET_COLORS.DROP,
-  YUKSEK: SET_COLORS.TUKENIS,
-}
 
 function writeCardio(writer: Writer, plan: CardioPlan) {
   writer.section('Kardiyo planı', plan.name)
@@ -973,7 +919,7 @@ function writeCardio(writer: Writer, plan: CardioPlan) {
   const minutes = weeklyMinutes(plan)
   writer.band('Seanslar', `${plan.sessions.length} seans`, 'Haftalık')
   const figures: Figure[] = [{ value: String(plan.sessions.length), label: 'Seans / hafta', accent: ORANGE }]
-  if (minutes > 0) figures.push({ value: `${minutes} dk`, label: 'Toplam süre', accent: TEAL })
+  if (minutes > 0) figures.push({ value: `${minutes} dk`, label: 'Toplam süre', accent: ORANGE })
   figureBoxes(writer, figures, 15)
   if (plan.sessions.length === 0) {
     writer.paragraph('Bu plana seans eklenmedi.', 8.5)
@@ -1009,12 +955,11 @@ function cardioCard(writer: Writer, session: CardioSession) {
   // Minutes and intensity on the right.
   let right = x + width - 4
   if (session.intensity) {
-    const { ink, tint } = INTENSITY_COLORS[session.intensity]
     const label = INTENSITY_LABELS[session.intensity]
     doc.setFont('Inter', 'bold').setFontSize(7.5)
     const w = doc.getTextWidth(label) + 6
-    doc.setFillColor(...tint).roundedRect(right - w, top + 3.9, w, 5.8, 2.9, 2.9, 'F')
-    doc.setTextColor(...ink).text(label, right - w / 2, top + 7.8, { align: 'center' })
+    doc.setFillColor(...PAPER).setDrawColor(...LINE).setLineWidth(0.3).roundedRect(right - w, top + 3.9, w, 5.8, 2.9, 2.9, 'FD')
+    doc.setTextColor(...INK).text(label, right - w / 2, top + 7.8, { align: 'center' })
     right -= w + 3
   }
   if (session.durationMinutes) {
@@ -1023,7 +968,7 @@ function cardioCard(writer: Writer, session: CardioSession) {
   }
   let y = top + 13.4
   for (const entry of extra) {
-    doc.setFont('Inter', 'bold').setFontSize(7.5).setTextColor(...(entry.label === 'Hedef' ? TEAL : MUTED))
+    doc.setFont('Inter', 'bold').setFontSize(7.5).setTextColor(...(entry.label === 'Hedef' ? ORANGE : MUTED))
     doc.text(entry.label, textX, y)
     doc.setFont('Inter', 'normal').setFontSize(8).setTextColor(...INK)
     doc.text(entry.lines, textX + 12, y, { lineHeightFactor: 1.35 })
