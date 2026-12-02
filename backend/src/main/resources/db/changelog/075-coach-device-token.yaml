@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 096-create-coach-device-token
+      author: s2000
+      comment: >-
+        The coach's phones running the mobile app with notifications allowed: the APNs (iOS) or Firebase (Android)
+        token each one got. The same events as the coach's browser notifications go to them; the payload names the
+        student and the kind of event, never what they wrote.
+      changes:
+        - createTable:
+            tableName: coach_device_token
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: coach_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_coach_device_coach, references: coach_account(id), deleteCascade: true }
+              - column: { name: platform, type: "varchar(10)", constraints: { nullable: false } }
+              - column: { name: token, type: "varchar(512)", constraints: { nullable: false, unique: true, uniqueConstraintName: uq_coach_device_token } }
+              - column: { name: created_at, type: "timestamp with time zone", constraints: { nullable: false } }
