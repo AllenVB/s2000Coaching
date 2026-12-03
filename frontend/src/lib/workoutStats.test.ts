@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { exercisesOf, monthsBefore, previousSets, recentLogs, setText } from '@/lib/workoutStats'
+import { exercisesOf, monthsBefore, previousSets, recentLogs, setText, suggestedDayId } from '@/lib/workoutStats'
 import type { WorkoutLog } from '@/types/training'
 
 function log(id: string, performedOn: string, sets: WorkoutLog['sets'] = []): WorkoutLog {
@@ -65,5 +65,27 @@ describe('previousSets', () => {
       { setNumber: 1, reps: 8, weightKg: 50 },
     ])
     expect(previousSets(logs, { planExerciseId: 'x', name: 'Deadlift' }, '2026-11-25')).toBeNull()
+  })
+})
+
+describe('the day the "+" opens on', () => {
+  const on = (dayId: string, performedOn: string): WorkoutLog => ({ ...log(dayId + performedOn, performedOn), dayId })
+
+  it('starts with the first day when nothing is logged yet', () => {
+    expect(suggestedDayId(['a', 'b', 'c'], [], '2026-12-03')).toBe('a')
+    expect(suggestedDayId([], [], '2026-12-03')).toBeNull()
+  })
+
+  it('opens the day already logged on that date', () => {
+    expect(suggestedDayId(['a', 'b', 'c'], [on('b', '2026-12-03'), on('c', '2026-12-02')], '2026-12-03')).toBe('b')
+  })
+
+  it('moves on to the day after the last one logged, wrapping round', () => {
+    expect(suggestedDayId(['a', 'b', 'c'], [on('a', '2026-11-30'), on('b', '2026-12-01')], '2026-12-03')).toBe('c')
+    expect(suggestedDayId(['a', 'b', 'c'], [on('c', '2026-12-01')], '2026-12-03')).toBe('a')
+  })
+
+  it('ignores days of an older plan and later dates', () => {
+    expect(suggestedDayId(['a', 'b'], [on('old', '2026-12-02'), on('b', '2026-12-05'), on('a', '2026-11-20')], '2026-12-03')).toBe('b')
   })
 })

@@ -1,27 +1,31 @@
 import { useState, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useMyCardioPlan } from '@/api/cardioApi'
+import { useMemberMealPhotos } from '@/api/mealPhotoApi'
 import { useMyNutritionPlan } from '@/api/nutritionApi'
-import { useMyTrainingPlan } from '@/api/trainingApi'
+import { useMyTrainingPlan, useMyWorkoutLogs } from '@/api/trainingApi'
+import { useMemberWeeklyNutrition } from '@/api/weeklyNutritionApi'
 import { CardioPlanView } from '@/components/cardio/CardioPlanView'
-import { FirstSteps } from '@/components/member/FirstSteps'
-import { GoalsCard } from '@/components/member/GoalsCard'
-import { MonthSummaryCard } from '@/components/member/MonthSummaryCard'
-import { MoodCheckInCard } from '@/components/member/MoodCheckInCard'
-import { RecentRecordsCard } from '@/components/member/RecentRecordsCard'
-import { TodayCard } from '@/components/member/TodayCard'
-import { UpcomingAppointmentBanner } from '@/components/appointments/UpcomingAppointmentBanner'
-import { RenewalNotice } from '@/components/member/MembershipCard'
+import { ActivityLog } from '@/components/history/ActivityLog'
+import { DailyIntakeLog } from '@/components/history/DailyIntakeLog'
+import { WorkoutHistoryList } from '@/components/history/WorkoutHistoryList'
+import { WorkoutTableLogger } from '@/components/history/WorkoutTableLogger'
+import { HealthDataConsent } from '@/components/member/HealthDataConsent'
 import { DayTypeTabs } from '@/components/nutrition/DayTypeTabs'
 import { MacroSummary } from '@/components/nutrition/MacroSummary'
+import { MealPhotoDiary } from '@/components/nutrition/MealPhotoDiary'
 import { NutritionTable } from '@/components/nutrition/NutritionTable'
+import { WeeklyNutritionAlbum } from '@/components/nutrition/WeeklyNutritionAlbum'
 import { useMemberProfileSync } from '@/hooks/useMemberProfileSync'
 import { PdfButton } from '@/components/plans/PdfButton'
 import { usePlanDownload } from '@/lib/pdf/usePlanDownload'
+import { ArrowLeftIcon, ArrowRightIcon, HistoryIcon, PlusIcon } from '@/components/ui/icons'
 import { ComingSoonCard, PageHeading } from '@/components/ui/PageHeading'
 import { TabPanel } from '@/components/ui/TabPanel'
 import { SectionTabs, tabFromParam } from '@/components/ui/SectionTabs'
+import { todayIso } from '@/lib/date'
+import { suggestedDayId } from '@/lib/workoutStats'
 import { dayTypeLabel, type NutritionDayType } from '@/types/nutrition'
 
 const TABS = [
@@ -30,44 +34,186 @@ const TABS = [
   { value: 'kardiyo', label: 'Kardiyo' },
 ] as const
 
-/** "Planlarım": the training, nutrition and cardio plans the coach assigned, one tab each. The member only reads them. */
+type Tab = (typeof TABS)[number]['value']
+type View = 'plan' | 'gir' | 'gecmis'
+
+const ENTRY_TITLE: Record<Tab, string> = {
+  antrenman: 'Bugünün antrenmanı',
+  beslenme: 'Bugünün beslenmesi',
+  kardiyo: 'Bugünün adım ve kardiyosu',
+}
+
+const ENTRY_LABEL: Record<Tab, string> = {
+  antrenman: 'Bugünün antrenmanını gir',
+  beslenme: 'Bugünün beslenmesini gir',
+  kardiyo: 'Bugünün adım ve kardiyosunu gir',
+}
+
+const HISTORY_TITLE: Record<Tab, string> = {
+  antrenman: 'Geçmiş antrenmanlarım',
+  beslenme: 'Geçmiş beslenme verilerim',
+  kardiyo: 'Geçmiş adım ve kardiyo verilerim',
+}
+
+/**
+ * "Planlarım": one tab each for training, nutrition and cardio. A tab shows the coach's plan; "+" at the top right
+ * opens today's entry for that kind, and "Geçmiş verilerim" under the plan opens what was entered before. The view
+ * lives in the address (?gorunum=gir|gecmis), so the phone's back button returns to the plan.
+ */
 export function MemberPlansPage() {
   const { member } = useMemberProfileSync()
   const [params, setParams] = useSearchParams()
-  const tab = tabFromParam(params.get('sekme'), [...TABS])
-  const { data: training } = useMyTrainingPlan()
-  const { data: nutrition } = useMyNutritionPlan()
-  const { data: cardio } = useMyCardioPlan()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const tab = tabFromParam(params.get('sekme'), [...TABS]) as Tab
+  const gorunum = params.get('gorunum')
+  const view: View = gorunum === 'gir' || gorunum === 'gecmis' ? gorunum : 'plan'
+  const date = params.get('tarih') ?? undefined
+  const dayId = params.get('gun') ?? undefined
   const download = usePlanDownload(member?.fullName ?? null)
-  const hasPlan = Boolean(training || nutrition || cardio)
+  const consented = Boolean(member?.healthDataConsentAt)
+
+  const changeTab = (next: string) =>
+    setParams(view === 'plan' ? { sekme: next } : { sekme: next, gorunum: view }, { replace: true })
+  const open = (next: Exclude<View, 'plan'>, extra: Record<string, string> = {}) =>
+    setParams({ sekme: tab, gorunum: next, ...extra }, { state: { fromPlan: true } })
+  const back = () => {
+    if ((location.state as { fromPlan?: boolean } | null)?.fromPlan) {
+      navigate(-1)
+    } else {
+      setParams({ sekme: tab }, { replace: true })
+    }
+  }
+  const editOn = (day: string) => setParams({ sekme: tab, gorunum: 'gir', tarih: day }, { replace: true })
 
   return (
     <>
       <PageHeading
         title="Planlarım"
-        description="Koçunun hazırladığı antrenman, beslenme ve kardiyo planların. Yaptıklarını Antrenman Verilerim'e yazarsın."
-        action={hasPlan ? <PdfButton label="Tümünü PDF indir" onDownload={() => download({ training, nutrition, cardio })} /> : null}
+        action={
+          view === 'plan' ? (
+            <button
+              type="button"
+              onClick={() => open('gir')}
+              aria-label={ENTRY_LABEL[tab]}
+              title="Bugünün verilerini gir"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-primary/30 transition-transform hover:scale-105 active:scale-95"
+            >
+              <PlusIcon className="h-6 w-6" />
+            </button>
+          ) : null
+        }
       />
-      <RenewalNotice />
-      <UpcomingAppointmentBanner />
-      <div className="mt-6">
-        <FirstSteps />
-      </div>
-      {member?.healthDataConsentAt ? <TodayCard /> : null}
-      {member?.healthDataConsentAt ? <MoodCheckInCard /> : null}
-      {/* The plans come before the look back: they are what this page is opened for. */}
-      <div className="mt-6">
-        <SectionTabs label="Plan türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />
-        <TabPanel tabs={TABS} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })}>
-          {tab === 'antrenman' ? <TrainingProgram download={download} /> : null}
-          {tab === 'beslenme' ? <NutritionProgram download={download} /> : null}
-          {tab === 'kardiyo' ? <CardioProgram download={download} /> : null}
-        </TabPanel>
-      </div>
-      {member?.healthDataConsentAt ? <RecentRecordsCard /> : null}
-      {member?.healthDataConsentAt ? <MonthSummaryCard /> : null}
-      {member?.healthDataConsentAt ? <GoalsCard member={member} /> : null}
+      <SectionTabs label="Plan türü" tabs={[...TABS]} value={tab} onChange={changeTab} />
+      <TabPanel tabs={TABS} value={tab} onChange={changeTab}>
+        {view === 'plan' ? (
+          <>
+            {tab === 'antrenman' ? <TrainingProgram download={download} /> : null}
+            {tab === 'beslenme' ? <NutritionProgram download={download} /> : null}
+            {tab === 'kardiyo' ? <CardioProgram download={download} /> : null}
+            <button
+              type="button"
+              onClick={() => open('gecmis')}
+              className="mt-6 flex min-h-14 w-full items-center gap-3 rounded-2xl border border-border bg-surface px-5 text-left transition-colors hover:border-white/20"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
+                <HistoryIcon className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 flex-1 font-semibold text-text-primary">Geçmiş verilerim</span>
+              <ArrowRightIcon className="h-4 w-4 shrink-0 text-text-muted" />
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="mb-4 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={back}
+                aria-label="Plana dön"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border text-text-secondary hover:text-text-primary"
+              >
+                <ArrowLeftIcon className="h-4 w-4" />
+              </button>
+              <h2 className="min-w-0 text-base font-bold text-text-primary">
+                {view === 'gir' ? ENTRY_TITLE[tab] : HISTORY_TITLE[tab]}
+              </h2>
+            </div>
+            {tab === 'antrenman' ? (
+              view === 'gir' ? (
+                <WorkoutEntry key={`${dayId ?? ''}${date ?? ''}`} initialDayId={dayId} initialDate={date} />
+              ) : (
+                <WorkoutHistoryList
+                  onEdit={(log) => setParams({ sekme: tab, gorunum: 'gir', gun: log.dayId, tarih: log.performedOn }, { replace: true })}
+                />
+              )
+            ) : !member ? null : !consented ? (
+              <HealthDataConsent />
+            ) : tab === 'beslenme' ? (
+              view === 'gir' ? <NutritionEntry key={date ?? ''} date={date} /> : <NutritionHistory onEdit={editOn} />
+            ) : view === 'gir' ? (
+              <ActivityLog key={date ?? ''} view="entry" initialDate={date} />
+            ) : (
+              <ActivityLog view="history" onEdit={editOn} />
+            )}
+          </>
+        )}
+      </TabPanel>
     </>
+  )
+}
+
+/** Today's (or the chosen) session of the plan, set by set; the day after the last one logged comes up first. */
+function WorkoutEntry({ initialDayId, initialDate }: { initialDayId?: string; initialDate?: string }) {
+  const { data: plan, isLoading: planLoading } = useMyTrainingPlan()
+  const { data: logs, isPending } = useMyWorkoutLogs()
+  const [target, setTarget] = useState<{ dayId: string; date: string } | null>(null)
+
+  if (planLoading || isPending) {
+    return <div className="h-40 animate-pulse rounded-2xl border border-border bg-surface" />
+  }
+  if (!plan || plan.days.length === 0) {
+    return (
+      <ComingSoonCard
+        title="Antrenman Programın Hazırlanıyor"
+        description="Koçun programını atadığında tekrar ve kilolarını buraya girebileceksin."
+      />
+    )
+  }
+  const date = target?.date ?? initialDate ?? todayIso()
+  const dayIds = plan.days.map((day) => day.id)
+  const dayId =
+    target?.dayId ?? (initialDayId && dayIds.includes(initialDayId) ? initialDayId : suggestedDayId(dayIds, logs ?? [], date)) ?? dayIds[0]
+  return <WorkoutTableLogger plan={plan} logs={logs ?? []} dayId={dayId} date={date} onChange={setTarget} />
+}
+
+function NutritionEntry({ date }: { date?: string }) {
+  const meals = useMemberMealPhotos()
+  return (
+    <div className="space-y-6">
+      <DailyIntakeLog view="entry" initialDate={date} />
+      <MealPhotoDiary source={meals} view="entry" />
+    </div>
+  )
+}
+
+function NutritionHistory({ onEdit }: { onEdit: (date: string) => void }) {
+  const weekly = useMemberWeeklyNutrition()
+  const meals = useMemberMealPhotos()
+  return (
+    <div className="space-y-10">
+      <DailyIntakeLog view="history" onEdit={onEdit} />
+      <section>
+        <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-text-primary">Öğün Fotoğraflarım</h3>
+        <MealPhotoDiary source={meals} view="history" />
+      </section>
+      <section>
+        <h3 className="mb-1 text-sm font-bold uppercase tracking-wider text-text-primary">Haftalık Özet ve Fotoğraf</h3>
+        <p className="mb-4 text-xs leading-relaxed text-text-secondary">
+          Haftanın toplam kalorisi, yüzdeleri ve tek fotoğrafı; geçmiş haftalar da girilebilir.
+        </p>
+        <WeeklyNutritionAlbum source={weekly} />
+      </section>
+    </div>
   )
 }
 

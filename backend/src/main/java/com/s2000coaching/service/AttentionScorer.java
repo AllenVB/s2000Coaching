@@ -37,8 +37,6 @@ public final class AttentionScorer {
 	static final int OVER_TARGET_DAYS_TO_FLAG = 3;
 	static final int LOW_AVERAGE_STEPS = 5000;
 	static final int MEMBERSHIP_ENDING_DAYS = 14;
-	/** A new member is given a few days to fill in the starting questionnaire before being chased. */
-	static final int QUESTIONNAIRE_GRACE_DAYS = 3;
 
 	private AttentionScorer() {
 	}
@@ -68,8 +66,6 @@ public final class AttentionScorer {
 
 		if (s.needsMedicalClearance()) {
 			reasons.add(new Reason("MEDICAL_CLEARANCE", "Sağlık anketinde dikkat gerektiren yanıt var (doktor onayı)", 4));
-		} else if (!s.hasQuestionnaire() && quietDays(null, s.joinedOn(), today) >= QUESTIONNAIRE_GRACE_DAYS) {
-			reasons.add(new Reason("NO_QUESTIONNAIRE", "Sağlık anketini henüz doldurmadı", 2));
 		}
 
 		if (s.unansweredFormCheck()) {

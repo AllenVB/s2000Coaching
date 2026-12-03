@@ -10,7 +10,7 @@ import { useFlushPendingWorkouts } from '@/api/trainingApi'
 import { clearCachedPlan } from '@/lib/offline'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { MemberAuthProvider, useMemberAuth } from '@/context/MemberAuthContext'
-import { ChartIcon, ChatIcon, DumbbellIcon, HistoryIcon, UserIcon } from '@/components/ui/icons'
+import { ChartIcon, ChatIcon, DumbbellIcon, HomeIcon, UserIcon } from '@/components/ui/icons'
 import { forgetNativePushDevice } from '@/api/pushApi'
 import { isNativeApp } from '@/lib/native'
 import { clearAppBadge } from '@/lib/appBadge'
@@ -28,14 +28,19 @@ function firstNameOf(fullName: string | undefined): string {
   return fullName?.trim().split(/\s+/)[0] ?? ''
 }
 
-/** Five places, every one on the phone's tab bar too: nothing is hidden on a small screen. */
-const navItems: PortalNavItem[] = [
-  { to: '/uye/planlarim', label: 'Planlarım', shortLabel: 'Planlar', icon: DumbbellIcon },
-  { to: '/uye/olcumlerim', label: 'Ölçümlerim', shortLabel: 'Ölçüm', icon: ChartIcon },
-  { to: '/uye/gunluk', label: 'Antrenman Verilerim', shortLabel: 'Verilerim', icon: HistoryIcon },
-  { to: '/uye/mesajlar', label: 'Mesajlar', icon: ChatIcon },
-  { to: '/uye/profil', label: 'Profil', icon: UserIcon },
-]
+const home: PortalNavItem = { to: '/uye', label: 'Ana Menü', icon: HomeIcon, end: true, center: true }
+const plans: PortalNavItem = { to: '/uye/planlarim', label: 'Planlarım', shortLabel: 'Planlar', icon: DumbbellIcon }
+const measurements: PortalNavItem = { to: '/uye/olcumlerim', label: 'Ölçümlerim', shortLabel: 'Ölçüm', icon: ChartIcon }
+const messages: PortalNavItem = { to: '/uye/mesajlar', label: 'Mesajlar', icon: ChatIcon }
+const profile: PortalNavItem = { to: '/uye/profil', label: 'Profil', icon: UserIcon }
+
+/** The desktop sidebar: Ana Menü first, then every section. */
+const sidebarItems = [home, plans, measurements, messages, profile]
+/**
+ * The phone's tab bar: five places with Ana Menü in the middle, as a raised button. Workouts, food and cardio are
+ * entered on Planlarım (the "+" there), body figures on Ölçümlerim.
+ */
+const tabBarItems = [plans, measurements, home, messages, profile]
 
 /** Shell for every `/uye/*` route: sign-in gate, then sidebar (desktop) or tab bar (phone). */
 export function MemberAreaLayout() {
@@ -55,13 +60,12 @@ function MemberAreaShell() {
   const logout = useMemberLogout()
   const { data: unread } = useMyUnreadMessages()
 
-  const items = useMemo(
-    () =>
-      navItems.map((item) =>
-        item.to === '/uye/mesajlar' ? { ...item, badge: unread?.unread ?? 0 } : item,
-      ),
-    [unread],
-  )
+  const withBadge = useMemo(() => {
+    const count = unread?.unread ?? 0
+    return (list: PortalNavItem[]) => list.map((item) => (item.to === '/uye/mesajlar' ? { ...item, badge: count } : item))
+  }, [unread])
+  const sideItems = useMemo(() => withBadge(sidebarItems), [withBadge])
+  const barItems = useMemo(() => withBadge(tabBarItems), [withBadge])
   useFlushPendingWorkouts()
   const online = useOnlineStatus()
 
@@ -89,6 +93,7 @@ function MemberAreaShell() {
       <PortalHeader
         eyebrow="Üye Alanı"
         title={firstNameOf(session.member.fullName)}
+        titleTo="/uye/profil"
         action={
           <>
             <MemberNotificationBell />
@@ -115,7 +120,7 @@ function MemberAreaShell() {
       <div className="mx-auto flex w-full max-w-[1280px] gap-8 px-4 pb-[calc(7.5rem+var(--safe-area-inset-bottom,env(safe-area-inset-bottom)))] pt-8 sm:px-6 lg:px-8 lg:pb-14 print:max-w-none print:p-0">
         <aside className="hidden w-56 shrink-0 lg:block print:hidden">
           <div className="sticky top-24 rounded-2xl border border-border bg-surface p-3">
-            <PortalSidebarNav items={items} />
+            <PortalSidebarNav items={sideItems} />
           </div>
         </aside>
         <main className="min-w-0 flex-1">
@@ -125,7 +130,7 @@ function MemberAreaShell() {
         </main>
       </div>
 
-      <PortalTabBar items={items} />
+      <PortalTabBar items={barItems} />
     </>
   )
 }

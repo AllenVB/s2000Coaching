@@ -230,20 +230,10 @@ class AttentionScorerTest {
 	}
 
 	@Test
-	void shouldGiveANewMemberAFewDaysToFillInTheQuestionnaire() {
-		var fresh = AttentionScorer.score(with(b -> b.joined(TODAY.minusDays(2)).noQuestionnaire()), TODAY);
-		var overdue = AttentionScorer.score(with(b -> b.joined(TODAY.minusDays(3)).noQuestionnaire()), TODAY);
+	void shouldNotNagAboutTheQuestionnaireWhichMembersNoLongerFillIn() {
+		var item = AttentionScorer.score(with(b -> b.joined(TODAY.minusDays(30)).noQuestionnaire()), TODAY);
 
-		assertThat(fresh).isNull();
-		assertThat(codes(overdue)).contains("NO_QUESTIONNAIRE");
-	}
-
-	@Test
-	void shouldNotAskAgainOnceAnsweredEvenWhenTheAnswersNeedClearance() {
-		var item = AttentionScorer.score(with(b -> b.noQuestionnaire().clearance()), TODAY);
-
-		// Cannot both be true in practice; if it ever is, the clearance flag wins and no nag is added.
-		assertThat(codes(item)).doesNotContain("NO_QUESTIONNAIRE");
+		assertThat(item == null ? java.util.List.<String>of() : codes(item)).doesNotContain("NO_QUESTIONNAIRE");
 	}
 
 	@Test

@@ -22,8 +22,9 @@ const TABS = [
 ] as const
 
 /**
- * "Ölçümlerim": the monthly body tables (final once saved, past months stay on the page) and the
- * weekly follow-up (weight, how the week went, wishes and complaints) with its chart and history.
+ * "Ölçümlerim": the body figures, in one place — the monthly body tables (final once saved, past months stay on the
+ * page), the weekly follow-up (weight, how the week went, wishes and complaints) with its chart and history, and the
+ * progress photos. Workouts, food and cardio are entered on Planlarım.
  */
 export function MemberMeasurementsPage() {
   const { member } = useMemberProfileSync()
@@ -38,7 +39,7 @@ export function MemberMeasurementsPage() {
     <>
       <PageHeading
         title="Ölçümlerim"
-        description="Aylık vücut ölçülerini, haftalık kilo ile değerlendirmeni ve gelişim fotoğraflarını buradan girersin; geçmiş kayıtların altında durur."
+        description="Vücut verilerin: aylık ölçüler, haftalık kilo ve değerlendirme, gelişim fotoğrafları. Antrenman ve beslenmeni Planlarım'dan girersin."
       />
       {/* Body figures and weight are health data: nothing is shown or written before the member agrees. */}
       {!member.healthDataConsentAt ? (

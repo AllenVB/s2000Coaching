@@ -1,10 +1,9 @@
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 
 import { MemberAreaLayout } from '@/components/layout/MemberAreaLayout'
-import { MemberHistoryPage } from '@/pages/member/MemberHistoryPage'
-import { MemberQuestionnairePage } from '@/pages/member/MemberQuestionnairePage'
 import { MemberMeasurementsPage } from '@/pages/member/MemberMeasurementsPage'
 import { MemberMessagesPage } from '@/pages/member/MemberMessagesPage'
+import { MemberHomePage } from '@/pages/member/MemberHomePage'
 import { MemberWorkoutDayPage } from '@/pages/member/MemberWorkoutDayPage'
 import { MemberPlansPage } from '@/pages/member/MemberPlansPage'
 import { MemberProfilePage } from '@/pages/member/MemberProfilePage'
@@ -18,12 +17,12 @@ export default function MemberRoutes() {
   return (
     <Routes>
       <Route path="/" element={<MemberAreaLayout />}>
-        <Route index element={<Navigate to="/uye/planlarim" replace />} />
+        <Route index element={<MemberHomePage />} />
         <Route path="planlarim" element={<MemberPlansPage />} />
         <Route path="planlarim/antrenman/:dayId" element={<MemberWorkoutDayPage />} />
         <Route path="olcumlerim" element={<MemberMeasurementsPage />} />
-        <Route path="anket" element={<MemberQuestionnairePage />} />
-        <Route path="gunluk" element={<MemberHistoryPage />} />
+        {/* Workouts, food and cardio are entered on Planlarım now; the old address opens the same entry there. */}
+        <Route path="gunluk" element={<OldLogRedirect />} />
         <Route path="fotograflar" element={<Navigate to="/uye/olcumlerim?sekme=fotograflar" replace />} />
         <Route path="mesajlar" element={<MemberMessagesPage />} />
         <Route path="profil" element={<MemberProfilePage />} />
@@ -39,8 +38,10 @@ export default function MemberRoutes() {
         <Route path="haftalik" element={<Navigate to="/uye/olcumlerim?sekme=haftalik" replace />} />
         <Route path="form-kontrol" element={<Navigate to="/uye/mesajlar?sekme=form" replace />} />
         <Route path="hikayem" element={<Navigate to="/uye/olcumlerim?sekme=fotograflar" replace />} />
+        {/* The starting questionnaire was taken out; old links land on Ana Menü. */}
+        <Route path="anket" element={<Navigate to="/uye" replace />} />
         {/* "Geçmiş" said archive; the page is where the day is written down. */}
-        <Route path="gecmis" element={<Navigate to="/uye/gunluk" replace />} />
+        <Route path="gecmis" element={<Navigate to="/uye/planlarim?sekme=antrenman&gorunum=gecmis" replace />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
@@ -57,4 +58,12 @@ function KeepQueryRedirect({ to }: { to: string }) {
 function OldWorkoutDayRedirect() {
   const { dayId } = useParams()
   return <Navigate to={`/uye/planlarim/antrenman/${dayId ?? ''}`} replace />
+}
+
+/** "/uye/gunluk?sekme=…" was the log page; its tabs map onto Planlarım's, opened on today's entry. */
+function OldLogRedirect() {
+  const { search } = useLocation()
+  const old = new URLSearchParams(search).get('sekme')
+  const tab = old === 'beslenme' ? 'beslenme' : old === 'aktivite' ? 'kardiyo' : 'antrenman'
+  return <Navigate to={`/uye/planlarim?sekme=${tab}&gorunum=gir`} replace />
 }

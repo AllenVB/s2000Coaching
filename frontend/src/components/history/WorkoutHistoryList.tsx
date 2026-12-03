@@ -1,94 +1,29 @@
-import { useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useState } from 'react'
 
 import type { WorkoutLog } from '@/types/training'
 
 import { useDeleteMyWorkoutLog, useMyTrainingPlan, useMyTrainingStats, useMyWorkoutLogs } from '@/api/trainingApi'
-import { useMemberMealPhotos } from '@/api/mealPhotoApi'
-import { useMemberWeeklyNutrition } from '@/api/weeklyNutritionApi'
-import { ActivityLog } from '@/components/history/ActivityLog'
-import { DailyIntakeLog } from '@/components/history/DailyIntakeLog'
 import { WeekTracker } from '@/components/history/WeekTracker'
-import { WorkoutTableLogger } from '@/components/history/WorkoutTableLogger'
-import { HealthDataConsent } from '@/components/member/HealthDataConsent'
-import { MealPhotoDiary } from '@/components/nutrition/MealPhotoDiary'
-import { WeeklyNutritionAlbum } from '@/components/nutrition/WeeklyNutritionAlbum'
+import { CoachReactionNote } from '@/components/training/CoachReactionNote'
 import { TrainingStatsView } from '@/components/training/TrainingStatsView'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { TrashIcon } from '@/components/ui/icons'
-import { ComingSoonCard, PageHeading } from '@/components/ui/PageHeading'
-import { TabPanel } from '@/components/ui/TabPanel'
-import { SectionTabs, tabFromParam } from '@/components/ui/SectionTabs'
-import { useMemberProfileSync } from '@/hooks/useMemberProfileSync'
 import { currentMonthIso, formatDate, todayIso } from '@/lib/date'
 import { exercisesOf, exerciseCount, formatMonth, groupByMonth, recentLogs, setText, totalReps } from '@/lib/workoutStats'
-import { CoachReactionNote } from '@/components/training/CoachReactionNote'
 
-const TABS = [
-  { value: 'antrenman', label: 'Antrenman' },
-  { value: 'beslenme', label: 'Beslenme' },
-  { value: 'aktivite', label: 'Kardiyo & Adım' },
-] as const
-
-/** How far back "Geçmiş Verilerim" reaches. Older sessions are kept (the coach and the progress charts use them). */
+/** How far back the list reaches. Older sessions are kept (the coach and the progress charts use them). */
 const HISTORY_MONTHS = 3
 
 /**
- * "Antrenman Verilerim": where the member writes down what they actually did — the date first, then the repetitions
- * and weight of each set of that day of the programme — and reads back the last three months of it under "Geçmiş
- * Verilerim". The other tabs hold each day's food and water, and steps and cardio.
+ * "Geçmiş verilerim" for workouts on Planlarım: this week's ticks, the last three months of sessions month by month,
+ * and the progress figures. "Düzenle" hands a session of the current plan back to the entry view.
  */
-export function MemberHistoryPage() {
-  const { member } = useMemberProfileSync()
-  const [params, setParams] = useSearchParams()
-  const tab = tabFromParam(params.get('sekme'), [...TABS])
-
-  return (
-    <>
-      <PageHeading
-        title="Antrenman Verilerim"
-        description="Tarihi seç, o gün yaptığın hareketlerin tekrar ve kilolarını gir. Kaydettiklerin Geçmiş Verilerim'de son 3 ay boyunca görünür; beslenme, adım ve kardiyonu da yan sekmelerden girersin."
-      />
-      <SectionTabs label="Kayıt türü" tabs={[...TABS]} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })} />
-      <TabPanel tabs={TABS} value={tab} onChange={(next) => setParams({ sekme: next }, { replace: true })}>
-        {tab === 'antrenman' ? (
-          <WorkoutHistory />
-        ) : member?.healthDataConsentAt ? (
-          tab === 'aktivite' ? <ActivityLog /> : <NutritionHistory />
-        ) : member ? (
-          <HealthDataConsent />
-        ) : null}
-      </TabPanel>
-    </>
-  )
-}
-
-function NutritionHistory() {
-  const weekly = useMemberWeeklyNutrition()
-  const meals = useMemberMealPhotos()
-  return (
-    <div className="space-y-10">
-      <MealPhotoDiary source={meals} />
-      <DailyIntakeLog />
-      <section>
-        <h2 className="mb-1 text-sm font-bold uppercase tracking-wider text-text-primary">Haftalık Özet ve Fotoğraf</h2>
-        <p className="mb-4 text-xs leading-relaxed text-text-secondary">
-          Haftanın toplam kalorisi, yüzdeleri ve tek fotoğrafı; geçmiş haftalar da girilebilir.
-        </p>
-        <WeeklyNutritionAlbum source={weekly} />
-      </section>
-    </div>
-  )
-}
-
-function WorkoutHistory() {
+export function WorkoutHistoryList({ onEdit }: { onEdit: (log: WorkoutLog) => void }) {
   const { data: plan, isLoading: planLoading } = useMyTrainingPlan()
   const { data: logs, isPending, error } = useMyWorkoutLogs()
   const { data: stats } = useMyTrainingStats()
   const deleteLog = useDeleteMyWorkoutLog()
   const [deleting, setDeleting] = useState<WorkoutLog | null>(null)
-  const [target, setTarget] = useState<{ dayId: string; date: string } | null>(null)
-  const loggerRef = useRef<HTMLDivElement>(null)
 
   if (isPending || planLoading) {
     return <div className="h-40 animate-pulse rounded-2xl border border-border bg-surface" />
@@ -103,39 +38,17 @@ function WorkoutHistory() {
 
   // Only days of the programme the member is on can be opened again; an older programme's days are not shown.
   const activeDayIds = new Set(plan?.days.map((day) => day.id) ?? [])
-  const current = target ?? (plan?.days[0] ? { dayId: plan.days[0].id, date: todayIso() } : null)
-  const edit = (log: WorkoutLog) => {
-    setTarget({ dayId: log.dayId, date: log.performedOn })
-    loggerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
   const recent = recentLogs(logs ?? [], todayIso(), HISTORY_MONTHS)
   const months = groupByMonth(recent)
 
   return (
     <div className="space-y-6">
-      <div ref={loggerRef}>
-        {plan && current ? (
-          <WorkoutTableLogger plan={plan} logs={logs ?? []} dayId={current.dayId} date={current.date} onChange={setTarget} />
-        ) : (
-          <ComingSoonCard
-            title="Antrenman Programın Hazırlanıyor"
-            description="Koçun programını atadığında tekrar ve kilolarını buradaki tabloya girebileceksin."
-          />
-        )}
-      </div>
-
       <WeekTracker trainedDates={new Set((logs ?? []).map((log) => log.performedOn))} />
 
-      <section aria-labelledby="gecmis-verilerim">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="gecmis-verilerim" className="text-sm font-bold uppercase tracking-wider text-text-primary">
-            Geçmiş Verilerim
-          </h2>
-          <span className="text-xs text-text-muted">
-            Son {HISTORY_MONTHS} ay · {recent.length} antrenman
-          </span>
-        </div>
-
+      <section aria-label="Antrenman geçmişi">
+        <p className="mb-3 text-xs text-text-muted">
+          Son {HISTORY_MONTHS} ay · {recent.length} antrenman
+        </p>
         {recent.length > 0 ? (
           <div className="space-y-6">
             <SummaryRow logs={recent} />
@@ -149,7 +62,7 @@ function WorkoutHistory() {
                     <LogRow
                       key={log.id}
                       log={log}
-                      onEdit={activeDayIds.has(log.dayId) ? () => edit(log) : undefined}
+                      onEdit={activeDayIds.has(log.dayId) ? () => onEdit(log) : undefined}
                       onDelete={() => setDeleting(log)}
                     />
                   ))}
@@ -160,8 +73,8 @@ function WorkoutHistory() {
         ) : (
           <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
             {logs && logs.length > 0
-              ? `Son ${HISTORY_MONTHS} ayda kayıtlı antrenmanın yok. Yukarıdan tarihi seçip yeni bir antrenman gir.`
-              : 'Henüz kayıtlı antrenmanın yok. Yukarıdan tarihi seçip ilk antrenmanını kaydet.'}
+              ? `Son ${HISTORY_MONTHS} ayda kayıtlı antrenmanın yok. Sağ üstteki + ile bugünün antrenmanını gir.`
+              : 'Henüz kayıtlı antrenmanın yok. Sağ üstteki + ile ilk antrenmanını gir.'}
           </p>
         )}
         {logs && logs.length > recent.length ? (

@@ -21,6 +21,11 @@ export interface PortalNavItem {
    * sit behind "Tümü", which lists every destination.
    */
   desktopOnly?: boolean
+  /**
+   * The phone tab bar's centre button: a raised round button in the brand colour (the members' "Ana Menü"), with
+   * its label under it. Put it in the middle of the list; the sidebar shows it as an ordinary item.
+   */
+  center?: boolean
   /** Unread count shown next to the label; 0 or undefined shows nothing. */
   badge?: number
   /**
@@ -111,6 +116,8 @@ export function PortalTabBar({ items }: { items: PortalNavItem[] }) {
   const { pathname } = useLocation()
   // Where the bubble sits: the section the address is in, the way NavLink itself decides (exact for `end` items).
   const activeSlot = shown.findIndex(({ to, end }) => (end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`)))
+  // The raised centre button shows its own state; the sliding bubble only serves the ordinary items.
+  const bubbleSlot = activeSlot >= 0 && !shown[activeSlot].center ? activeSlot : -1
 
   // The sheet covers the page; Escape closes it, as does arriving somewhere new.
   useEffect(() => {
@@ -135,14 +142,38 @@ export function PortalTabBar({ items }: { items: PortalNavItem[] }) {
         {/* The gap around the capsule is on this inner box: the safe-area classes on <nav> set its padding. */}
         <div className="px-3 pb-2.5">
           <div className="glass pointer-events-auto relative mx-auto flex max-w-[560px] rounded-[28px] p-1.5">
-            {activeSlot >= 0 ? (
+            {bubbleSlot >= 0 ? (
               <span
                 aria-hidden="true"
                 className="glass-bubble absolute inset-y-1.5 left-1.5 rounded-[22px] transition-transform duration-500 ease-spring motion-reduce:transition-none"
-                style={{ width: `calc((100% - 0.75rem) / ${slots})`, transform: `translateX(${activeSlot * 100}%)` }}
+                style={{ width: `calc((100% - 0.75rem) / ${slots})`, transform: `translateX(${bubbleSlot * 100}%)` }}
               />
             ) : null}
-            {shown.map(({ to, label, shortLabel, icon: Icon, end, badge }) => (
+            {shown.map(({ to, label, shortLabel, icon: Icon, end, badge, center }) =>
+              center ? (
+                <NavLink
+                  viewTransition
+                  key={to}
+                  to={to}
+                  end={end}
+                  aria-label={label}
+                  className="relative flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-end gap-0.5 px-1 text-xs font-semibold tracking-tight"
+                >
+                  {({ isActive }) => (
+                    <>
+                      {/* Raised above the capsule, ringed in the page colour so it reads as a button of its own. */}
+                      <span
+                        className={`-mt-7 flex h-14 w-14 items-center justify-center rounded-full border-4 border-canvas text-canvas shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-300 ease-spring active:scale-95 ${
+                          isActive ? 'bg-primary' : 'bg-primary/85'
+                        }`}
+                      >
+                        <Icon className="h-6 w-6 shrink-0" />
+                      </span>
+                      <span className={`w-full truncate text-center ${isActive ? 'text-primary' : 'text-text-muted'}`}>{shortLabel ?? label}</span>
+                    </>
+                  )}
+                </NavLink>
+              ) : (
               <NavLink
                 viewTransition
                 key={to}
@@ -160,7 +191,8 @@ export function PortalTabBar({ items }: { items: PortalNavItem[] }) {
                 </span>
                 <span className="w-full truncate text-center">{shortLabel ?? label}</span>
               </NavLink>
-            ))}
+              ),
+            )}
             {needsSheet ? (
               <button
                 type="button"

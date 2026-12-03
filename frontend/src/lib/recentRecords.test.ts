@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { caloriesOf, lastDays, moodAverage, recentNutrition, recentWorkouts } from './recentRecords'
+import { caloriesOf, lastDays, recentNutrition, recentWorkouts } from './recentRecords'
 import type { Intake } from '@/types/intake'
 import type { WorkoutLog } from '@/types/training'
 
@@ -57,14 +57,4 @@ describe('recent records', () => {
     ])
   })
 
-  it('averages a mood score over the answered days only', () => {
-    const moods = [
-      { day: '2026-11-28', energy: 4, sleep: 2, motivation: 5 },
-      { day: '2026-11-26', energy: 2, sleep: 4, motivation: 5 },
-      { day: '2026-11-01', energy: 1, sleep: 1, motivation: 1 },
-    ]
-    const week = lastDays('2026-11-28', 7)
-    expect(moodAverage(moods, week, 'energy')).toBe(3)
-    expect(moodAverage(moods, ['2026-11-27'], 'sleep')).toBeNull()
-  })
 })

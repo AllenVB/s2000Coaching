@@ -53,7 +53,7 @@ export function WorkoutTableLogger({
     <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
       <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Antrenman Kaydı</h2>
       <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-        Tarihi ve günü seç, her setin kilosunu ve tekrarını yaz. Kaydettiklerin aşağıda, Geçmiş Verilerim'de durur.
+        Tarihi ve günü seç, her setin kilosunu ve tekrarını yaz. Kaydettiklerin Planlarım'da, Geçmiş verilerim'de durur.
       </p>
 
       {/* Date and day as chips side by side: one tap each, instead of numbered steps and a drop-down. */}

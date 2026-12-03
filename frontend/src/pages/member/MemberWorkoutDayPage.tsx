@@ -40,10 +40,10 @@ export function MemberWorkoutDayPage() {
         </h1>
         <p className="mt-2 text-sm text-text-secondary">
           Programı koçun hazırladı. Yaptığın tekrar ve kiloları{' '}
-          <Link to="/uye/gunluk" className="font-semibold text-primary hover:underline">
-            Antrenman Verilerim
+          <Link to={`/uye/planlarim?sekme=antrenman&gorunum=gir&gun=${day.id}`} className="font-semibold text-primary hover:underline">
+            bu günü kaydet
           </Link>{' '}
-          sayfasından girersin.
+          ile girersin.
         </p>
       </div>
 
