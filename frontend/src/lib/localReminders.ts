@@ -50,7 +50,7 @@ export function reminderNotifications(settings: ReminderSettings): ReminderNotif
       title: 'Bugünün öğünleri',
       body: 'Öğün fotoğraflarını ve bugünkü beslenme kaydını eklemeyi unutma.',
       schedule: { on: at(settings.meal.time), allowWhileIdle: true },
-      extra: { url: '/uye/gunluk?sekme=beslenme' },
+      extra: { url: '/uye/planlarim?sekme=beslenme&gorunum=gir' },
     })
   }
   if (settings.water.enabled) {
@@ -59,7 +59,7 @@ export function reminderNotifications(settings: ReminderSettings): ReminderNotif
       title: 'Su molası',
       body: 'Bir bardak su iç; akşam bugün kaç litre içtiğini yazarsın.',
       schedule: { on: at(settings.water.time), allowWhileIdle: true },
-      extra: { url: '/uye/gunluk?sekme=beslenme' },
+      extra: { url: '/uye/planlarim?sekme=beslenme&gorunum=gir' },
     })
   }
   return list

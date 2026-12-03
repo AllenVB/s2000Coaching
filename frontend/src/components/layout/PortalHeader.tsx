@@ -10,10 +10,13 @@ export function PortalHeader({
   eyebrow,
   title,
   action,
+  titleTo,
 }: {
   eyebrow: string
   title: string
   action?: ReactNode
+  /** Makes the name a link (the member's name opens Profil, which is not on the phone's tab bar). */
+  titleTo?: string
 }) {
   return (
     // Frosted glass, as iOS bars are: what scrolls under it stays faintly visible instead of being cut off by a slab.
@@ -27,12 +30,19 @@ export function PortalHeader({
           >
             {BRAND_INITIALS}
           </Link>
-          <div className="flex min-w-0 flex-col leading-none">
-            <span className="truncate text-xs font-semibold uppercase tracking-[0.22em] text-primary">{eyebrow}</span>
-            <span className="mt-1 truncate font-display text-base font-bold uppercase tracking-wider text-text-primary">
-              {title}
-            </span>
-          </div>
+          {titleTo ? (
+            <Link to={titleTo} aria-label={`${title} · profil`} className="flex min-w-0 flex-col leading-none hover:opacity-85">
+              <span className="truncate text-xs font-semibold uppercase tracking-[0.22em] text-primary">{eyebrow}</span>
+              <span className="mt-1 truncate font-display text-base font-bold uppercase tracking-wider text-text-primary">{title}</span>
+            </Link>
+          ) : (
+            <div className="flex min-w-0 flex-col leading-none">
+              <span className="truncate text-xs font-semibold uppercase tracking-[0.22em] text-primary">{eyebrow}</span>
+              <span className="mt-1 truncate font-display text-base font-bold uppercase tracking-wider text-text-primary">
+                {title}
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">

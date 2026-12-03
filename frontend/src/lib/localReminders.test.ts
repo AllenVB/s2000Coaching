@@ -26,7 +26,7 @@ describe('local reminders', () => {
     expect(list[0].schedule.on).toEqual({ weekday: 2, hour: 7, minute: 30 })
     expect(list[1].schedule.on).toEqual({ weekday: 1, hour: 7, minute: 30 })
     expect(list[2].schedule.on).toEqual({ hour: 21, minute: 0 })
-    expect(list[2].extra.url).toBe('/uye/gunluk?sekme=beslenme')
+    expect(list[2].extra.url).toBe('/uye/planlarim?sekme=beslenme&gorunum=gir')
     expect(list.every((item) => REMINDER_IDS.includes(item.id))).toBe(true)
   })
 })

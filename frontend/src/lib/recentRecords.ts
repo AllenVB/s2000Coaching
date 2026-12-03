@@ -1,5 +1,4 @@
 import type { Intake } from '@/types/intake'
-import type { DailyMood, MoodScore } from '@/types/mood'
 import type { WorkoutLog } from '@/types/training'
 import { addDays } from '@/lib/weeklyNutrition'
 import { exerciseCount } from '@/lib/workoutStats'
@@ -73,11 +72,4 @@ export function recentNutrition(
     if (!intake && count === 0) return []
     return [{ date, calories: intake ? caloriesOf(intake) : null, waterLiters: intake?.waterLiters ?? null, meals: count }]
   })
-}
-
-/** Average of one score over the days that have an answer; null with none. */
-export function moodAverage(moods: readonly DailyMood[], days: readonly string[], key: MoodScore): number | null {
-  const wanted = new Set(days)
-  const values = moods.filter((mood) => wanted.has(mood.day)).map((mood) => mood[key])
-  return values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length
 }

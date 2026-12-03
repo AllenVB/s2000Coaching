@@ -35,8 +35,9 @@ function dayName(day: string, today: string): string {
 /**
  * The meal diary: the member photographs what they ate (pick the meal, take the photo, done) and both they and the
  * coach look back through it a day at a time. With a source that cannot add (the coach's) only the days are shown.
+ * `view` keeps the camera ("entry") and the days so far ("history") apart on Planlarım; the coach sees both.
  */
-export function MealPhotoDiary({ source }: { source: MealPhotoSource }) {
+export function MealPhotoDiary({ source, view = 'both' }: { source: MealPhotoSource; view?: 'entry' | 'history' | 'both' }) {
   const photos = source.photos ?? []
   const today = todayIso()
   const [shown, setShown] = useState(DAYS_SHOWN)
@@ -63,7 +64,9 @@ export function MealPhotoDiary({ source }: { source: MealPhotoSource }) {
 
   return (
     <div className="space-y-5">
-      {source.upload ? <MealCapture upload={source.upload} photos={photos} today={today} /> : null}
+      {source.upload && view !== 'history' ? <MealCapture upload={source.upload} photos={photos} today={today} /> : null}
+      {view === 'entry' ? null : (
+        <>
 
       {source.isLoading ? <div className="h-32 animate-pulse rounded-2xl border border-border bg-surface" /> : null}
       {source.error ? (
@@ -113,6 +116,9 @@ export function MealPhotoDiary({ source }: { source: MealPhotoSource }) {
           Daha eski günler
         </button>
       ) : null}
+
+        </>
+      )}
 
       {opened ? (
         <MealViewer

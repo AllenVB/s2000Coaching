@@ -78,10 +78,8 @@ export async function buildProgressPdf(report: ProgressReport, today = new Date(
   }
 
   const m = report.mood
-  writer.heading('Günlük durum', m.answers > 0 ? `${m.answers} gün cevaplandı` : undefined)
-  if (m.answers === 0) {
-    writer.paragraph('Bu dönemde "Bugün nasılsın?" cevaplanmadı.', 8.5)
-  } else {
+  if (m.answers > 0) {
+    writer.heading('Günlük durum', `${m.answers} gün cevaplandı`)
     writer.table(['Enerji', 'Uyku', 'Motivasyon'], [[scale(m.energy), scale(m.sleep), scale(m.motivation)]])
   }
 

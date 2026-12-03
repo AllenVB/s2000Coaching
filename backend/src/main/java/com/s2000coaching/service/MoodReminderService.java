@@ -37,7 +37,8 @@ public class MoodReminderService {
 		this.clock = clock;
 	}
 
-	@Scheduled(cron = "${app.mood-reminder.cron:0 0 20 * * *}", zone = "${app.time-zone:Europe/Istanbul}")
+	/** Off unless app.mood-reminder.cron is set: "Bugün nasılsın?" was taken out of the member area. */
+	@Scheduled(cron = "${app.mood-reminder.cron:-}", zone = "${app.time-zone:Europe/Istanbul}")
 	public void runScheduled() {
 		remind();
 	}

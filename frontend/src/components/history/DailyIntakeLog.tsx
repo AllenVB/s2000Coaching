@@ -17,10 +17,25 @@ function numberOrNull(text: string): number | null | 'invalid' {
   return parseFigure(text)
 }
 
-/** The day's calories, macros and water, typed in by the member; a past day is entered by its date. */
-export function DailyIntakeLog() {
+/** Which part to show: the day's form, the days entered so far, or both. */
+export type LogView = 'entry' | 'history' | 'both'
+
+/**
+ * The day's calories, macros and water, typed in by the member; a past day is entered by its date. On Planlarım the
+ * form and the list sit in different views: "Düzenle" in the list then hands the day to `onEdit`.
+ */
+export function DailyIntakeLog({
+  view = 'both',
+  initialDate,
+  onEdit,
+}: {
+  view?: LogView
+  initialDate?: string
+  onEdit?: (date: string) => void
+}) {
   const { data: intakes } = useMyIntake()
-  const [date, setDate] = useState(todayIso())
+  const [date, setDate] = useState(initialDate ?? todayIso())
+  const edit = onEdit ?? setDate
   const existing = useMemo(() => intakes?.find((row) => row.consumedOn === date), [intakes, date])
   const [deleting, setDeleting] = useState<Intake | null>(null)
   const remove = useDeleteMyIntake()
@@ -28,13 +43,16 @@ export function DailyIntakeLog() {
   return (
     <div className="space-y-6">
       {/* Keyed on the date, so a day opens with its own values; saving leaves the form as it is. */}
-      {intakes ? (
+      {view === 'history' ? null : intakes ? (
         <IntakeForm key={date} date={date} onDate={setDate} existing={existing} />
       ) : (
         <div className="h-48 animate-pulse rounded-2xl border border-border bg-surface" />
       )}
 
-      {intakes && intakes.length > 0 ? (
+      {view !== 'entry' && intakes && intakes.length === 0 ? (
+        <p className="rounded-2xl border border-border bg-surface p-5 text-sm italic text-text-muted">Henüz beslenme kaydın yok.</p>
+      ) : null}
+      {view !== 'entry' && intakes && intakes.length > 0 ? (
         <section className="rounded-2xl border border-border bg-surface p-6">
           <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-text-primary">Girdiğim Günler</h2>
           {/* Phone: a card per day. The five-column table needs 520px, which a phone does not have. */}
@@ -68,7 +86,7 @@ export function DailyIntakeLog() {
                 <div className="mt-2 flex items-center justify-end gap-2">
                   <button
                     type="button"
-                    onClick={() => setDate(row.consumedOn)}
+                    onClick={() => edit(row.consumedOn)}
                     aria-label={`${formatDate(row.consumedOn)} kaydını düzenle`}
                     className="flex min-h-11 items-center px-3 text-xs font-semibold uppercase tracking-wide text-primary"
                   >
@@ -116,7 +134,7 @@ export function DailyIntakeLog() {
                     <td className="px-2 py-2 text-right">
                       <button
                         type="button"
-                        onClick={() => setDate(row.consumedOn)}
+                        onClick={() => edit(row.consumedOn)}
                         className="mr-3 inline-flex min-h-10 items-center text-xs font-semibold uppercase tracking-wide text-primary hover:underline"
                         aria-label={`${formatDate(row.consumedOn)} kaydını düzenle`}
                       >

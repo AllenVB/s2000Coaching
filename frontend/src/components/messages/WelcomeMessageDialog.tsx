@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { textareaClasses } from '@/components/ui/FormField'
 
 const SUGGESTION =
-  "Merhaba {ad}, aramıza hoş geldin! İlk iş başlangıç anketini doldur; planını ona göre hazırlayacağım. Aklına takılan her şeyi buradan yazabilirsin."
+  "Merhaba {ad}, aramıza hoş geldin! Planını senin bilgilerine göre hazırlayacağım. Aklına takılan her şeyi buradan yazabilirsin."
 
 /**
  * "Hoş geldin mesajı": written once, sent by itself to every new student the moment their account opens, as a message

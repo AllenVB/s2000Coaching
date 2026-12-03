@@ -57,11 +57,11 @@ export function MonthSummaryCard() {
       </dl>
       {summary.workoutDays === 0 ? (
         <p className="mt-4 text-xs leading-relaxed text-text-secondary">
-          Son 30 günde antrenman kaydı yok. Küçük başla: bugünkü antrenmanını{' '}
-          <Link to="/uye/gunluk" className="font-semibold text-primary hover:underline">
-            Antrenman Verilerim
+          Son 30 günde antrenman kaydı yok. Küçük başla:{' '}
+          <Link to="/uye/planlarim?sekme=antrenman&gorunum=gir" className="font-semibold text-primary hover:underline">
+            bugünkü antrenmanını gir
           </Link>
-          &apos;e gir; koçun görüp ona göre ayarlasın.
+          ; koçun görüp ona göre ayarlasın.
         </p>
       ) : null}
     </section>

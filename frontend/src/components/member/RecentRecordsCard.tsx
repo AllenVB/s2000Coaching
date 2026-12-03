@@ -2,18 +2,15 @@ import { Link, useSearchParams } from 'react-router-dom'
 
 import { useMyIntake } from '@/api/intakeApi'
 import { useMemberMealPhotos } from '@/api/mealPhotoApi'
-import { useMyMoods } from '@/api/moodApi'
 import { useMyWorkoutLogs } from '@/api/trainingApi'
 import { SectionTabs } from '@/components/ui/SectionTabs'
 import { todayIso } from '@/lib/date'
-import { lastDays, moodAverage, recentNutrition, recentWorkouts, shortDay } from '@/lib/recentRecords'
+import { recentNutrition, recentWorkouts, shortDay } from '@/lib/recentRecords'
 import { formatAmount } from '@/lib/weeklyNutrition'
-import { faceOf, MOOD_SCORES } from '@/types/mood'
 
 const TABS = [
   { value: 'antrenman', label: 'Antrenman' },
   { value: 'beslenme', label: 'Beslenme' },
-  { value: 'hissiyat', label: 'Hissiyat' },
 ] as const
 type Tab = (typeof TABS)[number]['value']
 
@@ -21,9 +18,8 @@ type Tab = (typeof TABS)[number]['value']
 export const RECENT_RECORDS_ID = 'kayitlarim'
 
 /**
- * "Son Kayıtlarım" on Planlarım: what the member has entered lately, a tap away from the plans it follows. The last
- * workouts, the last week's eating (calories, water, meal photos) and the last week's "bugün nasılsın" answers, each
- * with a link to where the full record is kept or entered. Only reads what they entered; nothing is stored here.
+ * "Son Kayıtlarım" on Ana Menü: what the member has entered lately. The last workouts and the last week's eating
+ * (calories, water, meal photos), each with a link to where the full record is kept or entered. Only reads what they entered; nothing is stored here.
  */
 export function RecentRecordsCard() {
   const [params, setParams] = useSearchParams()
@@ -40,14 +36,13 @@ export function RecentRecordsCard() {
       <h2 id="recent-records-title" className="text-sm font-bold uppercase tracking-wider text-text-primary">
         Son Kayıtlarım
       </h2>
-      <p className="mt-1 text-xs text-text-muted">Girdiklerin burada; tamamı Verilerim'de.</p>
+      <p className="mt-1 text-xs text-text-muted">Girdiklerin burada; tamamı Planlarım'da, Geçmiş verilerim'de.</p>
       <div className="mt-4">
         <SectionTabs label="Kayıt türü" tabs={[...TABS]} value={tab} onChange={choose} />
       </div>
       <div className="mt-1">
         {tab === 'antrenman' ? <Workouts /> : null}
         {tab === 'beslenme' ? <Nutrition /> : null}
-        {tab === 'hissiyat' ? <Moods /> : null}
       </div>
     </section>
   )
@@ -95,7 +90,10 @@ function Workouts() {
           ))}
         </ul>
       )}
-      <SeeAll to="/uye/gunluk?sekme=antrenman" label={rows.length ? 'Tüm antrenmanlarım' : 'Antrenman gir'} />
+      <SeeAll
+        to={rows.length ? '/uye/planlarim?sekme=antrenman&gorunum=gecmis' : '/uye/planlarim?sekme=antrenman&gorunum=gir'}
+        label={rows.length ? 'Tüm antrenmanlarım' : 'Antrenman gir'}
+      />
     </>
   )
 }
@@ -131,77 +129,10 @@ function Nutrition() {
           ))}
         </ul>
       )}
-      <SeeAll to="/uye/gunluk?sekme=beslenme" label={rows.length ? 'Tüm beslenme kayıtlarım' : 'Beslenme gir'} />
+      <SeeAll
+        to={rows.length ? '/uye/planlarim?sekme=beslenme&gorunum=gecmis' : '/uye/planlarim?sekme=beslenme&gorunum=gir'}
+        label={rows.length ? 'Tüm beslenme kayıtlarım' : 'Beslenme gir'}
+      />
     </>
-  )
-}
-
-function Moods() {
-  const { data: moods, isLoading } = useMyMoods()
-  if (isLoading) return <div className="h-32 animate-pulse rounded-xl bg-surface-elevated" />
-  const today = todayIso()
-  const week = lastDays(today, 7).reverse()
-  const previous = lastDays(today, 14).slice(7)
-  const byDay = new Map((moods ?? []).map((mood) => [mood.day, mood]))
-  const answered = week.some((day) => byDay.has(day))
-
-  if (!answered) {
-    return <Empty>Son 7 günde "Bugün nasılsın?" cevabın yok. Sayfanın üstünden 10 saniyede gir; haftan burada görünür.</Empty>
-  }
-
-  return (
-    <div className="pt-2">
-      <table className="w-full table-fixed text-center">
-        <caption className="sr-only">Son 7 günün enerji, uyku ve motivasyonu</caption>
-        <thead>
-          <tr className="text-xs text-text-muted">
-            <th scope="col" className="w-[5.5rem] pb-2 text-left font-medium" />
-            {/* The day of the month: unambiguous where one-letter weekdays are not (P is Pazartesi and Perşembe). */}
-            {week.map((day) => (
-              <th key={day} scope="col" aria-label={shortDay(day)} className={`pb-2 font-semibold tabular-nums ${day === today ? 'text-primary' : ''}`}>
-                {Number(day.slice(8))}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {MOOD_SCORES.map(({ key, label }) => (
-            <tr key={key}>
-              <th scope="row" className="py-1.5 text-left text-xs font-semibold text-text-secondary">
-                {label}
-              </th>
-              {week.map((day) => {
-                const mood = byDay.get(day)
-                return (
-                  <td key={day} className="py-1.5 text-lg leading-none" aria-label={mood ? `${shortDay(day)}: ${mood[key]}/5` : `${shortDay(day)}: cevap yok`}>
-                    {mood ? faceOf(mood[key]) : <span className="text-xs text-text-muted">·</span>}
-                  </td>
-                )
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <ul className="mt-4 grid grid-cols-3 gap-2">
-        {MOOD_SCORES.map(({ key, label }) => {
-          const now = moodAverage(moods ?? [], week, key)
-          const before = moodAverage(moods ?? [], previous, key)
-          const trend = now == null || before == null ? null : now - before
-          return (
-            <li key={key} className="rounded-xl bg-surface-elevated px-2 py-2.5 text-center">
-              <p className="text-xs text-text-muted">{label}</p>
-              <p className="mt-0.5 text-lg leading-none">{now != null ? faceOf(Math.round(now)) : '·'}</p>
-              <p className="mt-1 text-xs font-semibold text-text-secondary">
-                {now != null ? now.toFixed(1).replace('.', ',') : '—'}
-                {trend != null && Math.abs(trend) >= 0.5 ? (
-                  <span className={trend > 0 ? 'text-success' : 'text-warning'}> {trend > 0 ? '↑' : '↓'}</span>
-                ) : null}
-              </p>
-            </li>
-          )
-        })}
-      </ul>
-      <p className="mt-2 text-center text-xs text-text-muted">7 günlük ortalama; ok, önceki haftaya göre değişimi gösterir.</p>
-    </div>
   )
 }

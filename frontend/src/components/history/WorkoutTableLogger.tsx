@@ -1,13 +1,12 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 
 import { useSaveWorkoutLog } from '@/api/trainingApi'
 import { Button } from '@/components/ui/Button'
-import { inputClasses } from '@/components/ui/FormField'
 import { formatDate, todayIso } from '@/lib/date'
 import { haptic } from '@/lib/haptics'
 import { previousSets, setText } from '@/lib/workoutStats'
 import { SetTypeInfo } from '@/components/training/SetTypeInfo'
-import { setSystemsSummary, setTypeName, setTypeShort, supersetLabels, type TrainingPlan, type WorkoutLog } from '@/types/training'
+import { clusterText, dropText, setTypeName, setTypeShort, supersetLabels, type TrainingPlan, type WorkoutLog } from '@/types/training'
 
 interface Cell {
   reps: string
@@ -51,68 +50,45 @@ export function WorkoutTableLogger({
   }
 
   return (
-    <section className="rounded-2xl border border-border bg-surface p-6">
+    <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
       <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">Antrenman Kaydı</h2>
-      <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-        Önce antrenmanı yaptığın tarihi, sonra o günün antrenmanını seç; her hareketin setlerine yaptığın tekrarı ve
-        kaldırdığın kiloyu yaz. Kaydettiklerin aşağıda{' '}
-        <strong className="text-text-primary">Geçmiş Verilerim</strong> bölümünde durur. Aynı tarih ve güne tekrar kaydedersen o kayıt güncellenir.
+      <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+        Tarihi ve günü seç, her setin kilosunu ve tekrarını yaz. Kaydettiklerin Planlarım'da, Geçmiş verilerim'de durur.
       </p>
 
-      <ol className="mt-4 space-y-4">
-        <li>
-          <Step number={1} label="Hangi tarihte yaptın?" />
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            {[
-              { label: 'Bugün', value: today },
-              { label: 'Dün', value: shiftDay(today, -1) },
-            ].map((option) => (
-              <button
-                key={option.label}
-                type="button"
-                aria-pressed={date === option.value}
-                onClick={() => onChange({ dayId: day.id, date: option.value })}
-                className={`h-11 rounded-full border px-4 text-xs font-semibold uppercase tracking-wide transition-colors ${
-                  date === option.value
-                    ? 'border-primary bg-primary/15 text-primary'
-                    : 'border-border-strong text-text-secondary hover:border-primary/60 hover:text-text-primary'
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-            <input
-              type="date"
-              value={date}
-              max={today}
-              aria-label="Antrenman tarihi"
-              onChange={(event) => event.target.value && onChange({ dayId: day.id, date: event.target.value })}
-              className={`${inputClasses} w-auto min-w-[160px] flex-1`}
-            />
-          </div>
-        </li>
-        <li>
-          <Step number={2} label="Hangi antrenmanı yaptın?" />
-          <select
-            value={day.id}
-            onChange={(event) => onChange({ dayId: event.target.value, date })}
-            aria-label="Antrenman günü"
-            className={`${inputClasses} mt-2`}
-          >
-            {plan.days.map((candidate) => (
-              <option key={candidate.id} value={candidate.id}>
-                {candidate.name}
-              </option>
-            ))}
-          </select>
-        </li>
-        <li>
-          <Step number={3} label={`${formatDate(date)} · ${day.name}: tekrar ve kilo`} />
-        </li>
-      </ol>
+      {/* Date and day as chips side by side: one tap each, instead of numbered steps and a drop-down. */}
+      <div className="mt-4 space-y-3">
+        <ChipRow label="Tarih">
+          {[
+            { label: 'Bugün', value: today },
+            { label: 'Dün', value: shiftDay(today, -1) },
+          ].map((option) => (
+            <Chip key={option.label} selected={date === option.value} onClick={() => onChange({ dayId: day.id, date: option.value })}>
+              {option.label}
+            </Chip>
+          ))}
+          <input
+            type="date"
+            value={date}
+            max={today}
+            aria-label="Antrenman tarihi"
+            onChange={(event) => event.target.value && onChange({ dayId: day.id, date: event.target.value })}
+            className={`h-10 rounded-full border px-3 text-xs font-semibold text-text-secondary ${
+              date !== today && date !== shiftDay(today, -1) ? 'border-primary bg-primary/15 text-primary' : 'border-border-strong bg-transparent'
+            }`}
+          />
+        </ChipRow>
+        <ChipRow label="Gün">
+          {plan.days.map((candidate) => (
+            <Chip key={candidate.id} selected={candidate.id === day.id} onClick={() => onChange({ dayId: candidate.id, date })}>
+              {candidate.name}
+            </Chip>
+          ))}
+        </ChipRow>
+      </div>
 
       {existing ? (
-        <p className="mt-3 text-xs text-warning">
+        <p className="mt-4 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs leading-relaxed text-warning">
           {formatDate(date)} tarihinde bu gün için kayıtlı bir antrenmanın var; değerler onunla dolu, kaydedersen
           güncellenir.
         </p>
@@ -162,14 +138,30 @@ function LastTime({ last, onCopy }: { last: Last; onCopy: (weights: (number | nu
   )
 }
 
-function Step({ number, label }: { number: number; label: string }) {
+/** A labelled row of choices ("Tarih: Bugün · Dün · …", "Gün: Push · Pull · Leg"). */
+function ChipRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-secondary">
-      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-canvas">
-        {number}
-      </span>
-      {label}
-    </p>
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={label}>
+      <span className="w-10 shrink-0 text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</span>
+      {children}
+    </div>
+  )
+}
+
+function Chip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={`h-10 rounded-full border px-4 text-xs font-semibold transition-colors ${
+        selected
+          ? 'border-primary bg-primary/15 text-primary'
+          : 'border-border-strong text-text-secondary hover:border-primary/60 hover:text-text-primary'
+      }`}
+    >
+      {children}
+    </button>
   )
 }
 
@@ -258,14 +250,9 @@ function LoggerTable({
     <form onSubmit={submit} noValidate className="mt-5">
       <ul className="divide-y divide-border">
         {day.exercises.map((planExercise) => {
-          // The kind-and-weight line shows when any set has a kind or a weight percentage.
-          const hasKinds =
-            (planExercise.setTypes ?? []).some((kind) => setTypeShort(kind) !== '') ||
-            (planExercise.setWeightPercents ?? []).some((percent) => percent != null)
           const superset = supersets.get(planExercise.id)
-          const extras = setSystemsSummary(planExercise)
           return (
-            <li key={planExercise.id} className="py-3 first:pt-0 last:pb-0">
+            <li key={planExercise.id} className="py-4 first:pt-0 last:pb-0">
               <h3 className="flex items-center gap-2 text-sm font-semibold text-text-primary">
                 {superset ? (
                   <span className="rounded-md bg-primary/15 px-1.5 py-0.5 text-xs font-bold text-primary" title="Süper set">
@@ -274,7 +261,11 @@ function LoggerTable({
                 ) : null}
                 {planExercise.exercise.name}
               </h3>
-              {extras ? <p className="mt-0.5 text-xs text-text-secondary">{extras}</p> : null}
+              {(planExercise.clusters ?? []).map((cluster) => (
+                <p key={`${cluster.fromSet}-${cluster.toSet}`} className="mt-0.5 text-xs text-text-secondary">
+                  {clusterText(cluster)}.
+                </p>
+              ))}
               <LastTime
                 last={previous.get(planExercise.id) ?? null}
                 onCopy={(weights) =>
@@ -288,37 +279,40 @@ function LoggerTable({
                   }))
                 }
               />
-              {/* As many columns as fit: three sets side by side on a phone, wrapping rather than scrolling sideways.
-                  The old table needed 150px for the name plus 92px a set, so a 390px phone showed two sets and a
-                  320px one showed a single set; the rest was behind a scrollbar inside the card. The exercises are a
-                  list with dividers, not cards inside the card: the extra frame cost the width for a third column. */}
-              <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-2">
+              {/* One row per set: which set (and its kind) on the left, the kg and reps boxes side by side on the
+                  right. Replaces a grid of little cards with the two boxes stacked, which cut the kind's name short
+                  ("Çalı…") and made a day several screens long on a phone. */}
+              <div className="mt-3 grid grid-cols-[minmax(0,1fr)_5.5rem_5.5rem] items-center gap-x-2 gap-y-2 sm:grid-cols-[minmax(0,1fr)_7rem_7rem]">
+                <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">Set</span>
+                <span className="text-center text-xs font-semibold uppercase tracking-wider text-text-muted">Kilo</span>
+                <span className="text-center text-xs font-semibold uppercase tracking-wider text-text-muted">Tekrar</span>
                 {Array.from({ length: planExercise.setCount }, (_unused, index) => {
                   const cell = cells[planExercise.id]?.[index]
                   if (!cell) {
                     return null
                   }
                   const target = planExercise.setReps?.[index] || planExercise.reps
+                  const kind = planExercise.setTypes?.[index]
+                  const percent = planExercise.setWeightPercents?.[index]
+                  const drop = planExercise.drops?.[index]
                   return (
-                    <div key={index}>
-                      <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-text-muted">{index + 1}. set</p>
-                      {/* The kind the coach marked goes on a line of its own, kept (empty) under a working set too
-                          when any set of the exercise has a kind, so the boxes of a row still line up. */}
-                      {hasKinds ? (
-                        <div className="mb-1 flex h-6 items-center gap-1">
-                          <span
-                            className={`truncate text-xs font-semibold capitalize ${
-                              setTypeShort(planExercise.setTypes?.[index]) ? 'text-primary' : 'text-text-secondary'
-                            }`}
-                          >
-                            {setTypeName(planExercise.setTypes?.[index])}
-                          </span>
-                          {planExercise.setWeightPercents?.[index] != null ? (
-                            <span className="shrink-0 text-xs font-semibold text-text-muted">%{planExercise.setWeightPercents[index]}</span>
-                          ) : null}
-                          <SetTypeInfo type={planExercise.setTypes?.[index]} />
-                        </div>
-                      ) : null}
+                    <Fragment key={index}>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-text-primary">{index + 1}. set</p>
+                        <p className="flex flex-wrap items-center gap-x-1.5 text-xs">
+                          <span className={setTypeShort(kind) ? 'font-semibold text-primary' : 'text-text-secondary'}>{setTypeName(kind)}</span>
+                          {percent != null ? <span className="font-semibold text-text-muted">%{percent}</span> : null}
+                          <SetTypeInfo type={kind} />
+                        </p>
+                      </div>
+                      <UnitInput
+                        unit="kg"
+                        value={cell.weightKg}
+                        onChange={(value) => change(planExercise.id, index, { weightKg: value })}
+                        inputMode="decimal"
+                        placeholder={lastWeight(previous.get(planExercise.id) ?? null, index) ?? '—'}
+                        label={`${planExercise.exercise.name} ${index + 1}. set kilo`}
+                      />
                       <UnitInput
                         unit="tekrar"
                         value={cell.reps}
@@ -327,17 +321,8 @@ function LoggerTable({
                         placeholder={target}
                         label={`${planExercise.exercise.name} ${index + 1}. set tekrar`}
                       />
-                      <div className="mt-1">
-                        <UnitInput
-                          unit="kg"
-                          value={cell.weightKg}
-                          onChange={(value) => change(planExercise.id, index, { weightKg: value })}
-                          inputMode="decimal"
-                          placeholder={lastWeight(previous.get(planExercise.id) ?? null, index) ?? '—'}
-                          label={`${planExercise.exercise.name} ${index + 1}. set kilo`}
-                        />
-                      </div>
-                    </div>
+                      {drop ? <p className="col-span-3 -mt-1 pl-1 text-xs text-text-secondary">↳ {dropText(drop)}</p> : null}
+                    </Fragment>
                   )
                 })}
               </div>
@@ -345,10 +330,7 @@ function LoggerTable({
           )
         })}
       </ul>
-      <p className="mt-2 text-xs text-text-muted">
-        Üstteki kutuya yaptığın tekrarı, alttakine kaldırdığın kiloyu yaz. Tekrardaki soluk sayı koçunun hedefi, kilodaki
-        geçen seferki kilondur; boş bıraktığın set kaydedilmez.
-      </p>
+      <p className="mt-3 text-xs text-text-muted">Soluk sayılar: kiloda geçen seferki, tekrarda koçunun hedefi. Boş bıraktığın set kaydedilmez.</p>
 
       {error ? (
         <p role="alert" className="mt-3 text-xs text-error">

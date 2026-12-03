@@ -101,3 +101,17 @@ export function previousSets(
   }
   return null
 }
+
+/**
+ * The plan day "+" opens on: the one already logged on `date` if there is one, otherwise the day after the most
+ * recently logged one (wrapping round to the first), otherwise the first day. Only days of the plan count.
+ */
+export function suggestedDayId(dayIds: string[], logs: WorkoutLog[], date: string): string | null {
+  if (dayIds.length === 0) return null
+  const own = logs.filter((log) => dayIds.includes(log.dayId) && log.performedOn <= date)
+  const sameDay = own.find((log) => log.performedOn === date)
+  if (sameDay) return sameDay.dayId
+  const last = own.reduce<WorkoutLog | null>((latest, log) => (!latest || log.performedOn > latest.performedOn ? log : latest), null)
+  if (!last) return dayIds[0]
+  return dayIds[(dayIds.indexOf(last.dayId) + 1) % dayIds.length]
+}

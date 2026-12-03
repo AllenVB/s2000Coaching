@@ -40,12 +40,7 @@ export function TodayCard() {
         <div className="rounded-2xl border border-border bg-surface p-5">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted">Bugünün Antrenmanı</h2>
           {!plan ? (
-            <>
-              <p className="mt-2 text-sm text-text-secondary">Koçun antrenman planını hazırlıyor; hazır olunca burada görünür.</p>
-              <Link to="/uye/anket" className="mt-2 inline-block text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
-                Bu arada başlangıç anketini doldur →
-              </Link>
-            </>
+            <p className="mt-2 text-sm text-text-secondary">Koçun antrenman planını hazırlıyor; hazır olunca burada görünür.</p>
           ) : todaysLog ? (
             <p className="mt-2 text-sm font-semibold text-success">✓ {todaysLog.dayName} kaydedildi</p>
           ) : (
@@ -53,7 +48,7 @@ export function TodayCard() {
               <p className="mt-2 text-sm text-text-primary">
                 Bugün için kayıt yok{nextDay ? <> · sıradaki gün: <strong>{nextDay.name}</strong></> : null}
               </p>
-              <Link to="/uye/gunluk" className="mt-2 inline-block text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
+              <Link to="/uye/planlarim?sekme=antrenman&gorunum=gir" className="mt-2 inline-block text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
                 Antrenmanı gir →
               </Link>
             </>
@@ -65,7 +60,7 @@ export function TodayCard() {
           {!nutrition ? (
             <>
               <p className="mt-2 text-sm text-text-secondary">Koçun beslenme planını hazırlıyor.</p>
-              <Link to="/uye/gunluk?sekme=beslenme" className="mt-2 inline-block text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
+              <Link to="/uye/planlarim?sekme=beslenme&gorunum=gir" className="mt-2 inline-block text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
                 Bu arada yediklerini yazmaya başla →
               </Link>
             </>
@@ -75,7 +70,7 @@ export function TodayCard() {
                 Antrenman günü <strong>{formatTarget(targetsOf(nutrition, 'TRAINING').calories)}</strong> · dinlenme günü{' '}
                 <strong>{formatTarget(targetsOf(nutrition, 'REST').calories)}</strong>
               </p>
-              <Link to="/uye/gunluk?sekme=beslenme" className="mt-2 inline-block text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
+              <Link to="/uye/planlarim?sekme=beslenme&gorunum=gir" className="mt-2 inline-block text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
                 Bugünü gir →
               </Link>
             </>
@@ -91,7 +86,7 @@ export function TodayCard() {
                     : `Hedefi ${formatAmount(eaten - target)} kcal aştın`}
                 </p>
               ) : (
-                <Link to="/uye/gunluk?sekme=beslenme" className="mt-2 inline-block text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
+                <Link to="/uye/planlarim?sekme=beslenme&gorunum=gir" className="mt-2 inline-block text-xs font-semibold uppercase tracking-wide text-primary hover:underline">
                   Bugünü gir →
                 </Link>
               )}

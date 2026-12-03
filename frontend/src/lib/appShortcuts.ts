@@ -7,7 +7,7 @@ import { isNativeApp } from '@/lib/native'
  */
 export const SHORTCUTS = [
   { id: 'antrenman', title: 'Bugünkü antrenman', url: '/uye/planlarim?sekme=antrenman', iosIcon: 'flame.fill', androidIcon: 'ic_menu_today' },
-  { id: 'ogun', title: 'Öğün fotoğrafı ekle', url: '/uye/gunluk?sekme=beslenme', iosIcon: 'camera.fill', androidIcon: 'ic_menu_camera' },
+  { id: 'ogun', title: 'Öğün fotoğrafı ekle', url: '/uye/planlarim?sekme=beslenme&gorunum=gir', iosIcon: 'camera.fill', androidIcon: 'ic_menu_camera' },
   { id: 'mesaj', title: 'Koçuna yaz', url: '/uye/mesajlar', iosIcon: 'bubble.left.fill', androidIcon: 'ic_dialog_email' },
 ] as const
 

@@ -7,6 +7,7 @@ import { Field, inputClasses } from '@/components/ui/FormField'
 import { TrashIcon } from '@/components/ui/icons'
 import { formatDate, todayIso } from '@/lib/date'
 import type { Activity } from '@/types/activity'
+import type { LogView } from '@/components/history/DailyIntakeLog'
 
 function wholeOrNull(text: string, max: number): number | null | 'invalid' {
   if (text.trim() === '') {
@@ -16,23 +17,38 @@ function wholeOrNull(text: string, max: number): number | null | 'invalid' {
   return Number.isInteger(value) && value >= 0 && value <= max ? value : 'invalid'
 }
 
-/** Daily steps and cardio minutes; a past day is entered by its date, the future cannot be. */
-export function ActivityLog() {
+/**
+ * Daily steps and cardio minutes; a past day is entered by its date, the future cannot be. On Planlarım the form and
+ * the list sit in different views: "Düzenle" in the list then hands the day to `onEdit`.
+ */
+export function ActivityLog({
+  view = 'both',
+  initialDate,
+  onEdit,
+}: {
+  view?: LogView
+  initialDate?: string
+  onEdit?: (date: string) => void
+}) {
   const { data: rows } = useMyActivity()
-  const [date, setDate] = useState(todayIso())
+  const [date, setDate] = useState(initialDate ?? todayIso())
+  const edit = onEdit ?? setDate
   const existing = rows?.find((row) => row.performedOn === date)
   const [deleting, setDeleting] = useState<Activity | null>(null)
   const remove = useDeleteMyActivity()
 
   return (
     <div className="space-y-6">
-      {rows ? (
+      {view === 'history' ? null : rows ? (
         <ActivityForm key={date} date={date} onDate={setDate} existing={existing} />
       ) : (
         <div className="h-40 animate-pulse rounded-2xl border border-border bg-surface" />
       )}
 
-      {rows && rows.length > 0 ? (
+      {view !== 'entry' && rows && rows.length === 0 ? (
+        <p className="rounded-2xl border border-border bg-surface p-5 text-sm italic text-text-muted">Henüz adım ya da kardiyo kaydın yok.</p>
+      ) : null}
+      {view !== 'entry' && rows && rows.length > 0 ? (
         <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
           <h2 className="mb-4 text-sm font-bold uppercase tracking-wider text-text-primary">Girdiğim Günler</h2>
           <table className="w-full border-collapse text-sm">
@@ -57,7 +73,7 @@ export function ActivityLog() {
                   <td className="px-2 py-2 text-right">
                     <button
                       type="button"
-                      onClick={() => setDate(row.performedOn)}
+                      onClick={() => edit(row.performedOn)}
                       className="mr-3 inline-flex min-h-10 items-center text-xs font-semibold uppercase tracking-wide text-primary hover:underline"
                       aria-label={`${formatDate(row.performedOn)} kaydını düzenle`}
                     >
