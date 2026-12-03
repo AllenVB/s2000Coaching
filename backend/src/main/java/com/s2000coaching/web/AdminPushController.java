@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The coach's own browser notifications: on, off, and a test. */
+/** The coach's own notifications, in browsers and on phones running the app: on, off, and a test. */
 @RestController
 public class AdminPushController {
 
@@ -27,10 +27,30 @@ public class AdminPushController {
 		this.coachAuthService = coachAuthService;
 	}
 
-	/** {@code publicKey} is empty when the server has no notification keys; the page then says so. */
+	/**
+	 * {@code publicKey} is empty when the server has no browser notification keys; {@code nativeEnabled} and
+	 * {@code androidEnabled} say whether the iPhone and the Android app can be reached. The pages hide what is off.
+	 */
 	@GetMapping("/api/admin/push/config")
-	public Map<String, String> config() {
-		return Map.of("publicKey", pushService.publicKey());
+	public Map<String, Object> config() {
+		return Map.of("publicKey", pushService.publicKey(), "nativeEnabled", pushService.nativeEnabled(), "androidEnabled",
+				pushService.androidEnabled());
+	}
+
+	/** The app on one of the coach's phones turned notifications on: its APNs or Firebase token. */
+	@PostMapping("/api/admin/push/devices")
+	public ResponseEntity<Void> registerDevice(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+			@Valid @RequestBody DeviceRequest request) {
+		pushService.registerDevice(coachAuthService.requireCoach(authorization).getId(), request.token(), request.platform());
+		return ResponseEntity.noContent().build();
+	}
+
+	/** Off on that phone, also sent when the coach signs out there. */
+	@DeleteMapping("/api/admin/push/devices")
+	public ResponseEntity<Void> unregisterDevice(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+			@Valid @RequestBody DeviceRequest request) {
+		pushService.unregisterDevice(coachAuthService.requireCoach(authorization).getId(), request.token());
+		return ResponseEntity.noContent().build();
 	}
 
 	@PostMapping("/api/admin/push/subscription")
@@ -59,5 +79,8 @@ public class AdminPushController {
 	}
 
 	public record UnsubscribeRequest(@NotBlank @Size(max = 1000) String endpoint) {
+	}
+
+	public record DeviceRequest(@NotBlank @Size(max = 512) String token, @Size(max = 10) String platform) {
 	}
 }
