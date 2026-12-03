@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { Navigate, Outlet } from 'react-router-dom'
 
 import { useMemberLogout } from '@/api/memberAuthApi'
 import { useMyUnreadMessages } from '@/api/messagesApi'
@@ -18,6 +18,7 @@ import { markSignedOutByHand } from '@/lib/biometricLogin'
 import { forgetDeviceSettings, reminderSettings } from '@/lib/deviceSettings'
 import { applyReminders } from '@/lib/localReminders'
 import { MemberNativeSync } from '@/components/member/MemberNativeSync'
+import { ScreenSwiper } from '@/components/layout/ScreenSwiper'
 
 /**
  * The header shows the first name only. On one line, "Muhammed Ali Yıldırım" is 218px wide and the header has 87–157px
@@ -41,6 +42,8 @@ const sidebarItems = [home, plans, measurements, messages, profile]
  * entered on Planlarım (the "+" there), body figures on Ölçümlerim.
  */
 const tabBarItems = [plans, measurements, home, messages, profile]
+/** Swiping left and right walks the tab bar in its order. */
+const SWIPE_PATHS = tabBarItems.map((item) => item.to)
 
 /** Shell for every `/uye/*` route: sign-in gate, then sidebar (desktop) or tab bar (phone). */
 export function MemberAreaLayout() {
@@ -52,10 +55,6 @@ export function MemberAreaLayout() {
 }
 
 function MemberAreaShell() {
-  // The page fades in again whenever the address changes: each member page is a leaf with no nested routes of
-  // its own, so replaying the whole thing is safe.
-  const { pathname } = useLocation()
-  const pageKey = pathname
   const { session, signOut } = useMemberAuth()
   const logout = useMemberLogout()
   const { data: unread } = useMyUnreadMessages()
@@ -124,9 +123,9 @@ function MemberAreaShell() {
           </div>
         </aside>
         <main className="min-w-0 flex-1">
-          <div key={pageKey} className="route-fade">
+          <ScreenSwiper paths={SWIPE_PATHS}>
             <Outlet />
-          </div>
+          </ScreenSwiper>
         </main>
       </div>
 
