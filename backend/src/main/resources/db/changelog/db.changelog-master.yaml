@@ -154,3 +154,5 @@ databaseChangeLog:
       file: db/changelog/073-set-systems.yaml
   - include:
       file: db/changelog/074-set-weight-percents.yaml
+  - include:
+      file: db/changelog/075-coach-device-token.yaml
