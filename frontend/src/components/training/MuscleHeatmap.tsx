@@ -1,139 +1,58 @@
-import { useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 
-import { BACK_BODY, FRONT_BODY, type BodyShape } from '@/lib/anatomy/bodyShapes'
 import { haptic } from '@/lib/haptics'
 import { HEAT_COLORS, heatLevel, muscleLabel, rankedMuscles, type Muscle, type MuscleLoad } from '@/lib/muscleMap'
 
-/** Degrees the figure turns per pixel dragged; a full drag across a phone is about one turn. */
-const DEG_PER_PX = 0.9
-/** Moving less than this between finger down and up is a tap on a muscle, not a turn. */
-const TAP_PX = 6
+/** three.js is large: it is fetched only when a muscle map is first shown. */
+const Body3D = lazy(() => import('@/components/training/Body3D'))
 
-const FRONT_MUSCLES = new Set(FRONT_BODY.map((shape) => shape.muscle))
-
-function fillOf(level: number): string {
-  return level === 0 ? 'color-mix(in srgb, var(--color-text-muted) 26%, transparent)' : HEAT_COLORS[level - 1]
-}
-
-/** The nearest angle at or after `angle` that shows the front (`side` 0) or the back (`side` 180). */
-function nearestShowing(angle: number, side: 0 | 180): number {
-  const turns = Math.round((angle - side) / 360)
-  return turns * 360 + side
-}
+const IDLE_SWATCH = '#7a716a'
 
 /**
- * A body seen from the front and the back, each muscle coloured by how hard it was worked: green for the least through
- * yellow and orange to red for the most, grey for not at all. Drag sideways to turn the figure round (it settles on the
- * nearer side when let go, a quick flick turns it over); tap a muscle, or a row of the list, to read its set count.
- * The figure takes the sideways drag itself, so the page's tabs and screens do not turn under it.
+ * A body in 3D with each muscle coloured by how hard it was worked: green for the least through olive, yellow and
+ * orange to red for the most, grey for not at all. Beside it the muscles in order with their set counts; picking one
+ * there or on the body names it and turns the body to it.
  */
 export function MuscleHeatmap({ load, unit = 'set' }: { load: MuscleLoad; unit?: string }) {
   const ranked = useMemo(() => rankedMuscles(load), [load])
   const max = ranked[0]?.sets ?? 0
-  const [angle, setAngle] = useState(0)
-  const [dragging, setDragging] = useState(false)
+  const colors = useMemo(() => {
+    const byMuscle: Partial<Record<Muscle, string>> = {}
+    for (const { muscle, sets } of ranked) byMuscle[muscle] = HEAT_COLORS[heatLevel(sets, max) - 1]
+    return byMuscle
+  }, [ranked, max])
   const [selected, setSelected] = useState<Muscle | null>(null)
-  const drag = useRef<{ id: number; x: number; start: number; turning: boolean; lastX: number; lastAt: number } | null>(null)
-
-  const facingBack = (((Math.round(angle) % 360) + 360) % 360) > 90 && (((Math.round(angle) % 360) + 360) % 360) < 270
-  const showSide = (side: 0 | 180) => setAngle((current) => nearestShowing(current, side))
+  const [facing, setFacing] = useState<{ side: 'front' | 'back'; at: number }>({ side: 'front', at: 0 })
   const select = (muscle: Muscle | null) => {
     setSelected(muscle)
-    if (muscle) {
-      haptic('select')
-      // Turn to the side the muscle is drawn on, if it is not in sight.
-      const onFront = FRONT_MUSCLES.has(muscle)
-      if (onFront === facingBack) showSide(onFront ? 0 : 180)
-    }
+    if (muscle) haptic('select')
   }
   const selectedSets = selected ? (ranked.find((row) => row.muscle === selected)?.sets ?? 0) : 0
 
   return (
-    <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
       <div>
-        <div
-          data-no-swipe=""
-          role="img"
-          aria-label={`Kas haritası, ${facingBack ? 'arkadan' : 'önden'} görünüm. Çevirmek için yana sürükle.`}
-          className="relative mx-auto h-[360px] w-[200px] cursor-grab select-none active:cursor-grabbing"
-          style={{ perspective: '900px', touchAction: 'pan-y' }}
-          onPointerDown={(event) => {
-            drag.current = { id: event.pointerId, x: event.clientX, start: angle, turning: false, lastX: event.clientX, lastAt: Date.now() }
-          }}
-          onPointerMove={(event) => {
-            const d = drag.current
-            if (!d || d.id !== event.pointerId) return
-            const dx = event.clientX - d.x
-            if (!d.turning) {
-              if (Math.abs(dx) < TAP_PX) return
-              d.turning = true
-              event.currentTarget.setPointerCapture(event.pointerId)
-              setDragging(true)
-            }
-            d.lastX = event.clientX
-            d.lastAt = Date.now()
-            setAngle(d.start + dx * DEG_PER_PX)
-          }}
-          onPointerUp={(event) => {
-            const d = drag.current
-            drag.current = null
-            if (!d || d.id !== event.pointerId) return
-            if (!d.turning) {
-              // A tap: the muscle under the finger, or nothing (an empty spot clears the choice).
-              const hit = document.elementFromPoint(event.clientX, event.clientY)
-              const muscle = hit?.getAttribute('data-muscle') as Muscle | null
-              select(muscle && hit?.hasAttribute('data-worked') ? muscle : null)
-              return
-            }
-            setDragging(false)
-            const dx = event.clientX - d.x
-            const speed = (event.clientX - d.lastX) / Math.max(1, Date.now() - d.lastAt)
-            const current = d.start + dx * DEG_PER_PX
-            // A flick turns the figure on to the next side; otherwise it settles on the nearer one.
-            const target = Math.abs(speed) > 0.6 ? Math.round(current / 180 + Math.sign(speed) * 0.5) * 180 : Math.round(current / 180) * 180
-            setAngle(target)
-          }}
-          onPointerCancel={() => {
-            drag.current = null
-            setDragging(false)
-            setAngle((current) => Math.round(current / 180) * 180)
-          }}
-        >
-          {/* The floor the figure stands on, so the turn reads as a body turning rather than a card flipping. */}
-          <div aria-hidden="true" className="absolute inset-x-6 bottom-0 h-5 rounded-[50%] bg-black/40 blur-md" />
-          <div
-            className={`relative h-full w-full ${dragging ? '' : 'transition-transform duration-500 ease-spring'} motion-reduce:transition-none`}
-            style={{ transformStyle: 'preserve-3d', transform: `rotateY(${angle}deg)` }}
-          >
-            <BodyFace shapes={FRONT_BODY} load={load} max={max} selected={selected} />
-            <BodyFace shapes={BACK_BODY} load={load} max={max} selected={selected} back />
-          </div>
-        </div>
-
+        <Suspense fallback={<div className="h-[420px] animate-pulse rounded-2xl bg-surface-elevated sm:h-[480px]" />}>
+          <Body3D colors={colors} selected={selected} onSelect={select} facing={facing} />
+        </Suspense>
         <div className="mt-3 flex items-center justify-center gap-2">
           {(
             [
-              { side: 0, label: 'Ön' },
-              { side: 180, label: 'Arka' },
+              { side: 'front', label: 'Ön' },
+              { side: 'back', label: 'Arka' },
             ] as const
-          ).map(({ side, label }) => {
-            const active = side === 180 ? facingBack : !facingBack
-            return (
-              <button
-                key={label}
-                type="button"
-                onClick={() => showSide(side)}
-                aria-pressed={active}
-                className={`min-h-10 rounded-full border px-4 text-xs font-semibold uppercase tracking-wide transition-colors ${
-                  active ? 'border-primary bg-primary/15 text-primary' : 'border-border text-text-secondary hover:text-text-primary'
-                }`}
-              >
-                {label}
-              </button>
-            )
-          })}
+          ).map(({ side, label }) => (
+            <button
+              key={side}
+              type="button"
+              onClick={() => setFacing((current) => ({ side, at: current.at + 1 }))}
+              className="min-h-10 rounded-full border border-border px-4 text-xs font-semibold uppercase tracking-wide text-text-secondary transition-colors hover:border-primary hover:text-primary"
+            >
+              {label}
+            </button>
+          ))}
         </div>
-        <p className="mt-2 text-center text-xs text-text-muted">Sürükleyerek çevir · kasa dokun</p>
+        <p className="mt-2 text-center text-xs text-text-muted">Yana sürükleyerek çevir · iki parmakla yakınlaştır · kasa dokun</p>
       </div>
 
       <div className="min-w-0 space-y-4">
@@ -143,7 +62,7 @@ export function MuscleHeatmap({ load, unit = 'set' }: { load: MuscleLoad; unit?:
               <span className="font-semibold text-text-primary">{muscleLabel(selected)}</span>
               <span className="text-text-secondary">
                 {' · '}
-                {selectedSets.toLocaleString('tr-TR')} {unit}
+                {selectedSets > 0 ? `${selectedSets.toLocaleString('tr-TR')} ${unit}` : 'bu dönemde çalışılmadı'}
               </span>
             </>
           ) : (
@@ -154,7 +73,7 @@ export function MuscleHeatmap({ load, unit = 'set' }: { load: MuscleLoad; unit?:
         <Legend />
 
         {ranked.length > 0 ? (
-          <ul className="space-y-1.5">
+          <ul className="space-y-1">
             {ranked.map(({ muscle, sets }) => {
               const level = heatLevel(sets, max)
               return (
@@ -167,8 +86,9 @@ export function MuscleHeatmap({ load, unit = 'set' }: { load: MuscleLoad; unit?:
                       selected === muscle ? 'bg-surface-high' : 'hover:bg-surface-elevated'
                     }`}
                   >
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: HEAT_COLORS[level - 1] }} />
                     <span className="w-28 shrink-0 truncate font-semibold text-text-primary">{muscleLabel(muscle)}</span>
-                    <span className="h-2 min-w-0 flex-1 basis-0 overflow-hidden rounded-full bg-surface-high">
+                    <span className="h-1.5 min-w-0 flex-1 basis-0 overflow-hidden rounded-full bg-surface-high">
                       <span
                         className="block h-full rounded-full"
                         style={{ width: `${Math.max(6, (sets / max) * 100)}%`, background: HEAT_COLORS[level - 1] }}
@@ -188,47 +108,6 @@ export function MuscleHeatmap({ load, unit = 'set' }: { load: MuscleLoad; unit?:
   )
 }
 
-function BodyFace({
-  shapes,
-  load,
-  max,
-  selected,
-  back = false,
-}: {
-  shapes: BodyShape[]
-  load: MuscleLoad
-  max: number
-  selected: Muscle | null
-  back?: boolean
-}) {
-  return (
-    <svg
-      viewBox="0 0 100 200"
-      aria-hidden="true"
-      className="absolute inset-0 h-full w-full overflow-visible"
-      style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: back ? 'rotateY(180deg)' : undefined }}
-    >
-      {shapes.map((shape, index) => {
-        const level = shape.muscle ? heatLevel(load[shape.muscle], max) : 0
-        const isSelected = shape.muscle !== null && shape.muscle === selected
-        return (
-          <polygon
-            key={index}
-            points={shape.points}
-            data-muscle={shape.muscle ?? undefined}
-            data-worked={level > 0 ? '' : undefined}
-            fill={shape.muscle ? fillOf(level) : 'var(--color-surface-high)'}
-            stroke={isSelected ? 'var(--color-text-primary)' : 'var(--color-surface)'}
-            strokeWidth={isSelected ? 1.2 : 0.7}
-            strokeLinejoin="round"
-            className="transition-[fill] duration-300"
-          />
-        )
-      })}
-    </svg>
-  )
-}
-
 function Legend() {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-text-muted">
@@ -242,7 +121,7 @@ function Legend() {
         Çok
       </span>
       <span className="flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-full" style={{ background: fillOf(0) }} />
+        <span className="h-2.5 w-2.5 rounded-full" style={{ background: IDLE_SWATCH }} />
         Çalışılmadı
       </span>
     </div>

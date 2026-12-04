@@ -1,12 +1,14 @@
 import type { MuscleGroup, PlanExercise, TrainingPlan, WorkoutLog } from '@/types/training'
 
-/** The muscles drawn on the body map. Side delts have no shape of their own; lateral raises count on both delts. */
+/** The muscles drawn on the body map. */
 export const MUSCLES = [
   { value: 'chest', label: 'Göğüs' },
   { value: 'frontDelts', label: 'Ön omuz' },
+  { value: 'sideDelts', label: 'Yan omuz' },
   { value: 'rearDelts', label: 'Arka omuz' },
   { value: 'trapezius', label: 'Trapez' },
-  { value: 'upperBack', label: 'Sırt (kanat)' },
+  { value: 'lats', label: 'Kanat (lat)' },
+  { value: 'upperBack', label: 'Orta sırt' },
   { value: 'lowerBack', label: 'Bel' },
   { value: 'biceps', label: 'Ön kol (biceps)' },
   { value: 'triceps', label: 'Arka kol (triceps)' },
@@ -51,7 +53,7 @@ export function normalizeName(name: string): string {
 const RULES: [RegExp, Shares][] = [
   [/\b(leg curl|lying curl|seated curl|hamstring curl|bacak bukme|nordic)\b/, { hamstrings: 1, calves: 0.25 }],
   [/\b(romanian|rdl|stiff|good morning)\b/, { hamstrings: 1, glutes: 0.7, lowerBack: 0.5 }],
-  [/\b(deadlift|olu kaldirma)\b/, { glutes: 0.8, lowerBack: 0.8, hamstrings: 0.7, quadriceps: 0.4, trapezius: 0.4, forearm: 0.3 }],
+  [/\b(deadlift|olu kaldirma)\b/, { glutes: 0.8, lowerBack: 0.8, hamstrings: 0.7, quadriceps: 0.4, trapezius: 0.4, lats: 0.3, forearm: 0.3 }],
   [/\b(hip thrust|glute bridge|kalca kopru|glute|kalca)\b/, { glutes: 1, hamstrings: 0.4 }],
   [/\b(abduct\w*|abduksiyon|outer thigh|dis bacak)\b/, { abductors: 1, glutes: 0.4 }],
   [/\b(adduct\w*|adduksiyon|inner thigh|ic bacak)\b/, { adductors: 1 }],
@@ -67,12 +69,12 @@ const RULES: [RegExp, Shares][] = [
   [/\b(hammer)\b/, { biceps: 1, forearm: 0.6 }],
   [/\b(curl|bicep\w*|preacher|pazu|on kol)\b/, { biceps: 1, forearm: 0.4 }],
   [/\b(rear delt|reverse fly|reverse pec|face pull|arka omuz)\b/, { rearDelts: 1, upperBack: 0.5, trapezius: 0.4 }],
-  [/\b(lateral|yan acis|yana acis|yana kaldirma|side raise)\b/, { frontDelts: 0.7, rearDelts: 0.7, trapezius: 0.3 }],
+  [/\b(lateral|yan acis|yana acis|yana kaldirma|side raise|yan omuz)\b/, { sideDelts: 1, frontDelts: 0.2, trapezius: 0.3 }],
   [/\b(shrug|silk|trapez)\b/, { trapezius: 1, forearm: 0.3 }],
-  [/\b(upright row|dik kurek)\b/, { trapezius: 0.7, frontDelts: 0.7, rearDelts: 0.3 }],
-  [/\b(overhead press|shoulder press|military|ohp|arnold|front raise|on raise|omuz)\b/, { frontDelts: 1, triceps: 0.5, trapezius: 0.3 }],
-  [/\b(pull up|pullup|chin up|chinup|barfiks|pulldown|pull down|lat)\b/, { upperBack: 1, biceps: 0.6, rearDelts: 0.3 }],
-  [/\b(row|kurek|cekis|t bar|pendlay)\b/, { upperBack: 1, rearDelts: 0.5, biceps: 0.5, trapezius: 0.4 }],
+  [/\b(upright row|dik kurek)\b/, { sideDelts: 0.8, trapezius: 0.7, frontDelts: 0.3 }],
+  [/\b(overhead press|shoulder press|military|ohp|arnold|front raise|on raise|omuz)\b/, { frontDelts: 1, sideDelts: 0.5, triceps: 0.5, trapezius: 0.3 }],
+  [/\b(pull up|pullup|chin up|chinup|barfiks|pulldown|pull down|lat|pullover)\b/, { lats: 1, biceps: 0.6, upperBack: 0.3, rearDelts: 0.2 }],
+  [/\b(row|kurek|cekis|t bar|pendlay)\b/, { upperBack: 1, lats: 0.6, rearDelts: 0.5, biceps: 0.5, trapezius: 0.4 }],
   [/\b(back extension|hyperextension|hiperekstansiyon|bel)\b/, { lowerBack: 1, glutes: 0.4, hamstrings: 0.3 }],
   [/\b(russian twist|oblique|yan karin|woodchop|side plank|pallof)\b/, { obliques: 1, abs: 0.4 }],
   [/\b(plank|crunch|mekik|sit up|situp|leg raise|bacak kaldirma|abs|karin|rollout|hollow|v up)\b/, { abs: 1, obliques: 0.3 }],
@@ -82,18 +84,18 @@ const RULES: [RegExp, Shares][] = [
 
 /** A bare "press" is whatever the coach filed it under; with no group, an overhead press is the likeliest. */
 const PRESS = /\b(press|pres|presi)\b/
-const OVERHEAD: Shares = { frontDelts: 1, triceps: 0.5, trapezius: 0.3 }
+const OVERHEAD: Shares = { frontDelts: 1, sideDelts: 0.5, triceps: 0.5, trapezius: 0.3 }
 
 /** When the name says nothing, the group the coach filed the exercise under. */
 const BY_GROUP: Record<MuscleGroup, Shares> = {
   GOGUS: { chest: 1, frontDelts: 0.5, triceps: 0.5 },
-  SIRT: { upperBack: 1, biceps: 0.5, rearDelts: 0.4, trapezius: 0.4 },
-  OMUZ: { frontDelts: 1, rearDelts: 0.6, trapezius: 0.3 },
+  SIRT: { lats: 0.8, upperBack: 0.8, biceps: 0.5, rearDelts: 0.4, trapezius: 0.4 },
+  OMUZ: { frontDelts: 1, sideDelts: 0.8, rearDelts: 0.5, trapezius: 0.3 },
   KOL: { biceps: 0.7, triceps: 0.7, forearm: 0.3 },
   BACAK: { quadriceps: 1, glutes: 0.7, hamstrings: 0.6, calves: 0.3 },
   KARIN: { abs: 1, obliques: 0.5 },
   KARDIYO: {},
-  TUM_VUCUT: { quadriceps: 0.5, glutes: 0.5, chest: 0.4, upperBack: 0.4, frontDelts: 0.4, abs: 0.3 },
+  TUM_VUCUT: { quadriceps: 0.5, glutes: 0.5, chest: 0.4, lats: 0.4, frontDelts: 0.4, abs: 0.3 },
 }
 
 /** The muscles one set of this exercise works, with how much each one counts (1 = the main mover). */
@@ -171,8 +173,11 @@ export function heatLevel(value: number | undefined, max: number): 0 | 1 | 2 | 3
   return 5
 }
 
-/** Green (least) through lime, yellow and orange to red (most). */
-export const HEAT_COLORS = ['#22c55e', '#84cc16', '#eab308', '#f97316', '#ef4444'] as const
+/**
+ * Green (least) through olive, yellow and orange to red (most), softened so a screenful of them is easy to look at:
+ * no neon, close in brightness, so the step between two neighbours reads as warmer rather than louder.
+ */
+export const HEAT_COLORS = ['#5aa877', '#9fb865', '#d9b85a', '#e08a4f', '#cf5a4c'] as const
 
 /** The muscles worked, hardest first, with their set count rounded to a half. */
 export function rankedMuscles(load: MuscleLoad): { muscle: Muscle; sets: number }[] {

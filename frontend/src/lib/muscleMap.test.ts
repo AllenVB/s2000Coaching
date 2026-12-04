@@ -57,7 +57,9 @@ describe('reading an exercise name', () => {
   })
 
   it('knows the Turkish names coaches use', () => {
-    expect(musclesOf('Barfiks', null).upperBack).toBe(1)
+    expect(musclesOf('Barfiks', null).lats).toBe(1)
+    expect(musclesOf('Lateral Raise', 'OMUZ').sideDelts).toBe(1)
+    expect(musclesOf('Seated Cable Row', 'SIRT').upperBack).toBe(1)
     expect(musclesOf('Arka Kol Pushdown', null).triceps).toBe(1)
     expect(musclesOf('Bacak Presi', null).quadriceps).toBe(1)
     expect(musclesOf('Şınav', null).chest).toBe(1)
