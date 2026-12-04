@@ -41,6 +41,10 @@ public class TrainingPlan {
 	@Column(nullable = false)
 	private boolean active;
 
+	/** Written by the member themself, next to the coach's plans: never active, edited only by the member. */
+	@Column(name = "created_by_member", nullable = false)
+	private boolean createdByMember;
+
 	@Column(name = "created_at", nullable = false)
 	private Instant createdAt;
 
@@ -90,6 +94,14 @@ public class TrainingPlan {
 
 	public void setNote(String note) {
 		this.note = note;
+	}
+
+	public boolean isCreatedByMember() {
+		return createdByMember;
+	}
+
+	public void setCreatedByMember(boolean createdByMember) {
+		this.createdByMember = createdByMember;
 	}
 
 	public boolean isActive() {

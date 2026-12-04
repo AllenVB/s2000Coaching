@@ -67,7 +67,8 @@ public class PlanLayoutService {
 		if ((deltaKg == null) == (percent == null)) {
 			throw new BadRequestException("Ya kilo ya da yüzde olarak bir değişiklik gönder.");
 		}
-		TrainingPlan plan = trainingPlans.findById(planId).orElseThrow(() -> new NotFoundException("Program bulunamadı."));
+		TrainingPlan plan = TrainingPlanService.coachEditable(
+				trainingPlans.findById(planId).orElseThrow(() -> new NotFoundException("Program bulunamadı.")));
 		for (TrainingPlanDay day : plan.getDays()) {
 			for (TrainingPlanExercise exercise : day.getExercises()) {
 				if (exercise.getTargetWeightKg() != null) {
@@ -90,7 +91,8 @@ public class PlanLayoutService {
 
 	@Transactional
 	public TrainingPlanResponse arrangeTraining(UUID planId, PlanLayoutRequest request) {
-		TrainingPlan plan = trainingPlans.findById(planId).orElseThrow(() -> new NotFoundException("Program bulunamadı."));
+		TrainingPlan plan = TrainingPlanService.coachEditable(
+				trainingPlans.findById(planId).orElseThrow(() -> new NotFoundException("Program bulunamadı.")));
 		Map<UUID, TrainingPlanDay> days = byId(plan.getDays(), TrainingPlanDay::getId);
 		Set<UUID> exercises = plan.getDays().stream().flatMap((day) -> day.getExercises().stream())
 				.map(TrainingPlanExercise::getId).collect(Collectors.toSet());

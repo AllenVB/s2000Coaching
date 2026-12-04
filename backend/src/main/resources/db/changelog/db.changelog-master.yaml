@@ -158,3 +158,5 @@ databaseChangeLog:
       file: db/changelog/075-coach-device-token.yaml
   - include:
       file: db/changelog/076-exercise-muscles.yaml
+  - include:
+      file: db/changelog/077-member-own-plans.yaml
