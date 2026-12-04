@@ -4,11 +4,13 @@ import type { WorkoutLog } from '@/types/training'
 
 import { useDeleteMyWorkoutLog, useMyTrainingPlan, useMyTrainingStats, useMyWorkoutLogs } from '@/api/trainingApi'
 import { WeekTracker } from '@/components/history/WeekTracker'
+import { BestSetProgress } from '@/components/training/BestSetProgress'
 import { CoachReactionNote } from '@/components/training/CoachReactionNote'
 import { MuscleHeatmapCard } from '@/components/training/MuscleHeatmapCard'
 import { TrainingStatsView } from '@/components/training/TrainingStatsView'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { TrashIcon } from '@/components/ui/icons'
+import { bestSetIndex, oneRepMax } from '@/lib/bestSet'
 import { currentMonthIso, formatDate, todayIso } from '@/lib/date'
 import { exercisesOf, exerciseCount, formatMonth, groupByMonth, recentLogs, setText, totalReps } from '@/lib/workoutStats'
 
@@ -86,6 +88,8 @@ export function WorkoutHistoryList({ onEdit }: { onEdit: (log: WorkoutLog) => vo
         ) : null}
       </section>
 
+      <BestSetProgress logs={logs ?? []} />
+
       {stats && recent.length > 0 ? <TrainingStatsView stats={stats} /> : null}
 
       {deleting ? (
@@ -158,22 +162,33 @@ function LogRow({ log, onEdit, onDelete }: { log: WorkoutLog; onEdit?: () => voi
         {exerciseCount(log)} hareket · {log.sets.length} set · {totalReps(log)} tekrar
       </p>
       <ul className="mt-3 space-y-2 border-t border-border pt-3">
-        {exercisesOf(log).map((exercise) => (
-          <li key={exercise.name} className="text-xs">
-            <span className="font-semibold text-text-primary">{exercise.name}</span>
-            <span className="mt-1 flex flex-wrap gap-1.5">
-              {exercise.sets.map((set, index) => (
-                <span
-                  key={index}
-                  className="rounded-md bg-surface-elevated px-2 py-1 tabular-nums text-text-secondary"
-                  title={`${index + 1}. set`}
-                >
-                  {setText(set)}
-                </span>
-              ))}
-            </span>
-          </li>
-        ))}
+        {exercisesOf(log).map((exercise) => {
+          // The set that counts for progress: the highest estimated one-rep max (20 kg × 6 over 10 kg × 10).
+          const best = bestSetIndex(exercise.sets)
+          const bestValue = best === null ? null : oneRepMax(exercise.sets[best])
+          return (
+            <li key={exercise.name} className="text-xs">
+              <span className="font-semibold text-text-primary">{exercise.name}</span>
+              <span className="mt-1 flex flex-wrap gap-1.5">
+                {exercise.sets.map((set, index) => (
+                  <span
+                    key={index}
+                    className={`rounded-md px-2 py-1 tabular-nums ${
+                      index === best ? 'border border-primary/50 bg-primary/10 font-semibold text-text-primary' : 'bg-surface-elevated text-text-muted'
+                    }`}
+                    title={index === best ? `${index + 1}. set · gelişim kaydı, 1RM ≈ ${bestValue} kg` : `${index + 1}. set`}
+                  >
+                    {index === best ? '★ ' : ''}
+                    {setText(set)}
+                  </span>
+                ))}
+              </span>
+              {bestValue !== null ? (
+                <span className="mt-1 block text-[12px] text-text-muted">★ gelişim kaydı · 1RM ≈ {bestValue.toLocaleString('tr-TR')} kg</span>
+              ) : null}
+            </li>
+          )
+        })}
       </ul>
       {log.note ? (
         <p className="mt-2 whitespace-pre-line border-t border-border pt-2 text-xs leading-relaxed text-text-secondary">{log.note}</p>
