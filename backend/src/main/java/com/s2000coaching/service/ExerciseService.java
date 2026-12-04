@@ -12,6 +12,7 @@ import com.s2000coaching.web.dto.UpsertExerciseRequest;
 import java.io.InputStream;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -113,6 +114,7 @@ public class ExerciseService {
 		}
 		Exercise exercise = new Exercise(UUID.randomUUID(), name, request.muscleGroup(),
 				normalizedVideoUrl(request.videoUrl()), blankToNull(request.note()), Instant.now());
+		applyMuscles(exercise, request);
 		return ExerciseResponse.from(exerciseRepository.save(exercise));
 	}
 
@@ -127,7 +129,17 @@ public class ExerciseService {
 		exercise.setMuscleGroup(request.muscleGroup());
 		exercise.setVideoUrl(normalizedVideoUrl(request.videoUrl()));
 		exercise.setNote(blankToNull(request.note()));
+		applyMuscles(exercise, request);
 		return ExerciseResponse.from(exercise);
+	}
+
+	/** Only when the request names muscles: left out, the exercise keeps the ones it has. */
+	private static void applyMuscles(Exercise exercise, UpsertExerciseRequest request) {
+		if (request.primaryMuscles() == null && request.secondaryMuscles() == null) {
+			return;
+		}
+		exercise.setMuscles(Objects.requireNonNullElse(request.primaryMuscles(), List.of()),
+				Objects.requireNonNullElse(request.secondaryMuscles(), List.of()));
 	}
 
 	/**

@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { useCreateExercise, useDeleteExercise, useExercises } from '@/api/trainingApi'
 import { ExerciseImageEditor } from '@/components/training/ExerciseImage'
+import { ExerciseMuscleEditor } from '@/components/training/ExerciseMuscleEditor'
 import { ExerciseVideoEditor } from '@/components/training/ExerciseVideoEditor'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -9,7 +10,12 @@ import { Field, inputClasses } from '@/components/ui/FormField'
 import { PageHeading } from '@/components/ui/PageHeading'
 import { TrashIcon } from '@/components/ui/icons'
 import { useSignOutOn401 } from '@/hooks/useAdminSession'
+import { suggestMuscles, type MuscleSet } from '@/lib/muscleSuggest'
 import { MUSCLE_GROUPS, muscleGroupLabel, type MuscleGroup } from '@/types/training'
+
+function musclesOf(set: MuscleSet) {
+  return { primaryMuscles: set.primary, secondaryMuscles: set.secondary }
+}
 
 /** The catalogue every plan draws from — written once, reused across members. */
 export function ExerciseCatalogPage({ embedded = false }: { embedded?: boolean } = {}) {
@@ -31,7 +37,8 @@ export function ExerciseCatalogPage({ embedded = false }: { embedded?: boolean }
       return
     }
     createExercise.mutate(
-      { name: trimmed, muscleGroup, videoUrl: videoUrl.trim() || null },
+      // A new exercise starts with the muscles its name suggests; "Kasları düzenle" changes them.
+      { name: trimmed, muscleGroup, videoUrl: videoUrl.trim() || null, ...musclesOf(suggestMuscles(trimmed, muscleGroup)) },
       {
         onSuccess: () => {
           setName('')
@@ -124,6 +131,7 @@ export function ExerciseCatalogPage({ embedded = false }: { embedded?: boolean }
                       {muscleGroupLabel(exercise.muscleGroup)}
                       {exercise.videoUrl ? ' · video var' : ''}
                     </span>
+                    <ExerciseMuscleEditor exercise={exercise} />
                     <ExerciseVideoEditor exercise={exercise} />
                     <ExerciseImageEditor exercise={exercise} />
                   </span>

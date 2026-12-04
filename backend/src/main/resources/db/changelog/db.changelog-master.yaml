@@ -156,3 +156,5 @@ databaseChangeLog:
       file: db/changelog/074-set-weight-percents.yaml
   - include:
       file: db/changelog/075-coach-device-token.yaml
+  - include:
+      file: db/changelog/076-exercise-muscles.yaml
