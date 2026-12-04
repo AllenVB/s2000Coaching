@@ -148,6 +148,20 @@ export function useMemberPlans(memberId: string) {
   })
 }
 
+/** The programmes a student wrote themself: read only for the coach. */
+export function useMemberOwnPlans(memberId: string) {
+  const { token } = useAdminAuth()
+
+  return useQuery({
+    queryKey: ['admin-member-own-plans', memberId],
+    queryFn: () =>
+      apiFetch<TrainingPlan[]>(`/api/admin/members/${memberId}/own-training-plans`, {
+        headers: adminHeaders(token!),
+      }),
+    enabled: Boolean(token) && memberId !== '',
+  })
+}
+
 /**
  * Plan edits all answer with the whole plan, so rather than patching caches by hand every
  * mutation just refetches the two lists a plan can appear in.

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useMemberCardioPlans } from '@/api/cardioApi'
 import { useMemberNutritionPlans } from '@/api/nutritionApi'
 import { useMemberPlans } from '@/api/trainingApi'
+import { MemberOwnPlans } from '@/components/plans/MemberOwnPlans'
 import { PdfButton } from '@/components/plans/PdfButton'
 import { CardioPlans, NutritionPlans, TrainingPlans } from '@/components/plans/PlanKinds'
 import { TabPanel } from '@/components/ui/TabPanel'
@@ -34,7 +35,12 @@ export function StudentPlansTab() {
         {hasActive ? <PdfButton label="Aktif planlar PDF" onDownload={() => download({ training, nutrition, cardio })} /> : null}
       </div>
       <TabPanel tabs={KINDS} value={kind} onChange={(next) => setParams({ tur: next }, { replace: true })}>
-        {kind === 'antrenman' ? <TrainingPlans memberId={member.id} onDownload={download} /> : null}
+        {kind === 'antrenman' ? (
+          <div className="space-y-4">
+            <TrainingPlans memberId={member.id} onDownload={download} />
+            <MemberOwnPlans memberId={member.id} />
+          </div>
+        ) : null}
         {kind === 'beslenme' ? <NutritionPlans memberId={member.id} onDownload={download} /> : null}
         {kind === 'kardiyo' ? <CardioPlans memberId={member.id} onDownload={download} /> : null}
       </TabPanel>
