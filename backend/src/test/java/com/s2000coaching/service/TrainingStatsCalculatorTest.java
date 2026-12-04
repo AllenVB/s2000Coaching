@@ -71,6 +71,19 @@ class TrainingStatsCalculatorTest {
 		assertThat(progress).extracting(p -> p.on()).containsExactly(TODAY.minusDays(14), TODAY);
 		assertThat(progress.get(0).estimatedOneRepMaxKg()).isEqualByComparingTo("105.0");
 		assertThat(progress.get(1).estimatedOneRepMaxKg()).isEqualByComparingTo("107.7");
+		assertThat(progress.get(0).weightKg()).isEqualByComparingTo("90");
+		assertThat(progress.get(0).reps()).isEqualTo(5);
+	}
+
+	@Test
+	void shouldKeepTheSetWithTheHighestEstimateAsTheSessionsRecordNotTheMostReps() {
+		var facts = List.of(set(TODAY, 10, "10", null, "8-10"), set(TODAY, 6, "20", null, "8-10"));
+
+		var point = only(facts).progress().get(0);
+
+		assertThat(point.weightKg()).isEqualByComparingTo("20");
+		assertThat(point.reps()).isEqualTo(6);
+		assertThat(point.estimatedOneRepMaxKg()).isEqualByComparingTo("24.0");
 	}
 
 	@Test
