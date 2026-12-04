@@ -33,9 +33,9 @@ export default function MemberRoutes() {
         <Route path="programlarim/antrenman/:dayId" element={<OldWorkoutDayRedirect />} />
         <Route path="antrenman" element={<Navigate to="/uye/planlarim?sekme=antrenman" replace />} />
         <Route path="beslenme" element={<Navigate to="/uye/planlarim?sekme=beslenme" replace />} />
-        <Route path="olcumler" element={<Navigate to="/uye/olcumlerim?sekme=haftalik" replace />} />
+        <Route path="olcumler" element={<Navigate to="/uye/olcumlerim?sekme=aylik" replace />} />
         <Route path="verilerim" element={<Navigate to="/uye/olcumlerim?sekme=aylik" replace />} />
-        <Route path="haftalik" element={<Navigate to="/uye/olcumlerim?sekme=haftalik" replace />} />
+        <Route path="haftalik" element={<Navigate to="/uye/olcumlerim?sekme=aylik" replace />} />
         <Route path="form-kontrol" element={<Navigate to="/uye/mesajlar?sekme=form" replace />} />
         <Route path="hikayem" element={<Navigate to="/uye/olcumlerim?sekme=fotograflar" replace />} />
         {/* The starting questionnaire was taken out; old links land on Ana Menü. */}

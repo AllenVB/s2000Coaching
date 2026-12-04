@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom'
 import { useMyCheckIns } from '@/api/checkInApi'
 import { useMyMeasurements } from '@/api/measurementsApi'
 import { useMyMoods } from '@/api/moodApi'
+import { useMemberRecordSource } from '@/api/monthlyRecordApi'
 import { useMyWorkoutLogs } from '@/api/trainingApi'
 import { ProgressReportButton } from '@/components/plans/ProgressReportButton'
 import { useMemberAuth } from '@/context/MemberAuthContext'
 import { todayIso } from '@/lib/date'
 import { summariseMonth } from '@/lib/memberMonth'
+import { formatChange, trendsOf } from '@/lib/monthlyTrend'
 import { formatAmount } from '@/lib/weeklyNutrition'
 
 /**
@@ -19,6 +21,7 @@ export function MonthSummaryCard() {
   const { data: measurements } = useMyMeasurements()
   const { data: checkIns } = useMyCheckIns()
   const { data: moods } = useMyMoods()
+  const { records: monthly } = useMemberRecordSource()
   const { session } = useMemberAuth()
   if (!logs || !measurements) {
     return null
@@ -29,6 +32,8 @@ export function MonthSummaryCard() {
     todayIso(),
   )
   const delta = summary.workoutDays - summary.previousWorkoutDays
+  // Weight is entered once a month now: its change is from the last monthly table to the one before.
+  const weight = trendsOf(monthly ?? []).find((trend) => trend.key === 'weightKg')
 
   return (
     <section className="mt-6 rounded-2xl border border-border bg-surface p-5 sm:p-6" aria-labelledby="son-30-gun">
@@ -51,8 +56,8 @@ export function MonthSummaryCard() {
         <Tile label="Aktif hafta" value={`${summary.activeWeeks} / 4`} hint="en az bir antrenman" />
         <Tile
           label="Kilo"
-          value={summary.weightChangeKg === null ? '—' : `${summary.weightChangeKg > 0 ? '+' : ''}${formatAmount(summary.weightChangeKg)} kg`}
-          hint={summary.weightChangeKg === null ? 'iki tartı gerekir' : 'ilk ve son tartı'}
+          value={weight?.change != null ? `${formatChange(weight.change)} kg` : weight ? `${formatAmount(weight.latest.value)} kg` : '—'}
+          hint={weight?.change != null ? 'önceki aylık tabloya göre' : weight ? 'son aylık tablo' : 'aylık tablo gerekir'}
         />
       </dl>
       {summary.workoutDays === 0 ? (

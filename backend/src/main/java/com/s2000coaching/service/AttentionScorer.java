@@ -22,8 +22,9 @@ public final class AttentionScorer {
 
 	static final int WORKOUT_QUIET_DAYS = 7;
 	static final int WORKOUT_VERY_QUIET_DAYS = 14;
-	static final int MEASUREMENT_QUIET_DAYS = 10;
-	static final int MEASUREMENT_VERY_QUIET_DAYS = 21;
+	/** Counted from the end of the newest month with a table: a month and a half is a table gone missing. */
+	static final int MEASUREMENT_QUIET_DAYS = 45;
+	static final int MEASUREMENT_VERY_QUIET_DAYS = 75;
 	/**
 	 * Food is entered once a week, after the week is over, so "quiet" is counted from the Sunday that
 	 * closed the last entered week: a week is late three days after the next Sunday has passed.
@@ -96,7 +97,7 @@ public final class AttentionScorer {
 
 		long measurementQuiet = quietDays(s.lastMeasurement(), s.joinedOn(), today);
 		if (measurementQuiet >= MEASUREMENT_QUIET_DAYS) {
-			reasons.add(new Reason("NO_MEASUREMENT", "%d gündür ölçüm girmedi".formatted(measurementQuiet),
+			reasons.add(new Reason("NO_MEASUREMENT", "%d gündür aylık ölçü girmedi".formatted(measurementQuiet),
 					measurementQuiet >= MEASUREMENT_VERY_QUIET_DAYS ? 3 : 2));
 		}
 
