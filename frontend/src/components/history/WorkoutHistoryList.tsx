@@ -5,6 +5,7 @@ import type { WorkoutLog } from '@/types/training'
 import { useDeleteMyWorkoutLog, useMyTrainingPlan, useMyTrainingStats, useMyWorkoutLogs } from '@/api/trainingApi'
 import { WeekTracker } from '@/components/history/WeekTracker'
 import { CoachReactionNote } from '@/components/training/CoachReactionNote'
+import { MuscleHeatmapCard } from '@/components/training/MuscleHeatmapCard'
 import { TrainingStatsView } from '@/components/training/TrainingStatsView'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { TrashIcon } from '@/components/ui/icons'
@@ -15,7 +16,7 @@ import { exercisesOf, exerciseCount, formatMonth, groupByMonth, recentLogs, setT
 const HISTORY_MONTHS = 3
 
 /**
- * "Geçmiş verilerim" for workouts on Planlarım: this week's ticks, the last three months of sessions month by month,
+ * "Geçmiş verilerim" for workouts on Planlarım: the muscle map, this week's ticks, the last three months of sessions month by month,
  * and the progress figures. "Düzenle" hands a session of the current plan back to the entry view.
  */
 export function WorkoutHistoryList({ onEdit }: { onEdit: (log: WorkoutLog) => void }) {
@@ -43,6 +44,7 @@ export function WorkoutHistoryList({ onEdit }: { onEdit: (log: WorkoutLog) => vo
 
   return (
     <div className="space-y-6">
+      <MuscleHeatmapCard logs={logs ?? []} plans={[plan]} activePlan={plan} />
       <WeekTracker trainedDates={new Set((logs ?? []).map((log) => log.performedOn))} />
 
       <section aria-label="Antrenman geçmişi">

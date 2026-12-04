@@ -1,18 +1,23 @@
-import { useMemberTrainingStats, useMemberWorkoutLogs } from '@/api/trainingApi'
+import { useMemberPlans, useMemberTrainingStats, useMemberWorkoutLogs } from '@/api/trainingApi'
+import { MuscleHeatmapCard } from '@/components/training/MuscleHeatmapCard'
 import { TrainingStatsView } from '@/components/training/TrainingStatsView'
 import { WorkoutReactionBar } from '@/components/training/WorkoutReaction'
 import { formatDate } from '@/lib/date'
 import { useMemberDetail } from '@/pages/admin/MemberDetailPage'
 import type { SetLog } from '@/types/training'
 
-/** What the student logged: each session with its sets, reps and loads, then the trends across them. */
+/** What the student logged: the muscle map, each session with its sets, reps and loads, then the trends across them. */
 export function MemberWorkoutsTab() {
   const { member } = useMemberDetail()
   const { data: logs } = useMemberWorkoutLogs(member.id)
   const { data: stats } = useMemberTrainingStats(member.id)
+  const { data: plans } = useMemberPlans(member.id)
 
   return (
     <div className="space-y-6">
+      {logs && plans ? (
+        <MuscleHeatmapCard logs={logs} plans={plans} activePlan={plans.find((plan) => plan.active) ?? null} who="coach" />
+      ) : null}
       <section className="rounded-2xl border border-border bg-surface p-6">
         <h2 className="mb-4 border-b border-border pb-3 text-sm font-bold uppercase tracking-wider text-text-primary">
           Girilen antrenmanlar
