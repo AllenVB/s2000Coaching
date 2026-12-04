@@ -12,5 +12,8 @@ self.onmessage = (event: MessageEvent<{ step: number }>) => {
     mesh.seconds.buffer,
     mesh.leans.buffer,
     mesh.covers.buffer,
+    mesh.tendons.buffer,
+    mesh.seams.buffer,
+    mesh.fibres.buffer,
   ])
 }

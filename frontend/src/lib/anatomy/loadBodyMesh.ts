@@ -1,7 +1,7 @@
 import type { BodyMesh } from '@/lib/anatomy/body3d'
 
-/** Grid size of the figure in metres: fine enough for the muscles' relief, quick enough for a phone. */
-const STEP = 0.01
+/** Grid size of the figure in metres: fine enough for the face, fingers and muscle heads, quick enough for a phone. */
+const STEP = 0.008
 
 let pending: Promise<BodyMesh> | null = null
 

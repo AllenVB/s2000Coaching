@@ -22,40 +22,49 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
-import type { BodyMesh } from '@/lib/anatomy/body3d'
+import { HEAD_SKIN, type BodyMesh } from '@/lib/anatomy/body3d'
 import { loadBodyMesh } from '@/lib/anatomy/loadBodyMesh'
 import { MUSCLES, type Muscle } from '@/lib/muscleMap'
 
-/** Skin that is no muscle, and a muscle that was not worked: calm greys, the muscles a shade lighter so they read. */
-const SKIN = '#5d5550'
-const IDLE = '#7a716a'
+/**
+ * How the figure is painted. On the heat map the muscles that were not worked, and those the map does not track, are a
+ * quiet dusky rose so the worked ones stand out; the anatomy view paints every muscle the deep red of an anatomy
+ * figure. Tendons are pale and the head is skin in both.
+ */
+export type BodyPalette = 'heat' | 'anatomy'
+const PAINT: Record<BodyPalette, { muscle: string; idle: string; tendon: string; skin: string }> = {
+  heat: { muscle: '#735b56', idle: '#86685f', tendon: '#cbbcb1', skin: '#b08a76' },
+  anatomy: { muscle: '#93332e', idle: '#9c3832', tendon: '#e3d2c4', skin: '#c99a80' },
+}
 const TARGET = new Vector3(0, 0.93, 0)
 /** Moving less than this between finger down and up is a tap on a muscle, not a turn. */
 const TAP_PX = 6
 
 /**
- * The body in 3D, lit softly, each muscle tinted with the colour it is given (index 0 is bare skin, then
- * {@link MUSCLES} in order), blended into its neighbours and the skin at the edges. It turns slowly by itself until touched; drag sideways to turn it, pinch or scroll to come
- * closer, tap a muscle to pick it. Picking one (here or elsewhere) turns the figure to the side it is on. The colours
- * blend into each other at the edges, so no hard lines cross the body. Vertical drags are left to the page, so it can
- * be scrolled past with a finger on the figure.
+ * The body in 3D as an anatomy figure, lit softly: every muscle striped along its fibres, a dark seam where two meet,
+ * tendons pale and smooth. Each mapped muscle is tinted with the colour it is given, blended into its neighbours at
+ * the edges so no hard line crosses the body. It turns slowly by itself until touched; drag sideways to turn it, pinch
+ * or scroll to come closer, tap a muscle to pick it. Picking one (here or elsewhere) turns the figure to the side it
+ * is on. Vertical drags are left to the page, so it can be scrolled past with a finger on the figure.
  */
 export default function Body3D({
   colors,
   selected,
   onSelect,
   facing,
+  palette = 'heat',
 }: {
-  /** One colour per muscle, keyed by muscle; missing ones are shown as not worked. */
+  /** One colour per muscle, keyed by muscle; missing ones are shown as not worked. Ignored in the anatomy view. */
   colors: Partial<Record<Muscle, string>>
   selected: Muscle | null
   onSelect: (muscle: Muscle | null) => void
   /** Asks the figure to turn to a side; the counter makes the same side askable twice. */
   facing: { side: 'front' | 'back'; at: number }
+  palette?: BodyPalette
 }) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<{
-    uniforms: { uColors: { value: Color[] }; uSelected: { value: number } }
+    uniforms: Uniforms
     turnTo: (azimuth: number) => void
     sideOf: (index: number) => number
   } | null>(null)
@@ -95,13 +104,17 @@ export default function Body3D({
   useEffect(() => {
     const handle = scene.current
     if (!handle) return
+    const paint = PAINT[palette]
     handle.uniforms.uColors.value.forEach((color, index) => {
-      color.set(index === 0 ? SKIN : (colors[MUSCLES[index - 1].value] ?? IDLE))
+      if (index === 0) color.set(paint.muscle)
+      else color.set(palette === 'anatomy' ? paint.idle : (colors[MUSCLES[index - 1].value] ?? paint.idle))
     })
+    handle.uniforms.uTendon.value.set(paint.tendon)
+    handle.uniforms.uSkin.value.set(paint.skin)
     const index = selected ? MUSCLES.findIndex((entry) => entry.value === selected) + 1 : -1
     handle.uniforms.uSelected.value = index
     if (index > 0) handle.turnTo(handle.sideOf(index))
-  }, [colors, selected, state])
+  }, [colors, selected, palette, state])
 
   useEffect(() => {
     // The first value is where it starts anyway; turning to it would stop the slow turn before anyone touched it.
@@ -135,7 +148,7 @@ function mount(
   mesh: BodyMesh,
   pick: (muscle: Muscle | null) => void,
   expose: (handle: {
-    uniforms: { uColors: { value: Color[] }; uSelected: { value: number } }
+    uniforms: Uniforms
     turnTo: (azimuth: number) => void
     sideOf: (index: number) => number
   }) => void,
@@ -171,17 +184,21 @@ function mount(
   geometry.setAttribute('second', new BufferAttribute(Float32Array.from(mesh.seconds), 1))
   geometry.setAttribute('lean', new BufferAttribute(mesh.leans, 1, true))
   geometry.setAttribute('cover', new BufferAttribute(mesh.covers, 1, true))
+  geometry.setAttribute('tendon', new BufferAttribute(mesh.tendons, 1, true))
+  geometry.setAttribute('seam', new BufferAttribute(mesh.seams, 1, true))
+  geometry.setAttribute('fibre', new BufferAttribute(mesh.fibres, 4))
   geometry.setIndex(new BufferAttribute(mesh.indices, 1))
   geometry.computeBoundingSphere()
 
-  const uniforms = {
-    uColors: { value: Array.from({ length: MUSCLES.length + 1 }, (_, index) => new Color(index === 0 ? SKIN : IDLE)) },
+  const uniforms: Uniforms = {
+    uColors: { value: Array.from({ length: MUSCLES.length + 1 }, () => new Color(PAINT.heat.idle)) },
     uSelected: { value: -1 },
+    uTendon: { value: new Color(PAINT.heat.tendon) },
+    uSkin: { value: new Color(PAINT.heat.skin) },
   }
-  const material = new MeshStandardMaterial({ roughness: 0.6, metalness: 0 })
+  const material = new MeshStandardMaterial({ roughness: 0.46, metalness: 0 })
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.uColors = uniforms.uColors
-    shader.uniforms.uSelected = uniforms.uSelected
+    Object.assign(shader.uniforms, uniforms)
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -190,10 +207,17 @@ attribute float muscle;
 attribute float second;
 attribute float lean;
 attribute float cover;
+attribute float tendon;
+attribute float seam;
+attribute vec4 fibre;
 uniform vec3 uColors[${MUSCLES.length + 1}];
 uniform float uSelected;
 varying vec3 vTint;
-varying float vPicked;`,
+varying float vPicked;
+varying float vTendon;
+varying float vSeam;
+varying vec4 vFibre;
+varying vec3 vBody;`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -202,17 +226,49 @@ vec3 muscleTint = mix(uColors[int(muscle + 0.5)], uColors[int(second + 0.5)], se
 vTint = mix(uColors[0], muscleTint, cover);
 float firstPicked = abs(muscle - uSelected) < 0.5 ? 1.0 - lean : 0.0;
 float secondPicked = abs(second - uSelected) < 0.5 ? lean : 0.0;
-vPicked = (firstPicked + secondPicked) * cover;`,
+vPicked = (firstPicked + secondPicked) * cover;
+vTendon = tendon;
+vSeam = seam;
+vFibre = fibre;
+vBody = position;`,
       )
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
+uniform vec3 uTendon;
+uniform vec3 uSkin;
 varying vec3 vTint;
-varying float vPicked;`,
+varying float vPicked;
+varying float vTendon;
+varying float vSeam;
+varying vec4 vFibre;
+varying vec3 vBody;
+${FIBRE_GLSL}`,
       )
-      .replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( vTint, opacity );')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vTint * vPicked * 0.32;')
+      .replace(
+        'vec4 diffuseColor = vec4( diffuse, opacity );',
+        `float skin = smoothstep(${HEAD_SKIN.from.toFixed(3)}, ${HEAD_SKIN.full.toFixed(3)}, vBody.y);
+float fleshy = (1.0 - vTendon) * (1.0 - skin);
+vec2 grain = fibreGrain(vBody, vFibre) * fleshy;
+float seamDepth = vSeam * (1.0 - vTendon) * (1.0 - skin);
+vec3 paint = mix(vTint, uTendon, vTendon);
+paint *= 1.0 + grain.x * 0.7 + grain.y * 0.45;
+paint *= 1.0 - seamDepth * 0.32;
+paint = mix(paint, uSkin, skin);
+vec4 diffuseColor = vec4( paint, opacity );`,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+normal = bumpAlong(-vViewPosition, normal, grain.x * 0.0006);`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+roughnessFactor = mix(mix(roughnessFactor, 0.36, vTendon), 0.62, skin);`,
+      )
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vTint * vPicked * (1.0 - vTendon) * 0.34;')
   }
   const body = new Mesh(geometry, material)
   scene.add(body)
@@ -370,3 +426,59 @@ varying float vPicked;`,
     renderer.domElement.remove()
   }
 }
+
+interface Uniforms {
+  uColors: { value: Color[] }
+  uSelected: { value: number }
+  uTendon: { value: Color }
+  uSkin: { value: Color }
+}
+
+/**
+ * The muscle's grain: value noise stretched far along the fibres and squeezed across them, so it reads as fine
+ * streaks running the way the muscle pulls. It is taken round the point the fibres run through: the heading from that
+ * point picks the fibre, the distance from it the place along the fibre. Two scales, each fading out where it would be finer than a pixel (no
+ * shimmering), so the coarse bundles show on a phone and the fine ones when zoomed in. Each centred on 0, about ±0.5.
+ * `bumpAlong` tilts the normal by a height, so the streaks and seams catch the light (Mikkelsen's surface gradient).
+ */
+const FIBRE_GLSL = `
+float fibreHash(vec3 p) {
+  p = fract(p * 0.3183099 + 0.1);
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+float fibreNoise(vec3 x) {
+  vec3 i = floor(x);
+  vec3 f = fract(x);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mix(fibreHash(i), fibreHash(i + vec3(1, 0, 0)), f.x), mix(fibreHash(i + vec3(0, 1, 0)), fibreHash(i + vec3(1, 1, 0)), f.x), f.y),
+    mix(mix(fibreHash(i + vec3(0, 0, 1)), fibreHash(i + vec3(1, 0, 1)), f.x), mix(fibreHash(i + vec3(0, 1, 1)), fibreHash(i + vec3(1, 1, 1)), f.x), f.y),
+    f.z);
+}
+float fibreBand(vec3 heading, float reach, float distanceTo, float across, float alongIt) {
+  vec3 q = heading * (reach * across) + vec3(distanceTo * alongIt);
+  // Gone wherever a pixel spans most of a noise cell: too far away to resolve, or where two muscles' points blend.
+  vec3 spread = fwidth(q);
+  float fade = 1.0 - smoothstep(0.3, 0.7, max(spread.x, max(spread.y, spread.z)));
+  return (fibreNoise(q) - 0.5) * fade;
+}
+// fibre.xyz: the point the fibres run through; fibre.w: the distance at which they are spaced as asked.
+vec2 fibreGrain(vec3 p, vec4 fibre) {
+  vec3 r = p - fibre.xyz;
+  float distanceTo = length(r);
+  vec3 heading = r / max(distanceTo, 1e-4);
+  return vec2(
+    fibreBand(heading, fibre.w, distanceTo, 110.0, 5.0),
+    fibreBand(heading + 0.37, fibre.w, distanceTo + 3.7, 300.0, 11.0));
+}
+vec3 bumpAlong(vec3 position, vec3 normal, float height) {
+  vec3 dx = dFdx(position);
+  vec3 dy = dFdy(position);
+  vec3 r1 = cross(dy, normal);
+  vec3 r2 = cross(normal, dx);
+  float det = dot(dx, r1);
+  vec3 gradient = sign(det) * (dFdx(height) * r1 + dFdy(height) * r2);
+  return normalize(abs(det) * normal - gradient);
+}
+`
