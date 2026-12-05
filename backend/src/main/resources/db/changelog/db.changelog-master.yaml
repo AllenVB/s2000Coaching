@@ -160,3 +160,5 @@ databaseChangeLog:
       file: db/changelog/076-exercise-muscles.yaml
   - include:
       file: db/changelog/077-member-own-plans.yaml
+  - include:
+      file: db/changelog/078-exercise-muscle-shares.yaml

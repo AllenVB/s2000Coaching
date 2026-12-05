@@ -9,6 +9,8 @@ import { cachePlan, enqueueWorkoutLog, flushPendingLogs, isNetworkError, readCac
 import { memberHeaders } from '@/lib/memberSession'
 import type {
   Exercise,
+  MuscleGroup,
+  MuscleSuggestion,
   SaveWorkoutLogInput,
   TrainingStats,
   TrainingPlan,
@@ -69,6 +71,21 @@ function useRefreshExercises() {
     queryClient.invalidateQueries({ queryKey: ['admin-member-plans'] })
     queryClient.invalidateQueries({ queryKey: ['member-training-plan'] })
   }
+}
+
+/** What an exercise's name (failing that, its group) says its muscle split is; the catalogue's "Ada göre öner". */
+export function useMuscleSuggestion() {
+  const { token } = useAdminAuth()
+
+  return useMutation({
+    mutationFn: ({ name, muscleGroup }: { name: string; muscleGroup: MuscleGroup | null }) => {
+      const query = new URLSearchParams({ name })
+      if (muscleGroup) query.set('group', muscleGroup)
+      return apiFetch<MuscleSuggestion>(`/api/admin/exercises/muscle-suggestion?${query.toString()}`, {
+        headers: adminHeaders(token!),
+      })
+    },
+  })
 }
 
 export function useCreateExercise() {

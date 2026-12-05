@@ -1,7 +1,9 @@
 package com.s2000coaching.web;
 
 import com.s2000coaching.service.ExerciseService;
+import com.s2000coaching.domain.MuscleGroup;
 import com.s2000coaching.web.dto.ExerciseResponse;
+import com.s2000coaching.web.dto.MuscleSuggestionResponse;
 import com.s2000coaching.web.dto.UpsertExerciseRequest;
 import jakarta.validation.Valid;
 import java.io.IOException;
@@ -33,6 +35,13 @@ public class AdminExerciseController {
 	@GetMapping("/api/admin/exercises")
 	public List<ExerciseResponse> list() {
 		return exerciseService.list();
+	}
+
+	/** The muscle split an exercise's name (failing that, its group) suggests; the catalogue's "Ada göre öner". */
+	@GetMapping("/api/admin/exercises/muscle-suggestion")
+	public MuscleSuggestionResponse suggestMuscles(@RequestParam(defaultValue = "") String name,
+			@RequestParam(required = false) MuscleGroup group) {
+		return exerciseService.suggestMuscles(name, group);
 	}
 
 	@PostMapping("/api/admin/exercises")

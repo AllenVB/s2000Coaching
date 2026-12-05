@@ -7,6 +7,8 @@ import com.s2000coaching.domain.Member;
 import com.s2000coaching.domain.MemberStatus;
 import com.s2000coaching.domain.Muscle;
 import com.s2000coaching.domain.MuscleGroup;
+import com.s2000coaching.domain.MuscleSource;
+import com.s2000coaching.web.dto.MuscleShareEntry;
 import com.s2000coaching.repository.MemberRepository;
 import com.s2000coaching.web.dto.MuscleLoadResponse;
 import com.s2000coaching.web.dto.SaveWorkoutLogRequest;
@@ -59,27 +61,31 @@ class MuscleLoadIntegrationTest {
 	}
 
 	@Test
-	void shouldStoreNamedMusclesAndKeepThemWhenAnUpdateLeavesThemOut() {
+	void shouldStoreTheCoachsSplitAndKeepItWhenAnUpdateLeavesItOut() {
+		List<MuscleShareEntry> split = List.of(new MuscleShareEntry(Muscle.GOGUS, 70),
+				new MuscleShareEntry(Muscle.TRICEPS, 15), new MuscleShareEntry(Muscle.ON_OMUZ, 15));
 		var created = exerciseService.create(new UpsertExerciseRequest("Bench " + UUID.randomUUID(), MuscleGroup.GOGUS,
-				null, null, List.of(Muscle.GOGUS), List.of(Muscle.TRICEPS, Muscle.ON_OMUZ)));
-		assertThat(created.primaryMuscles()).containsExactly(Muscle.GOGUS);
-		assertThat(created.secondaryMuscles()).containsExactly(Muscle.ON_OMUZ, Muscle.TRICEPS);
+				null, null, split));
+		assertThat(created.muscleShares()).containsExactly(new MuscleShareEntry(Muscle.GOGUS, 70),
+				new MuscleShareEntry(Muscle.ON_OMUZ, 15), new MuscleShareEntry(Muscle.TRICEPS, 15));
+		assertThat(created.muscleSource()).isEqualTo(MuscleSource.NAMED);
 
 		var renamed = exerciseService.update(created.id(),
 				new UpsertExerciseRequest(created.name() + " 2", MuscleGroup.GOGUS, null, null));
-		assertThat(renamed.primaryMuscles()).containsExactly(Muscle.GOGUS);
+		assertThat(renamed.muscleShares()).hasSize(3);
 
 		var cleared = exerciseService.update(created.id(),
-				new UpsertExerciseRequest(created.name(), MuscleGroup.GOGUS, null, null, List.of(), List.of()));
-		assertThat(cleared.primaryMuscles()).isEmpty();
-		assertThat(cleared.secondaryMuscles()).isEmpty();
+				new UpsertExerciseRequest(created.name(), MuscleGroup.GOGUS, null, null, List.of()));
+		assertThat(cleared.muscleShares()).isEmpty();
+		assertThat(cleared.muscleSource()).isEqualTo(MuscleSource.NAME);
+		assertThat(cleared.effectiveMuscleShares()).first().isEqualTo(new MuscleShareEntry(Muscle.GOGUS, 60));
 	}
 
 	@Test
 	void shouldCountTheMembersLoggedSetsPerMuscleWithinTheWindow() {
 		Member member = newMember();
 		var bench = exerciseService.create(new UpsertExerciseRequest("Bench " + UUID.randomUUID(), MuscleGroup.GOGUS,
-				null, null, List.of(Muscle.GOGUS), List.of(Muscle.TRICEPS)));
+				null, null, List.of(new MuscleShareEntry(Muscle.GOGUS, 80), new MuscleShareEntry(Muscle.TRICEPS, 20))));
 		var plan = trainingPlanService.createForMember(member.getId(), new UpsertTrainingPlanRequest("Plan", null), null,
 				false);
 		UUID dayId = plan.days().get(0).id();
@@ -99,11 +105,25 @@ class MuscleLoadIntegrationTest {
 		MuscleLoadResponse week = muscleLoadService.forMember(member.getId(), 7);
 		assertThat(week.workouts()).isEqualTo(1);
 		assertThat(setsOf(week, Muscle.GOGUS)).isEqualTo(2.0);
-		assertThat(setsOf(week, Muscle.TRICEPS)).isEqualTo(1.0);
+		assertThat(setsOf(week, Muscle.TRICEPS)).isEqualTo(0.5);
 		assertThat(setsOf(week, Muscle.BALDIR)).isZero();
 
 		MuscleLoadResponse month = muscleLoadService.forMember(member.getId(), 30);
 		assertThat(month.workouts()).isEqualTo(2);
 		assertThat(setsOf(month, Muscle.GOGUS)).isEqualTo(3.0);
+		var chest = month.muscles().stream().filter(entry -> entry.muscle() == Muscle.GOGUS).findFirst().orElseThrow();
+		assertThat(chest.lastTrained()).isEqualTo(today);
+		assertThat(chest.exercises()).singleElement().satisfies(entry -> {
+			assertThat(entry.exerciseId()).isEqualTo(bench.id());
+			assertThat(entry.sets()).isEqualTo(3);
+			assertThat(entry.share()).isEqualTo(80);
+		});
+
+		// Three weeks reach back at least fourteen days, so both sessions are in; the current week is last.
+		var weeks = muscleLoadService.weeksForMember(member.getId(), 3).weeks();
+		assertThat(weeks).hasSize(3);
+		assertThat(weeks.get(2).sets()).containsEntry(Muscle.GOGUS, 2.0);
+		assertThat(weeks.stream().mapToDouble(entry -> entry.sets().getOrDefault(Muscle.GOGUS, 0.0)).sum()).isEqualTo(3.0);
+		assertThat(weeks.stream().mapToLong(entry -> entry.workouts()).sum()).isEqualTo(2);
 	}
 }

@@ -10,12 +10,7 @@ import { Field, inputClasses } from '@/components/ui/FormField'
 import { PageHeading } from '@/components/ui/PageHeading'
 import { TrashIcon } from '@/components/ui/icons'
 import { useSignOutOn401 } from '@/hooks/useAdminSession'
-import { suggestMuscles, type MuscleSet } from '@/lib/muscleSuggest'
 import { MUSCLE_GROUPS, muscleGroupLabel, type MuscleGroup } from '@/types/training'
-
-function musclesOf(set: MuscleSet) {
-  return { primaryMuscles: set.primary, secondaryMuscles: set.secondary }
-}
 
 /** The catalogue every plan draws from — written once, reused across members. */
 export function ExerciseCatalogPage({ embedded = false }: { embedded?: boolean } = {}) {
@@ -37,8 +32,8 @@ export function ExerciseCatalogPage({ embedded = false }: { embedded?: boolean }
       return
     }
     createExercise.mutate(
-      // A new exercise starts with the muscles its name suggests; "Kasları düzenle" changes them.
-      { name: trimmed, muscleGroup, videoUrl: videoUrl.trim() || null, ...musclesOf(suggestMuscles(trimmed, muscleGroup)) },
+      // The server reads the muscle split from the name until the coach sets one under "Kasları düzenle".
+      { name: trimmed, muscleGroup, videoUrl: videoUrl.trim() || null },
       {
         onSuccess: () => {
           setName('')
