@@ -63,4 +63,8 @@ public interface WorkoutLogRepository extends JpaRepository<WorkoutLog, UUID> {
 
 	@Query("select count(w) from WorkoutLog w where w.member.id = :memberId and w.performedOn >= :from")
 	long countSince(@Param("memberId") UUID memberId, @Param("from") LocalDate from);
+
+	/** The day of every workout from {@code from} on, one entry per workout, to count workouts per week. */
+	@Query("select w.performedOn from WorkoutLog w where w.member.id = :memberId and w.performedOn >= :from")
+	List<LocalDate> performedOnSince(@Param("memberId") UUID memberId, @Param("from") LocalDate from);
 }

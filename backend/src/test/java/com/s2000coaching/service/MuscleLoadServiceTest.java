@@ -13,7 +13,7 @@ import com.s2000coaching.domain.MuscleGroup;
 import com.s2000coaching.exception.BadRequestException;
 import com.s2000coaching.exception.NotFoundException;
 import com.s2000coaching.repository.ExerciseRepository;
-import com.s2000coaching.repository.ExerciseSetCount;
+import com.s2000coaching.repository.ExerciseDaySetCount;
 import com.s2000coaching.repository.MemberRepository;
 import com.s2000coaching.repository.SetLogRepository;
 import com.s2000coaching.repository.WorkoutLogRepository;
@@ -75,8 +75,8 @@ class MuscleLoadServiceTest {
 					Map.of(Muscle.GOGUS, 50, Muscle.TRICEPS, 25, Muscle.ON_OMUZ, 25));
 			Exercise pushdown = exercise("Hareket", MuscleGroup.KOL, Map.of(Muscle.TRICEPS, 100));
 			LocalDate from = TODAY.minusDays(6);
-			when(setLogs.setsPerExerciseSince(memberId, from)).thenReturn(List.of(
-					new ExerciseSetCount(bench.getId(), 4), new ExerciseSetCount(pushdown.getId(), 3)));
+			when(setLogs.setsPerExerciseAndDaySince(memberId, from)).thenReturn(List.of(
+					new ExerciseDaySetCount(bench.getId(), TODAY, 4), new ExerciseDaySetCount(pushdown.getId(), TODAY, 3)));
 			when(exercises.findAllById(any())).thenReturn(List.of(bench, pushdown));
 			when(workoutLogs.countSince(memberId, from)).thenReturn(2L);
 
@@ -94,7 +94,7 @@ class MuscleLoadServiceTest {
 		@Test
 		void shouldListEveryMuscleWithZeroWhenNothingWasLogged() {
 			UUID memberId = UUID.randomUUID();
-			when(setLogs.setsPerExerciseSince(any(), any())).thenReturn(List.of());
+			when(setLogs.setsPerExerciseAndDaySince(any(), any())).thenReturn(List.of());
 			when(exercises.findAllById(any())).thenReturn(List.of());
 
 			MuscleLoadResponse response = service.forMember(memberId, 30);
@@ -108,8 +108,8 @@ class MuscleLoadServiceTest {
 		void shouldReadTheSplitFromTheNameForAnExerciseWithoutOne() {
 			UUID memberId = UUID.randomUUID();
 			Exercise chestPress = exercise("Chest Press", null, Map.of());
-			when(setLogs.setsPerExerciseSince(any(), any()))
-					.thenReturn(List.of(new ExerciseSetCount(chestPress.getId(), 6)));
+			when(setLogs.setsPerExerciseAndDaySince(any(), any()))
+					.thenReturn(List.of(new ExerciseDaySetCount(chestPress.getId(), TODAY, 6)));
 			when(exercises.findAllById(any())).thenReturn(List.of(chestPress));
 
 			MuscleLoadResponse response = service.forMember(memberId, 7);
@@ -123,7 +123,7 @@ class MuscleLoadServiceTest {
 		void shouldCountNothingForAnExerciseThatWorksNoMuscle() {
 			UUID memberId = UUID.randomUUID();
 			Exercise burpee = exercise("Burpee", MuscleGroup.TUM_VUCUT, Map.of());
-			when(setLogs.setsPerExerciseSince(any(), any())).thenReturn(List.of(new ExerciseSetCount(burpee.getId(), 5)));
+			when(setLogs.setsPerExerciseAndDaySince(any(), any())).thenReturn(List.of(new ExerciseDaySetCount(burpee.getId(), TODAY, 5)));
 			when(exercises.findAllById(any())).thenReturn(List.of(burpee));
 
 			assertThat(service.forMember(memberId, 7).muscles()).allSatisfy(entry -> assertThat(entry.sets()).isZero());
@@ -133,7 +133,7 @@ class MuscleLoadServiceTest {
 		void shouldRefuseADayCountOutOfRange() {
 			assertThatThrownBy(() -> service.forMember(UUID.randomUUID(), 0)).isInstanceOf(BadRequestException.class);
 			assertThatThrownBy(() -> service.forMember(UUID.randomUUID(), 91)).isInstanceOf(BadRequestException.class);
-			verify(setLogs, never()).setsPerExerciseSince(any(), any());
+			verify(setLogs, never()).setsPerExerciseAndDaySince(any(), any());
 		}
 	}
 
@@ -143,5 +143,48 @@ class MuscleLoadServiceTest {
 		when(members.existsById(memberId)).thenReturn(false);
 
 		assertThatThrownBy(() -> service.forStudent(memberId, 7)).isInstanceOf(NotFoundException.class);
+	}
+
+	@Nested
+	class Weeks {
+
+		@Test
+		void shouldCountFromTheMondayOfTheOldestWeek() {
+			UUID memberId = UUID.randomUUID();
+			// 2026-12-04 is a Friday: its week starts on Monday 2026-11-30, two weeks back is 2026-11-16.
+			LocalDate from = LocalDate.of(2026, 11, 16);
+			Exercise row = exercise("Barbell Row", MuscleGroup.SIRT, Map.of());
+			when(setLogs.setsPerExerciseAndDaySince(memberId, from)).thenReturn(List.of(
+					new ExerciseDaySetCount(row.getId(), LocalDate.of(2026, 11, 22), 4),
+					new ExerciseDaySetCount(row.getId(), LocalDate.of(2026, 12, 1), 3)));
+			when(exercises.findAllById(any())).thenReturn(List.of(row));
+			when(workoutLogs.performedOnSince(memberId, from))
+					.thenReturn(List.of(LocalDate.of(2026, 11, 22), LocalDate.of(2026, 12, 1)));
+
+			var weeks = service.weeksForMember(memberId, 3).weeks();
+
+			assertThat(weeks).extracting(week -> week.from())
+					.containsExactly(from, LocalDate.of(2026, 11, 23), LocalDate.of(2026, 11, 30));
+			assertThat(weeks.get(0).sets()).containsEntry(Muscle.KANAT, 4.0);
+			assertThat(weeks.get(0).workouts()).isEqualTo(1);
+			assertThat(weeks.get(1).sets()).isEmpty();
+			assertThat(weeks.get(2).sets()).containsEntry(Muscle.KANAT, 3.0);
+		}
+
+		@Test
+		void shouldRefuseAWeekCountOutOfRange() {
+			assertThatThrownBy(() -> service.weeksForMember(UUID.randomUUID(), 0))
+					.isInstanceOf(BadRequestException.class);
+			assertThatThrownBy(() -> service.weeksForMember(UUID.randomUUID(), 27))
+					.isInstanceOf(BadRequestException.class);
+		}
+
+		@Test
+		void shouldAnswerNotFoundForTheWeeksOfAStudentWhoDoesNotExist() {
+			UUID memberId = UUID.randomUUID();
+			when(members.existsById(memberId)).thenReturn(false);
+
+			assertThatThrownBy(() -> service.weeksForStudent(memberId, 8)).isInstanceOf(NotFoundException.class);
+		}
 	}
 }
