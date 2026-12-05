@@ -6,6 +6,7 @@ import { useDeleteMyWorkoutLog, useMyTrainingPlan, useMyTrainingStats, useMyWork
 import { WeekTracker } from '@/components/history/WeekTracker'
 import { BestSetProgress } from '@/components/training/BestSetProgress'
 import { CoachReactionNote } from '@/components/training/CoachReactionNote'
+import { MuscleAnalysisCard } from '@/components/training/MuscleAnalysisCard'
 import { MuscleHeatmapCard } from '@/components/training/MuscleHeatmapCard'
 import { TrainingStatsView } from '@/components/training/TrainingStatsView'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -47,6 +48,7 @@ export function WorkoutHistoryList({ onEdit }: { onEdit: (log: WorkoutLog) => vo
   return (
     <div className="space-y-6">
       <MuscleHeatmapCard logs={logs ?? []} plans={[plan]} activePlan={plan} />
+      <MuscleAnalysisCard logs={logs ?? []} plans={[plan]} />
       <WeekTracker trainedDates={new Set((logs ?? []).map((log) => log.performedOn))} />
 
       <section aria-label="Antrenman geçmişi">

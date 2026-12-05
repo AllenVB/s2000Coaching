@@ -1,4 +1,5 @@
 import { useMemberPlans, useMemberTrainingStats, useMemberWorkoutLogs } from '@/api/trainingApi'
+import { MuscleAnalysisCard } from '@/components/training/MuscleAnalysisCard'
 import { MuscleHeatmapCard } from '@/components/training/MuscleHeatmapCard'
 import { TrainingStatsView } from '@/components/training/TrainingStatsView'
 import { WorkoutReactionBar } from '@/components/training/WorkoutReaction'
@@ -16,7 +17,10 @@ export function MemberWorkoutsTab() {
   return (
     <div className="space-y-6">
       {logs && plans ? (
-        <MuscleHeatmapCard logs={logs} plans={plans} activePlan={plans.find((plan) => plan.active) ?? null} who="coach" />
+        <>
+          <MuscleHeatmapCard logs={logs} plans={plans} activePlan={plans.find((plan) => plan.active) ?? null} who="coach" />
+          <MuscleAnalysisCard logs={logs} plans={plans} who="coach" />
+        </>
       ) : null}
       <section className="rounded-2xl border border-border bg-surface p-6">
         <h2 className="mb-4 border-b border-border pb-3 text-sm font-bold uppercase tracking-wider text-text-primary">
