@@ -111,5 +111,19 @@ class MuscleLoadIntegrationTest {
 		MuscleLoadResponse month = muscleLoadService.forMember(member.getId(), 30);
 		assertThat(month.workouts()).isEqualTo(2);
 		assertThat(setsOf(month, Muscle.GOGUS)).isEqualTo(3.0);
+		var chest = month.muscles().stream().filter(entry -> entry.muscle() == Muscle.GOGUS).findFirst().orElseThrow();
+		assertThat(chest.lastTrained()).isEqualTo(today);
+		assertThat(chest.exercises()).singleElement().satisfies(entry -> {
+			assertThat(entry.exerciseId()).isEqualTo(bench.id());
+			assertThat(entry.sets()).isEqualTo(3);
+			assertThat(entry.share()).isEqualTo(80);
+		});
+
+		// Three weeks reach back at least fourteen days, so both sessions are in; the current week is last.
+		var weeks = muscleLoadService.weeksForMember(member.getId(), 3).weeks();
+		assertThat(weeks).hasSize(3);
+		assertThat(weeks.get(2).sets()).containsEntry(Muscle.GOGUS, 2.0);
+		assertThat(weeks.stream().mapToDouble(entry -> entry.sets().getOrDefault(Muscle.GOGUS, 0.0)).sum()).isEqualTo(3.0);
+		assertThat(weeks.stream().mapToLong(entry -> entry.workouts()).sum()).isEqualTo(2);
 	}
 }

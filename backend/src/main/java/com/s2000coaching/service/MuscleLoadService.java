@@ -1,22 +1,17 @@
 package com.s2000coaching.service;
 
 import com.s2000coaching.domain.Exercise;
-import com.s2000coaching.domain.Muscle;
-import com.s2000coaching.domain.MuscleShares;
 import com.s2000coaching.exception.BadRequestException;
 import com.s2000coaching.exception.NotFoundException;
 import com.s2000coaching.repository.ExerciseRepository;
-import com.s2000coaching.repository.ExerciseSetCount;
+import com.s2000coaching.repository.ExerciseDaySetCount;
 import com.s2000coaching.repository.MemberRepository;
 import com.s2000coaching.repository.SetLogRepository;
 import com.s2000coaching.repository.WorkoutLogRepository;
 import com.s2000coaching.web.dto.MuscleLoadResponse;
-import com.s2000coaching.web.dto.MuscleLoadResponse.MuscleSets;
+import com.s2000coaching.web.dto.MuscleWeeksResponse;
 import java.time.Clock;
 import java.time.LocalDate;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -36,6 +31,8 @@ public class MuscleLoadService {
 
 	public static final int MIN_DAYS = 1;
 	public static final int MAX_DAYS = 90;
+	public static final int MIN_WEEKS = 1;
+	public static final int MAX_WEEKS = 26;
 
 	private final SetLogRepository setLogs;
 	private final WorkoutLogRepository workoutLogs;
@@ -68,28 +65,36 @@ public class MuscleLoadService {
 		}
 		LocalDate to = LocalDate.now(clock);
 		LocalDate from = to.minusDays(days - 1L);
-		List<ExerciseSetCount> counts = setLogs.setsPerExerciseSince(memberId, from);
-		Map<UUID, Exercise> byId = exercises.findAllById(counts.stream().map(ExerciseSetCount::exerciseId).toList())
+		List<ExerciseDaySetCount> rows = setLogs.setsPerExerciseAndDaySince(memberId, from);
+		return new MuscleLoadResponse(days, from, to, workoutLogs.countSince(memberId, from),
+				MuscleLoadCalculator.perMuscle(rows, exercisesOf(rows)));
+	}
+
+	/** For the coach: the student must exist. */
+	@Transactional(readOnly = true)
+	public MuscleWeeksResponse weeksForStudent(UUID memberId, int weeks) {
+		if (!members.existsById(memberId)) {
+			throw new NotFoundException("Öğrenci bulunamadı.");
+		}
+		return weeksForMember(memberId, weeks);
+	}
+
+	/** The last {@code weeks} weeks, Monday to Sunday, the current one last. */
+	@Transactional(readOnly = true)
+	public MuscleWeeksResponse weeksForMember(UUID memberId, int weeks) {
+		if (weeks < MIN_WEEKS || weeks > MAX_WEEKS) {
+			throw new BadRequestException("Hafta sayısı %d ile %d arasında olmalı.".formatted(MIN_WEEKS, MAX_WEEKS));
+		}
+		LocalDate today = LocalDate.now(clock);
+		LocalDate from = MuscleLoadCalculator.weekStart(today).minusWeeks(weeks - 1L);
+		List<ExerciseDaySetCount> rows = setLogs.setsPerExerciseAndDaySince(memberId, from);
+		return new MuscleWeeksResponse(MuscleLoadCalculator.perWeek(rows, exercisesOf(rows),
+				workoutLogs.performedOnSince(memberId, from), today, weeks));
+	}
+
+	private Map<UUID, Exercise> exercisesOf(List<ExerciseDaySetCount> rows) {
+		return exercises.findAllById(rows.stream().map(ExerciseDaySetCount::exerciseId).distinct().toList())
 				.stream()
 				.collect(Collectors.toMap(Exercise::getId, Function.identity()));
-
-		Map<Muscle, Double> sets = new EnumMap<>(Muscle.class);
-		Arrays.stream(Muscle.values()).forEach(muscle -> sets.put(muscle, 0.0));
-		for (ExerciseSetCount count : counts) {
-			Exercise exercise = byId.get(count.exerciseId());
-			if (exercise == null) {
-				continue;
-			}
-			Map<Muscle, Integer> shares = exercise.effectiveMuscles();
-			double largest = MuscleShares.largest(shares);
-			shares.forEach((muscle, share) -> sets.merge(muscle, count.sets() * share / largest, Double::sum));
-		}
-
-		List<MuscleSets> muscles = sets.entrySet().stream()
-				.map(entry -> new MuscleSets(entry.getKey(), entry.getValue()))
-				.sorted(Comparator.comparingDouble(MuscleSets::sets).reversed()
-						.thenComparing(entry -> entry.muscle().ordinal()))
-				.toList();
-		return new MuscleLoadResponse(days, from, to, workoutLogs.countSince(memberId, from), muscles);
 	}
 }

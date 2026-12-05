@@ -27,12 +27,16 @@ public interface SetLogRepository extends JpaRepository<SetLog, UUID> {
 	List<SessionTopWeight> topWeightPerSession(@Param("memberId") UUID memberId,
 			@Param("planExerciseIds") Collection<UUID> planExerciseIds);
 
-	/** Sets with at least one rep, per catalogue exercise, from {@code from} on: what the muscle map counts. */
+	/**
+	 * Sets with at least one rep, per catalogue exercise and workout day, from {@code from} on: what the muscle map
+	 * counts, by day so it can tell when a muscle was last worked and how each week went.
+	 */
 	@Query("""
-			select new com.s2000coaching.repository.ExerciseSetCount(pe.exercise.id, count(s))
+			select new com.s2000coaching.repository.ExerciseDaySetCount(pe.exercise.id, w.performedOn, count(s))
 			from SetLog s join s.workoutLog w join s.planExercise pe
 			where w.member.id = :memberId and w.performedOn >= :from and s.reps > 0
-			group by pe.exercise.id
+			group by pe.exercise.id, w.performedOn
 			""")
-	List<ExerciseSetCount> setsPerExerciseSince(@Param("memberId") UUID memberId, @Param("from") LocalDate from);
+	List<ExerciseDaySetCount> setsPerExerciseAndDaySince(@Param("memberId") UUID memberId,
+			@Param("from") LocalDate from);
 }

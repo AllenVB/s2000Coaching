@@ -18,10 +18,12 @@ import com.s2000coaching.service.CoachAuthService;
 import com.s2000coaching.service.MemberAuthService;
 import com.s2000coaching.service.MuscleLoadService;
 import com.s2000coaching.web.dto.MuscleLoadResponse;
+import com.s2000coaching.web.dto.MuscleWeeksResponse;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -65,7 +67,8 @@ class MuscleLoadControllerTest {
 	private static MuscleLoadResponse response(int days) {
 		LocalDate today = LocalDate.of(2026, 12, 4);
 		return new MuscleLoadResponse(days, today.minusDays(days - 1L), today, 3,
-				List.of(new MuscleLoadResponse.MuscleSets(Muscle.GOGUS, 9.5)));
+				List.of(new MuscleLoadResponse.MuscleSets(Muscle.GOGUS, 9.5, today.minusDays(1),
+						List.of(new MuscleLoadResponse.ExerciseContribution(UUID.randomUUID(), "Bench Press", 8, 60, 8.0)))));
 	}
 
 	@Test
@@ -79,6 +82,9 @@ class MuscleLoadControllerTest {
 				.bodyJson()
 				.hasPathSatisfying("$.muscles[0].muscle", value -> value.assertThat().isEqualTo("GOGUS"))
 				.hasPathSatisfying("$.muscles[0].sets", value -> value.assertThat().isEqualTo(9.5))
+				.hasPathSatisfying("$.muscles[0].lastTrained", value -> value.assertThat().isEqualTo("2026-12-03"))
+				.hasPathSatisfying("$.muscles[0].exercises[0].name", value -> value.assertThat().isEqualTo("Bench Press"))
+				.hasPathSatisfying("$.muscles[0].exercises[0].share", value -> value.assertThat().isEqualTo(60))
 				.hasPathSatisfying("$.workouts", value -> value.assertThat().isEqualTo(3));
 	}
 
@@ -114,5 +120,45 @@ class MuscleLoadControllerTest {
 		assertThat(mvc.get().uri("/api/admin/members/{id}/muscle-load", UUID.randomUUID()))
 				.hasStatus(HttpStatus.UNAUTHORIZED);
 		verify(muscleLoadService, never()).forStudent(any(), anyInt());
+	}
+
+	private static MuscleWeeksResponse weeks() {
+		LocalDate monday = LocalDate.of(2026, 11, 30);
+		return new MuscleWeeksResponse(List.of(new MuscleWeeksResponse.Week(monday, monday.plusDays(6), 2,
+				Map.of(Muscle.KANAT, 12.5))));
+	}
+
+	@Test
+	void shouldAnswerTheMembersWeeksForTheAskedCount() {
+		Member member = member();
+		when(memberAuthService.requireMember(BEARER)).thenReturn(member);
+		when(muscleLoadService.weeksForMember(member.getId(), 8)).thenReturn(weeks());
+
+		assertThat(mvc.get().uri("/api/member/muscle-load/weekly").header(HttpHeaders.AUTHORIZATION, BEARER))
+				.hasStatusOk()
+				.bodyJson()
+				.hasPathSatisfying("$.weeks[0].from", value -> value.assertThat().isEqualTo("2026-11-30"))
+				.hasPathSatisfying("$.weeks[0].workouts", value -> value.assertThat().isEqualTo(2))
+				.hasPathSatisfying("$.weeks[0].sets.KANAT", value -> value.assertThat().isEqualTo(12.5));
+	}
+
+	@Test
+	void shouldRefuseTheWeeksWithoutAMemberSession() {
+		when(memberAuthService.requireMember(null)).thenThrow(new UnauthorizedException("Giriş gerekli."));
+
+		assertThat(mvc.get().uri("/api/member/muscle-load/weekly")).hasStatus(HttpStatus.UNAUTHORIZED);
+		verify(muscleLoadService, never()).weeksForMember(any(), anyInt());
+	}
+
+	@Test
+	void shouldAnswerTheCoachAStudentsWeeks() {
+		UUID memberId = UUID.randomUUID();
+		when(muscleLoadService.weeksForStudent(memberId, 12)).thenReturn(weeks());
+
+		assertThat(mvc.get().uri("/api/admin/members/{id}/muscle-load/weekly?weeks=12", memberId)
+				.header(HttpHeaders.AUTHORIZATION, COACH))
+				.hasStatusOk();
+		assertThat(mvc.get().uri("/api/admin/members/{id}/muscle-load/weekly", memberId))
+				.hasStatus(HttpStatus.UNAUTHORIZED);
 	}
 }
