@@ -5,6 +5,8 @@ import { MemberMeasurementsPage } from '@/pages/member/MemberMeasurementsPage'
 import { MemberMessagesPage } from '@/pages/member/MemberMessagesPage'
 import { MemberHomePage } from '@/pages/member/MemberHomePage'
 import { MemberWorkoutDayPage } from '@/pages/member/MemberWorkoutDayPage'
+import { MemberOwnPlanPage } from '@/pages/member/MemberOwnPlanPage'
+import { MemberOwnPlansPage } from '@/pages/member/MemberOwnPlansPage'
 import { MemberPlansPage } from '@/pages/member/MemberPlansPage'
 import { MemberProfilePage } from '@/pages/member/MemberProfilePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -20,6 +22,8 @@ export default function MemberRoutes() {
         <Route index element={<MemberHomePage />} />
         <Route path="planlarim" element={<MemberPlansPage />} />
         <Route path="planlarim/antrenman/:dayId" element={<MemberWorkoutDayPage />} />
+        <Route path="kendi-programlarim" element={<MemberOwnPlansPage />} />
+        <Route path="kendi-programlarim/:planId" element={<MemberOwnPlanPage />} />
         <Route path="olcumlerim" element={<MemberMeasurementsPage />} />
         {/* Workouts, food and cardio are entered on Planlarım now; the old address opens the same entry there. */}
         <Route path="gunluk" element={<OldLogRedirect />} />
