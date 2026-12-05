@@ -23,8 +23,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Plan authoring for the coach: templates, member plans, and the days and exercises inside
- * them. Assigning a template deep-copies it, so later edits to either side stay independent.
+ * Plan authoring: the coach's templates and member plans, and the programmes members write for
+ * themselves, with the days and exercises inside them. Assigning a template deep-copies it, so
+ * later edits to either side stay independent. The coach only reads a member's own programmes.
  */
 @Service
 public class TrainingPlanService {
@@ -32,6 +33,8 @@ public class TrainingPlanService {
 	/** A programme has at least one and at most seven training days. */
 	static final int MIN_DAYS = 1;
 	static final int MAX_DAYS = 7;
+	/** How many programmes of their own a member may keep. */
+	static final int MAX_OWN_PLANS = 10;
 
 	private final TrainingPlanRepository planRepository;
 	private final TrainingPlanDayRepository dayRepository;
@@ -84,7 +87,8 @@ public class TrainingPlanService {
 	@Transactional(readOnly = true)
 	public List<TrainingPlanResponse> listForMember(UUID memberId) {
 		memberService.requireMember(memberId);
-		return planRepository.findAllByMemberIdOrderByCreatedAtDesc(memberId).stream()
+		// The coach's plans only; the member's own are listed apart (listOwnPlansAsCoach).
+		return planRepository.findAllByMemberIdAndCreatedByMemberOrderByCreatedAtDesc(memberId, false).stream()
 				.map(TrainingPlanMapper::toResponse)
 				.toList();
 	}
@@ -146,11 +150,7 @@ public class TrainingPlanService {
 
 	@Transactional
 	public TrainingPlanResponse updatePlan(UUID planId, UpsertTrainingPlanRequest request) {
-		TrainingPlan plan = getPlanOrThrow(planId);
-		plan.setName(request.name().trim());
-		plan.setNote(blankToNull(request.note()));
-		plan.setUpdatedAt(Instant.now());
-		return TrainingPlanMapper.toResponse(plan);
+		return rename(coachEditable(getPlanOrThrow(planId)), request);
 	}
 
 	@Transactional
@@ -159,6 +159,7 @@ public class TrainingPlanService {
 		if (plan.isTemplate()) {
 			throw new BadRequestException("Şablonlar aktifleştirilemez; önce bir üyeye ata.");
 		}
+		coachEditable(plan);
 		plan.setActive(true);
 		plan.setUpdatedAt(Instant.now());
 		deactivateOtherPlans(plan.getMember().getId(), plan.getId());
@@ -167,17 +168,173 @@ public class TrainingPlanService {
 
 	@Transactional
 	public void deletePlan(UUID planId) {
-		TrainingPlan plan = getPlanOrThrow(planId);
-		// Sessions reference this plan's days, so they go first or the foreign key blocks it.
-		deleteLogsForDays(plan.getDays().stream().map(TrainingPlanDay::getId).toList());
-		planRepository.delete(plan);
+		remove(coachEditable(getPlanOrThrow(planId)));
 	}
 
 	/* ---------- days ---------- */
 
 	@Transactional
 	public TrainingPlanResponse addDay(UUID planId, UpsertPlanDayRequest request) {
-		TrainingPlan plan = getPlanOrThrow(planId);
+		return addDayTo(coachEditable(getPlanOrThrow(planId)), request);
+	}
+
+	@Transactional
+	public TrainingPlanResponse updateDay(UUID dayId, UpsertPlanDayRequest request) {
+		TrainingPlanDay day = getDayOrThrow(dayId);
+		coachEditable(day.getPlan());
+		return rename(day, request);
+	}
+
+	@Transactional
+	public TrainingPlanResponse deleteDay(UUID dayId) {
+		TrainingPlanDay day = getDayOrThrow(dayId);
+		coachEditable(day.getPlan());
+		return remove(day);
+	}
+
+	/* ---------- exercises inside a day ---------- */
+
+	@Transactional
+	public TrainingPlanResponse addExercise(UUID dayId, UpsertPlanExerciseRequest request) {
+		TrainingPlanDay day = getDayOrThrow(dayId);
+		coachEditable(day.getPlan());
+		return addExerciseTo(day, request);
+	}
+
+	@Transactional
+	public TrainingPlanResponse updateExercise(UUID planExerciseId, UpsertPlanExerciseRequest request) {
+		TrainingPlanExercise planExercise = getPlanExerciseOrThrow(planExerciseId);
+		coachEditable(planExercise.getDay().getPlan());
+		return update(planExercise, request);
+	}
+
+	@Transactional
+	public TrainingPlanResponse deleteExercise(UUID planExerciseId) {
+		TrainingPlanExercise planExercise = getPlanExerciseOrThrow(planExerciseId);
+		coachEditable(planExercise.getDay().getPlan());
+		return remove(planExercise);
+	}
+
+	/* ---------- the member's own programmes ---------- */
+
+	/** The coach reads a member's own programmes; they are not in {@link #listForMember} and cannot be edited. */
+	@Transactional(readOnly = true)
+	public List<TrainingPlanResponse> listOwnPlansAsCoach(UUID memberId) {
+		memberService.requireMember(memberId);
+		return planRepository.findAllByMemberIdAndCreatedByMemberOrderByCreatedAtDesc(memberId, true).stream()
+				.map(TrainingPlanMapper::toResponse)
+				.toList();
+	}
+
+	/**
+	 * A programme the member writes for themself, next to the coach's: it starts with "Gün 1" and is never the
+	 * active plan, so the coach's plan stays what the member area opens on.
+	 */
+	@Transactional
+	public TrainingPlanResponse createOwnPlan(Member member, UpsertTrainingPlanRequest request) {
+		if (planRepository.countByMemberIdAndCreatedByMemberTrue(member.getId()) >= MAX_OWN_PLANS) {
+			throw new BadRequestException("En fazla %d kendi programın olabilir; birini silip yenisini oluştur."
+					.formatted(MAX_OWN_PLANS));
+		}
+		TrainingPlan plan = new TrainingPlan(UUID.randomUUID(), member, request.name().trim(),
+				blankToNull(request.note()), false, Instant.now());
+		plan.setCreatedByMember(true);
+		plan = planRepository.save(plan);
+		seedFirstDay(plan);
+		return TrainingPlanMapper.toResponse(plan);
+	}
+
+	@Transactional
+	public TrainingPlanResponse updateOwnPlan(Member member, UUID planId, UpsertTrainingPlanRequest request) {
+		return rename(ownedBy(member, getPlanOrThrow(planId)), request);
+	}
+
+	/** Its days' logged workouts go with it, as when the coach deletes a plan. */
+	@Transactional
+	public void deleteOwnPlan(Member member, UUID planId) {
+		remove(ownedBy(member, getPlanOrThrow(planId)));
+	}
+
+	@Transactional
+	public TrainingPlanResponse addOwnDay(Member member, UUID planId, UpsertPlanDayRequest request) {
+		return addDayTo(ownedBy(member, getPlanOrThrow(planId)), request);
+	}
+
+	@Transactional
+	public TrainingPlanResponse updateOwnDay(Member member, UUID dayId, UpsertPlanDayRequest request) {
+		TrainingPlanDay day = getDayOrThrow(dayId);
+		ownedBy(member, day.getPlan());
+		return rename(day, request);
+	}
+
+	@Transactional
+	public TrainingPlanResponse deleteOwnDay(Member member, UUID dayId) {
+		TrainingPlanDay day = getDayOrThrow(dayId);
+		ownedBy(member, day.getPlan());
+		return remove(day);
+	}
+
+	/** Only exercises from the coach's catalogue, so every one has its muscles for the muscle map. */
+	@Transactional
+	public TrainingPlanResponse addOwnExercise(Member member, UUID dayId, UpsertPlanExerciseRequest request) {
+		TrainingPlanDay day = getDayOrThrow(dayId);
+		ownedBy(member, day.getPlan());
+		return addExerciseTo(day, fromCatalogue(request));
+	}
+
+	@Transactional
+	public TrainingPlanResponse updateOwnExercise(Member member, UUID planExerciseId, UpsertPlanExerciseRequest request) {
+		TrainingPlanExercise planExercise = getPlanExerciseOrThrow(planExerciseId);
+		ownedBy(member, planExercise.getDay().getPlan());
+		return update(planExercise, fromCatalogue(request));
+	}
+
+	@Transactional
+	public TrainingPlanResponse deleteOwnExercise(Member member, UUID planExerciseId) {
+		TrainingPlanExercise planExercise = getPlanExerciseOrThrow(planExerciseId);
+		ownedBy(member, planExercise.getDay().getPlan());
+		return remove(planExercise);
+	}
+
+	/** A member's own programme is theirs to edit; the coach (here and in the layout tools) only reads it. */
+	static TrainingPlan coachEditable(TrainingPlan plan) {
+		if (plan.isCreatedByMember()) {
+			throw new BadRequestException("Bu, öğrencinin kendi programı; yalnızca öğrenci düzenleyebilir.");
+		}
+		return plan;
+	}
+
+	/** The member's own programme, or "not found" — the coach's plans and other members' look the same as missing. */
+	private static TrainingPlan ownedBy(Member member, TrainingPlan plan) {
+		if (!plan.isCreatedByMember() || plan.getMember() == null || !plan.getMember().getId().equals(member.getId())) {
+			throw new NotFoundException("Program bulunamadı.");
+		}
+		return plan;
+	}
+
+	private static UpsertPlanExerciseRequest fromCatalogue(UpsertPlanExerciseRequest request) {
+		if (request.exerciseId() == null) {
+			throw new BadRequestException("Hareketi listeden seç.");
+		}
+		return request;
+	}
+
+	/* ---------- the edits themselves, once it is settled who may make them ---------- */
+
+	private TrainingPlanResponse rename(TrainingPlan plan, UpsertTrainingPlanRequest request) {
+		plan.setName(request.name().trim());
+		plan.setNote(blankToNull(request.note()));
+		plan.setUpdatedAt(Instant.now());
+		return TrainingPlanMapper.toResponse(plan);
+	}
+
+	private void remove(TrainingPlan plan) {
+		// Sessions reference this plan's days, so they go first or the foreign key blocks it.
+		deleteLogsForDays(plan.getDays().stream().map(TrainingPlanDay::getId).toList());
+		planRepository.delete(plan);
+	}
+
+	private TrainingPlanResponse addDayTo(TrainingPlan plan, UpsertPlanDayRequest request) {
 		if (plan.getDays().size() >= MAX_DAYS) {
 			throw new BadRequestException("Bir programda en fazla %d antrenman günü olabilir.".formatted(MAX_DAYS));
 		}
@@ -191,18 +348,14 @@ public class TrainingPlanService {
 		return TrainingPlanMapper.toResponse(plan);
 	}
 
-	@Transactional
-	public TrainingPlanResponse updateDay(UUID dayId, UpsertPlanDayRequest request) {
-		TrainingPlanDay day = getDayOrThrow(dayId);
+	private TrainingPlanResponse rename(TrainingPlanDay day, UpsertPlanDayRequest request) {
 		day.setName(request.name().trim());
 		day.setNote(blankToNull(request.note()));
 		day.getPlan().setUpdatedAt(Instant.now());
 		return TrainingPlanMapper.toResponse(day.getPlan());
 	}
 
-	@Transactional
-	public TrainingPlanResponse deleteDay(UUID dayId) {
-		TrainingPlanDay day = getDayOrThrow(dayId);
+	private TrainingPlanResponse remove(TrainingPlanDay day) {
 		TrainingPlan plan = day.getPlan();
 		if (plan.getDays().size() <= MIN_DAYS) {
 			throw new BadRequestException("Bir programda en az %d antrenman günü olmalı; son gün silinemez."
@@ -214,11 +367,7 @@ public class TrainingPlanService {
 		return TrainingPlanMapper.toResponse(plan);
 	}
 
-	/* ---------- exercises inside a day ---------- */
-
-	@Transactional
-	public TrainingPlanResponse addExercise(UUID dayId, UpsertPlanExerciseRequest request) {
-		TrainingPlanDay day = getDayOrThrow(dayId);
+	private TrainingPlanResponse addExerciseTo(TrainingPlanDay day, UpsertPlanExerciseRequest request) {
 		Exercise exercise = exerciseService.resolve(request.exerciseId(), request.exerciseName());
 		int nextOrder = day.getExercises().stream()
 				.mapToInt(TrainingPlanExercise::getDisplayOrder).max().orElse(0) + 1;
@@ -238,9 +387,7 @@ public class TrainingPlanService {
 		return TrainingPlanMapper.toResponse(day.getPlan());
 	}
 
-	@Transactional
-	public TrainingPlanResponse updateExercise(UUID planExerciseId, UpsertPlanExerciseRequest request) {
-		TrainingPlanExercise planExercise = getPlanExerciseOrThrow(planExerciseId);
+	private TrainingPlanResponse update(TrainingPlanExercise planExercise, UpsertPlanExerciseRequest request) {
 		planExercise.setExercise(exerciseService.resolve(request.exerciseId(), request.exerciseName()));
 		Prescription prescription = prescriptionOf(request);
 		planExercise.setSetCount(prescription.setCount());
@@ -258,12 +405,10 @@ public class TrainingPlanService {
 		return TrainingPlanMapper.toResponse(planExercise.getDay().getPlan());
 	}
 
-	@Transactional
-	public TrainingPlanResponse deleteExercise(UUID planExerciseId) {
-		TrainingPlanExercise planExercise = getPlanExerciseOrThrow(planExerciseId);
+	private TrainingPlanResponse remove(TrainingPlanExercise planExercise) {
 		TrainingPlanDay day = planExercise.getDay();
 		// Recorded sets point at this prescription; drop them before it disappears.
-		setLogRepository.deleteAllByPlanExerciseId(planExerciseId);
+		setLogRepository.deleteAllByPlanExerciseId(planExercise.getId());
 		setLogRepository.flush();
 		day.getExercises().remove(planExercise);
 		day.getPlan().setUpdatedAt(Instant.now());

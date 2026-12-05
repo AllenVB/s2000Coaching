@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 098-training-plan-created-by-member
+      author: s2000
+      comment: >-
+        A member may write their own training programmes next to the coach's. Such a plan belongs to the member,
+        is never the active (coach) plan, and only the member edits it; the coach reads it.
+      changes:
+        - addColumn:
+            tableName: training_plan
+            columns:
+              - column:
+                  name: created_by_member
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false

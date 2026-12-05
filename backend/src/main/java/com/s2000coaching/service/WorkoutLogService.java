@@ -50,25 +50,35 @@ public class WorkoutLogService {
 	 */
 	@Transactional(readOnly = true)
 	public Optional<TrainingPlanResponse> findActivePlan(UUID memberId) {
-		return planRepository.findByMemberIdAndActiveTrue(memberId).map(plan -> {
-			List<UUID> dayIds = plan.getDays().stream().map(TrainingPlanDay::getId).toList();
-			List<UUID> exerciseIds = plan.getDays().stream()
-					.flatMap(day -> day.getExercises().stream())
-					.map(TrainingPlanExercise::getId)
-					.toList();
-			// Two queries however many sessions there are; a query per session is what a long-time
-			// member would otherwise pay on every visit.
-			Map<UUID, WorkoutLog> latestByDay = new HashMap<>();
-			if (!dayIds.isEmpty()) {
-				workoutLogRepository.findLatestPerDay(memberId, dayIds)
-						.forEach(log -> latestByDay.put(log.getDay().getId(), log));
-			}
-			List<SessionTopWeight> sessions = exerciseIds.isEmpty()
-					? List.of()
-					: setLogRepository.topWeightPerSession(memberId, exerciseIds);
-			return TrainingPlanMapper.toMemberResponse(plan, latestByDay,
-					TrainingPlanMapper.weightHistories(sessions));
-		});
+		return planRepository.findByMemberIdAndActiveTrue(memberId).map(plan -> withSessions(memberId, plan));
+	}
+
+	/** The programmes the member wrote themself, newest first, each with sessions attached like the active plan. */
+	@Transactional(readOnly = true)
+	public List<TrainingPlanResponse> listOwnPlans(UUID memberId) {
+		return planRepository.findAllByMemberIdAndCreatedByMemberOrderByCreatedAtDesc(memberId, true).stream()
+				.map(plan -> withSessions(memberId, plan))
+				.toList();
+	}
+
+	private TrainingPlanResponse withSessions(UUID memberId, TrainingPlan plan) {
+		List<UUID> dayIds = plan.getDays().stream().map(TrainingPlanDay::getId).toList();
+		List<UUID> exerciseIds = plan.getDays().stream()
+				.flatMap(day -> day.getExercises().stream())
+				.map(TrainingPlanExercise::getId)
+				.toList();
+		// Two queries however many sessions there are; a query per session is what a long-time
+		// member would otherwise pay on every visit.
+		Map<UUID, WorkoutLog> latestByDay = new HashMap<>();
+		if (!dayIds.isEmpty()) {
+			workoutLogRepository.findLatestPerDay(memberId, dayIds)
+					.forEach(log -> latestByDay.put(log.getDay().getId(), log));
+		}
+		List<SessionTopWeight> sessions = exerciseIds.isEmpty()
+				? List.of()
+				: setLogRepository.topWeightPerSession(memberId, exerciseIds);
+		return TrainingPlanMapper.toMemberResponse(plan, latestByDay,
+				TrainingPlanMapper.weightHistories(sessions));
 	}
 
 	@Transactional(readOnly = true)

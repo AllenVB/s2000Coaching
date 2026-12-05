@@ -13,6 +13,11 @@ public interface TrainingPlanRepository extends JpaRepository<TrainingPlan, UUID
 
 	List<TrainingPlan> findAllByMemberIdOrderByCreatedAtDesc(UUID memberId);
 
+	/** The coach's plans for the member ({@code false}) or the member's own ({@code true}). */
+	List<TrainingPlan> findAllByMemberIdAndCreatedByMemberOrderByCreatedAtDesc(UUID memberId, boolean createdByMember);
+
+	long countByMemberIdAndCreatedByMemberTrue(UUID memberId);
+
 	Optional<TrainingPlan> findByMemberIdAndActiveTrue(UUID memberId);
 
 	void deleteAllByMemberId(UUID memberId);
