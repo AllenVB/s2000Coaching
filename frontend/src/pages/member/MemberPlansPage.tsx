@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useMyCardioPlan } from '@/api/cardioApi'
+import { useMyOwnPlans } from '@/api/ownPlanApi'
 import { useMemberMealPhotos } from '@/api/mealPhotoApi'
 import { useMyNutritionPlan } from '@/api/nutritionApi'
 import { useMyTrainingPlan, useMyWorkoutLogs } from '@/api/trainingApi'
@@ -20,7 +21,7 @@ import { WeeklyNutritionAlbum } from '@/components/nutrition/WeeklyNutritionAlbu
 import { useMemberProfileSync } from '@/hooks/useMemberProfileSync'
 import { PdfButton } from '@/components/plans/PdfButton'
 import { usePlanDownload } from '@/lib/pdf/usePlanDownload'
-import { ArrowLeftIcon, ArrowRightIcon, HistoryIcon, PlusIcon } from '@/components/ui/icons'
+import { ArrowLeftIcon, ArrowRightIcon, HistoryIcon, PencilIcon, PlusIcon } from '@/components/ui/icons'
 import { ComingSoonCard, PageHeading } from '@/components/ui/PageHeading'
 import { TabPanel } from '@/components/ui/TabPanel'
 import { SectionTabs, tabFromParam } from '@/components/ui/SectionTabs'
@@ -108,7 +109,21 @@ export function MemberPlansPage() {
       <TabPanel tabs={TABS} value={tab} onChange={changeTab}>
         {view === 'plan' ? (
           <>
-            {tab === 'antrenman' ? <TrainingProgram download={download} /> : null}
+            {tab === 'antrenman' ? (
+              <>
+                <TrainingProgram download={download} />
+                <Link
+                  to="/uye/kendi-programlarim"
+                  className="mt-6 flex min-h-14 w-full items-center gap-3 rounded-2xl border border-border bg-surface px-5 text-left transition-colors hover:border-white/20"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
+                    <PencilIcon className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 flex-1 font-semibold text-text-primary">Kendi programlarım</span>
+                  <ArrowRightIcon className="h-4 w-4 shrink-0 text-text-muted" />
+                </Link>
+              </>
+            ) : null}
             {tab === 'beslenme' ? <NutritionProgram download={download} /> : null}
             {tab === 'kardiyo' ? <CardioProgram download={download} /> : null}
             <button
@@ -164,13 +179,17 @@ export function MemberPlansPage() {
 
 /** Today's (or the chosen) session of the plan, set by set; the day after the last one logged comes up first. */
 function WorkoutEntry({ initialDayId, initialDate }: { initialDayId?: string; initialDate?: string }) {
-  const { data: plan, isLoading: planLoading } = useMyTrainingPlan()
+  const { data: coachPlan, isLoading: planLoading } = useMyTrainingPlan()
+  const { data: own, isLoading: ownLoading } = useMyOwnPlans()
   const { data: logs, isPending } = useMyWorkoutLogs()
   const [target, setTarget] = useState<{ dayId: string; date: string } | null>(null)
 
-  if (planLoading || isPending) {
+  if (planLoading || ownLoading || isPending) {
     return <div className="h-40 animate-pulse rounded-2xl border border-border bg-surface" />
   }
+  // The coach's programme, or one of the member's own when the chosen day is from there (a day id says which).
+  const wanted = target?.dayId ?? initialDayId
+  const plan = (wanted ? own?.find((candidate) => candidate.days.some((day) => day.id === wanted)) : undefined) ?? coachPlan
   if (!plan || plan.days.length === 0) {
     return (
       <ComingSoonCard

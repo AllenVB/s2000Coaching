@@ -6,6 +6,7 @@ import { useDeleteMyWorkoutLog, useMyTrainingPlan, useMyTrainingStats, useMyWork
 import { WeekTracker } from '@/components/history/WeekTracker'
 import { BestSetProgress } from '@/components/training/BestSetProgress'
 import { CoachReactionNote } from '@/components/training/CoachReactionNote'
+import { useMyOwnPlans } from '@/api/ownPlanApi'
 import { MyMuscleInsights } from '@/components/muscle/MuscleInsights'
 import { TrainingStatsView } from '@/components/training/TrainingStatsView'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -23,6 +24,7 @@ const HISTORY_MONTHS = 3
  */
 export function WorkoutHistoryList({ onEdit }: { onEdit: (log: WorkoutLog) => void }) {
   const { data: plan, isLoading: planLoading } = useMyTrainingPlan()
+  const { data: own } = useMyOwnPlans()
   const { data: logs, isPending, error } = useMyWorkoutLogs()
   const { data: stats } = useMyTrainingStats()
   const deleteLog = useDeleteMyWorkoutLog()
@@ -40,7 +42,7 @@ export function WorkoutHistoryList({ onEdit }: { onEdit: (log: WorkoutLog) => vo
   }
 
   // Only days of the programme the member is on can be opened again; an older programme's days are not shown.
-  const activeDayIds = new Set(plan?.days.map((day) => day.id) ?? [])
+  const activeDayIds = new Set([...(plan?.days ?? []), ...(own ?? []).flatMap((entry) => entry.days)].map((day) => day.id))
   const recent = recentLogs(logs ?? [], todayIso(), HISTORY_MONTHS)
   const months = groupByMonth(recent)
 

@@ -1,6 +1,6 @@
 import { MUSCLE_TONE } from '@/lib/muscleVolume'
 import type { MuscleLoad } from '@/types/muscleLoad'
-import { MUSCLES, type Muscle } from '@/types/training'
+import { MUSCLES, muscleLabel, type Muscle } from '@/types/training'
 
 /** Least worked → most worked, for the "Isı" view. */
 export const LOAD_STOPS = [
@@ -47,4 +47,12 @@ export function loadRatios(load: MuscleLoad | null | undefined): Map<Muscle, num
 /** "12", "7,5": effective sets as the member reads them. */
 export function setsText(sets: number): string {
   return Number.isInteger(sets) ? String(sets) : sets.toFixed(1).replace('.', ',')
+}
+
+/** "Göğüs %60 · Ön omuz %20 · Triceps %20": how an exercise's work splits between muscles, largest share first. */
+export function sharesText(shares: readonly { muscle: Muscle; share: number }[] | undefined): string {
+  return [...(shares ?? [])]
+    .sort((a, b) => b.share - a.share)
+    .map((entry) => `${muscleLabel(entry.muscle)} %${entry.share}`)
+    .join(' · ')
 }
