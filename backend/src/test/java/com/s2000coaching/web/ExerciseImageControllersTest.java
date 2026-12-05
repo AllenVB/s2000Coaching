@@ -78,7 +78,8 @@ class ExerciseImageControllersTest {
 
 	@Test
 	void shouldLetTheCoachUploadReplaceAndRemoveAnImage() {
-		var response = new ExerciseResponse(exerciseId, "Squat", null, null, null, null, true, Instant.now(), List.of(), List.of());
+		var response = new ExerciseResponse(exerciseId, "Squat", null, null, null, null, true, Instant.now(), List.of(), List.of(),
+				com.s2000coaching.domain.MuscleSource.NONE);
 		when(exerciseService.setImage(any(), any())).thenReturn(response);
 		when(exerciseService.removeImage(exerciseId)).thenReturn(response);
 

@@ -12,7 +12,6 @@ import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.MapKeyEnumerated;
 import jakarta.persistence.Table;
 import java.time.Instant;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
@@ -58,17 +57,16 @@ public class Exercise {
 	private Instant createdAt;
 
 	/**
-	 * The muscles the coach named for this exercise, each as the main one or a helper; empty when none were named,
-	 * and then {@link #effectiveMuscles()} falls back on the coarse group.
+	 * How the coach split this exercise's work between muscles, in percent (together 100); empty when the coach has
+	 * not set it, and then {@link #effectiveMuscles()} reads the split from the name or the coarse group.
 	 */
 	@ElementCollection
 	@CollectionTable(name = "exercise_muscle", joinColumns = @JoinColumn(name = "exercise_id"))
 	@MapKeyColumn(name = "muscle", length = 20)
 	@MapKeyEnumerated(EnumType.STRING)
-	@Enumerated(EnumType.STRING)
-	@Column(name = "role", length = 10, nullable = false)
+	@Column(name = "share", nullable = false)
 	@BatchSize(size = 100)
-	private Map<Muscle, MuscleRole> muscles = new EnumMap<>(Muscle.class);
+	private Map<Muscle, Integer> muscles = new EnumMap<>(Muscle.class);
 
 	protected Exercise() {
 	}
@@ -157,19 +155,23 @@ public class Exercise {
 		return createdAt;
 	}
 
-	public Map<Muscle, MuscleRole> getMuscles() {
+	public Map<Muscle, Integer> getMuscles() {
 		return Collections.unmodifiableMap(muscles);
 	}
 
-	/** A muscle named both ways counts as the main one. */
-	public void setMuscles(Collection<Muscle> primary, Collection<Muscle> secondary) {
+	/** Replaces the coach's split; an empty one hands the exercise back to its name and group. */
+	public void setMuscles(Map<Muscle, Integer> shares) {
 		muscles.clear();
-		secondary.forEach(muscle -> muscles.put(muscle, MuscleRole.SECONDARY));
-		primary.forEach(muscle -> muscles.put(muscle, MuscleRole.PRIMARY));
+		muscles.putAll(shares);
 	}
 
-	/** What the muscle map counts: the named muscles, or the group's defaults when none are named. */
-	public Map<Muscle, MuscleRole> effectiveMuscles() {
-		return muscles.isEmpty() ? MuscleDefaults.forGroup(muscleGroup) : getMuscles();
+	/** Where the split the muscle map counts comes from. */
+	public MuscleSource muscleSource() {
+		return muscles.isEmpty() ? MuscleShares.suggest(name, muscleGroup).source() : MuscleSource.NAMED;
+	}
+
+	/** What the muscle map counts: the coach's split, or what the name — failing that, the group — suggests. */
+	public Map<Muscle, Integer> effectiveMuscles() {
+		return muscles.isEmpty() ? MuscleShares.suggest(name, muscleGroup).shares() : getMuscles();
 	}
 }

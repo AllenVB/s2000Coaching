@@ -2,7 +2,7 @@ package com.s2000coaching.service;
 
 import com.s2000coaching.domain.Exercise;
 import com.s2000coaching.domain.Muscle;
-import com.s2000coaching.domain.MuscleRole;
+import com.s2000coaching.domain.MuscleShares;
 import com.s2000coaching.exception.BadRequestException;
 import com.s2000coaching.exception.NotFoundException;
 import com.s2000coaching.repository.ExerciseRepository;
@@ -26,15 +26,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * How hard each muscle was worked over the last days, for the muscle map: every recorded set with at least one rep
- * counts 1 for the muscles its exercise is for and 0.5 for the ones that help ("effective sets").
+ * How hard each muscle was worked over the last days, for the muscle map ("effective sets"): every recorded set with
+ * at least one rep counts 1 for the muscle with the largest share of its exercise and, for every other muscle, its
+ * share over that largest one — a bench press set of chest 60 · front delt 20 · triceps 20 is 1 chest set and a
+ * third of a set for each helper.
  */
 @Service
 public class MuscleLoadService {
 
 	public static final int MIN_DAYS = 1;
 	public static final int MAX_DAYS = 90;
-	static final double SECONDARY_SHARE = 0.5;
 
 	private final SetLogRepository setLogs;
 	private final WorkoutLogRepository workoutLogs;
@@ -79,8 +80,9 @@ public class MuscleLoadService {
 			if (exercise == null) {
 				continue;
 			}
-			exercise.effectiveMuscles().forEach((muscle, role) -> sets.merge(muscle,
-					count.sets() * (role == MuscleRole.PRIMARY ? 1.0 : SECONDARY_SHARE), Double::sum));
+			Map<Muscle, Integer> shares = exercise.effectiveMuscles();
+			double largest = MuscleShares.largest(shares);
+			shares.forEach((muscle, share) -> sets.merge(muscle, count.sets() * share / largest, Double::sum));
 		}
 
 		List<MuscleSets> muscles = sets.entrySet().stream()

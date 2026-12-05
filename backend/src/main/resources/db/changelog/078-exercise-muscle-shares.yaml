@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 099-exercise-muscle-share
+      author: s2000
+      comment: >-
+        An exercise's muscles carry a percent share of its work (together 100) instead of a main/helper role. The
+        muscle map counts a set fully for the largest share and for the others in proportion. Existing rows are
+        converted with a main muscle weighing twice a helper, rounded to steps of 5.
+      changes:
+        - addColumn:
+            tableName: exercise_muscle
+            columns:
+              - column: { name: share, type: integer }
+        - sql:
+            sql: >-
+              UPDATE exercise_muscle em
+              SET share = converted.share
+              FROM (
+                SELECT exercise_id, muscle,
+                  GREATEST(5, (ROUND(20.0 * weight / SUM(weight) OVER (PARTITION BY exercise_id)) * 5)::integer) AS share
+                FROM (
+                  SELECT exercise_id, muscle, CASE role WHEN 'PRIMARY' THEN 2 ELSE 1 END AS weight
+                  FROM exercise_muscle
+                ) weighted
+              ) converted
+              WHERE em.exercise_id = converted.exercise_id AND em.muscle = converted.muscle
+        - addNotNullConstraint:
+            tableName: exercise_muscle
+            columnName: share
+            columnDataType: integer
+        - dropColumn:
+            tableName: exercise_muscle
+            columnName: role

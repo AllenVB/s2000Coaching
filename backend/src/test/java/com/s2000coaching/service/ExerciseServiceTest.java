@@ -8,13 +8,18 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.s2000coaching.domain.Exercise;
+import com.s2000coaching.domain.Muscle;
 import com.s2000coaching.domain.MuscleGroup;
+import com.s2000coaching.domain.MuscleSource;
+import com.s2000coaching.exception.BadRequestException;
 import com.s2000coaching.exception.ConflictException;
 import com.s2000coaching.exception.NotFoundException;
 import com.s2000coaching.repository.ExerciseRepository;
 import com.s2000coaching.repository.TrainingPlanExerciseRepository;
+import com.s2000coaching.web.dto.MuscleShareEntry;
 import com.s2000coaching.web.dto.UpsertExerciseRequest;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -231,5 +236,66 @@ class ExerciseServiceTest {
 
 		verify(exerciseRepository).delete(exercise);
 		verify(photoStorage).delete("img-key");
+	}
+
+	@org.junit.jupiter.api.Nested
+	class MuscleSplit {
+
+		private static MuscleShareEntry share(Muscle muscle, int share) {
+			return new MuscleShareEntry(muscle, share);
+		}
+
+		@Test
+		void shouldAcceptStepsOfFiveThatAddUpToAHundred() {
+			assertThat(ExerciseService.validShares(List.of(share(Muscle.GOGUS, 60), share(Muscle.ON_OMUZ, 25),
+					share(Muscle.TRICEPS, 15)))).containsOnlyKeys(Muscle.GOGUS, Muscle.ON_OMUZ, Muscle.TRICEPS);
+		}
+
+		@Test
+		void shouldAcceptAnEmptySplitThatHandsTheExerciseBackToItsName() {
+			assertThat(ExerciseService.validShares(List.of())).isEmpty();
+		}
+
+		@Test
+		void shouldRefuseASplitThatDoesNotAddUpToAHundred() {
+			assertThatThrownBy(() -> ExerciseService.validShares(List.of(share(Muscle.GOGUS, 60),
+					share(Muscle.TRICEPS, 20))))
+					.isInstanceOf(BadRequestException.class)
+					.hasMessageContaining("%100")
+					.hasMessageContaining("%80");
+		}
+
+		@Test
+		void shouldRefuseAShareThatIsNotAStepOfFive() {
+			assertThatThrownBy(() -> ExerciseService.validShares(List.of(share(Muscle.GOGUS, 63),
+					share(Muscle.TRICEPS, 37))))
+					.isInstanceOf(BadRequestException.class)
+					.hasMessageContaining("%5");
+		}
+
+		@Test
+		void shouldRefuseAMuscleNamedTwice() {
+			assertThatThrownBy(() -> ExerciseService.validShares(List.of(share(Muscle.GOGUS, 50),
+					share(Muscle.GOGUS, 50))))
+					.isInstanceOf(BadRequestException.class);
+		}
+
+		@Test
+		void shouldLeaveTheSplitAloneWhenAnUpdateCarriesNone() {
+			var exercise = existing();
+			exercise.setMuscles(java.util.Map.of(Muscle.GOGUS, 100));
+
+			exerciseService.update(exercise.getId(), new UpsertExerciseRequest(exercise.getName(), null, null, null));
+
+			assertThat(exercise.getMuscles()).containsOnlyKeys(Muscle.GOGUS);
+		}
+
+		@Test
+		void shouldSuggestTheSplitTheNameReads() {
+			var suggestion = exerciseService.suggestMuscles("Chest Press", null);
+
+			assertThat(suggestion.source()).isEqualTo(MuscleSource.NAME);
+			assertThat(suggestion.muscleShares()).first().isEqualTo(share(Muscle.GOGUS, 60));
+		}
 	}
 }

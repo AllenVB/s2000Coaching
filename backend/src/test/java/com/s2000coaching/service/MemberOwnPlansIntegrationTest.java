@@ -61,7 +61,7 @@ class MemberOwnPlansIntegrationTest {
 
 	private ExerciseResponse squat() {
 		return exerciseService.create(new UpsertExerciseRequest("Squat " + UUID.randomUUID(), MuscleGroup.BACAK, null,
-				null, List.of(Muscle.ON_BACAK, Muscle.KALCA), List.of()));
+				null));
 	}
 
 	private static UpsertPlanExerciseRequest fromCatalogue(UUID exerciseId) {
