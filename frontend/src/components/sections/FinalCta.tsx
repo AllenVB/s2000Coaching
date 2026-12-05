@@ -9,7 +9,7 @@ export function FinalCta() {
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         {/* The page's last word gets the same ember edge as the featured package: the two
             places where the reader is asked to act look like each other. */}
-        <div className="mx-auto max-w-4xl rounded-[32px] bg-gradient-to-br from-primary via-primary-deep to-accent-orange p-[2px] shadow-[0_30px_70px_-40px_rgba(255,107,44,0.7)]">
+        <div className="mx-auto max-w-4xl rounded-[32px] bg-gradient-to-br from-primary via-primary-deep to-accent-orange p-[2px] shadow-[0_30px_70px_-40px_rgba(224,137,95,0.7)]">
           <div className="ember-wash relative flex flex-col items-center overflow-hidden rounded-[30px] bg-canvas p-10 text-center sm:p-16">
             <span className="mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.28em] text-primary">
               <span className="h-px w-8 bg-primary" aria-hidden />

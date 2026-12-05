@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useLocation, useOutletContext, useParams } from 
 
 import { useMember } from '@/api/adminMembersApi'
 import { MemberStatusBadge } from '@/components/member/MemberStatusBadge'
+import { ChipStrip } from '@/components/ui/ChipStrip'
 import { ArrowLeftIcon } from '@/components/ui/icons'
 import { useSignOutOn401 } from '@/hooks/useAdminSession'
 import { formatDate } from '@/lib/date'
@@ -25,9 +26,9 @@ interface DetailTab {
 }
 
 /**
- * A student's file in five parts. "Özet" is everything at a glance and the place a revision starts; "Planlar" holds
- * the three plans with their editors; "Takip" is what the student logged and how the numbers move; "İletişim" is the
- * conversation and the coach's own notes; "Bilgiler" the profile, membership and account.
+ * A student's file in four parts, as in the mobile app. "Özet" is everything at a glance and the place a revision starts; "Planlar" holds
+ * the three plans with their editors; "Takip" is what the student logged and how the numbers move; "Bilgiler" the profile, membership
+ * and account, with the conversation and the coach's own notes beside it.
  */
 const tabGroups: { label: string; tabs: DetailTab[] }[] = [
   { label: 'Özet', tabs: [{ to: '.', label: 'Özet', end: true }] },
@@ -47,13 +48,13 @@ const tabGroups: { label: string; tabs: DetailTab[] }[] = [
     ],
   },
   {
-    label: 'İletişim',
+    label: 'Bilgiler',
     tabs: [
+      { to: 'bilgiler', label: 'Bilgiler' },
       { to: 'mesajlar', label: 'Mesajlar' },
       { to: 'notlar', label: 'Notlar' },
     ],
   },
-  { label: 'Bilgiler', tabs: [{ to: 'bilgiler', label: 'Bilgiler' }] },
 ]
 
 /** The group whose tab matches the address; the first group (Özet) when none does. */
@@ -158,7 +159,7 @@ export function MemberDetailPage() {
           ) : null}
 
           <nav aria-label="Üye bölümleri" className="mb-6 space-y-2 border-b border-border pb-3">
-            <div className="grid grid-cols-5 gap-1">
+            <div className="grid grid-cols-4 gap-1">
               {tabGroups.map((group, index) => (
                 <Link
                   key={group.label}
@@ -173,22 +174,24 @@ export function MemberDetailPage() {
               ))}
             </div>
             {tabGroups[groupIndex].tabs.length > 1 ? (
-            <div className="-mx-1 flex gap-1 overflow-x-auto px-1">
+            <ChipStrip label="Bölümün parçaları">
               {tabGroups[groupIndex].tabs.map((tab) => (
                 <NavLink
                   key={tab.label}
                   to={tab.to}
                   end={tab.end}
                   className={({ isActive }) =>
-                    `inline-flex min-h-10 shrink-0 items-center rounded-lg px-3.5 text-xs font-semibold tracking-wide transition-colors ${
-                      isActive ? 'bg-white/10 text-primary' : 'text-text-secondary hover:bg-white/5 hover:text-text-primary'
+                    `inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-xs font-semibold transition-colors ${
+                      isActive
+                        ? 'border-primary bg-primary/15 text-primary'
+                        : 'border-border-strong text-text-secondary hover:border-primary/60 hover:text-text-primary'
                     }`
                   }
                 >
                   {tab.label}
                 </NavLink>
               ))}
-            </div>
+            </ChipStrip>
             ) : null}
           </nav>
 

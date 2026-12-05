@@ -13,7 +13,7 @@ interface ButtonProps extends ComponentPropsWithRef<'button'> {
 // cannot be used inside a shadow's alpha; the two are kept in step by hand.
 const variantClasses: Record<Variant, string> = {
   primary:
-    'bg-primary text-canvas hover:bg-primary-hover shadow-[0_6px_20px_-6px_rgba(255,107,44,0.65)] hover:shadow-[0_10px_28px_-6px_rgba(255,107,44,0.8)]',
+    'bg-primary text-canvas hover:bg-primary-hover shadow-[0_6px_20px_-6px_rgba(224,137,95,0.65)] hover:shadow-[0_10px_28px_-6px_rgba(224,137,95,0.8)]',
   secondary:
     'bg-surface-elevated text-text-primary border border-border-strong hover:border-primary/60 hover:bg-surface-high',
   ghost: 'bg-transparent text-text-secondary hover:text-text-primary hover:bg-text-primary/5',

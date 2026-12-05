@@ -2,6 +2,7 @@ import { Fragment, useMemo, useState } from 'react'
 
 import { useSaveWorkoutLog } from '@/api/trainingApi'
 import { Button } from '@/components/ui/Button'
+import { Chip, ChipStrip } from '@/components/ui/ChipStrip'
 import { formatDate, todayIso } from '@/lib/date'
 import { haptic } from '@/lib/haptics'
 import { previousSets, setText } from '@/lib/workoutStats'
@@ -58,7 +59,7 @@ export function WorkoutTableLogger({
 
       {/* Date and day as chips side by side: one tap each, instead of numbered steps and a drop-down. */}
       <div className="mt-4 space-y-3">
-        <ChipRow label="Tarih">
+        <ChipStrip label="Tarih">
           {[
             { label: 'Bugün', value: today },
             { label: 'Dün', value: shiftDay(today, -1) },
@@ -73,18 +74,18 @@ export function WorkoutTableLogger({
             max={today}
             aria-label="Antrenman tarihi"
             onChange={(event) => event.target.value && onChange({ dayId: day.id, date: event.target.value })}
-            className={`h-10 rounded-full border px-3 text-xs font-semibold text-text-secondary ${
+            className={`h-10 shrink-0 rounded-full border px-3 text-xs font-semibold text-text-secondary ${
               date !== today && date !== shiftDay(today, -1) ? 'border-primary bg-primary/15 text-primary' : 'border-border-strong bg-transparent'
             }`}
           />
-        </ChipRow>
-        <ChipRow label="Gün">
+        </ChipStrip>
+        <ChipStrip label="Gün">
           {plan.days.map((candidate) => (
             <Chip key={candidate.id} selected={candidate.id === day.id} onClick={() => onChange({ dayId: candidate.id, date })}>
               {candidate.name}
             </Chip>
           ))}
-        </ChipRow>
+        </ChipStrip>
       </div>
 
       {existing ? (
@@ -139,32 +140,6 @@ function LastTime({ last, onCopy }: { last: Last; onCopy: (weights: (number | nu
 }
 
 /** A labelled row of choices ("Tarih: Bugün · Dün · …", "Gün: Push · Pull · Leg"). */
-function ChipRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={label}>
-      <span className="w-10 shrink-0 text-xs font-semibold uppercase tracking-wider text-text-muted">{label}</span>
-      {children}
-    </div>
-  )
-}
-
-function Chip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={onClick}
-      className={`h-10 rounded-full border px-4 text-xs font-semibold transition-colors ${
-        selected
-          ? 'border-primary bg-primary/15 text-primary'
-          : 'border-border-strong text-text-secondary hover:border-primary/60 hover:text-text-primary'
-      }`}
-    >
-      {children}
-    </button>
-  )
-}
-
 function LoggerTable({
   day,
   date,
