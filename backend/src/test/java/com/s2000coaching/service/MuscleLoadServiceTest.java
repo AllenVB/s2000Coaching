@@ -23,6 +23,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -54,9 +55,9 @@ class MuscleLoadServiceTest {
 		service = new MuscleLoadService(setLogs, workoutLogs, exercises, members, clock);
 	}
 
-	private static Exercise exercise(MuscleGroup group, List<Muscle> primary, List<Muscle> secondary) {
-		Exercise exercise = new Exercise(UUID.randomUUID(), "Hareket", group, null, null, Instant.now());
-		exercise.setMuscles(primary, secondary);
+	private static Exercise exercise(String name, MuscleGroup group, Map<Muscle, Integer> shares) {
+		Exercise exercise = new Exercise(UUID.randomUUID(), name, group, null, null, Instant.now());
+		exercise.setMuscles(shares);
 		return exercise;
 	}
 
@@ -68,10 +69,11 @@ class MuscleLoadServiceTest {
 	class ForMember {
 
 		@Test
-		void shouldCountMainMusclesFullyAndHelpersByHalf() {
+		void shouldCountTheFocusFullyAndHelpersByTheirShareOfIt() {
 			UUID memberId = UUID.randomUUID();
-			Exercise bench = exercise(MuscleGroup.GOGUS, List.of(Muscle.GOGUS), List.of(Muscle.TRICEPS, Muscle.ON_OMUZ));
-			Exercise pushdown = exercise(MuscleGroup.KOL, List.of(Muscle.TRICEPS), List.of());
+			Exercise bench = exercise("Hareket", MuscleGroup.GOGUS,
+					Map.of(Muscle.GOGUS, 50, Muscle.TRICEPS, 25, Muscle.ON_OMUZ, 25));
+			Exercise pushdown = exercise("Hareket", MuscleGroup.KOL, Map.of(Muscle.TRICEPS, 100));
 			LocalDate from = TODAY.minusDays(6);
 			when(setLogs.setsPerExerciseSince(memberId, from)).thenReturn(List.of(
 					new ExerciseSetCount(bench.getId(), 4), new ExerciseSetCount(pushdown.getId(), 3)));
@@ -103,16 +105,28 @@ class MuscleLoadServiceTest {
 		}
 
 		@Test
-		void shouldFallBackOnTheGroupForAnExerciseWithoutMuscles() {
+		void shouldReadTheSplitFromTheNameForAnExerciseWithoutOne() {
 			UUID memberId = UUID.randomUUID();
-			Exercise curl = exercise(MuscleGroup.KOL, List.of(), List.of());
-			when(setLogs.setsPerExerciseSince(any(), any())).thenReturn(List.of(new ExerciseSetCount(curl.getId(), 2)));
-			when(exercises.findAllById(any())).thenReturn(List.of(curl));
+			Exercise chestPress = exercise("Chest Press", null, Map.of());
+			when(setLogs.setsPerExerciseSince(any(), any()))
+					.thenReturn(List.of(new ExerciseSetCount(chestPress.getId(), 6)));
+			when(exercises.findAllById(any())).thenReturn(List.of(chestPress));
 
 			MuscleLoadResponse response = service.forMember(memberId, 7);
 
-			assertThat(setsOf(response, Muscle.BICEPS)).isEqualTo(2.0);
-			assertThat(setsOf(response, Muscle.ON_KOL)).isEqualTo(1.0);
+			assertThat(setsOf(response, Muscle.GOGUS)).isEqualTo(6.0);
+			assertThat(setsOf(response, Muscle.ON_OMUZ)).isEqualTo(2.0);
+			assertThat(setsOf(response, Muscle.TRICEPS)).isEqualTo(2.0);
+		}
+
+		@Test
+		void shouldCountNothingForAnExerciseThatWorksNoMuscle() {
+			UUID memberId = UUID.randomUUID();
+			Exercise burpee = exercise("Burpee", MuscleGroup.TUM_VUCUT, Map.of());
+			when(setLogs.setsPerExerciseSince(any(), any())).thenReturn(List.of(new ExerciseSetCount(burpee.getId(), 5)));
+			when(exercises.findAllById(any())).thenReturn(List.of(burpee));
+
+			assertThat(service.forMember(memberId, 7).muscles()).allSatisfy(entry -> assertThat(entry.sets()).isZero());
 		}
 
 		@Test

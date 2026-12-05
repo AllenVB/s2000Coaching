@@ -1,46 +1,33 @@
 import { useState } from 'react'
 
-import { useUpdateExercise } from '@/api/trainingApi'
+import { useMuscleSuggestion, useUpdateExercise } from '@/api/trainingApi'
 import { Button } from '@/components/ui/Button'
-import { groupMuscles, suggestMuscles, type MuscleSet } from '@/lib/muscleSuggest'
-import { MUSCLES, muscleLabel, type Exercise, type Muscle } from '@/types/training'
-
-type Role = 'primary' | 'secondary' | null
-
-function roleOf(set: MuscleSet, muscle: Muscle): Role {
-  if (set.primary.includes(muscle)) return 'primary'
-  if (set.secondary.includes(muscle)) return 'secondary'
-  return null
-}
-
-/** One tap moves a muscle along: none → main → helper → none. */
-function cycle(set: MuscleSet, muscle: Muscle): MuscleSet {
-  const role = roleOf(set, muscle)
-  const primary = set.primary.filter((entry) => entry !== muscle)
-  const secondary = set.secondary.filter((entry) => entry !== muscle)
-  if (role === null) return { primary: [...primary, muscle], secondary }
-  if (role === 'primary') return { primary, secondary: [...secondary, muscle] }
-  return { primary, secondary }
-}
-
-function summary(set: MuscleSet): string {
-  const main = set.primary.map(muscleLabel).join(', ')
-  const helpers = set.secondary.map(muscleLabel).join(', ')
-  return [main, helpers ? `yardımcı: ${helpers}` : ''].filter(Boolean).join(' · ')
-}
+import {
+  canSaveShares,
+  SHARE_STEP,
+  SHARE_TOTAL,
+  shareOf,
+  sharesText,
+  sharesTotal,
+  sourceNote,
+  stepShare,
+} from '@/lib/muscleShares'
+import { MUSCLES, type Exercise, type MuscleShare } from '@/types/training'
 
 /**
- * The muscles an exercise works, for the members' muscle map: what the coach named, or — until then — what its
- * group stands for. "Ada göre öner" fills them in from the exercise's name.
+ * How an exercise's work splits between muscles, in percent, for the members' muscle map: the muscle with the largest
+ * share counts a full set, the others in proportion. Until the coach sets it, the server reads it from the name (or
+ * the group); "Ada göre öner" loads that suggestion into the editor.
  */
 export function ExerciseMuscleEditor({ exercise }: { exercise: Exercise }) {
   const updateExercise = useUpdateExercise()
-  const named: MuscleSet = { primary: exercise.primaryMuscles ?? [], secondary: exercise.secondaryMuscles ?? [] }
-  const hasNamed = named.primary.length + named.secondary.length > 0
+  const suggestion = useMuscleSuggestion()
+  const named = exercise.muscleShares ?? []
+  const effective = exercise.effectiveMuscleShares ?? named
   const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState<MuscleSet>(named)
+  const [draft, setDraft] = useState<MuscleShare[]>(effective)
 
-  const save = () =>
+  const save = (muscleShares: MuscleShare[]) =>
     updateExercise.mutate(
       {
         exerciseId: exercise.id,
@@ -49,24 +36,29 @@ export function ExerciseMuscleEditor({ exercise }: { exercise: Exercise }) {
           muscleGroup: exercise.muscleGroup,
           note: exercise.note,
           videoUrl: exercise.videoUrl,
-          primaryMuscles: draft.primary,
-          secondaryMuscles: draft.secondary,
+          muscleShares,
         },
       },
       { onSuccess: () => setEditing(false) },
     )
 
+  const suggest = () =>
+    suggestion.mutate(
+      { name: exercise.name, muscleGroup: exercise.muscleGroup },
+      { onSuccess: (result) => setDraft(result.muscleShares) },
+    )
+
   if (!editing) {
-    const shown = hasNamed ? named : groupMuscles(exercise.muscleGroup)
+    const note = sourceNote(exercise.muscleSource)
     return (
       <div className="mt-1 text-xs">
         <span className="text-text-muted">
-          Kaslar{hasNamed ? '' : ' (gruptan)'}: {summary(shown) || 'yok'}
+          Kaslar{note ? ` (${note})` : ''}: {sharesText(effective) || 'yok'}
         </span>{' '}
         <button
           type="button"
           onClick={() => {
-            setDraft(hasNamed ? named : suggestMuscles(exercise.name, exercise.muscleGroup))
+            setDraft(effective)
             setEditing(true)
           }}
           className="font-semibold text-accent-orange hover:underline"
@@ -77,43 +69,69 @@ export function ExerciseMuscleEditor({ exercise }: { exercise: Exercise }) {
     )
   }
 
+  const total = sharesTotal(draft)
+  const saveable = canSaveShares(draft) && draft.length > 0
+
   return (
     <div className="mt-2 space-y-2">
       <p className="text-xs text-text-muted">
-        Dokundukça değişir: <strong className="text-text-primary">ana kas</strong> → yardımcı → yok. Ana kasın her
-        seti 1, yardımcının yarım sayılır.
+        Her kasın hareketteki payı, toplam <strong className="text-text-primary">%{SHARE_TOTAL}</strong>. En yüksek
+        paylı kas setin tamamını, diğerleri payı oranında sayar (göğüs %60, triceps %20 → triceps üçte bir set).
       </p>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={`${exercise.name} kasları`}>
+      <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2" aria-label={`${exercise.name} kas payları`}>
         {MUSCLES.map(({ value, label }) => {
-          const role = roleOf(draft, value)
+          const share = shareOf(draft, value)
           return (
-            <button
+            <li
               key={value}
-              type="button"
-              aria-pressed={role !== null}
-              onClick={() => setDraft(cycle(draft, value))}
-              className={`h-8 rounded-full border px-3 text-xs font-semibold transition-colors ${
-                role === 'primary'
-                  ? 'border-primary bg-primary/20 text-primary'
-                  : role === 'secondary'
-                    ? 'border-primary/50 text-text-primary'
-                    : 'border-border-strong text-text-muted hover:text-text-primary'
+              className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1 text-xs ${
+                share > 0 ? 'border-primary/60 text-text-primary' : 'border-border text-text-muted'
               }`}
             >
-              {label}
-              {role === 'secondary' ? ' · yardımcı' : ''}
-            </button>
+              <span className="min-w-0 truncate font-semibold">{label}</span>
+              <span className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label={`${label} payını azalt`}
+                  disabled={share === 0}
+                  onClick={() => setDraft(stepShare(draft, value, -SHARE_STEP))}
+                  className="h-7 w-7 rounded-full border border-border-strong font-bold disabled:opacity-30"
+                >
+                  −
+                </button>
+                <span className="w-10 text-center font-bold tabular-nums">%{share}</span>
+                <button
+                  type="button"
+                  aria-label={`${label} payını artır`}
+                  disabled={share >= SHARE_TOTAL}
+                  onClick={() => setDraft(stepShare(draft, value, SHARE_STEP))}
+                  className="h-7 w-7 rounded-full border border-border-strong font-bold disabled:opacity-30"
+                >
+                  +
+                </button>
+              </span>
+            </li>
           )
         })}
-      </div>
+      </ul>
+      <p className={`text-xs font-semibold ${total === SHARE_TOTAL ? 'text-success' : 'text-error'}`} role="status">
+        Toplam %{total}
+        {total === SHARE_TOTAL ? '' : ` — %${SHARE_TOTAL} olmalı`}
+      </p>
       {updateExercise.isError ? <p className="text-xs text-error">{updateExercise.error.message}</p> : null}
+      {suggestion.isError ? <p className="text-xs text-error">{suggestion.error.message}</p> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" disabled={updateExercise.isPending} onClick={save}>
+        <Button type="button" size="sm" disabled={updateExercise.isPending || !saveable} onClick={() => save(draft)}>
           {updateExercise.isPending ? 'Kaydediliyor…' : 'Kaydet'}
         </Button>
-        <Button type="button" size="sm" variant="ghost" onClick={() => setDraft(suggestMuscles(exercise.name, exercise.muscleGroup))}>
+        <Button type="button" size="sm" variant="ghost" disabled={suggestion.isPending} onClick={suggest}>
           Ada göre öner
         </Button>
+        {named.length > 0 ? (
+          <Button type="button" size="sm" variant="ghost" disabled={updateExercise.isPending} onClick={() => save([])}>
+            Ada göre bırak
+          </Button>
+        ) : null}
         <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(false)}>
           Vazgeç
         </Button>

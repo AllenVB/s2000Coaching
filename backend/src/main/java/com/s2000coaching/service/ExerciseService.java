@@ -1,6 +1,9 @@
 package com.s2000coaching.service;
 
 import com.s2000coaching.domain.Exercise;
+import com.s2000coaching.domain.Muscle;
+import com.s2000coaching.domain.MuscleGroup;
+import com.s2000coaching.domain.MuscleShares;
 import com.s2000coaching.exception.BadRequestException;
 import com.s2000coaching.exception.ConflictException;
 import com.s2000coaching.exception.NotFoundException;
@@ -8,11 +11,14 @@ import com.s2000coaching.repository.ExerciseRepository;
 import com.s2000coaching.repository.TrainingPlanExerciseRepository;
 import com.s2000coaching.storage.PhotoStorage;
 import com.s2000coaching.web.dto.ExerciseResponse;
+import com.s2000coaching.web.dto.MuscleShareEntry;
+import com.s2000coaching.web.dto.MuscleSuggestionResponse;
 import com.s2000coaching.web.dto.UpsertExerciseRequest;
 import java.io.InputStream;
 import java.time.Instant;
+import java.util.EnumMap;
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -133,13 +139,35 @@ public class ExerciseService {
 		return ExerciseResponse.from(exercise);
 	}
 
-	/** Only when the request names muscles: left out, the exercise keeps the ones it has. */
+	/** Only when the request carries a split: left out, the exercise keeps the one it has. */
 	private static void applyMuscles(Exercise exercise, UpsertExerciseRequest request) {
-		if (request.primaryMuscles() == null && request.secondaryMuscles() == null) {
+		if (request.muscleShares() == null) {
 			return;
 		}
-		exercise.setMuscles(Objects.requireNonNullElse(request.primaryMuscles(), List.of()),
-				Objects.requireNonNullElse(request.secondaryMuscles(), List.of()));
+		exercise.setMuscles(validShares(request.muscleShares()));
+	}
+
+	/** Steps of 5, each muscle once, together 100 — or nothing at all, which hands the exercise back to its name. */
+	static Map<Muscle, Integer> validShares(List<MuscleShareEntry> entries) {
+		Map<Muscle, Integer> shares = new EnumMap<>(Muscle.class);
+		for (MuscleShareEntry entry : entries) {
+			if (entry.share() % MuscleShares.STEP != 0) {
+				throw new BadRequestException("Kas payları %%%d'in katı olmalı.".formatted(MuscleShares.STEP));
+			}
+			if (shares.put(entry.muscle(), entry.share()) != null) {
+				throw new BadRequestException("Bir kas bir kez yazılabilir.");
+			}
+		}
+		int total = shares.values().stream().mapToInt(Integer::intValue).sum();
+		if (!shares.isEmpty() && total != MuscleShares.TOTAL) {
+			throw new BadRequestException("Kas paylarının toplamı %%100 olmalı (şu an %%%d).".formatted(total));
+		}
+		return shares;
+	}
+
+	/** What the name (failing that, the group) suggests, for the catalogue's "Ada göre öner". */
+	public MuscleSuggestionResponse suggestMuscles(String name, MuscleGroup group) {
+		return MuscleSuggestionResponse.from(MuscleShares.suggest(name, group));
 	}
 
 	/**
