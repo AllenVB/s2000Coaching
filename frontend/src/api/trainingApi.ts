@@ -7,6 +7,7 @@ import { adminHeaders } from '@/lib/adminSession'
 import { apiFetch, apiUpload } from '@/lib/api'
 import { cachePlan, enqueueWorkoutLog, flushPendingLogs, isNetworkError, readCachedPlan } from '@/lib/offline'
 import { memberHeaders } from '@/lib/memberSession'
+import type { MuscleLoad, MuscleWeeks } from '@/types/muscleLoad'
 import type {
   Exercise,
   MuscleGroup,
@@ -598,5 +599,63 @@ export function useReactToWorkout(memberId: string) {
       queryClient.setQueryData<WorkoutLog[]>(['admin-member-workout-logs', memberId], (logs) =>
         logs?.map((log) => (log.id === saved.id ? saved : log)),
       ),
+  })
+}
+
+/* ---------- muscle map ---------- */
+
+/** The member's muscle map over the last `days` days: effective sets per muscle, when it was last worked, and why. */
+export function useMyMuscleLoad(days: number) {
+  const { session } = useMemberAuth()
+
+  return useQuery({
+    queryKey: ['member-muscle-load', days],
+    queryFn: () => apiFetch<MuscleLoad>(`/api/member/muscle-load?days=${days}`, { headers: memberHeaders(session!.token) }),
+    enabled: Boolean(session),
+  })
+}
+
+/** Effective sets per muscle for each of the last `weeks` weeks (Monday to Sunday). */
+export function useMyMuscleWeeks(weeks: number) {
+  const { session } = useMemberAuth()
+
+  return useQuery({
+    queryKey: ['member-muscle-weeks', weeks],
+    queryFn: () =>
+      apiFetch<MuscleWeeks>(`/api/member/muscle-load/weekly?weeks=${weeks}`, { headers: memberHeaders(session!.token) }),
+    enabled: Boolean(session),
+  })
+}
+
+export function useMemberMuscleLoad(memberId: string, days: number) {
+  const { token } = useAdminAuth()
+
+  return useQuery({
+    queryKey: ['admin-member-muscle-load', memberId, days],
+    queryFn: () => apiFetch<MuscleLoad>(`/api/admin/members/${memberId}/muscle-load?days=${days}`, { headers: adminHeaders(token!) }),
+    enabled: Boolean(token) && memberId !== '',
+  })
+}
+
+export function useMemberMuscleWeeks(memberId: string, weeks: number) {
+  const { token } = useAdminAuth()
+
+  return useQuery({
+    queryKey: ['admin-member-muscle-weeks', memberId, weeks],
+    queryFn: () =>
+      apiFetch<MuscleWeeks>(`/api/admin/members/${memberId}/muscle-load/weekly?weeks=${weeks}`, { headers: adminHeaders(token!) }),
+    enabled: Boolean(token) && memberId !== '',
+  })
+}
+
+/** The coach's exercise catalogue as a member sees it, to suggest movements for a muscle. */
+export function useMyExercises() {
+  const { session } = useMemberAuth()
+
+  return useQuery({
+    queryKey: ['member-exercises'],
+    queryFn: () => apiFetch<Exercise[]>('/api/member/exercises', { headers: memberHeaders(session!.token) }),
+    enabled: Boolean(session),
+    staleTime: 5 * 60_000,
   })
 }
