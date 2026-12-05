@@ -19,6 +19,7 @@ import com.s2000coaching.service.MemberAuthService;
 import com.s2000coaching.web.dto.ExerciseResponse;
 import java.io.ByteArrayInputStream;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -77,7 +78,7 @@ class ExerciseImageControllersTest {
 
 	@Test
 	void shouldLetTheCoachUploadReplaceAndRemoveAnImage() {
-		var response = new ExerciseResponse(exerciseId, "Squat", null, null, null, null, true, Instant.now());
+		var response = new ExerciseResponse(exerciseId, "Squat", null, null, null, null, true, Instant.now(), List.of(), List.of());
 		when(exerciseService.setImage(any(), any())).thenReturn(response);
 		when(exerciseService.removeImage(exerciseId)).thenReturn(response);
 

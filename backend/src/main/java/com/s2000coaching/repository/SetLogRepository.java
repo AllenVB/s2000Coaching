@@ -1,6 +1,7 @@
 package com.s2000coaching.repository;
 
 import com.s2000coaching.domain.SetLog;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -25,4 +26,13 @@ public interface SetLogRepository extends JpaRepository<SetLog, UUID> {
 			""")
 	List<SessionTopWeight> topWeightPerSession(@Param("memberId") UUID memberId,
 			@Param("planExerciseIds") Collection<UUID> planExerciseIds);
+
+	/** Sets with at least one rep, per catalogue exercise, from {@code from} on: what the muscle map counts. */
+	@Query("""
+			select new com.s2000coaching.repository.ExerciseSetCount(pe.exercise.id, count(s))
+			from SetLog s join s.workoutLog w join s.planExercise pe
+			where w.member.id = :memberId and w.performedOn >= :from and s.reps > 0
+			group by pe.exercise.id
+			""")
+	List<ExerciseSetCount> setsPerExerciseSince(@Param("memberId") UUID memberId, @Param("from") LocalDate from);
 }

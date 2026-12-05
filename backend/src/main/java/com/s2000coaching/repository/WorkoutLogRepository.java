@@ -60,4 +60,7 @@ public interface WorkoutLogRepository extends JpaRepository<WorkoutLog, UUID> {
 			where w.id in :ids
 			""")
 	List<WorkoutLog> findAllWithSetsByIdIn(@Param("ids") Collection<UUID> ids);
+
+	@Query("select count(w) from WorkoutLog w where w.member.id = :memberId and w.performedOn >= :from")
+	long countSince(@Param("memberId") UUID memberId, @Param("from") LocalDate from);
 }

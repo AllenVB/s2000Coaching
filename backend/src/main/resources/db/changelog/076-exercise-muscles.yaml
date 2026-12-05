@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 097-create-exercise-muscle
+      author: s2000
+      comment: >-
+        The muscles an exercise works, each as PRIMARY (the muscle the exercise is for) or SECONDARY (a helper), for
+        the member's muscle map. An exercise without rows falls back on its coarse muscle_group.
+      changes:
+        - createTable:
+            tableName: exercise_muscle
+            columns:
+              - column:
+                  name: exercise_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_exercise_muscle_exercise
+                    references: exercise(id)
+                    deleteCascade: true
+              - column: { name: muscle, type: "varchar(20)", constraints: { nullable: false } }
+              - column: { name: role, type: "varchar(10)", constraints: { nullable: false } }
+        - addPrimaryKey:
+            tableName: exercise_muscle
+            columnNames: exercise_id, muscle
+            constraintName: pk_exercise_muscle
