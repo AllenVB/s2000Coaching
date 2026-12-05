@@ -12,7 +12,8 @@ import { Field, inputClasses, textareaClasses } from '@/components/ui/FormField'
 import { PasswordChecklist } from '@/components/ui/PasswordChecklist'
 import { PasswordInput } from '@/components/ui/PasswordInput'
 import { PageHeading } from '@/components/ui/PageHeading'
-import { SectionTabs } from '@/components/ui/SectionTabs'
+import { SettingsList, type SettingsItem } from '@/components/ui/SettingsList'
+import { ArrowLeftIcon, BellIcon, ShieldIcon, UserIcon } from '@/components/ui/icons'
 import { AppSettingsCard } from '@/components/member/AppSettingsCard'
 import { DataExportCard } from '@/components/member/DataExportCard'
 import { HapticsToggle } from '@/components/ui/HapticsToggle'
@@ -28,62 +29,93 @@ import {
 } from '@/schemas/memberSchema'
 import { formatMemberNumber, genderLabel, type Member } from '@/types/member'
 
-const SECTIONS = [
-  { key: 'genel', label: 'Genel' },
-  { key: 'bildirim', label: 'Bildirimler' },
-  { key: 'guvenlik', label: 'Güvenlik' },
-] as const
+/** The places the profile list opens; the choice is in the address (?bolum=), so a link or a reload lands on the same one. */
+const PLACES = {
+  bilgiler: { title: 'Bilgilerim', heading: 'Bilgilerim' },
+  sifre: { title: 'Şifre', heading: 'Şifre' },
+  bildirim: { title: 'Bildirimler ve hatırlatmalar', heading: 'Bildirimler ve Hatırlatmalar' },
+  gizlilik: { title: 'Gizlilik ve verilerim', heading: 'Gizlilik ve Verilerim' },
+} as const
+type Place = keyof typeof PLACES
+
+/** Old addresses of the three tabs this page used to have. */
+const LEGACY: Record<string, Place> = { genel: 'bilgiler', guvenlik: 'sifre' }
 
 /**
- * The profile was one 2,000px scroll of seven cards. Three sections, one at a time: Genel (membership, questionnaire,
- * the details), Bildirimler (reminders, the app and phone notifications), Güvenlik (password, downloading one's data, deleting the account).
- * The choice is in the address (?bolum=), so a link or a reload lands on the same section.
+ * The profile as a settings list, the way the app has it: who the member is and their membership on top, then one row
+ * per place (Bilgilerim, Şifre, Bildirimler ve hatırlatmalar, Gizlilik ve verilerim). A row opens that place on its
+ * own, with a way back.
  */
 export function MemberProfilePage() {
   const { member } = useMemberProfileSync()
   const [editing, setEditing] = useState(false)
-  const [params, setParams] = useSearchParams()
-  const active = SECTIONS.find((section) => section.key === params.get('bolum'))?.key ?? 'genel'
+  const [params] = useSearchParams()
+  const raw = params.get('bolum') ?? ''
+  const place: Place | null = raw in PLACES ? (raw as Place) : (LEGACY[raw] ?? null)
 
   if (!member) {
     return null
   }
 
+  if (!place) {
+    const items: SettingsItem[] = [
+      { title: PLACES.bilgiler.title, hint: 'Yaş, boy, kilo, telefon, spor geçmişi', icon: UserIcon, to: '/uye/profil?bolum=bilgiler' },
+      {
+        title: PLACES.sifre.title,
+        hint: member.hasPassword ? 'Şifreni değiştir' : 'Şifre belirle',
+        icon: ShieldIcon,
+        to: '/uye/profil?bolum=sifre',
+      },
+      { title: PLACES.bildirim.title, hint: 'E-posta, telefon bildirimi, uygulama', icon: BellIcon, to: '/uye/profil?bolum=bildirim' },
+      {
+        title: PLACES.gizlilik.title,
+        hint: 'Verilerimi indir, hesabımı sil',
+        icon: ShieldIcon,
+        to: '/uye/profil?bolum=gizlilik',
+        note: member.deletionRequestedAt ? 'Talep gönderildi' : undefined,
+      },
+    ]
+    return (
+      <>
+        <PageHeading title="Profilim" description={`${member.fullName} · ${formatMemberNumber(member.memberNumber)}`} />
+        <div className="space-y-6">
+          <MembershipCard />
+          <SettingsList label="Profil ayarları" items={items} />
+        </div>
+      </>
+    )
+  }
+
   return (
     <>
-      <PageHeading
-        title="Profilim"
-        description="Yaş, boy, kilo, telefon ve spor geçmişini kendin güncelleyebilirsin."
-      />
+      <Link
+        to="/uye/profil"
+        replace
+        className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary hover:text-text-primary"
+      >
+        <ArrowLeftIcon className="h-4 w-4" />
+        Profil
+      </Link>
+      <PageHeading title={PLACES[place].heading} />
 
-      <SectionTabs
-        label="Profil bölümleri"
-        tabs={SECTIONS.map((section) => ({ value: section.key, label: section.label }))}
-        value={active}
-        onChange={(next) => setParams(next === 'genel' ? {} : { bolum: next }, { replace: true })}
-      />
-
-      <div role="tabpanel" className="space-y-6">
-        {active === 'genel' ? (
-          <>
-            <MembershipCard />
-            {editing ? (
-              <ProfileForm member={member} onDone={() => setEditing(false)} />
-            ) : (
-              <ProfileCard member={member} onEdit={() => setEditing(true)} />
-            )}
-          </>
+      <div className="space-y-6">
+        {place === 'bilgiler' ? (
+          editing ? (
+            <ProfileForm member={member} onDone={() => setEditing(false)} />
+          ) : (
+            <ProfileCard member={member} onEdit={() => setEditing(true)} />
+          )
         ) : null}
-        {active === 'bildirim' ? (
+        {place === 'sifre' ? <PasswordCard member={member} /> : null}
+        {place === 'bildirim' ? (
           <>
             <RemindersCard member={member} />
             <AppAndNotificationsCard />
             {isNativeApp() ? <AppSettingsCard /> : null}
           </>
         ) : null}
-        {active === 'guvenlik' ? (
+        {place === 'gizlilik' ? (
           <>
-            <PasswordCard member={member} />
             <DataExportCard />
             <AccountDeletionCard />
           </>
@@ -261,7 +293,7 @@ function RemindersCard({ member }: { member: Member }) {
     <section className="rounded-2xl border border-border bg-surface p-6">
       <h2 className="mb-2 text-sm font-bold uppercase tracking-wider text-text-primary">Hatırlatma E-postaları</h2>
       <p className="mb-4 text-xs leading-relaxed text-text-secondary">
-        Üyelik bitişi, haftalık değerlendirme ve ölçüm hatırlatmaları e-postana gelir. Giriş ve onay kodları
+        Üyelik bitişi ve aylık ölçü hatırlatmaları e-postana gelir. Giriş ve onay kodları
         bundan bağımsızdır, her zaman gönderilir.
       </p>
       <label className="flex cursor-pointer items-center gap-2.5 text-sm text-text-primary">
@@ -372,7 +404,7 @@ function AppAndNotificationsCard() {
 
       <div className="border-t border-border pt-4">
         <p className="mb-3 text-xs leading-relaxed text-text-secondary">
-          Hatırlatmalar (üyelik bitişi, haftalık takip, ölçüm) bu telefona bildirim olarak da gelsin. Bildirimde sağlık
+          Hatırlatmalar (üyelik bitişi, aylık ölçü) bu telefona bildirim olarak da gelsin. Bildirimde sağlık
           bilgisi yazmaz, yalnızca ne yapman gerektiği yazar. İstediğin an kapatabilirsin.
         </p>
         {push.state === 'unsupported' ? (
