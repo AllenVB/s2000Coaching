@@ -53,6 +53,7 @@ export default function Body3D({
   onSelect,
   facing,
   palette = 'heat',
+  className = 'h-[420px] sm:h-[480px]',
 }: {
   /** One colour per muscle, keyed by muscle; missing ones are shown as not worked. Ignored in the anatomy view. */
   colors: Partial<Record<Muscle, string>>
@@ -61,6 +62,8 @@ export default function Body3D({
   /** Asks the figure to turn to a side; the counter makes the same side askable twice. */
   facing: { side: 'front' | 'back'; at: number }
   palette?: BodyPalette
+  /** The figure's height; the default suits a page of its own. */
+  className?: string
 }) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<{
@@ -125,7 +128,7 @@ export default function Body3D({
     <div
       ref={host}
       data-no-swipe=""
-      className="relative h-[420px] w-full overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,rgba(255,237,226,0.07),transparent_70%)] sm:h-[480px]"
+      className={`relative w-full overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_50%_35%,rgba(255,237,226,0.07),transparent_70%)] ${className}`}
       style={{ touchAction: 'pan-y' }}
     >
       {state === 'loading' ? (

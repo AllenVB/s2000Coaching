@@ -2,13 +2,17 @@ import { Link } from 'react-router-dom'
 import type { ComponentType } from 'react'
 
 import { useMyUnreadMessages } from '@/api/messagesApi'
+import { useMyTrainingPlan, useMyWorkoutLogs } from '@/api/trainingApi'
 import { UpcomingAppointmentBanner } from '@/components/appointments/UpcomingAppointmentBanner'
+import { MuscleEmblem } from '@/components/muscle/MuscleEmblem'
 import { RenewalNotice } from '@/components/member/MembershipCard'
 import { MonthSummaryCard } from '@/components/member/MonthSummaryCard'
 import { RecentRecordsCard } from '@/components/member/RecentRecordsCard'
 import { TodayCard } from '@/components/member/TodayCard'
 import { CameraIcon, ChartIcon, ChatIcon, DumbbellIcon, HistoryIcon, UserIcon } from '@/components/ui/icons'
 import { useMemberProfileSync } from '@/hooks/useMemberProfileSync'
+import { todayIso } from '@/lib/date'
+import { suggestedDayId } from '@/lib/workoutStats'
 
 interface Tile {
   to: string
@@ -26,12 +30,24 @@ interface Tile {
 export function MemberHomePage() {
   const { member } = useMemberProfileSync()
   const { data: unread } = useMyUnreadMessages()
+  const { data: plan } = useMyTrainingPlan()
+  const { data: logs } = useMyWorkoutLogs()
   const consented = Boolean(member?.healthDataConsentAt)
+  // The day the entry opens on: today's if it is logged, otherwise the one after the last logged.
+  const today = todayIso()
+  const nextId = plan ? suggestedDayId(plan.days.map((day) => day.id), logs ?? [], today) : null
+  const nextDay = plan?.days.find((day) => day.id === nextId)
+  const loggedToday = Boolean(logs?.some((log) => log.performedOn === today && plan?.days.some((day) => day.id === log.dayId)))
   const firstName = member?.fullName.trim().split(/\s+/)[0] ?? ''
 
   const tiles: Tile[] = [
     { to: '/uye/planlarim', title: 'Planlarım', hint: 'Antrenman, beslenme, kardiyo', icon: DumbbellIcon },
-    { to: '/uye/planlarim?sekme=antrenman&gorunum=gir', title: 'Bugünü Gir', hint: 'Antrenman kilo ve tekrarların', icon: HistoryIcon },
+    {
+      to: `/uye/planlarim?sekme=antrenman&gorunum=gir${nextDay ? `&gun=${nextDay.id}` : ''}`,
+      title: 'Antrenmanı Gir',
+      hint: !nextDay ? 'Plan hazırlanıyor' : loggedToday ? 'Bugünkü kaydın hazır ✓' : `Sıradaki: ${nextDay.name}`,
+      icon: HistoryIcon,
+    },
     { to: '/uye/olcumlerim', title: 'Ölçümlerim', hint: 'Kilo, vücut ölçüleri', icon: ChartIcon },
     { to: '/uye/olcumlerim?sekme=fotograflar', title: 'Fotoğraflarım', hint: 'İlerleme fotoğrafları', icon: CameraIcon },
     { to: '/uye/mesajlar', title: 'Mesajlar', hint: 'Koçuna yaz', icon: ChatIcon, badge: unread?.unread ?? 0 },
@@ -48,6 +64,7 @@ export function MemberHomePage() {
       </div>
       <RenewalNotice />
       <UpcomingAppointmentBanner />
+      <MuscleEmblem />
       {consented ? <TodayCard /> : null}
 
       <nav aria-label="Bölümler" className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
