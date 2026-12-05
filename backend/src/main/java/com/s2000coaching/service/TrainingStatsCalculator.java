@@ -50,8 +50,11 @@ public final class TrainingStatsCalculator {
 	public record Suggestion(String kind, BigDecimal nextWeightKg, String text) {
 	}
 
-	/** The best estimated one-rep max of one session, for the progress chart. */
-	public record ProgressPoint(LocalDate on, BigDecimal estimatedOneRepMaxKg) {
+	/**
+	 * One session's progress record: the set with the highest estimated one-rep max, and its weight and reps. Of
+	 * 10 kg x 10 and 20 kg x 6 the second counts (24.0 kg against 13.3 kg).
+	 */
+	public record ProgressPoint(LocalDate on, BigDecimal estimatedOneRepMaxKg, BigDecimal weightKg, int reps) {
 	}
 
 	public record ExerciseStats(UUID exerciseId, String name, int sessions, LocalDate lastSessionOn,
@@ -115,7 +118,7 @@ public final class TrainingStatsCalculator {
 		for (var entry : bySession.entrySet()) {
 			entry.getValue().stream().map(TrainingStatsCalculator::estimate).filter(e -> e != null)
 					.max(Comparator.comparing(Best::estimatedOneRepMaxKg))
-					.ifPresent(e -> progress.add(new ProgressPoint(entry.getKey(), e.estimatedOneRepMaxKg())));
+					.ifPresent(e -> progress.add(new ProgressPoint(entry.getKey(), e.estimatedOneRepMaxKg(), e.weightKg(), e.reps())));
 		}
 		return new ExerciseStats(any.exerciseId(), any.exerciseName(), bySession.size(), last, topWeight, best,
 				record, suggest(lastSets, prescribed, bySession.size()), progress);
