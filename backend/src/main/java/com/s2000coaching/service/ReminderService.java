@@ -4,9 +4,7 @@ import com.s2000coaching.domain.Member;
 import com.s2000coaching.domain.MemberStatus;
 import com.s2000coaching.domain.ReminderLog;
 import com.s2000coaching.mail.NotificationMailSender;
-import com.s2000coaching.repository.CheckInRepository;
 import com.s2000coaching.repository.CoachAccountRepository;
-import com.s2000coaching.repository.MeasurementRepository;
 import com.s2000coaching.repository.MemberRepository;
 import com.s2000coaching.repository.MembershipRepository;
 import com.s2000coaching.repository.MonthlyRecordRepository;
@@ -44,8 +42,6 @@ public class ReminderService implements MemberDataEraser {
 	private static final Logger log = LoggerFactory.getLogger(ReminderService.class);
 
 	private final MemberRepository memberRepository;
-	private final MeasurementRepository measurementRepository;
-	private final CheckInRepository checkInRepository;
 	private final MembershipRepository membershipRepository;
 	private final ReminderLogRepository reminderLogRepository;
 	private final CoachAccountRepository coachAccountRepository;
@@ -57,14 +53,12 @@ public class ReminderService implements MemberDataEraser {
 	private final String siteUrl;
 	private final boolean enabled;
 
-	public ReminderService(MemberRepository memberRepository, MeasurementRepository measurementRepository,
-			CheckInRepository checkInRepository, MembershipRepository membershipRepository,
+	public ReminderService(MemberRepository memberRepository,
+			MembershipRepository membershipRepository,
 			ReminderLogRepository reminderLogRepository, CoachAccountRepository coachAccountRepository,
 			AttentionService attentionService, MonthlyRecordRepository monthlyRecordRepository, NotificationMailSender mailSender, PushService pushService, Clock clock,
 			@Value("${app.public-url}") String siteUrl, @Value("${app.reminders.enabled:true}") boolean enabled) {
 		this.memberRepository = memberRepository;
-		this.measurementRepository = measurementRepository;
-		this.checkInRepository = checkInRepository;
 		this.membershipRepository = membershipRepository;
 		this.reminderLogRepository = reminderLogRepository;
 		this.coachAccountRepository = coachAccountRepository;
@@ -97,8 +91,6 @@ public class ReminderService implements MemberDataEraser {
 		LocalDate today = LocalDate.now(clock);
 		ZoneId zone = clock.getZone();
 
-		Map<UUID, LocalDate> lastMeasurement = dates(measurementRepository.latestMeasuredOnPerMember());
-		Map<UUID, LocalDate> lastCheckIn = dates(checkInRepository.latestWeekPerMember());
 		Map<UUID, LocalDate> membershipEnd = dates(membershipRepository.latestEndPerMember());
 		Map<UUID, String> lastMonthly = new HashMap<>();
 		for (Object[] row : monthlyRecordRepository.latestPeriodPerMember()) {
@@ -114,8 +106,7 @@ public class ReminderService implements MemberDataEraser {
 			var signals = new Signals(member.getFullName(), member.isRemindersEnabled(),
 					member.hasHealthDataConsent(), (member.getVerifiedAt() != null ? member.getVerifiedAt() : member.getCreatedAt())
 							.atZone(zone).toLocalDate(),
-					lastMeasurement.get(member.getId()), lastCheckIn.get(member.getId()), membershipEnd.get(member.getId()),
-					lastMonthly.get(member.getId()));
+					membershipEnd.get(member.getId()), lastMonthly.get(member.getId()));
 			for (Reminder reminder : ReminderPlanner.plan(signals, today, siteUrl)) {
 				String key = member.getId() + "|" + reminder.kind() + "|" + reminder.occasion();
 				if (alreadySent.contains(key)) {
@@ -142,8 +133,7 @@ public class ReminderService implements MemberDataEraser {
 	/** Where tapping the notification lands. */
 	static String pathFor(String kind) {
 		return switch (kind) {
-			case "WEEKLY_CHECKIN" -> "/uye/olcumlerim?sekme=haftalik";
-			case "MEASUREMENT", "MONTHLY_RECORD" -> "/uye/olcumlerim?sekme=aylik";
+			case "MONTHLY_RECORD" -> "/uye/olcumlerim?sekme=aylik";
 			default -> "/uye/planlarim";
 		};
 	}

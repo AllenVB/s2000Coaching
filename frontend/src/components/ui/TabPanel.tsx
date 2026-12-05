@@ -1,32 +1,15 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
+import { COMMIT_RATIO, EDGE_RESISTANCE, FLICK_PX_PER_MS, HORIZONTAL_BIAS, LOCK_PX, ownsHorizontalGesture, TURN_EVENT } from '@/components/ui/swipe'
 import { haptic } from '@/lib/haptics'
-
-/** Past this share of the width, or with a quick flick, letting go turns the page. */
-const COMMIT_RATIO = 0.3
-const FLICK_PX_PER_MS = 0.5
-/** How far the finger travels before the direction is decided, and how clearly sideways it must be. */
-const LOCK_PX = 10
-const HORIZONTAL_BIAS = 1.2
-/** At the first or last tab the content gives a little and springs back, as iOS pages do. */
-const EDGE_RESISTANCE = 0.25
-
-/** Whether the touch began somewhere that already uses sideways movement: a field, a slider, a table that scrolls. */
-function ownsHorizontalGesture(target: EventTarget | null, panel: HTMLElement): boolean {
-  for (let node = target instanceof Element ? target : null; node && node !== panel; node = node.parentElement) {
-    if (node.matches('input, textarea, select, [contenteditable="true"], [data-no-swipe], [role="slider"], [aria-roledescription="sortable"]')) return true
-    const style = getComputedStyle(node)
-    if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && node.scrollWidth > node.clientWidth) return true
-  }
-  return false
-}
 
 /**
  * The content under a {@link SectionTabs}, paged the way well-known apps page: on a phone the content follows the finger
  * sideways, and letting go past the middle (or with a quick flick) turns to the neighbouring tab while a short drag
  * springs back. The first few pixels decide the direction: a drag that starts up or down is a scroll and the content
  * does not move sideways at all, so the screen only ever moves the way it is dragged. A drag that starts in a field, a
- * slider, a drag handle or a sideways-scrolling table is left to that.
+ * slider, a drag handle or a sideways-scrolling table is left to that. Inside the member area's screen swiping, a drag
+ * past the first or last tab is not held back here: it goes on to the neighbouring screen, as in Instagram.
  */
 export function TabPanel<T extends string>({
   tabs,
@@ -71,9 +54,25 @@ export function TabPanel<T extends string>({
     }, 180)
   }
 
+  // A swipe on the page above the tabs (its heading, the tab switcher) is passed down by the screen swiping.
+  const turnRef = useRef(turn)
+  useEffect(() => {
+    turnRef.current = turn
+  })
+  useEffect(() => {
+    const node = panel.current
+    if (!node) return
+    const onTurn = (event: Event) => turnRef.current((event as CustomEvent<number>).detail)
+    node.addEventListener(TURN_EVENT, onTurn)
+    return () => node.removeEventListener(TURN_EVENT, onTurn)
+  }, [])
+
   return (
     <div
       ref={panel}
+      data-tab-panel=""
+      data-has-prev={index > 0 ? '' : undefined}
+      data-has-next={index < tabs.length - 1 ? '' : undefined}
       className="overflow-x-clip"
       style={{ touchAction: 'pan-y' }}
       onPointerDown={(event) => {
@@ -91,6 +90,12 @@ export function TabPanel<T extends string>({
           g.horizontal = Math.abs(moveX) > Math.abs(moveY) * HORIZONTAL_BIAS
           if (!g.horizontal) {
             // A scroll: the page stays put sideways for the whole of this touch.
+            gesture.current = null
+            return
+          }
+          const towardsNeighbour = moveX < 0 ? index < tabs.length - 1 : index > 0
+          if (!towardsNeighbour && panel.current?.closest('[data-screen-swiper]')) {
+            // Past the last (or before the first) tab: the screen around this one takes the drag.
             gesture.current = null
             return
           }

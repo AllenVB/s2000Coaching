@@ -1,10 +1,8 @@
 package com.s2000coaching.service;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
-import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,7 +17,6 @@ import java.util.List;
  */
 public final class ReminderPlanner {
 
-	static final int MEASUREMENT_QUIET_DAYS = 10;
 	static final int MEMBERSHIP_NOTICE_DAYS = 7;
 
 	private ReminderPlanner() {
@@ -27,7 +24,7 @@ public final class ReminderPlanner {
 
 	/** {@code lastMonthlyPeriod} is the newest month ("2026-09") the member filled in a table for, or null. */
 	public record Signals(String fullName, boolean remindersEnabled, boolean hasHealthConsent, LocalDate joinedOn,
-			LocalDate lastMeasurement, LocalDate lastCheckInWeek, LocalDate membershipEnd, String lastMonthlyPeriod) {
+			LocalDate membershipEnd, String lastMonthlyPeriod) {
 	}
 
 	public record Reminder(String kind, String occasion, String subject, String body) {
@@ -58,31 +55,6 @@ public final class ReminderPlanner {
 				due.add(new Reminder("MEMBERSHIP_ENDED", occasion, "Üyelik süren doldu",
 						greeting + "Üyelik süren %s tarihinde sona erdi. Birlikte devam etmek istersen koçuna "
 								.formatted(s.membershipEnd()) + "yazman ya da şuradan yenilemen yeterli: " + siteUrl + "/#paketler" + signature));
-			}
-		}
-
-		// Weekly check-in: on Mondays, for the week that just ended, if it was not sent.
-		if (s.hasHealthConsent() && today.getDayOfWeek() == DayOfWeek.MONDAY) {
-			LocalDate lastWeek = today.minusWeeks(1).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-			boolean joinedBefore = s.joinedOn() != null && s.joinedOn().isBefore(today.minusDays(3));
-			boolean missing = s.lastCheckInWeek() == null || s.lastCheckInWeek().isBefore(lastWeek);
-			if (joinedBefore && missing) {
-				due.add(new Reminder("WEEKLY_CHECKIN", lastWeek.toString(), "Haftalık takibini gönder",
-						greeting + "Geçen haftanın takibini (kilon, haftanın nasıl geçtiği, istek ve şikayetlerin) "
-								+ "henüz göndermedin. Bir dakikanı alır; koçun programını bu bilgilere göre "
-								+ "ayarlıyor: " + siteUrl + "/uye/olcumlerim?sekme=haftalik" + signature));
-			}
-		}
-
-		if (s.hasHealthConsent()) {
-			LocalDate from = s.lastMeasurement() == null || (s.joinedOn() != null && s.lastMeasurement().isBefore(s.joinedOn()))
-					? s.joinedOn()
-					: s.lastMeasurement();
-			if (from != null && ChronoUnit.DAYS.between(from, today) >= MEASUREMENT_QUIET_DAYS) {
-				due.add(new Reminder("MEASUREMENT", s.lastMeasurement() == null ? "none" : s.lastMeasurement().toString(),
-						"Yeni ölçümünü gir",
-						greeting + "Son ölçümünün üzerinden %d günden fazla geçti. Gelişiminin izlenebilmesi için "
-								.formatted(MEASUREMENT_QUIET_DAYS) + "kilonu gir: " + siteUrl + "/uye/olcumlerim?sekme=haftalik" + signature));
 			}
 		}
 

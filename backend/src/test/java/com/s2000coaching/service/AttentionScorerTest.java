@@ -160,9 +160,9 @@ class AttentionScorerTest {
 	}
 
 	@Test
-	void shouldFlagAMissingMeasurementFromTenDays() {
-		assertThat(AttentionScorer.score(with(b -> b.measurement(TODAY.minusDays(9))), TODAY)).isNull();
-		assertThat(codes(AttentionScorer.score(with(b -> b.measurement(TODAY.minusDays(10))), TODAY)))
+	void shouldFlagAMissingMonthlyTableFromFortyFiveDays() {
+		assertThat(AttentionScorer.score(with(b -> b.measurement(TODAY.minusDays(44))), TODAY)).isNull();
+		assertThat(codes(AttentionScorer.score(with(b -> b.measurement(TODAY.minusDays(45))), TODAY)))
 				.containsExactly("NO_MEASUREMENT");
 	}
 
@@ -177,11 +177,11 @@ class AttentionScorerTest {
 	/** One who joined a month ago and never logged is counted from the day they joined. */
 	@Test
 	void shouldCountSilenceFromTheJoinDateWhenNothingWasEverLogged() {
-		var item = AttentionScorer.score(with(b -> b.joined(TODAY.minusDays(30))), TODAY);
+		var item = AttentionScorer.score(with(b -> b.joined(TODAY.minusDays(50))), TODAY);
 
 		assertThat(codes(item)).contains("NO_WORKOUT", "NO_MEASUREMENT", "NO_INTAKE");
 		assertThat(item.reasons().stream().filter(r -> r.code().equals("NO_WORKOUT")).findFirst().orElseThrow().label())
-				.contains("30 gündür");
+				.contains("50 gündür");
 	}
 
 	@Test

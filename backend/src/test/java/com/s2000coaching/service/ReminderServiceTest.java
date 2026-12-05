@@ -12,9 +12,7 @@ import com.s2000coaching.domain.CoachAccount;
 import com.s2000coaching.domain.Member;
 import com.s2000coaching.domain.MemberStatus;
 import com.s2000coaching.mail.NotificationMailSender;
-import com.s2000coaching.repository.CheckInRepository;
 import com.s2000coaching.repository.CoachAccountRepository;
-import com.s2000coaching.repository.MeasurementRepository;
 import com.s2000coaching.repository.MemberRepository;
 import com.s2000coaching.repository.MembershipRepository;
 import com.s2000coaching.repository.ReminderLogRepository;
@@ -45,10 +43,6 @@ class ReminderServiceTest {
 	@Mock
 	private MemberRepository memberRepository;
 	@Mock
-	private MeasurementRepository measurementRepository;
-	@Mock
-	private CheckInRepository checkInRepository;
-	@Mock
 	private MembershipRepository membershipRepository;
 	@Mock
 	private ReminderLogRepository reminderLogRepository;
@@ -71,7 +65,7 @@ class ReminderServiceTest {
 	}
 
 	private ReminderService service(boolean enabled) {
-		return new ReminderService(memberRepository, measurementRepository, checkInRepository, membershipRepository,
+		return new ReminderService(memberRepository, membershipRepository,
 				reminderLogRepository, coachAccountRepository, attentionService, monthlyRecordRepository, mailSender,
 				pushService, Clock.fixed(NOW, ZoneOffset.UTC), "https://s2000.example/", enabled);
 	}
@@ -83,9 +77,8 @@ class ReminderServiceTest {
 	private void oneMemberWithAMembershipEndingInAWeek(boolean mailDelivers) {
 		when(mailSender.delivers()).thenReturn(mailDelivers);
 		when(memberRepository.findAllByStatusOrderByCreatedAtDesc(MemberStatus.ACTIVE)).thenReturn(List.of(member));
-		when(measurementRepository.latestMeasuredOnPerMember())
-				.thenReturn(List.<Object[]>of(new Object[] {member.getId(), TODAY}));
-		when(checkInRepository.latestWeekPerMember()).thenReturn(List.of());
+		when(monthlyRecordRepository.latestPeriodPerMember())
+				.thenReturn(List.<Object[]>of(new Object[] {member.getId(), "2026-09"}));
 		when(membershipRepository.latestEndPerMember())
 				.thenReturn(List.<Object[]>of(new Object[] {member.getId(), TODAY.plusDays(7)}));
 		when(reminderLogRepository.allSent()).thenReturn(List.of());
@@ -158,8 +151,6 @@ class ReminderServiceTest {
 	void shouldMailTheCoachADigestOnlyWhenThereIsSomethingToSay() {
 		when(mailSender.delivers()).thenReturn(true);
 		when(memberRepository.findAllByStatusOrderByCreatedAtDesc(MemberStatus.ACTIVE)).thenReturn(List.of());
-		when(measurementRepository.latestMeasuredOnPerMember()).thenReturn(List.of());
-		when(checkInRepository.latestWeekPerMember()).thenReturn(List.of());
 		when(membershipRepository.latestEndPerMember()).thenReturn(List.of());
 		when(reminderLogRepository.allSent()).thenReturn(List.of());
 		when(attentionService.load()).thenReturn(new AttentionResponse(List.of(), List.of()));
@@ -173,8 +164,6 @@ class ReminderServiceTest {
 	void shouldSendTheCoachADigestWhenSomeoneNeedsAttention() {
 		when(mailSender.delivers()).thenReturn(true);
 		when(memberRepository.findAllByStatusOrderByCreatedAtDesc(MemberStatus.ACTIVE)).thenReturn(List.of());
-		when(measurementRepository.latestMeasuredOnPerMember()).thenReturn(List.of());
-		when(checkInRepository.latestWeekPerMember()).thenReturn(List.of());
 		when(membershipRepository.latestEndPerMember()).thenReturn(List.of());
 		when(reminderLogRepository.allSent()).thenReturn(List.of());
 		var item = new AttentionScorer.Item(member.getId(), "Ahmet Yılmaz", 4,

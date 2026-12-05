@@ -79,7 +79,7 @@ public class CheckInService implements MemberDataEraser {
 		CheckIn checkIn = checkInRepository.findById(checkInId)
 				.orElseThrow(() -> new NotFoundException("Değerlendirme bulunamadı."));
 		checkIn.reply(reply.trim(), Instant.now(clock));
-		memberNotifier.coachReplied(checkIn.getMember(), "haftalık değerlendirmene", "/uye/olcumlerim?sekme=haftalik");
+		memberNotifier.coachReplied(checkIn.getMember(), "haftalık değerlendirmene", "/uye/olcumlerim?sekme=aylik");
 		return CheckInResponse.from(checkIn);
 	}
 
