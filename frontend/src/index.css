@@ -20,9 +20,9 @@
   /* Brand — ember as the single call-to-action colour, azure for anything the reader
      should measure or trust (data, links), gold reserved for marks of distinction.
      Three jobs, three colours: nothing is decorative twice. */
-  --color-primary: #e0895f;
-  --color-primary-hover: #eaa07c;
-  --color-primary-deep: #c06d47;
+  --color-primary: #ff6b2c;
+  --color-primary-hover: #ff8750;
+  --color-primary-deep: #d4441a;
   --color-accent: #45a8ff;
   --color-accent-hover: #74c0ff;
   --color-accent-orange: #f6b63c;
@@ -154,7 +154,7 @@
      alpha: a glow that survives on an OLED black without banding. */
   .ember-wash {
     background-image:
-      radial-gradient(60% 50% at 15% 0%, rgba(224, 137, 95, 0.14), transparent 70%),
+      radial-gradient(60% 50% at 15% 0%, rgba(255, 107, 44, 0.16), transparent 70%),
       radial-gradient(45% 45% at 90% 10%, rgba(69, 168, 255, 0.1), transparent 70%);
   }
 

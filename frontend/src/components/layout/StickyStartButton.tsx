@@ -36,7 +36,7 @@ export function StickyStartButton() {
       tabIndex={visible ? 0 : -1}
       aria-hidden={!visible}
       onClick={() => navigateToSection('#paketler', 'paketler')}
-      className={`fixed bottom-[max(1.25rem,var(--safe-area-inset-bottom,env(safe-area-inset-bottom)))] left-[max(1rem,var(--safe-area-inset-left,env(safe-area-inset-left)))] z-30 min-h-12 rounded-full bg-primary px-6 text-sm font-bold uppercase tracking-wide text-canvas shadow-[0_12px_30px_-10px_rgba(224,137,95,0.8)] transition-all duration-200 hover:bg-primary-hover sm:hidden ${
+      className={`fixed bottom-[max(1.25rem,var(--safe-area-inset-bottom,env(safe-area-inset-bottom)))] left-[max(1rem,var(--safe-area-inset-left,env(safe-area-inset-left)))] z-30 min-h-12 rounded-full bg-primary px-6 text-sm font-bold uppercase tracking-wide text-canvas shadow-[0_12px_30px_-10px_rgba(255,107,44,0.8)] transition-all duration-200 hover:bg-primary-hover sm:hidden ${
         visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
       }`}
     >

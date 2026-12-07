@@ -78,7 +78,7 @@ export function PortalSidebarNav({ items }: { items: PortalNavItem[] }) {
               className={({ isActive }) =>
                 `${baseClasses} ${
                   isActive
-                    ? 'bg-primary/12 text-primary'
+                    ? 'bg-primary text-canvas shadow-[0_0_20px_rgba(199,240,0,0.18)]'
                     : 'text-text-secondary hover:bg-white/5 hover:text-text-primary'
                 }`
               }
