@@ -12,7 +12,7 @@ export function PricingCard({ pkg }: { pkg: CoachingPackage }) {
 
   if (pkg.featured) {
     return (
-      <div className="relative flex flex-col justify-between rounded-3xl bg-gradient-to-b from-primary via-primary-deep to-accent-orange p-[2px] shadow-[0_28px_60px_-32px_rgba(224,137,95,0.8)] md:-translate-y-4">
+      <div className="relative flex flex-col justify-between rounded-3xl bg-gradient-to-b from-primary via-primary-deep to-accent-orange p-[2px] shadow-[0_28px_60px_-32px_rgba(255,107,44,0.8)] md:-translate-y-4">
         <div className="ember-wash flex h-full flex-col justify-between rounded-[22px] bg-canvas p-6 sm:p-8">
           <div>
             <div className="mb-3 flex items-center justify-between gap-2">
