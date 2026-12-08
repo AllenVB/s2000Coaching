@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf'
 
-import { loadFonts } from '@/lib/pdf/planPdf'
+import { exerciseNotes, loadFonts, restText } from '@/lib/pdf/planPdf'
 import { setTypeShort, supersetLabels, type PlanExercise, type TrainingPlan } from '@/types/training'
 
 /**
@@ -35,6 +35,8 @@ const NAME_W = 64
 const CHIP_W = 16
 const CHIP_H = 11.5
 const CHIP_GAP = 1.8
+const DETAIL_W = PAGE_W - 2 * MARGIN - 5 - NAME_W - 4 - 4
+const DETAIL_LABEL_W = 18
 
 /** One set as a box: what it says above the reps ("1. SET", or its kind) and the reps. */
 export interface SetChip {
@@ -51,6 +53,8 @@ export interface TableRow {
   tag: string
   sets: number
   chips: SetChip[]
+  /** Labelled lines for the right side under the boxes: rest, target weight, weight %, drops, clusters, the coach's note. */
+  details: { label: string; text: string }[]
 }
 
 /** How many sets an exercise has: one per written set, or the older count. */
@@ -67,6 +71,19 @@ export function chipsOf(exercise: PlanExercise): SetChip[] {
   })
 }
 
+/** What goes under an exercise's set boxes. */
+export function detailsOf(exercise: PlanExercise): { label: string; text: string }[] {
+  const lines: { label: string; text: string }[] = []
+  if (exercise.restSeconds != null && exercise.restSeconds > 0) lines.push({ label: 'Dinlenme', text: restText(exercise.restSeconds) })
+  if (exercise.targetWeightKg != null && exercise.targetWeightKg > 0) lines.push({ label: 'Hedef', text: `${exercise.targetWeightKg} kg` })
+  const percents = exercise.setWeightPercents ?? []
+  if (percents.some((percent) => percent != null)) {
+    lines.push({ label: 'Ağırlık', text: percents.map((percent) => (percent != null ? `%${percent}` : '–')).join(' · ') })
+  }
+  for (const note of exerciseNotes(exercise)) lines.push({ label: note.label, text: note.text })
+  return lines
+}
+
 /** The lines of one day, in the plan's order. */
 export function rowsOf(exercises: readonly PlanExercise[]): TableRow[] {
   const ordered = [...exercises].sort((a, b) => a.displayOrder - b.displayOrder)
@@ -76,6 +93,7 @@ export function rowsOf(exercises: readonly PlanExercise[]): TableRow[] {
     tag: tags.get(exercise.id) ?? '',
     sets: setCountOf(exercise),
     chips: chipsOf(exercise),
+    details: detailsOf(exercise),
   }))
 }
 
@@ -127,8 +145,11 @@ export async function buildTrainingTablePdf(input: TrainingTableInput, today = n
     const nameLines = (doc.splitTextToSize(row.name, NAME_W - (row.tag ? 8 : 0)) as string[]).slice(0, 3)
     const chipLines = Math.max(1, Math.ceil(row.chips.length / perLine))
     const left = nameLines.length * 4.8 + 5
-    const right = chipLines * (CHIP_H + CHIP_GAP) - CHIP_GAP
-    return { nameLines, height: Math.max(left, right) + 6 }
+    doc.setFont('Inter', 'normal').setFontSize(7.6)
+    const details = row.details.map((detail) => ({ ...detail, lines: doc.splitTextToSize(detail.text, DETAIL_W - DETAIL_LABEL_W) as string[] }))
+    const detailHeight = details.reduce((total, detail) => total + detail.lines.length * 3.7 + 0.8, 0)
+    const right = chipLines * (CHIP_H + CHIP_GAP) - CHIP_GAP + (detailHeight > 0 ? detailHeight + 1.2 : 0)
+    return { nameLines, details, chipsHeight: chipLines * (CHIP_H + CHIP_GAP) - CHIP_GAP, height: Math.max(left, right) + 6 }
   }
 
   const background = () => {
@@ -229,6 +250,16 @@ export async function buildTrainingTablePdf(input: TrainingTableInput, today = n
           doc.setFont('Inter', 'bold').setFontSize(11).setTextColor(...WHITE)
           doc.text((doc.splitTextToSize(chip.reps, CHIP_W - 2) as string[])[0], cx + CHIP_W / 2, cy + 8.9, { align: 'center' })
         })
+
+        // Under the boxes: the lines that explain them, each with its label.
+        let detailY = rowY + 3 + cell.chipsHeight + 4.6
+        for (const detail of cell.details) {
+          doc.setFont('Inter', 'bold').setFontSize(6).setTextColor(...ORANGE)
+          doc.text(detail.label.toLocaleUpperCase('tr-TR'), chipsX, detailY, { charSpace: 0.2 })
+          doc.setFont('Inter', 'normal').setFontSize(7.6).setTextColor(...MUTED)
+          detail.lines.forEach((line, lineIndex) => doc.text(line, chipsX + DETAIL_LABEL_W, detailY + lineIndex * 3.7))
+          detailY += detail.lines.length * 3.7 + 0.8
+        }
         rowY += cell.height
       }
       y += spent + CARD_GAP
@@ -239,7 +270,7 @@ export async function buildTrainingTablePdf(input: TrainingTableInput, today = n
 
   // Foot of every page: what the marks mean, the site and the page number.
   const pages = doc.getNumberOfPages()
-  const legend = [used.size > 0 ? 'A1/A2: süper set, dinlenmeden arka arkaya' : '', 'Kutular: setlerin tekrarı', 'Notlar uygulamada'].filter(Boolean).join('  ·  ')
+  const legend = [used.size > 0 ? 'A1/A2: süper set, dinlenmeden arka arkaya' : '', 'Kutular: setlerin tekrarı'].filter(Boolean).join('  ·  ')
   for (let number = 1; number <= pages; number += 1) {
     doc.setPage(number)
     doc.setDrawColor(...LINE).setLineWidth(0.2).line(MARGIN, PAGE_H - 13, PAGE_W - MARGIN, PAGE_H - 13)
