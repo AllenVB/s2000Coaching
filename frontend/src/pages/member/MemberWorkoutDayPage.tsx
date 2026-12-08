@@ -7,7 +7,7 @@ import { ExerciseProgressLine } from '@/components/training/ExerciseProgressLine
 import { RestTimer } from '@/components/training/RestTimer'
 import { SetTypeInfo } from '@/components/training/SetTypeInfo'
 import { ArrowLeftIcon } from '@/components/ui/icons'
-import { clusterOfSet, clusterText, dropText, setTypeName, setTypeShort, supersetLabels, weightPercentText } from '@/types/training'
+import { clusterOfSet, clusterText, dropText, setTypeName, setTypeShort, supersetLabels } from '@/types/training'
 
 /** One day of the assigned programme, to read: the exercises with their image, video, sets and notes. */
 export function MemberWorkoutDayPage() {
@@ -101,11 +101,6 @@ export function MemberWorkoutDayPage() {
                       </span>
                       <span className="flex shrink-0 flex-col leading-tight">
                         <span className="whitespace-nowrap text-text-primary">{repsText(planExercise.setReps?.[index] || planExercise.reps)}</span>
-                        {planExercise.setWeightPercents?.[index] != null ? (
-                          <span className="whitespace-nowrap text-xs font-semibold text-text-secondary" title="Çalışma setindeki ağırlığa göre">
-                            {weightPercentText(planExercise.setWeightPercents[index]!, planExercise.targetWeightKg)}
-                          </span>
-                        ) : null}
                       </span>
                       <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
                         <SetKind type={planExercise.setTypes?.[index]} />

@@ -111,7 +111,6 @@ final class TrainingPlanMapper {
 				planExercise.getReps(),
 				setRepsOf(planExercise),
 				setTypesOf(planExercise),
-				SetSystems.decodeWeightPercents(planExercise.getSetWeightPercents(), setRepsOf(planExercise).size()),
 				SetSystems.decodeDrops(planExercise.getSetDrops(), setRepsOf(planExercise).size()),
 				SetSystems.decodeClusters(planExercise.getSetClusters(), setRepsOf(planExercise).size()),
 				planExercise.isSupersetNext(),

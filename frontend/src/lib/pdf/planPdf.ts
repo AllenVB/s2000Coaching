@@ -433,13 +433,11 @@ function setTypeOf(type: string | undefined): SetType {
   return SET_TYPES.some((entry) => entry.value === type) ? (type as SetType) : 'NORMAL'
 }
 
-/** One box of an exercise's set row: which set, its reps, its weight share and its kind. */
+/** One box of an exercise's set row: which set, its reps and its kind. */
 export interface SetCell {
   /** "1. set", or "4 set" for identical working sets folded into one box. */
   label: string
   reps: string
-  /** The weight as a share of the working set's: "%70". */
-  weight?: string
   type: SetType
 }
 
@@ -454,14 +452,11 @@ export function setCellsOf(exercise: PlanExercise): SetCell[] {
     // Written the older way (a count and one reps): every set of it is a working set.
     return [{ label: `${exercise.setCount} set`, reps: exercise.reps, type: 'NORMAL' }]
   }
-  const weights = exercise.setWeightPercents ?? []
-  const withWeight = (cell: SetCell, index: number): SetCell => (weights[index] != null ? { ...cell, weight: `%${weights[index]}` } : cell)
   const marked = kinds.some((kind) => setTypeShort(kind) !== '')
-  const sameWeight = perSet.every((_rep, index) => weights[index] === weights[0])
-  if (!marked && sameWeight && perSet.every((rep) => rep === perSet[0])) {
-    return [withWeight({ label: `${perSet.length} set`, reps: perSet[0], type: 'NORMAL' }, 0)]
+  if (!marked && perSet.every((rep) => rep === perSet[0])) {
+    return [{ label: `${perSet.length} set`, reps: perSet[0], type: 'NORMAL' }]
   }
-  return perSet.map((rep, index) => withWeight({ label: `${index + 1}. set`, reps: rep, type: setTypeOf(kinds[index]) }, index))
+  return perSet.map((rep, index) => ({ label: `${index + 1}. set`, reps: rep, type: setTypeOf(kinds[index]) }))
 }
 
 /** "90 sn", "2 dk", "2 dk 30 sn". */
@@ -521,10 +516,6 @@ function cellWidth(doc: jsPDF, cell: SetCell): number {
     doc.setFont('Inter', 'normal').setFontSize(6.5)
     line += 1 + doc.getTextWidth(unit)
   }
-  if (cell.weight) {
-    doc.setFont('Inter', 'bold').setFontSize(8.5)
-    line += 2.5 + doc.getTextWidth(cell.weight)
-  }
   return Math.max(CELL_MIN, line + 6)
 }
 
@@ -547,7 +538,7 @@ function layoutCells(doc: jsPDF, cells: SetCell[], width: number) {
 
 /**
  * A set's box, the same plain frame for every kind (the kind is written in it): "1. SET" on top, the reps big, the
- * weight share in the brand colour, the kind under the reps.
+ * kind under the reps.
  */
 function drawCell(doc: jsPDF, cell: SetCell, x: number, y: number, w: number) {
   doc.setFillColor(...PAPER).setDrawColor(...LINE).setLineWidth(0.3).roundedRect(x, y, w, CELL_H, 1.4, 1.4, 'FD')
@@ -560,10 +551,6 @@ function drawCell(doc: jsPDF, cell: SetCell, x: number, y: number, w: number) {
     const after = left + doc.getTextWidth(cell.reps) + 1
     doc.setFont('Inter', 'normal').setFontSize(6.5).setTextColor(...MUTED)
     doc.text(unit, after, y + 8.6)
-  }
-  if (cell.weight) {
-    doc.setFont('Inter', 'bold').setFontSize(8.5).setTextColor(...ORANGE)
-    doc.text(cell.weight, x + w - 2.2, y + 8.6, { align: 'right' })
   }
   doc.setFont('Inter', 'bold').setFontSize(6.5).setTextColor(...MUTED)
   doc.text(setTypeName(cell.type), left, y + 11.9)
@@ -664,7 +651,7 @@ function writeLegend(writer: Writer) {
   const { doc } = writer
   writer.ensure(10)
   doc.setFont('Inter', 'normal').setFontSize(7.5).setTextColor(...MUTED)
-  doc.text('Kutudaki yüzde (%70 gibi), çalışma setinde kullandığın ağırlığa göredir. Set türlerinin açıklaması en sondadır.', MARGIN, writer.y + 2)
+  doc.text('Set türlerinin açıklaması en sondadır.', MARGIN, writer.y + 2)
   writer.y += 7
 }
 
@@ -714,12 +701,12 @@ function writeSetKinds(writer: Writer, plan: TrainingPlan) {
   const rows = SET_TYPES.map((kind) => ({ kind, lines: doc.splitTextToSize(kind.description, writer.right - 4 - textX) as string[] }))
   const rowHeight = (lines: string[]) => Math.max(1, lines.length) * 3.8 + 5
   const intro =
-    'Setlerin yanındaki yüzde (%70 gibi), çalışma setinde kullandığın ağırlığa göredir: çalışma setinde 100 kg kullanıyorsan %70, 70 kg demektir. RIR, setin sonunda yapabileceğin kalan tekrar sayısıdır.'
+    'RIR, setin sonunda yapabileceğin kalan tekrar sayısıdır.'
   doc.setFont('Inter', 'normal').setFontSize(8.5)
   const introLines = doc.splitTextToSize(intro, writer.right - MARGIN) as string[]
   writer.ensure(20 + introLines.length * 4.2 + rows.reduce((total, row) => total + rowHeight(row.lines) + 2, 0))
   writer.y += 4
-  writer.band('Set türleri ve ağırlık yüzdeleri', undefined, 'Rehber')
+  writer.band('Set türleri', undefined, 'Rehber')
   writer.paragraph(intro, 8.5)
   writer.y += 1
   for (const { kind, lines } of rows) {

@@ -147,42 +147,4 @@ final class SetSystems {
 		}
 		return result;
 	}
-
-	static final int MAX_WEIGHT_PERCENT = 200;
-
-	/** The stored form of the sets' weight percentages, or null when none is given. */
-	static String encodeWeightPercents(List<Integer> percents, int sets) {
-		if (percents == null || percents.stream().allMatch(java.util.Objects::isNull)) {
-			return null;
-		}
-		List<String> parts = new ArrayList<>(sets);
-		for (int index = 0; index < sets; index++) {
-			Integer percent = index < percents.size() ? percents.get(index) : null;
-			if (percent != null && (percent < 1 || percent > MAX_WEIGHT_PERCENT)) {
-				throw new BadRequestException((index + 1) + ".set: ağırlık yüzdesi 1 ile " + MAX_WEIGHT_PERCENT
-						+ " arasında olmalı.");
-			}
-			parts.add(percent == null ? "" : String.valueOf(percent));
-		}
-		return parts.stream().allMatch(String::isEmpty) ? null : String.join("|", parts);
-	}
-
-	/** One entry per set: its weight percentage, or null. */
-	static List<Integer> decodeWeightPercents(String stored, int sets) {
-		List<String> parts = stored == null || stored.isBlank() ? List.of() : Arrays.asList(stored.split("\\|", -1));
-		List<Integer> result = new ArrayList<>(sets);
-		for (int index = 0; index < sets; index++) {
-			String part = index < parts.size() ? parts.get(index) : "";
-			Integer value = null;
-			if (!part.isBlank()) {
-				try {
-					value = Integer.parseInt(part.trim());
-				} catch (NumberFormatException e) {
-					value = null;
-				}
-			}
-			result.add(value);
-		}
-		return result;
-	}
 }

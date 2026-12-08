@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 100-drop-training-set-weight-percents
+      author: s2000
+      comment: >-
+        The per-set weight percentage (074) is removed from the product; its column and the percentages stored in it
+        are dropped.
+      changes:
+        - dropColumn:
+            tableName: training_plan_exercise
+            columnName: set_weight_percents
