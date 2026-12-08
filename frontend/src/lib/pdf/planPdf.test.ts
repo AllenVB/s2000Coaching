@@ -57,17 +57,6 @@ describe('plan PDF set boxes', () => {
     ])
   })
 
-  it('puts each set’s weight percentage in its box', () => {
-    expect(setCellsOf(exercise({ setReps: ['12', '8', '8'], setTypes: ['ISINMA', 'NORMAL', 'NORMAL'], setWeightPercents: [70, 100, null] }))).toEqual([
-      { label: '1. set', reps: '12', type: 'ISINMA', weight: '%70' },
-      { label: '2. set', reps: '8', type: 'NORMAL', weight: '%100' },
-      { label: '3. set', reps: '8', type: 'NORMAL' },
-    ])
-    expect(setCellsOf(exercise({ setReps: ['10', '10', '10'], setWeightPercents: [100, 100, 100] }))).toEqual([
-      { label: '3 set', reps: '10', type: 'NORMAL', weight: '%100' },
-    ])
-  })
-
   it('reads an unknown kind as a working set', () => {
     expect(setCellsOf(exercise({ setReps: ['10', '8'], setTypes: ['ISINMA', 'BILINMEYEN' as SetType] }))[1].type).toBe('NORMAL')
   })

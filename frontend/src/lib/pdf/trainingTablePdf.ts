@@ -53,7 +53,7 @@ export interface TableRow {
   tag: string
   sets: number
   chips: SetChip[]
-  /** Labelled lines for the right side under the boxes: rest, target weight, weight %, drops, clusters, the coach's note. */
+  /** Labelled lines for the right side under the boxes: rest, target weight, drops, clusters, the coach's note. */
   details: { label: string; text: string }[]
 }
 
@@ -76,10 +76,6 @@ export function detailsOf(exercise: PlanExercise): { label: string; text: string
   const lines: { label: string; text: string }[] = []
   if (exercise.restSeconds != null && exercise.restSeconds > 0) lines.push({ label: 'Dinlenme', text: restText(exercise.restSeconds) })
   if (exercise.targetWeightKg != null && exercise.targetWeightKg > 0) lines.push({ label: 'Hedef', text: `${exercise.targetWeightKg} kg` })
-  const percents = exercise.setWeightPercents ?? []
-  if (percents.some((percent) => percent != null)) {
-    lines.push({ label: 'Ağırlık', text: percents.map((percent) => (percent != null ? `%${percent}` : '–')).join(' · ') })
-  }
   for (const note of exerciseNotes(exercise)) lines.push({ label: note.label, text: note.text })
   return lines
 }

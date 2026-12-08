@@ -45,14 +45,13 @@ describe('the training table', () => {
     ])
   })
 
-  it('explains an exercise on its right: rest, target weight, weight percents, then the coach’s note', () => {
+  it('explains an exercise on its right: rest, target weight, then the coach’s note', () => {
     expect(detailsOf(exercise('a', 'Squat'))).toEqual([])
     expect(
-      detailsOf(exercise('a', 'Squat', { restSeconds: 90, targetWeightKg: 40, setWeightPercents: [70, 75], note: 'Yavaş in' })),
+      detailsOf(exercise('a', 'Squat', { restSeconds: 90, targetWeightKg: 40, note: 'Yavaş in' })),
     ).toEqual([
       { label: 'Dinlenme', text: '1 dk 30 sn' },
       { label: 'Hedef', text: '40 kg' },
-      { label: 'Ağırlık', text: '%70 · %75' },
       { label: 'Not', text: 'Yavaş in' },
     ])
   })

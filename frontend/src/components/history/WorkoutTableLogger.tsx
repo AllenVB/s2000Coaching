@@ -268,7 +268,6 @@ function LoggerTable({
                   }
                   const target = planExercise.setReps?.[index] || planExercise.reps
                   const kind = planExercise.setTypes?.[index]
-                  const percent = planExercise.setWeightPercents?.[index]
                   const drop = planExercise.drops?.[index]
                   return (
                     <Fragment key={index}>
@@ -276,7 +275,6 @@ function LoggerTable({
                         <p className="text-sm font-semibold text-text-primary">{index + 1}. set</p>
                         <p className="flex flex-wrap items-center gap-x-1.5 text-xs">
                           <span className={setTypeShort(kind) ? 'font-semibold text-primary' : 'text-text-secondary'}>{setTypeName(kind)}</span>
-                          {percent != null ? <span className="font-semibold text-text-muted">%{percent}</span> : null}
                           <SetTypeInfo type={kind} />
                         </p>
                       </div>

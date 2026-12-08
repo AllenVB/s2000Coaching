@@ -281,18 +281,6 @@ class TrainingPlanServiceTest {
 		}
 
 		@Test
-		void shouldKeepEachSetsWeightPercent() {
-			trainingPlanService.addExercise(day.getId(), new UpsertPlanExerciseRequest(squat.getId(), null, null, null,
-					List.of("12", "8", "8"), List.of("ISINMA", "NORMAL", "NORMAL"), null, null, null, null, null, null,
-					java.util.Arrays.asList(70, 100, null)));
-
-			TrainingPlanExercise saved = day.getExercises().get(0);
-			assertThat(saved.getSetWeightPercents()).isEqualTo("70|100|");
-			assertThat(TrainingPlanMapper.toExerciseResponse(saved, List.of(), List.of()).setWeightPercents())
-					.containsExactly(70, 100, null);
-		}
-
-		@Test
 		void shouldRefuseADropSetWithoutItsDrops() {
 			assertThatThrownBy(() -> trainingPlanService.addExercise(day.getId(), new UpsertPlanExerciseRequest(squat.getId(),
 					null, null, null, List.of("10"), List.of("DROP"), null, null, null)))

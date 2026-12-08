@@ -49,13 +49,6 @@ public class TrainingPlanExercise {
 	 * For each DROP set, how it drops: "count:reps:percent" ("2:8-10:20" is two drops of 8-10 reps, 20 % lighter each
 	 * time), joined with | in set order and empty for the other sets. Null when no set is a drop set.
 	 */
-	/**
-	 * The weight of each set as a percentage of the working weight ("100|70||85"), joined with | in set order and
-	 * empty for a set the coach left without one. Null when no set has one.
-	 */
-	@Column(name = "set_weight_percents", length = 60)
-	private String setWeightPercents;
-
 	@Column(name = "set_drops", length = 400)
 	private String setDrops;
 
@@ -149,14 +142,6 @@ public class TrainingPlanExercise {
 
 	public void setSetTypes(String setTypes) {
 		this.setTypes = setTypes;
-	}
-
-	public String getSetWeightPercents() {
-		return setWeightPercents;
-	}
-
-	public void setSetWeightPercents(String setWeightPercents) {
-		this.setWeightPercents = setWeightPercents;
 	}
 
 	public String getSetDrops() {

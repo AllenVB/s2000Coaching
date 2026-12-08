@@ -162,3 +162,5 @@ databaseChangeLog:
       file: db/changelog/077-member-own-plans.yaml
   - include:
       file: db/changelog/078-exercise-muscle-shares.yaml
+  - include:
+      file: db/changelog/079-drop-set-weight-percents.yaml
