@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { columnsFor, dayTitle, repsText, rowsOf } from '@/lib/pdf/trainingTablePdf'
+import { chipsOf, dayTitle, rowsOf } from '@/lib/pdf/trainingTablePdf'
 import type { PlanExercise } from '@/types/training'
 
 function exercise(id: string, name: string, fields: Partial<PlanExercise> = {}): PlanExercise {
@@ -18,14 +18,20 @@ function exercise(id: string, name: string, fields: Partial<PlanExercise> = {}):
 }
 
 describe('the training table', () => {
-  it('writes one figure when every set has the same reps', () => {
-    expect(repsText(exercise('a', 'Squat', { setReps: ['10', '10', '10'] }))).toBe('10')
-    expect(repsText(exercise('a', 'Squat', { setReps: [] }))).toBe('8-12')
+  it('makes one box per set, naming marked kinds', () => {
+    expect(chipsOf(exercise('a', 'Squat', { setReps: ['15', '8', '6'] })).map((chip) => [chip.label, chip.reps])).toEqual([
+      ['1. SET', '15'],
+      ['2. SET', '8'],
+      ['3. SET', '6'],
+    ])
+    expect(chipsOf(exercise('a', 'Squat', { setReps: ['15', '8'], setTypes: ['ISINMA', 'NORMAL'] })).map((chip) => [chip.label, chip.marked])).toEqual([
+      ['ISINMA', true],
+      ['2. SET', false],
+    ])
   })
 
-  it('writes each set’s reps in order when they differ, naming marked kinds', () => {
-    expect(repsText(exercise('a', 'Squat', { setReps: ['15', '8', '6'] }))).toBe('15 · 8 · 6')
-    expect(repsText(exercise('a', 'Squat', { setReps: ['15', '8'], setTypes: ['ISINMA', 'NORMAL'] }))).toBe('15 (ısınma) · 8')
+  it('repeats the reps for each set of an exercise written the older way', () => {
+    expect(chipsOf(exercise('a', 'Squat', { setReps: [], setCount: 3, reps: '8-12' })).map((chip) => chip.reps)).toEqual(['8-12', '8-12', '8-12'])
   })
 
   it('lists a day’s exercises in the plan’s order with set counts and superset marks', () => {
@@ -33,14 +39,10 @@ describe('the training table', () => {
       exercise('b', 'Lateral Raise', { displayOrder: 2, setReps: ['12', '12'] }),
       exercise('a', 'Shoulder Press', { displayOrder: 1, setReps: ['10', '10', '10'], supersetWithNext: true }),
     ])
-    expect(rows.map((row) => [row.name, row.sets, row.reps, row.tag])).toEqual([
-      ['Shoulder Press', 3, '10', 'A1'],
-      ['Lateral Raise', 2, '12', 'A2'],
+    expect(rows.map((row) => [row.name, row.sets, row.chips.length, row.tag])).toEqual([
+      ['Shoulder Press', 3, 3, 'A1'],
+      ['Lateral Raise', 2, 2, 'A2'],
     ])
-  })
-
-  it('puts three or four days side by side', () => {
-    expect([1, 3, 4, 5, 6, 7].map(columnsFor)).toEqual([3, 3, 4, 3, 3, 4])
   })
 
   it('leaves out a day name that only repeats its number', () => {
