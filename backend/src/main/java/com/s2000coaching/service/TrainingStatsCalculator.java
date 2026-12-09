@@ -179,6 +179,29 @@ public final class TrainingStatsCalculator {
 						.formatted(max, plain(top), basis));
 	}
 
+	/**
+	 * The rep target to judge a session by. When the coach wrote each set's target (| joined), the working sets'
+	 * target if they share one ("8-10" on every working set); the joined summary ("8-10-8-10-8-10") would read as
+	 * nothing. Otherwise the exercise's one target. Null when the working sets differ (a pyramid). Warm-up, drop and
+	 * other set kinds (| joined, null when all are working sets) are left out.
+	 */
+	static String repTarget(String reps, String setReps, String setTypes) {
+		if (setReps == null || setReps.isBlank()) {
+			return reps;
+		}
+		String[] targets = setReps.split(Pattern.quote("|"), -1);
+		String[] kinds = setTypes == null ? new String[0] : setTypes.split(Pattern.quote("|"), -1);
+		java.util.Set<String> working = new java.util.LinkedHashSet<>();
+		for (int index = 0; index < targets.length; index++) {
+			String kind = index < kinds.length ? kinds[index].trim() : "";
+			if (kind.isEmpty() || "NORMAL".equals(kind)) {
+				working.add(targets[index].chars().filter(c -> !Character.isWhitespace(c))
+						.collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString());
+			}
+		}
+		return working.size() == 1 ? working.iterator().next() : null;
+	}
+
 	static int[] parseRange(String prescribed) {
 		if (prescribed == null) {
 			return null;

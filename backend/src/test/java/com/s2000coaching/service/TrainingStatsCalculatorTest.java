@@ -189,6 +189,33 @@ class TrainingStatsCalculatorTest {
 	}
 
 	@Test
+	void shouldTakeTheWorkingSetsSharedTargetWhenEachSetHasItsOwn() {
+		// Stored as "8-10-8-10-8-10" in reps, which reads as no target at all.
+		assertThat(TrainingStatsCalculator.repTarget("8-10-8-10-8-10", "8-10|8-10|8-10", null)).isEqualTo("8-10");
+		// The warm-up's 15 is not a target to judge by.
+		assertThat(TrainingStatsCalculator.repTarget("15-8-10-8-10", "15|8-10|8 - 10", "WARMUP|NORMAL|NORMAL"))
+				.isEqualTo("8-10");
+		// A drop set's target is left out too; a missing kind is a working set.
+		assertThat(TrainingStatsCalculator.repTarget("10-10-12", "10|10|12", "NORMAL||DROP")).isEqualTo("10");
+	}
+
+	@Test
+	void shouldHaveNoTargetForAPyramidAndKeepTheOneLineTarget() {
+		assertThat(TrainingStatsCalculator.repTarget("12-10-8", "12|10|8", null)).isNull();
+		assertThat(TrainingStatsCalculator.repTarget("8-10", null, null)).isEqualTo("8-10");
+		assertThat(TrainingStatsCalculator.repTarget("8-10", " ", null)).isEqualTo("8-10");
+	}
+
+	@Test
+	void shouldSuggestMoreWeightForAPerSetPlanOnceItsTargetIsResolved() {
+		String target = TrainingStatsCalculator.repTarget("8-10-8-10", "8-10|8-10", null);
+		var facts = List.of(set(TODAY, 10, "60", null, target), set(TODAY, 10, "60", null, target));
+
+		assertThat(only(facts).suggestion().kind()).isEqualTo("INCREASE");
+		assertThat(only(facts).suggestion().nextWeightKg()).isEqualByComparingTo("62.5");
+	}
+
+	@Test
 	void shouldSumVolumePerWeekForTwelveWeeksIncludingEmptyOnes() {
 		var facts = List.of(set(TODAY, 10, "80", null, "10"), set(TODAY.minusDays(1), 10, "80", null, "10"),
 				set(TODAY.minusWeeks(2), 5, "100", null, "5"));
