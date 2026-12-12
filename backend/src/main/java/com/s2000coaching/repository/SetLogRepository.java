@@ -39,4 +39,22 @@ public interface SetLogRepository extends JpaRepository<SetLog, UUID> {
 			""")
 	List<ExerciseDaySetCount> setsPerExerciseAndDaySince(@Param("memberId") UUID memberId,
 			@Param("from") LocalDate from);
+
+	/**
+	 * Per member and exercise, the best estimated one-rep max (Epley; a single counts as its weight) before
+	 * {@code from} and from {@code from} to {@code to}: a higher second figure is a new record that week. Sets of
+	 * more than 12 reps and sets without weight are left out, as in {@code TrainingStatsCalculator}.
+	 */
+	@Query("""
+			select w.member.id, pe.exercise.id,
+			  max(case when w.performedOn < :from then
+			    (case when s.reps = 1 then s.weightKg else s.weightKg * (1 + s.reps / 30.0) end) end),
+			  max(case when w.performedOn >= :from then
+			    (case when s.reps = 1 then s.weightKg else s.weightKg * (1 + s.reps / 30.0) end) end)
+			from SetLog s join s.workoutLog w join s.planExercise pe
+			where w.performedOn <= :to and s.reps between 1 and 12 and s.weightKg > 0
+			group by w.member.id, pe.exercise.id
+			""")
+	List<Object[]> bestOneRepMaxBeforeAndBetween(@Param("from") LocalDate from,
+			@Param("to") LocalDate to);
 }

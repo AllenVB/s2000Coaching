@@ -25,4 +25,12 @@ public interface TrainingPlanRepository extends JpaRepository<TrainingPlan, UUID
 	/** Members who currently have a plan to follow. */
 	@org.springframework.data.jpa.repository.Query("select p.member.id from TrainingPlan p where p.active = true and p.member is not null")
 	List<UUID> findMemberIdsWithActivePlan();
+
+	/** How many days the active plan the coach wrote has, per member: the workouts a week is planned for. */
+	@org.springframework.data.jpa.repository.Query("""
+			select p.member.id, count(d) from TrainingPlanDay d join d.plan p
+			where p.active = true and p.member is not null and p.createdByMember = false
+			group by p.member.id
+			""")
+	List<Object[]> activePlanDayCountPerMember();
 }
