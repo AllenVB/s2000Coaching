@@ -31,8 +31,11 @@ public class TrainingStatsService {
 		List<SetFact> facts = new ArrayList<>();
 		for (WorkoutLog log : workoutLogRepository.findAllByMemberIdOrderByPerformedOnDesc(memberId)) {
 			for (SetLog set : log.getSets()) {
-				var exercise = set.getPlanExercise().getExercise();
-				facts.add(new SetFact(exercise.getId(), exercise.getName(), set.getPlanExercise().getReps(),
+				var planExercise = set.getPlanExercise();
+				var exercise = planExercise.getExercise();
+				String target = TrainingStatsCalculator.repTarget(planExercise.getReps(), planExercise.getSetReps(),
+						planExercise.getSetTypes());
+				facts.add(new SetFact(exercise.getId(), exercise.getName(), target,
 						log.getPerformedOn(), set.getReps(), set.getWeightKg(), set.getRpe()));
 			}
 		}
