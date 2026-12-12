@@ -29,4 +29,9 @@ public interface MeasurementRepository extends JpaRepository<Measurement, UUID> 
 
 	@Query("select m.member.id, max(m.measuredOn) from Measurement m group by m.member.id")
 	List<Object[]> latestMeasuredOnPerMember();
+
+	/** Every weight from {@code from} to {@code to}: (member id, day, kg). */
+	@Query("select m.member.id, m.measuredOn, m.weightKg from Measurement m where m.measuredOn between :from and :to")
+	List<Object[]> weightsBetween(@org.springframework.data.repository.query.Param("from") LocalDate from,
+			@org.springframework.data.repository.query.Param("to") LocalDate to);
 }
