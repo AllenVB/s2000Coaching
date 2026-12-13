@@ -7,7 +7,8 @@ import { ExerciseProgressLine } from '@/components/training/ExerciseProgressLine
 import { RestTimer } from '@/components/training/RestTimer'
 import { SetTypeInfo } from '@/components/training/SetTypeInfo'
 import { ArrowLeftIcon } from '@/components/ui/icons'
-import { clusterOfSet, clusterText, dropText, setTypeName, setTypeShort, supersetLabels } from '@/types/training'
+import { SET_TONE_PILL, setToneOf } from '@/lib/setTone'
+import { clusterOfSet, clusterText, dropText, setTypeName, supersetLabels } from '@/types/training'
 
 /** One day of the assigned programme, to read: the exercises with their image, video, sets and notes. */
 export function MemberWorkoutDayPage() {
@@ -147,14 +148,9 @@ function repsText(value: string): string {
 
 /** The set's kind with its "i" (how to do it), a working set's "çalışma" included, so every set says what it asks. */
 function SetKind({ type }: { type: string | undefined }) {
-  const marked = setTypeShort(type) !== ''
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span
-        className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${
-          marked ? 'bg-primary/10 text-primary' : 'bg-surface-elevated text-text-secondary'
-        }`}
-      >
+      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${SET_TONE_PILL[setToneOf(type)]}`}>
         {setTypeName(type)}
       </span>
       <SetTypeInfo type={type} />
