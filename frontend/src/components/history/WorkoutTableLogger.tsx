@@ -5,9 +5,10 @@ import { Button } from '@/components/ui/Button'
 import { Chip, ChipStrip } from '@/components/ui/ChipStrip'
 import { formatDate, todayIso } from '@/lib/date'
 import { haptic } from '@/lib/haptics'
+import { SET_TONE_TEXT, setToneOf } from '@/lib/setTone'
 import { previousSets, setText } from '@/lib/workoutStats'
 import { SetTypeInfo } from '@/components/training/SetTypeInfo'
-import { clusterText, dropText, setTypeName, setTypeShort, supersetLabels, type TrainingPlan, type WorkoutLog } from '@/types/training'
+import { clusterText, dropText, setTypeName, supersetLabels, type TrainingPlan, type WorkoutLog } from '@/types/training'
 
 interface Cell {
   reps: string
@@ -274,7 +275,7 @@ function LoggerTable({
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-text-primary">{index + 1}. set</p>
                         <p className="flex flex-wrap items-center gap-x-1.5 text-xs">
-                          <span className={setTypeShort(kind) ? 'font-semibold text-primary' : 'text-text-secondary'}>{setTypeName(kind)}</span>
+                          <span className={`font-semibold ${SET_TONE_TEXT[setToneOf(kind)]}`}>{setTypeName(kind)}</span>
                           <SetTypeInfo type={kind} />
                         </p>
                       </div>

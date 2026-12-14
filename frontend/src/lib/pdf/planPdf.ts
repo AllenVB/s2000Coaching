@@ -3,6 +3,7 @@ import { autoTable, type RowInput } from 'jspdf-autotable'
 
 import boldUrl from '@/lib/pdf/fonts/Inter-Bold.ttf?url'
 import regularUrl from '@/lib/pdf/fonts/Inter-Regular.ttf?url'
+import { SET_TONE_PAPER, setToneOf } from '@/lib/setTone'
 import { INTENSITY_LABELS, weeklyMinutes, type CardioPlan, type CardioSession } from '@/types/cardio'
 import { DAY_TYPES, mealCalories, mealsOfDay, targetsOf, type Meal, type NutritionPlan } from '@/types/nutrition'
 import {
@@ -537,22 +538,23 @@ function layoutCells(doc: jsPDF, cells: SetCell[], width: number) {
 }
 
 /**
- * A set's box, the same plain frame for every kind (the kind is written in it): "1. SET" on top, the reps big, the
- * kind under the reps.
+ * A set's box, filled by how hard the set is (`setTone`): warm-up and feel pale, working orange, failure and drop
+ * deep with white writing. "1. SET" on top, the reps big, the kind under the reps.
  */
 function drawCell(doc: jsPDF, cell: SetCell, x: number, y: number, w: number) {
-  doc.setFillColor(...PAPER).setDrawColor(...LINE).setLineWidth(0.3).roundedRect(x, y, w, CELL_H, 1.4, 1.4, 'FD')
+  const tone = SET_TONE_PAPER[setToneOf(cell.type)]
+  doc.setFillColor(...tone.fill).setDrawColor(...tone.fill).setLineWidth(0.3).roundedRect(x, y, w, CELL_H, 1.4, 1.4, 'FD')
   const left = x + 2.6
-  caps(doc, cell.label, left, y + 4, { size: 5.5, color: MUTED })
-  doc.setFont('Inter', 'bold').setFontSize(10).setTextColor(...INK)
+  caps(doc, cell.label, left, y + 4, { size: 5.5, color: tone.kind })
+  doc.setFont('Inter', 'bold').setFontSize(10).setTextColor(...tone.ink)
   doc.text(cell.reps, left, y + 8.6)
   const unit = repsUnit(cell.reps)
   if (unit) {
     const after = left + doc.getTextWidth(cell.reps) + 1
-    doc.setFont('Inter', 'normal').setFontSize(6.5).setTextColor(...MUTED)
+    doc.setFont('Inter', 'normal').setFontSize(6.5).setTextColor(...tone.kind)
     doc.text(unit, after, y + 8.6)
   }
-  doc.setFont('Inter', 'bold').setFontSize(6.5).setTextColor(...MUTED)
+  doc.setFont('Inter', 'bold').setFontSize(6.5).setTextColor(...tone.kind)
   doc.text(setTypeName(cell.type), left, y + 11.9)
 }
 
