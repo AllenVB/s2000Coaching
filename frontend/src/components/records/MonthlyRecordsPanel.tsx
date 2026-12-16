@@ -5,10 +5,13 @@ import { DerivedFigures } from '@/components/records/DerivedFigures'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { PencilIcon, PlusIcon, TrashIcon } from '@/components/ui/icons'
-import { currentMonthIso } from '@/lib/date'
+import { todayIso } from '@/lib/date'
 import type { MemberGender } from '@/types/member'
 import {
   FIGURES,
+  MAX_PER_MONTH,
+  countInMonth,
+  formatDay,
   formatPeriod,
   parseFigure,
   type FigureKey,
@@ -20,7 +23,7 @@ const INPUT_CLASS =
   'h-10 w-full rounded-lg border border-border-strong bg-canvas px-3 text-right text-sm text-text-primary focus:border-primary'
 
 /**
- * Month-by-month body figures as tables: one table per month, a pencil to change it, a bin to
+ * Body figures as tables: one per day they were taken (up to four a month), a pencil to change it, a bin to
  * remove it. Used for the member's own page and, with another source, for the coach.
  */
 export function MonthlyRecordsPanel({
@@ -36,7 +39,7 @@ export function MonthlyRecordsPanel({
   profileHeightCm?: number | null
 }) {
   const [editing, setEditing] = useState<'new' | string | null>(null)
-  // A saved month is final for the member: the form is always open for the next one, asks "are you
+  // A saved table is final for the member: the form is always open for the next one, asks "are you
   // sure" before saving, and the cards have neither pencil nor bin. Only the coach corrects a row.
   const [formVersion, setFormVersion] = useState(0)
   const [deleting, setDeleting] = useState<MonthlyRecord | null>(null)
@@ -79,7 +82,7 @@ export function MonthlyRecordsPanel({
         <div>
           <Button onClick={() => setEditing('new')}>
             <PlusIcon className="h-4 w-4" />
-            Yeni Ay Ekle
+            Yeni Kayıt Ekle
           </Button>
         </div>
       ) : null}
@@ -103,8 +106,8 @@ export function MonthlyRecordsPanel({
       {!source.isLoading && !source.error && records.length === 0 && editing !== 'new' ? (
         <p className="rounded-2xl border border-border bg-surface p-6 text-sm italic text-text-muted">
           {immutable
-            ? 'Henüz kayıtlı bir ayın yok. Yukarıdaki tabloyu doldurup kaydet.'
-            : 'Henüz bir ay eklenmedi. “Yeni Ay Ekle” ile ilk tablonu oluştur.'}
+            ? 'Henüz kayıtlı bir ölçün yok. Yukarıdaki tabloyu doldurup kaydet.'
+            : 'Henüz bir kayıt eklenmedi. “Yeni Kayıt Ekle” ile ilk tabloyu oluştur.'}
         </p>
       ) : null}
 
@@ -140,12 +143,12 @@ export function MonthlyRecordsPanel({
 
       {deleting ? (
         <ConfirmDialog
-          title="Ayı Sil"
+          title="Kaydı Sil"
           confirmLabel="Evet, Sil"
           tone="danger"
           isPending={isDeleting}
           error={deleteError}
-          description={`${formatPeriod(deleting.period)} tablosunu silmek istediğine emin misin?`}
+          description={`${formatDay(deleting.recordedOn)} tarihli tabloyu silmek istediğine emin misin?`}
           onCancel={() => setDeleting(null)}
           onConfirm={confirmDelete}
         />
@@ -167,7 +170,7 @@ function RecordCard({
   onEdit?: () => void
   onDelete?: () => void
 }) {
-  const label = formatPeriod(record.period)
+  const label = formatDay(record.recordedOn)
   return (
     <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
       <header className="mb-4 flex items-center justify-between border-b border-border pb-3">
@@ -233,17 +236,8 @@ function RecordForm({
   /** Ask "are you sure, this cannot be changed" before the table is saved. */
   confirmBeforeSaving?: boolean
 }) {
-  const thisMonth = currentMonthIso()
-  // The month a member most likely means: the latest one, going back from this month, with no table yet.
-  const firstFreeMonth = () => {
-    let month = thisMonth
-    for (let step = 0; step < 240 && existing.some((row) => row.period === month); step += 1) {
-      const [year, number] = month.split('-').map(Number)
-      month = number === 1 ? `${year - 1}-12` : `${year}-${String(number - 1).padStart(2, '0')}`
-    }
-    return month
-  }
-  const [period, setPeriod] = useState(record?.period ?? firstFreeMonth())
+  const today = todayIso()
+  const [date, setDate] = useState(record?.recordedOn ?? today)
   const [pending, setPending] = useState<MonthlyRecordInput | null>(null)
   const [values, setValues] = useState<Record<FigureKey, string>>(() =>
     Object.fromEntries(FIGURES.map((figure) => [figure.key, record?.[figure.key]?.toString() ?? ''])) as Record<
@@ -259,15 +253,27 @@ function RecordForm({
     setError(null)
 
     if (!record) {
-      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period)) {
-        setError('Bir ay seç.')
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        setError('Ölçümü yaptığın günü seç.')
         return
       }
-      if (existing.some((row) => row.period === period)) {
+      if (date > today) {
+        setError('Gelecekteki bir gün için veri girilemez.')
+        return
+      }
+      if (existing.some((row) => row.recordedOn === date)) {
         setError(
           confirmBeforeSaving
-            ? `${formatPeriod(period)} için zaten kayıt var; kaydedilen veriler değiştirilemez. Düzeltme için koçuna yaz.`
-            : `${formatPeriod(period)} için zaten bir tablo var; kalem simgesiyle düzenle.`,
+            ? `${formatDay(date)} için zaten kayıt var; kaydedilen veriler değiştirilemez. Düzeltme için koçuna yaz.`
+            : `${formatDay(date)} için zaten bir tablo var; kalem simgesiyle düzenle.`,
+        )
+        return
+      }
+      if (countInMonth(existing, date.slice(0, 7)) >= MAX_PER_MONTH) {
+        setError(
+          confirmBeforeSaving
+            ? `${formatPeriod(date.slice(0, 7))} için en fazla ${MAX_PER_MONTH} kayıt girilebilir. Düzeltme için koçuna yaz.`
+            : `${formatPeriod(date.slice(0, 7))} için en fazla ${MAX_PER_MONTH} kayıt girilebilir; birini silip yenisini ekleyebilirsin.`,
         )
         return
       }
@@ -300,7 +306,7 @@ function RecordForm({
       if (record) {
         await source.update(record.id, input)
       } else {
-        await source.create({ ...input, period })
+        await source.create({ ...input, recordedOn: date })
       }
       onDone()
     } catch (saveError) {
@@ -319,21 +325,26 @@ function RecordForm({
     >
       <header className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
         <h2 className="text-sm font-bold uppercase tracking-wider text-text-primary">
-          {record ? `${formatPeriod(record.period)} verilerini düzenle` : confirmBeforeSaving ? 'Yeni Ölçü Girişi' : 'Yeni ay'}
+          {record ? `${formatDay(record.recordedOn)} verilerini düzenle` : confirmBeforeSaving ? 'Yeni Ölçü Girişi' : 'Yeni kayıt'}
         </h2>
         {record ? null : (
           <label className="flex items-center gap-2 text-sm text-text-secondary">
-            Ay
+            Tarih
             <input
-              type="month"
-              value={period}
-              max={thisMonth}
-              onChange={(event) => setPeriod(event.target.value)}
+              type="date"
+              value={date}
+              max={today}
+              onChange={(event) => setDate(event.target.value)}
               className="h-10 rounded-lg border border-border-strong bg-canvas px-3 text-sm text-text-primary focus:border-primary"
             />
           </label>
         )}
       </header>
+      {record ? null : (
+        <p className="mb-3 text-xs text-text-muted">
+          {formatPeriod(date.slice(0, 7))} ayında {countInMonth(existing, date.slice(0, 7))} / {MAX_PER_MONTH} kayıt var. Bir ayda en fazla {MAX_PER_MONTH} kayıt girilebilir.
+        </p>
+      )}
 
       <table className="w-full border-collapse text-sm">
         <tbody>
@@ -385,7 +396,7 @@ function RecordForm({
           confirmLabel="Evet, Kaydet"
           isPending={isSaving}
           error={error}
-          description={`${formatPeriod(period)} ayı için girdiğin verilerin doğru olduğundan emin misin? Kaydedilen veriler sonradan değiştirilemez ve silinemez.`}
+          description={`${formatDay(date)} tarihi için girdiğin verilerin doğru olduğundan emin misin? Kaydedilen veriler sonradan değiştirilemez ve silinemez.`}
           onCancel={() => setPending(null)}
           onConfirm={() => commit(pending)}
         />
@@ -395,13 +406,13 @@ function RecordForm({
 }
 
 /** The form's text fields as numbers; anything unreadable counts as not entered. */
-function liveFigures(values: Record<FigureKey, string>): Omit<MonthlyRecord, 'id' | 'period' | 'updatedAt'> {
+function liveFigures(values: Record<FigureKey, string>): Omit<MonthlyRecord, 'id' | 'period' | 'recordedOn' | 'updatedAt'> {
   const read = (key: FigureKey): number | null => {
     const parsed = parseFigure(values[key])
     return typeof parsed === 'number' ? parsed : null
   }
   return Object.fromEntries(FIGURES.map((figure) => [figure.key, read(figure.key)])) as Omit<
     MonthlyRecord,
-    'id' | 'period' | 'updatedAt'
+    'id' | 'period' | 'recordedOn' | 'updatedAt'
   >
 }

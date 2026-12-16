@@ -22,8 +22,8 @@ const STEADY_WITHIN: Record<'kg' | 'cm', number> = { kg: 0.3, cm: 0.4 }
 export type Verdict = 'better' | 'worse' | 'steady' | 'neutral'
 
 export interface TrendPoint {
-  /** "YYYY-MM" */
-  period: string
+  /** "YYYY-MM-DD": the day the table was taken. */
+  date: string
   value: number
 }
 
@@ -31,7 +31,7 @@ export interface FigureTrend {
   key: FigureKey
   label: string
   unit: string
-  /** Oldest first; only the months in which the figure was entered. */
+  /** Oldest first; only the tables in which the figure was entered. */
   points: TrendPoint[]
   latest: TrendPoint
   /** The entry before the latest, null for a first one. */
@@ -57,16 +57,16 @@ export function verdictOf(key: FigureKey, unit: string, change: number | null): 
   return (change > 0) === (better === 'up') ? 'better' : 'worse'
 }
 
-/** Every figure the member has entered, as a trend over the months; the records may come in any order. */
+/** Every figure the member has entered, as a trend over the days they were taken; the records may come in any order. */
 export function trendsOf(records: MonthlyRecord[]): FigureTrend[] {
-  const ordered = [...records].sort((a, b) => a.period.localeCompare(b.period))
+  const ordered = [...records].sort((a, b) => a.recordedOn.localeCompare(b.recordedOn))
   const trends: FigureTrend[] = []
   for (const figure of FIGURES) {
     if (NOT_TRENDS.includes(figure.key)) continue
     const points: TrendPoint[] = []
     for (const record of ordered) {
       const value = record[figure.key]
-      if (value !== null) points.push({ period: record.period, value: Number(value) })
+      if (value !== null) points.push({ date: record.recordedOn, value: Number(value) })
     }
     if (points.length === 0) continue
     const latest = points[points.length - 1]
@@ -116,16 +116,17 @@ export function formatChange(change: number): string {
   return `${rounded > 0 ? '+' : '−'}${text}`
 }
 
-/** "2026-08" as "Ağu 26"; short enough to sit under a point of a chart. */
-export function shortMonth(period: string): string {
+/** "2026-08-07" as "7 Ağu"; short enough to sit under a point of a chart. */
+export function shortDate(date: string): string {
   const names = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
-  const month = Number(period.slice(5, 7))
-  return `${names[month - 1] ?? period.slice(5, 7)} ${period.slice(2, 4)}`
+  const month = Number(date.slice(5, 7))
+  return `${Number(date.slice(8, 10))} ${names[month - 1] ?? date.slice(5, 7)}`
 }
 
-/** Whole months from one "YYYY-MM" to a later one. */
-export function monthsBetween(from: string, to: string): number {
-  return (Number(to.slice(0, 4)) - Number(from.slice(0, 4))) * 12 + (Number(to.slice(5, 7)) - Number(from.slice(5, 7)))
+/** Whole days from one "YYYY-MM-DD" to a later one (calendar days, so a clock change does not matter). */
+export function daysBetween(from: string, to: string): number {
+  const day = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)))
+  return Math.round((day(to) - day(from)) / 86_400_000)
 }
 
 function round(value: number): number {

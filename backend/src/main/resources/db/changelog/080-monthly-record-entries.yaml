@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: 101-monthly-record-entries
+      author: s2000
+      comment: >-
+        A member may now enter up to four body tables in one month, each on its own date (recorded_on). Existing
+        months keep one row, dated the first of that month. The one-row-per-month constraint goes; the service
+        keeps the limit of four per month and one row per date.
+      changes:
+        - addColumn:
+            tableName: monthly_record
+            columns:
+              - column: { name: recorded_on, type: date }
+        - sql:
+            sql: "UPDATE monthly_record SET recorded_on = to_date(period || '-01', 'YYYY-MM-DD')"
+        - addNotNullConstraint:
+            tableName: monthly_record
+            columnName: recorded_on
+            columnDataType: date
+        - dropUniqueConstraint:
+            tableName: monthly_record
+            constraintName: uk_monthly_record_member_period
+        - addUniqueConstraint:
+            tableName: monthly_record
+            columnNames: member_id, recorded_on
+            constraintName: uk_monthly_record_member_date
+        - createIndex:
+            tableName: monthly_record
+            indexName: ix_monthly_record_member_period
+            columns:
+              - column: { name: member_id }
+              - column: { name: period }

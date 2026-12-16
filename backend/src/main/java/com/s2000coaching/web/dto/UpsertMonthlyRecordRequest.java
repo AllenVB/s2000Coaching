@@ -4,14 +4,16 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Pattern;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 /**
- * One month's table. {@code period} ("YYYY-MM") names the month when it is created and is ignored
- * when an existing month is edited. Every figure is optional; the ranges only keep out typos
- * (a weight of 8, a waist of 800).
+ * One body table. {@code recordedOn} is the day it was taken; older clients send only {@code period} ("YYYY-MM"),
+ * which then means today for the current month and the first free day of an earlier one. Both are ignored when an
+ * existing table is edited. Every figure is optional; the ranges only keep out typos (a weight of 8, a waist of 800).
  */
 public record UpsertMonthlyRecordRequest(
 		@Pattern(regexp = "^\\d{4}-(0[1-9]|1[0-2])$", message = "Ay AAAA-AA biçiminde olmalı") String period,
+		LocalDate recordedOn,
 		@DecimalMin("100.0") @DecimalMax("250.0") BigDecimal heightCm,
 		@DecimalMin("30.0") @DecimalMax("300.0") BigDecimal weightKg,
 		@DecimalMin("20.0") @DecimalMax("250.0") BigDecimal shoulderCm,

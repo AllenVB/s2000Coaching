@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatChange, monthsBetween, shortMonth, summaryOf, trendsOf, verdictOf } from '@/lib/monthlyTrend'
+import { daysBetween, formatChange, shortDate, summaryOf, trendsOf, verdictOf } from '@/lib/monthlyTrend'
 import type { MonthlyRecord } from '@/types/monthlyRecord'
 
-function record(period: string, figures: Partial<MonthlyRecord>): MonthlyRecord {
+/** A table taken on `date` ("YYYY-MM-DD"); a bare "YYYY-MM" means the first of that month. */
+function record(date: string, figures: Partial<MonthlyRecord>): MonthlyRecord {
+  const day = date.length === 7 ? `${date}-01` : date
   return {
-    id: period,
-    period,
+    id: day,
+    period: day.slice(0, 7),
+    recordedOn: day,
     heightCm: null,
     weightKg: null,
     shoulderCm: null,
@@ -55,7 +58,7 @@ describe('the trend of each figure', () => {
   const of = (key: string) => trends.find((trend) => trend.key === key)!
 
   it('reads the months oldest first whatever order they come in', () => {
-    expect(of('weightKg').points.map((point) => point.period)).toEqual(['2026-08', '2026-09', '2026-10'])
+    expect(of('weightKg').points.map((point) => point.date)).toEqual(['2026-08-01', '2026-09-01', '2026-10-01'])
   })
 
   it('leaves height out and figures never entered', () => {
@@ -75,8 +78,20 @@ describe('the trend of each figure', () => {
   it('compares with the last month that has the figure, skipping months without it', () => {
     const gap = trendsOf([record('2026-06', { armCm: 34 }), record('2026-07', { waistCm: 90 }), record('2026-09', { armCm: 35 })])
     const arm = gap.find((trend) => trend.key === 'armCm')!
-    expect(arm.previous?.period).toBe('2026-06')
+    expect(arm.previous?.date).toBe('2026-06-01')
     expect(arm.change).toBe(1)
+  })
+
+  it('reads up to four tables a month as separate points, in date order', () => {
+    const weekly = trendsOf([
+      record('2026-10-21', { weightKg: 81.4 }),
+      record('2026-10-07', { weightKg: 82 }),
+      record('2026-10-28', { weightKg: 81 }),
+      record('2026-10-14', { weightKg: 81.8 }),
+    ]).find((trend) => trend.key === 'weightKg')!
+    expect(weekly.points.map((point) => point.date)).toEqual(['2026-10-07', '2026-10-14', '2026-10-21', '2026-10-28'])
+    expect(weekly.change).toBe(-0.4)
+    expect(weekly.sinceFirst).toBe(-1)
   })
 
   it('has no change on a single entry', () => {
@@ -87,8 +102,8 @@ describe('the trend of each figure', () => {
   })
 
   it('finds the highest and lowest', () => {
-    expect(of('waistCm').highest).toEqual({ period: '2026-09', value: 88.5 })
-    expect(of('waistCm').lowest).toEqual({ period: '2026-10', value: 86 })
+    expect(of('waistCm').highest).toEqual({ date: '2026-09-01', value: 88.5 })
+    expect(of('waistCm').lowest).toEqual({ date: '2026-10-01', value: 86 })
   })
 
   it('sums up how many figures improved, slipped or held', () => {
@@ -108,10 +123,11 @@ describe('writing a change', () => {
     expect(formatChange(0.02)).toBe('0')
   })
 
-  it('names a month shortly and counts months between two', () => {
-    expect(shortMonth('2026-08')).toBe('Ağu 26')
-    expect(shortMonth('2027-01')).toBe('Oca 27')
-    expect(monthsBetween('2026-08', '2026-11')).toBe(3)
-    expect(monthsBetween('2025-11', '2026-02')).toBe(3)
+  it('names a day shortly and counts the days between two', () => {
+    expect(shortDate('2026-08-07')).toBe('7 Ağu')
+    expect(shortDate('2027-01-21')).toBe('21 Oca')
+    expect(daysBetween('2026-10-07', '2026-10-28')).toBe(21)
+    expect(daysBetween('2026-10-28', '2026-11-04')).toBe(7)
+    expect(daysBetween('2025-12-30', '2026-01-02')).toBe(3)
   })
 })
