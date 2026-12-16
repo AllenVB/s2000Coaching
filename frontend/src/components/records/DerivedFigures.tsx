@@ -17,11 +17,11 @@ export function DerivedFigures({
   gender,
   profileHeightCm,
 }: {
-  figures: Omit<MonthlyRecord, 'id' | 'period' | 'updatedAt'>
+  figures: Omit<MonthlyRecord, 'id' | 'period' | 'recordedOn' | 'updatedAt'>
   gender: MemberGender | null
   profileHeightCm: number | null
 }) {
-  const d = derive({ id: '', period: '', updatedAt: '', ...figures }, gender, profileHeightCm)
+  const d = derive({ id: '', period: '', recordedOn: '', updatedAt: '', ...figures }, gender, profileHeightCm)
   const rows: [string, string | null][] = [
     ['VKİ', d.bmi !== null ? decimal(d.bmi, 1) : null],
     ['Yağ oranı (tahmin)', d.bodyFatPercent !== null ? `%${decimal(d.bodyFatPercent, 1)}` : null],

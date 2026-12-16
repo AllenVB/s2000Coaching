@@ -58,7 +58,7 @@ class MonthlyRecordControllersTest {
 	}
 
 	private static MonthlyRecordResponse response() {
-		return new MonthlyRecordResponse(UUID.randomUUID(), "2026-10", new BigDecimal("184"), new BigDecimal("80.4"),
+		return new MonthlyRecordResponse(UUID.randomUUID(), "2026-10", java.time.LocalDate.of(2026, 10, 7), new BigDecimal("184"), new BigDecimal("80.4"),
 				null, null, null, null, new BigDecimal("86"), null, null, Instant.now());
 	}
 

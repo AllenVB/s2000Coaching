@@ -21,7 +21,7 @@ import { formatDate } from '@/lib/date'
 import { formatAmount } from '@/lib/weeklyNutrition'
 import { CHECK_IN_SCALES } from '@/types/checkIn'
 import { targetsOf } from '@/types/nutrition'
-import { FIGURES, formatPeriod } from '@/types/monthlyRecord'
+import { FIGURES, formatDay } from '@/types/monthlyRecord'
 
 interface Metric {
   key: string
@@ -35,7 +35,6 @@ interface Metric {
 }
 
 /** The first of the month, so a month sits on the chart's time axis like any date. */
-const monthStart = (period: string) => `${period}-01`
 
 /**
  * "Üye Verileri": everything one student has entered, as tables, and a chart for any figure on demand.
@@ -84,9 +83,9 @@ function MemberData({ memberId }: { memberId: string }) {
   const activePlan = plans?.find((plan) => plan.active) ?? null
   const [shown, setShown] = useState<Set<string>>(new Set())
 
-  const records = useMemo(() => [...(monthly.records ?? [])].sort((a, b) => a.period.localeCompare(b.period)), [monthly.records])
-  const derivedByPeriod = useMemo(
-    () => new Map(records.map((record) => [record.period, derive(record, member?.gender ?? null, member?.heightCm ?? null)])),
+  const records = useMemo(() => [...(monthly.records ?? [])].sort((a, b) => a.recordedOn.localeCompare(b.recordedOn)), [monthly.records])
+  const derivedById = useMemo(
+    () => new Map(records.map((record) => [record.id, derive(record, member?.gender ?? null, member?.heightCm ?? null)])),
     [records, member],
   )
 
@@ -99,7 +98,7 @@ function MemberData({ memberId }: { memberId: string }) {
         unit: figure.unit,
         group: 'Aylık',
         decimals: 1,
-        points: records.flatMap((record) => (record[figure.key] === null ? [] : [{ date: monthStart(record.period), value: Number(record[figure.key]) }])),
+        points: records.flatMap((record) => (record[figure.key] === null ? [] : [{ date: record.recordedOn, value: Number(record[figure.key]) }])),
       })
     }
     const fromDerived = (key: string, label: string, unit: string, decimals: number, pick: (d: ReturnType<typeof derive>) => number | null): Metric => ({
@@ -110,8 +109,8 @@ function MemberData({ memberId }: { memberId: string }) {
       estimate: true,
       decimals,
       points: records.flatMap((record) => {
-        const value = pick(derivedByPeriod.get(record.period)!)
-        return value === null ? [] : [{ date: monthStart(record.period), value }]
+        const value = pick(derivedById.get(record.id)!)
+        return value === null ? [] : [{ date: record.recordedOn, value }]
       }),
     })
     list.push(
@@ -198,7 +197,7 @@ function MemberData({ memberId }: { memberId: string }) {
       },
     )
     return list
-  }, [records, derivedByPeriod, measurements, checkIns, activity, intakes, activePlan])
+  }, [records, derivedById, measurements, checkIns, activity, intakes, activePlan])
 
   const toggle = (key: string) =>
     setShown((current) => {
@@ -226,9 +225,9 @@ function MemberData({ memberId }: { memberId: string }) {
       <ProgressSummary metrics={metrics} />
 
       <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-        <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-text-primary">Aylık Tablolar</h3>
+        <h3 className="mb-3 text-sm font-bold uppercase tracking-wider text-text-primary">Ölçü Tabloları</h3>
         {records.length === 0 ? (
-          <p className="text-sm italic text-text-muted">Öğrenci henüz aylık tablo girmedi.</p>
+          <p className="text-sm italic text-text-muted">Öğrenci henüz ölçü tablosu girmedi.</p>
         ) : (
           <div className="-mx-2 overflow-x-auto">
             <table className="w-full min-w-[820px] border-collapse text-sm">
@@ -246,11 +245,11 @@ function MemberData({ memberId }: { memberId: string }) {
               </thead>
               <tbody>
                 {[...records].reverse().map((record) => {
-                  const d = derivedByPeriod.get(record.period)!
+                  const d = derivedById.get(record.id)!
                   return (
                     <tr key={record.id} className="border-b border-border/60">
                       <th scope="row" className="px-2 py-2 text-left font-semibold text-text-primary">
-                        {formatPeriod(record.period)}
+                        {formatDay(record.recordedOn)}
                       </th>
                       {FIGURES.map((figure) => (
                         <td key={figure.key} className="px-2 py-2 text-right text-text-secondary">

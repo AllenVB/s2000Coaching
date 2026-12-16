@@ -8,11 +8,12 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * One month's body figures for a member. {@code period} is "YYYY-MM" and is fixed once the row
- * exists; the figures are all optional, so a month can be filled in over several visits.
+ * One body table for a member, taken on {@code recordedOn}. {@code period} is that date's month ("YYYY-MM") and is fixed
+ * once the row exists; a month holds up to four tables. The figures are all optional.
  */
 @Entity
 @Table(name = "monthly_record")
@@ -27,6 +28,9 @@ public class MonthlyRecord {
 
 	@Column(nullable = false, length = 7, updatable = false)
 	private String period;
+
+	@Column(name = "recorded_on", nullable = false, updatable = false)
+	private LocalDate recordedOn;
 
 	@Column(name = "height_cm", precision = 4, scale = 1)
 	private BigDecimal heightCm;
@@ -64,17 +68,24 @@ public class MonthlyRecord {
 	protected MonthlyRecord() {
 	}
 
-	public MonthlyRecord(UUID id, Member member, String period, Instant now) {
+	public MonthlyRecord(UUID id, Member member, LocalDate recordedOn, Instant now) {
 		this.id = id;
 		this.member = member;
-		this.period = period;
+		this.recordedOn = recordedOn;
+		this.period = recordedOn.toString().substring(0, 7);
 		this.createdAt = now;
 		this.updatedAt = now;
+	}
+
+	/** A table dated the first of its month (the shape every row had before dates existed). */
+	public MonthlyRecord(UUID id, Member member, String period, Instant now) {
+		this(id, member, LocalDate.parse(period + "-01"), now);
 	}
 
 	public UUID getId() { return id; }
 	public Member getMember() { return member; }
 	public String getPeriod() { return period; }
+	public LocalDate getRecordedOn() { return recordedOn; }
 	public BigDecimal getHeightCm() { return heightCm; }
 	public BigDecimal getWeightKg() { return weightKg; }
 	public BigDecimal getShoulderCm() { return shoulderCm; }

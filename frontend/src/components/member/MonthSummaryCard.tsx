@@ -32,7 +32,7 @@ export function MonthSummaryCard() {
     todayIso(),
   )
   const delta = summary.workoutDays - summary.previousWorkoutDays
-  // Weight is entered once a month now: its change is from the last monthly table to the one before.
+  // Weight comes from the body tables (up to four a month): its change is from the last one to the one before.
   const weight = trendsOf(monthly ?? []).find((trend) => trend.key === 'weightKg')
 
   return (
@@ -57,7 +57,7 @@ export function MonthSummaryCard() {
         <Tile
           label="Kilo"
           value={weight?.change != null ? `${formatChange(weight.change)} kg` : weight ? `${formatAmount(weight.latest.value)} kg` : '—'}
-          hint={weight?.change != null ? 'önceki aylık tabloya göre' : weight ? 'son aylık tablo' : 'aylık tablo gerekir'}
+          hint={weight?.change != null ? 'önceki kayda göre' : weight ? 'son kayıt' : 'ölçü kaydı gerekir'}
         />
       </dl>
       {summary.workoutDays === 0 ? (

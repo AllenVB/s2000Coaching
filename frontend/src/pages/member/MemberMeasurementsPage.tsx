@@ -18,8 +18,8 @@ const TABS = [
 ] as const
 
 /**
- * "Ölçümlerim": the body figures, in one place — the monthly body tables (final once saved, past months stay on the
- * page) with how each figure is moving from month to month, and the progress photos. There is no weekly follow-up any
+ * "Ölçümlerim": the body figures, in one place — the body tables (up to four a month, final once saved, earlier ones stay on
+ * the page) with how each figure is moving from entry to entry, and the progress photos. There is no weekly follow-up any
  * more: an old "?sekme=haftalik" link lands on the monthly tab. Workouts, food and cardio are entered on Planlarım.
  */
 export function MemberMeasurementsPage() {
@@ -35,7 +35,7 @@ export function MemberMeasurementsPage() {
     <>
       <PageHeading
         title="Ölçümlerim"
-        description="Vücut verilerin: aylık ölçüler, ay ay gelişimin ve gelişim fotoğrafların. Antrenman ve beslenmeni Planlarım'dan girersin."
+        description="Vücut verilerin: ölçüler (ayda en fazla 4 kayıt), kayıt kayıt gelişimin ve gelişim fotoğrafların. Antrenman ve beslenmeni Planlarım'dan girersin."
       />
       {/* Body figures and weight are health data: nothing is shown or written before the member agrees. */}
       {!member.healthDataConsentAt ? (
@@ -59,8 +59,9 @@ function MonthlyTab({ gender, heightCm }: { gender: Member['gender']; heightCm: 
       {/* How the figures are moving comes first; the table to fill in and the past months follow. */}
       <MonthlyTrends records={source.records ?? []} />
       <p className="rounded-xl border border-border bg-surface p-4 text-xs leading-relaxed text-text-secondary">
-        Her ay için bir tablo doldur. <strong className="text-text-primary">Kaydettiğin veriler sonradan değiştirilemez</strong>;
-        kaydetmeden önce doğruluğunu onaylaman istenir. Geçmiş aylar için de giriş yapabilirsin.
+        Ölçümünü yaptığın günün tablosunu doldur; <strong className="text-text-primary">bir ayda en fazla 4 kayıt</strong> girebilirsin.{' '}
+        <strong className="text-text-primary">Kaydettiğin veriler sonradan değiştirilemez</strong>; kaydetmeden önce doğruluğunu
+        onaylaman istenir. Geçmiş günler için de giriş yapabilirsin.
       </p>
       <MonthlyRecordsPanel source={source} immutable gender={gender} profileHeightCm={heightCm} />
     </div>

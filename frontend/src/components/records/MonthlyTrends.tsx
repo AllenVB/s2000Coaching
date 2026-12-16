@@ -1,16 +1,16 @@
 import { useMemo, useState } from 'react'
 
 import {
+  daysBetween,
   formatChange,
-  monthsBetween,
-  shortMonth,
+  shortDate,
   summaryOf,
   trendsOf,
   verdictOf,
   type FigureTrend,
   type Verdict,
 } from '@/lib/monthlyTrend'
-import { formatPeriod, type FigureKey, type MonthlyRecord } from '@/types/monthlyRecord'
+import { formatDay, type FigureKey, type MonthlyRecord } from '@/types/monthlyRecord'
 
 /** Text colour and arrow for each verdict; the colour is never the only sign (the arrow and the words say it too). */
 const TONE: Record<Verdict, { text: string; badge: string; word: string }> = {
@@ -25,9 +25,9 @@ const arrow = (change: number | null) => (change === null || change === 0 ? '•
 const number = (value: number) => value.toLocaleString('tr-TR', { maximumFractionDigits: 1 })
 
 /**
- * How the monthly figures are moving: a card for each figure with its latest value and its change since the month
- * before, in green where it is progress and red where it slipped, and under it the picked figure month by month as a
- * line whose every step is coloured the same way. Nothing shows until a first table is saved.
+ * How the body figures are moving: a card for each figure with its latest value and its change since the entry
+ * before, in green where it is progress and red where it slipped, and under it the picked figure entry by entry (up to
+ * four a month) on a real time axis, every step coloured the same way. Nothing shows until a first table is saved.
  */
 export function MonthlyTrends({ records }: { records: MonthlyRecord[] }) {
   const trends = useMemo(() => trendsOf(records), [records])
@@ -47,7 +47,7 @@ export function MonthlyTrends({ records }: { records: MonthlyRecord[] }) {
         {compared.length > 0 ? (
           <>
             <p className="text-xs text-text-secondary">
-              Bir önceki kayda göre. Bir ölçüye dokun, ay ay nasıl gittiğini gör.
+              Bir önceki kayda göre. Bir ölçüye dokun, kayıt kayıt nasıl gittiğini gör.
             </p>
             <ul className="flex flex-wrap gap-2 text-xs font-semibold">
               {(['better', 'worse', 'steady', 'neutral'] as const)
@@ -61,7 +61,7 @@ export function MonthlyTrends({ records }: { records: MonthlyRecord[] }) {
           </>
         ) : (
           <p className="text-xs text-text-secondary">
-            İlk tablon kayıtlı. Gelişimini görmek için sonraki ayın tablosunu da gir; aradaki fark burada çizilecek.
+            İlk tablon kayıtlı. Gelişimini görmek için bir sonraki ölçünü de gir (ayda en fazla 4 kayıt); aradaki fark burada çizilecek.
           </p>
         )}
       </header>
@@ -116,25 +116,25 @@ function TrendCard({ trend, selected, onPick }: { trend: FigureTrend; selected: 
   )
 }
 
-/** The figure's months as a thin line, the last step in its colour: a glance, not a chart to read values from. */
+/** The figure's entries as a thin line, the last step in its colour: a glance, not a chart to read values from. */
 function Sparkline({ trend }: { trend: FigureTrend }) {
   const W = 120
   const H = 28
   const { points } = trend
   if (points.length < 2) return <span className="block h-7" aria-hidden="true" />
-  const first = points[0].period
-  const span = Math.max(1, monthsBetween(first, points[points.length - 1].period))
+  const first = points[0].date
+  const span = Math.max(1, daysBetween(first, points[points.length - 1].date))
   const values = points.map((point) => point.value)
   const low = Math.min(...values)
   const range = Math.max(...values) - low || 1
-  const x = (period: string) => 2 + (monthsBetween(first, period) / span) * (W - 4)
+  const x = (date: string) => 2 + (daysBetween(first, date) / span) * (W - 4)
   const y = (value: number) => H - 3 - ((value - low) / range) * (H - 6)
   const tone = trend.verdict ? TONE[trend.verdict].text : 'text-text-secondary'
   const last = points[points.length - 1]
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-7 w-full" aria-hidden="true" preserveAspectRatio="none">
       <polyline
-        points={points.map((point) => `${x(point.period)},${y(point.value)}`).join(' ')}
+        points={points.map((point) => `${x(point.date)},${y(point.value)}`).join(' ')}
         fill="none"
         stroke="currentColor"
         strokeWidth={1.5}
@@ -143,7 +143,7 @@ function Sparkline({ trend }: { trend: FigureTrend }) {
         className="text-text-muted"
         vectorEffect="non-scaling-stroke"
       />
-      <circle cx={x(last.period)} cy={y(last.value)} r={3} fill="currentColor" className={tone} />
+      <circle cx={x(last.date)} cy={y(last.value)} r={3} fill="currentColor" className={tone} />
     </svg>
   )
 }
@@ -151,7 +151,7 @@ function Sparkline({ trend }: { trend: FigureTrend }) {
 function TrendDetail({ trend }: { trend: FigureTrend }) {
   const { points } = trend
   const overall = trend.overall ? TONE[trend.overall] : null
-  // Newest first in the list under the chart, each month with its step from the one before.
+  // Newest first in the list under the chart, each entry with its step from the one before.
   const rows = points
     .map((point, index) => {
       const before = index > 0 ? points[index - 1] : null
@@ -166,7 +166,7 @@ function TrendDetail({ trend }: { trend: FigureTrend }) {
         <h3 className="text-sm font-bold text-text-primary">{trend.label}</h3>
         {trend.sinceFirst !== null && overall ? (
           <p className={`text-xs font-semibold ${overall.text}`}>
-            {formatPeriod(points[0].period)}'den beri {arrow(trend.sinceFirst)} {formatChange(trend.sinceFirst)} {trend.unit}
+            {formatDay(points[0].date)}'den beri {arrow(trend.sinceFirst)} {formatChange(trend.sinceFirst)} {trend.unit}
           </p>
         ) : null}
       </div>
@@ -175,8 +175,8 @@ function TrendDetail({ trend }: { trend: FigureTrend }) {
         <TrendChart trend={trend} />
       ) : (
         <p className="text-xs text-text-secondary">
-          Şimdilik tek kayıt var: {formatPeriod(points[0].period)} · {number(points[0].value)} {trend.unit}. Bir sonraki
-          tabloyla çizgi oluşacak.
+          Şimdilik tek kayıt var: {formatDay(points[0].date)} · {number(points[0].value)} {trend.unit}. Bir sonraki
+          kayıtla çizgi oluşacak.
         </p>
       )}
 
@@ -185,25 +185,25 @@ function TrendDetail({ trend }: { trend: FigureTrend }) {
           <div className="rounded-lg bg-surface px-3 py-2">
             <dt className="text-text-muted">En yüksek</dt>
             <dd className="font-semibold tabular-nums text-text-primary">
-              {number(trend.highest.value)} {trend.unit} <span className="font-normal text-text-muted">· {shortMonth(trend.highest.period)}</span>
+              {number(trend.highest.value)} {trend.unit} <span className="font-normal text-text-muted">· {shortDate(trend.highest.date)}</span>
             </dd>
           </div>
           <div className="rounded-lg bg-surface px-3 py-2">
             <dt className="text-text-muted">En düşük</dt>
             <dd className="font-semibold tabular-nums text-text-primary">
-              {number(trend.lowest.value)} {trend.unit} <span className="font-normal text-text-muted">· {shortMonth(trend.lowest.period)}</span>
+              {number(trend.lowest.value)} {trend.unit} <span className="font-normal text-text-muted">· {shortDate(trend.lowest.date)}</span>
             </dd>
           </div>
         </dl>
       ) : null}
 
       <table className="w-full border-collapse text-xs">
-        <caption className="sr-only">{trend.label}, ay ay</caption>
+        <caption className="sr-only">{trend.label}, kayıt kayıt</caption>
         <tbody>
           {rows.map(({ point, change, verdict }) => (
-            <tr key={point.period} className="border-t border-border/60">
+            <tr key={point.date} className="border-t border-border/60">
               <th scope="row" className="py-1.5 pr-3 text-left font-medium text-text-secondary">
-                {formatPeriod(point.period)}
+                {formatDay(point.date)}
               </th>
               <td className="py-1.5 text-right tabular-nums text-text-primary">
                 {number(point.value)} {trend.unit}
@@ -221,27 +221,40 @@ function TrendDetail({ trend }: { trend: FigureTrend }) {
 
 const CHART = { w: 340, h: 170, left: 8, right: 8, top: 26, bottom: 24 }
 
-/** The months on a real time axis; each step to the next is drawn in its verdict's colour, each month labelled. */
+/** The entries on a real time axis; each step to the next is drawn in its verdict's colour, the dates labelled. */
 function TrendChart({ trend }: { trend: FigureTrend }) {
   const { points } = trend
-  const first = points[0].period
-  const span = Math.max(1, monthsBetween(first, points[points.length - 1].period))
+  const first = points[0].date
+  const span = Math.max(1, daysBetween(first, points[points.length - 1].date))
   const values = points.map((point) => point.value)
   const high = Math.max(...values)
   const low = Math.min(...values)
   const pad = (high - low || Math.max(high * 0.03, 1)) * 0.2
   const plotW = CHART.w - CHART.left - CHART.right
   const plotH = CHART.h - CHART.top - CHART.bottom
-  const x = (period: string) => CHART.left + 10 + (monthsBetween(first, period) / span) * (plotW - 20)
+  const x = (date: string) => CHART.left + 10 + (daysBetween(first, date) / span) * (plotW - 20)
   const y = (value: number) => CHART.top + plotH - ((value - (low - pad)) / (high - low + pad * 2)) * plotH
 
-  // Label every month while there is room; with many, every few, always the first and the last.
-  const every = Math.ceil(points.length / 6)
-  const labelled = (index: number) => index === 0 || index === points.length - 1 || (index % every === 0 && points.length - 1 - index >= every / 2)
+  // Label dates left to right wherever there is room for the text, always the first and the last (the last takes the
+  // place of a label that would sit on top of it).
+  const MIN_GAP = 36
+  const labelled = new Set<number>([0])
+  let lastLabelled = 0
+  for (let index = 1; index < points.length; index += 1) {
+    if (x(points[index].date) - x(points[lastLabelled].date) >= MIN_GAP) {
+      labelled.add(index)
+      lastLabelled = index
+    }
+  }
+  const finalIndex = points.length - 1
+  if (!labelled.has(finalIndex)) {
+    if (lastLabelled !== 0) labelled.delete(lastLabelled)
+    labelled.add(finalIndex)
+  }
   const showValues = points.length <= 8
 
   return (
-    <svg viewBox={`0 0 ${CHART.w} ${CHART.h}`} className="w-full" role="img" aria-label={`${trend.label}, ay ay çizgi grafiği`}>
+    <svg viewBox={`0 0 ${CHART.w} ${CHART.h}`} className="w-full" role="img" aria-label={`${trend.label}, kayıt kayıt çizgi grafiği`}>
       <line x1={CHART.left} x2={CHART.w - CHART.right} y1={CHART.h - CHART.bottom} y2={CHART.h - CHART.bottom} stroke="currentColor" className="text-border" />
       {points.slice(1).map((point, index) => {
         const before = points[index]
@@ -249,10 +262,10 @@ function TrendChart({ trend }: { trend: FigureTrend }) {
         const tone = verdict ? TONE[verdict].text : 'text-text-secondary'
         return (
           <line
-            key={point.period}
-            x1={x(before.period)}
+            key={point.date}
+            x1={x(before.date)}
             y1={y(before.value)}
-            x2={x(point.period)}
+            x2={x(point.date)}
             y2={y(point.value)}
             stroke="currentColor"
             strokeWidth={2.5}
@@ -267,17 +280,17 @@ function TrendChart({ trend }: { trend: FigureTrend }) {
         const tone = verdict ? TONE[verdict].text : 'text-text-secondary'
         const isEdge = index === 0 || index === points.length - 1
         return (
-          <g key={point.period}>
-            <circle cx={x(point.period)} cy={y(point.value)} r={4.5} fill="currentColor" className={tone} />
-            <circle cx={x(point.period)} cy={y(point.value)} r={1.8} fill="currentColor" className="text-canvas" />
+          <g key={point.date}>
+            <circle cx={x(point.date)} cy={y(point.value)} r={4.5} fill="currentColor" className={tone} />
+            <circle cx={x(point.date)} cy={y(point.value)} r={1.8} fill="currentColor" className="text-canvas" />
             {showValues || isEdge ? (
-              <text x={x(point.period)} y={y(point.value) - 9} textAnchor="middle" fontSize={11} className="fill-current font-semibold text-text-primary">
+              <text x={x(point.date)} y={y(point.value) - 9} textAnchor="middle" fontSize={11} className="fill-current font-semibold text-text-primary">
                 {number(point.value)}
               </text>
             ) : null}
-            {labelled(index) ? (
-              <text x={x(point.period)} y={CHART.h - 7} textAnchor="middle" fontSize={10} className="fill-current text-text-muted">
-                {shortMonth(point.period)}
+            {labelled.has(index) ? (
+              <text x={x(point.date)} y={CHART.h - 7} textAnchor="middle" fontSize={10} className="fill-current text-text-muted">
+                {shortDate(point.date)}
               </text>
             ) : null}
           </g>

@@ -18,6 +18,7 @@ import com.s2000coaching.web.dto.UpsertMonthlyRecordRequest;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
@@ -49,19 +50,23 @@ class MonthlyRecordServiceTest {
 	}
 
 	private static UpsertMonthlyRecordRequest table(String period, String weight, String waist) {
-		return new UpsertMonthlyRecordRequest(period, new BigDecimal("184"), weight == null ? null : new BigDecimal(weight),
+		return tableOn(period, null, weight, waist);
+	}
+
+	private static UpsertMonthlyRecordRequest tableOn(String period, LocalDate date, String weight, String waist) {
+		return new UpsertMonthlyRecordRequest(period, date, new BigDecimal("184"), weight == null ? null : new BigDecimal(weight),
 				null, null, null, null, waist == null ? null : new BigDecimal(waist), null, null);
 	}
 
 	@Test
-	void shouldSaveAMonthAsATable() {
+	void shouldSaveATableOnTodayWhenOnlyTheCurrentMonthIsSent() {
 		when(memberService.requireMember(member.getId())).thenReturn(member);
-		when(recordRepository.findByMemberIdAndPeriod(member.getId(), "2026-10")).thenReturn(Optional.empty());
 		when(recordRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
 		var saved = service.create(member.getId(), table("2026-10", "80.4", "86"));
 
 		assertThat(saved.period()).isEqualTo("2026-10");
+		assertThat(saved.recordedOn()).isEqualTo(LocalDate.of(2026, 10, 28));
 		assertThat(saved.heightCm()).isEqualByComparingTo("184");
 		assertThat(saved.weightKg()).isEqualByComparingTo("80.4");
 		assertThat(saved.waistCm()).isEqualByComparingTo("86");
@@ -69,28 +74,65 @@ class MonthlyRecordServiceTest {
 	}
 
 	@Test
-	void shouldRefuseAMonthThatAlreadyHasATableAndSendTheMemberToTheCoach() {
+	void shouldDateATableByTheDayTheMemberChose() {
 		when(memberService.requireMember(member.getId())).thenReturn(member);
-		when(recordRepository.findByMemberIdAndPeriod(member.getId(), "2026-10"))
-				.thenReturn(Optional.of(new MonthlyRecord(UUID.randomUUID(), member, "2026-10", Instant.now())));
+		when(recordRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-		assertThatThrownBy(() -> service.create(member.getId(), table("2026-10", "80", null)))
+		var saved = service.create(member.getId(), tableOn(null, LocalDate.of(2026, 10, 7), "81", null));
+
+		assertThat(saved.recordedOn()).isEqualTo(LocalDate.of(2026, 10, 7));
+		assertThat(saved.period()).isEqualTo("2026-10");
+		assertThatThrownBy(() -> service.create(member.getId(), tableOn("2026-09", LocalDate.of(2026, 10, 7), "81", null)))
+				.isInstanceOf(BadRequestException.class).hasMessageContaining("birbirini tutmuyor");
+	}
+
+	@Test
+	void shouldAllowFourTablesInAMonthAndRefuseAFifth() {
+		when(memberService.requireMember(member.getId())).thenReturn(member);
+		when(recordRepository.countByMemberIdAndPeriod(member.getId(), "2026-10")).thenReturn(3L);
+		when(recordRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+		service.create(member.getId(), tableOn(null, LocalDate.of(2026, 10, 21), "80", null));
+
+		when(recordRepository.countByMemberIdAndPeriod(member.getId(), "2026-10")).thenReturn(4L);
+		assertThatThrownBy(() -> service.create(member.getId(), tableOn(null, LocalDate.of(2026, 10, 28), "80", null)))
 				.isInstanceOf(ConflictException.class)
 				.hasMessageContaining("10/2026")
+				.hasMessageContaining("en fazla 4")
+				.hasMessageContaining("değiştirilemez");
+	}
+
+	@Test
+	void shouldRefuseADayThatAlreadyHasATableAndSendTheMemberToTheCoach() {
+		when(memberService.requireMember(member.getId())).thenReturn(member);
+		when(recordRepository.existsByMemberIdAndRecordedOn(member.getId(), LocalDate.of(2026, 10, 7))).thenReturn(true);
+
+		assertThatThrownBy(() -> service.create(member.getId(), tableOn(null, LocalDate.of(2026, 10, 7), "80", null)))
+				.isInstanceOf(ConflictException.class)
+				.hasMessageContaining("07.10.2026")
 				.hasMessageContaining("değiştirilemez");
 		verify(recordRepository, never()).save(any());
 	}
 
 	@Test
-	void shouldRefuseAFutureMonthButAcceptThisOneAndEarlierOnes() {
+	void shouldRefuseAFutureDayButAcceptTodayAndEarlierOnes() {
 		when(memberService.requireMember(member.getId())).thenReturn(member);
-		when(recordRepository.findByMemberIdAndPeriod(any(), any())).thenReturn(Optional.empty());
 		when(recordRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
+		assertThatThrownBy(() -> service.create(member.getId(), tableOn(null, LocalDate.of(2026, 10, 29), "80", null)))
+				.isInstanceOf(BadRequestException.class).hasMessageContaining("Gelecekteki");
 		assertThatThrownBy(() -> service.create(member.getId(), table("2026-11", "80", null)))
 				.isInstanceOf(BadRequestException.class).hasMessageContaining("Gelecekteki");
-		service.create(member.getId(), table("2026-10", "80", null));
+		service.create(member.getId(), tableOn(null, LocalDate.of(2026, 10, 28), "80", null));
 		service.create(member.getId(), table("2025-01", "82", null));
+	}
+
+	@Test
+	void shouldPutAnEarlierMonthFromAnOlderClientOnItsFirstFreeDay() {
+		when(memberService.requireMember(member.getId())).thenReturn(member);
+		when(recordRepository.existsByMemberIdAndRecordedOn(member.getId(), LocalDate.of(2026, 9, 1))).thenReturn(true);
+		when(recordRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+		assertThat(service.create(member.getId(), table("2026-09", "80", null)).recordedOn()).isEqualTo(LocalDate.of(2026, 9, 2));
 	}
 
 	@Test
@@ -98,10 +140,10 @@ class MonthlyRecordServiceTest {
 		when(memberService.requireMember(member.getId())).thenReturn(member);
 
 		assertThatThrownBy(() -> service.create(member.getId(),
-				new UpsertMonthlyRecordRequest("2026-10", null, null, null, null, null, null, null, null, null)))
+				new UpsertMonthlyRecordRequest("2026-10", null, null, null, null, null, null, null, null, null, null)))
 				.isInstanceOf(BadRequestException.class).hasMessageContaining("En az bir değer");
 		assertThatThrownBy(() -> service.create(member.getId(), table(null, "80", null)))
-				.isInstanceOf(BadRequestException.class).hasMessageContaining("Ay seç");
+				.isInstanceOf(BadRequestException.class).hasMessageContaining("Tarih seç");
 	}
 
 	@Test
