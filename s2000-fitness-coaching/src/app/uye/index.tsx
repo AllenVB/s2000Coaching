@@ -1,11 +1,10 @@
-import { router } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { DayList } from '@/components/DayList'
 import { Body, Card, Empty, ErrorText, Eyebrow, Loading, Pill, Segmented, Title } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
-import { daySummary } from '@/lib/plan'
 import { useCardioPlan, useNutritionPlan, useTrainingPlan } from '@/lib/queries'
 import { firstName } from '@/lib/session'
 import { upper } from '@/lib/text'
@@ -66,30 +65,14 @@ function TrainingTab({ query }: { query: ReturnType<typeof useTrainingPlan> }) {
   if (query.isError) return <ErrorText>{query.error.message}</ErrorText>
   const plan = query.data
   if (!plan) return <Empty title="Antrenman programın hazırlanıyor">Koçun programını yüklediğinde günler burada görünecek.</Empty>
-  const days = [...plan.days].sort((a, b) => a.dayOrder - b.dayOrder)
+  const days = plan.days
   return (
     <View style={{ gap: space.md }}>
       <View style={{ gap: space.xs }}>
         <Text style={styles.planName}>{plan.name}</Text>
         {plan.note ? <Body muted>{plan.note}</Body> : null}
       </View>
-      {days.map((day, index) => (
-        <Pressable
-          key={day.id}
-          accessibilityRole="button"
-          onPress={() => router.push({ pathname: '/antrenman/[dayId]', params: { dayId: day.id } })}
-          style={({ pressed }) => [styles.dayCard, pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] }]}
-        >
-          <View style={styles.dayBadge}>
-            <Text style={styles.dayBadgeText}>{index + 1}</Text>
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={styles.dayName}>{day.name}</Text>
-            <Text style={styles.muted}>{daySummary(day)}</Text>
-          </View>
-          <Text style={styles.chevron}>›</Text>
-        </Pressable>
-      ))}
+      <DayList days={days} />
       {days.length === 0 ? <Empty title="Henüz gün eklenmedi">Koçun bu plana gün eklediğinde burada görünür.</Empty> : null}
     </View>
   )
@@ -222,20 +205,7 @@ const styles = StyleSheet.create({
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
   planName: { color: colors.textPrimary, fontSize: 18, fontWeight: '800' },
   muted: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
-  dayCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radius.lg,
-    padding: space.lg,
-  },
-  dayBadge: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  dayBadgeText: { color: colors.canvas, fontSize: 16, fontWeight: '900' },
   dayName: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
-  chevron: { color: colors.textMuted, fontSize: 26, fontWeight: '300' },
   figures: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   figure: {
     flexGrow: 1,

@@ -170,7 +170,61 @@ export function Row({ label, value }: { label: string; value: string }) {
   )
 }
 
+/**
+ * A tick box with its text. Each consent gets its own (KVKK, decision 2026/347): never one box for the privacy notice
+ * and a consent together.
+ */
+export function Checkbox({ checked, onChange, children, error }: { checked: boolean; onChange: (next: boolean) => void; children: ReactNode; error?: string | null }) {
+  return (
+    <View style={{ gap: space.xs }}>
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked }}
+        onPress={() => onChange(!checked)}
+        style={styles.checkRow}
+      >
+        <View style={[styles.checkBox, checked && styles.checkBoxOn, error ? { borderColor: colors.error } : null]}>
+          {checked ? <Text style={styles.checkMark}>✓</Text> : null}
+        </View>
+        <View style={{ flex: 1 }}>{children}</View>
+      </Pressable>
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+    </View>
+  )
+}
+
+/** A small choice that can be on or off: muscle-group filters, the gender at sign-up. */
+export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={[styles.chip, selected && styles.chipOn]}
+    >
+      <Text style={[styles.chipLabel, selected && { color: colors.canvas }]}>{label}</Text>
+    </Pressable>
+  )
+}
+
+/** Text that reads as a link and opens something in the app. */
+export function TextLink({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Text accessibilityRole="link" onPress={onPress} style={styles.link}>
+      {label}
+    </Text>
+  )
+}
+
 const styles = StyleSheet.create({
+  checkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, minHeight: 44 },
+  checkBox: { width: 24, height: 24, borderRadius: 7, borderWidth: 1.5, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  checkBoxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  checkMark: { color: colors.canvas, fontSize: 15, fontWeight: '900' },
+  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: 14, minHeight: 36, justifyContent: 'center', backgroundColor: colors.surface },
+  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  chipLabel: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
+  link: { color: colors.primary, fontWeight: '700' },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
   rowLabel: { color: colors.textSecondary, fontSize: 14 },
   rowValue: { color: colors.textPrimary, fontSize: 14, fontWeight: '700', flexShrink: 1, textAlign: 'right' },

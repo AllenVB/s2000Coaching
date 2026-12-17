@@ -11,9 +11,12 @@ export function isExpired(session: Session, now = new Date()): boolean {
   return Number.isNaN(expires) || expires <= now.getTime()
 }
 
-/** Where the app opens: the member's plans, the coach's students, or the sign-in screen. */
-export function homeOf(session: Session | null): '/giris' | '/uye' | '/koc' {
-  if (!session) return '/giris'
+/**
+ * Where the app opens: the member's plans, the coach's students, or, signed out, the open part of the app (home page,
+ * programme builder, calculators) where everything can be looked at and nothing changed without an account.
+ */
+export function homeOf(session: Session | null): '/kesfet' | '/uye' | '/koc' {
+  if (!session) return '/kesfet'
   return session.role === 'member' ? '/uye' : '/koc'
 }
 

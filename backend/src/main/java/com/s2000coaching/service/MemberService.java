@@ -3,6 +3,7 @@ package com.s2000coaching.service;
 import com.s2000coaching.domain.Member;
 import com.s2000coaching.domain.MemberStatus;
 import com.s2000coaching.domain.VerificationPurpose;
+import com.s2000coaching.exception.BadRequestException;
 import com.s2000coaching.exception.ConflictException;
 import com.s2000coaching.exception.NotFoundException;
 import com.s2000coaching.repository.CoachNoteRepository;
@@ -31,6 +32,9 @@ import org.springframework.transaction.annotation.Transactional;
 /** Admin-side member administration: create, list, confirm and delete members. */
 @Service
 public class MemberService implements org.springframework.context.ApplicationEventPublisherAware {
+
+	static final String HEALTH_DATA_NEEDS_CONSENT =
+			"Boy ve kilo sağlık verisidir; yalnızca üyenin sağlık verisi açık rızasıyla kaydedilir.";
 
 	/** Set by Spring; absent when a test builds the service by hand, and then nothing is announced. */
 	private org.springframework.context.ApplicationEventPublisher events;
@@ -108,6 +112,7 @@ public class MemberService implements org.springframework.context.ApplicationEve
 	@Transactional
 	public MemberResponse updateMember(UUID memberId, UpdateMemberRequest request) {
 		Member member = getOrThrow(memberId);
+		requireConsentFor(member, request.heightCm(), request.weightKg());
 		String email = normalizeEmail(request.email());
 		if (!email.equals(member.getEmail())) {
 			memberIdentity.requireFreeEmail(email);
@@ -117,23 +122,41 @@ public class MemberService implements org.springframework.context.ApplicationEve
 		member.setGender(request.gender());
 		member.setAge(request.age());
 		member.setPhone(blankToEmpty(request.phone()));
-		member.setHeightCm(request.heightCm());
-		member.setWeightKg(request.weightKg());
+		applyHealthData(member, request.heightCm(), request.weightKg());
 		member.setSportsBackground(request.sportsBackground().trim());
 		return MemberResponse.from(member);
 	}
 
 	/**
+	 * Height and weight are health data: stored only while the member's consent stands. Without it they must be left
+	 * out (the coach's form and the member's own both hide them), and anything sent is refused rather than dropped.
+	 * Checked before anything else changes.
+	 */
+	private static void requireConsentFor(Member member, Integer heightCm, java.math.BigDecimal weightKg) {
+		if (!member.hasHealthDataConsent() && (heightCm != null || weightKg != null)) {
+			throw new BadRequestException(HEALTH_DATA_NEEDS_CONSENT);
+		}
+	}
+
+	private static void applyHealthData(Member member, Integer heightCm, java.math.BigDecimal weightKg) {
+		if (member.hasHealthDataConsent()) {
+			member.setHeightCm(heightCm);
+			member.setWeightKg(weightKg);
+		}
+	}
+
+	/**
 	 * The member editing themselves. Narrower than {@link #updateMember}: see
-	 * {@link UpdateOwnProfileRequest} for which fields are withheld.
+	 * {@link UpdateOwnProfileRequest} for which fields are withheld. Height and weight are health data, so they are
+	 * only stored with the health-data consent; without it they must be left out, and stay empty.
 	 */
 	@Transactional
 	public MemberResponse updateOwnProfile(UUID memberId, UpdateOwnProfileRequest request) {
 		Member member = getOrThrow(memberId);
+		requireConsentFor(member, request.heightCm(), request.weightKg());
 		member.setAge(request.age());
 		member.setPhone(blankToEmpty(request.phone()));
-		member.setHeightCm(request.heightCm());
-		member.setWeightKg(request.weightKg());
+		applyHealthData(member, request.heightCm(), request.weightKg());
 		member.setSportsBackground(request.sportsBackground().trim());
 		return MemberResponse.from(member);
 	}
@@ -245,6 +268,14 @@ public class MemberService implements org.springframework.context.ApplicationEve
 	public MemberResponse grantHealthDataConsent(UUID memberId) {
 		Member member = getOrThrow(memberId);
 		member.grantHealthDataConsent(Instant.now());
+		return MemberResponse.from(member);
+	}
+
+	/** Withdraws the consent; see {@link Member#withdrawHealthDataConsent()}. Calling it twice changes nothing. */
+	@Transactional
+	public MemberResponse withdrawHealthDataConsent(UUID memberId) {
+		Member member = getOrThrow(memberId);
+		member.withdrawHealthDataConsent();
 		return MemberResponse.from(member);
 	}
 

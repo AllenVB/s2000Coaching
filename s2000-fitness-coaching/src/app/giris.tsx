@@ -14,8 +14,8 @@ type Role = 'member' | 'coach'
 type Step = { name: 'login' } | { name: 'forgot' } | { name: 'reset'; email: string }
 
 /**
- * Sign-in for both sides: students ("Öğrenci") and the coach ("Koç"). There is no sign-up here: a student's account is
- * opened by the coach (or on the website), and on first use the student sets a password with "Şifremi unuttum".
+ * Sign-in for both sides: students ("Öğrenci") and the coach ("Koç"). A new student opens an account on the sign-up
+ * screen; one the coach created sets a password on first use with "Şifremi unuttum".
  */
 export default function SignIn() {
   const { session, signIn } = useAuth()

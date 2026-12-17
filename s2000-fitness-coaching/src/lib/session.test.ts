@@ -12,10 +12,10 @@ const coach: Session = { role: 'coach', token: 'c', expiresAt: '2026-12-02T10:00
 const now = new Date('2026-12-01T10:00:00Z')
 
 describe('session', () => {
-  it('opens the member on their plans, the coach on the students, everyone else on sign-in', () => {
+  it('opens the member on their plans, the coach on the students, everyone else on the open home page', () => {
     expect(homeOf(member)).toBe('/uye')
     expect(homeOf(coach)).toBe('/koc')
-    expect(homeOf(null)).toBe('/giris')
+    expect(homeOf(null)).toBe('/kesfet')
   })
 
   it('treats a session past its end as signed out', () => {

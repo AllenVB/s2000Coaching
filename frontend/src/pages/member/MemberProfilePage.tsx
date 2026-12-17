@@ -16,6 +16,8 @@ import { SettingsList, type SettingsItem } from '@/components/ui/SettingsList'
 import { ArrowLeftIcon, BellIcon, ShieldIcon, UserIcon } from '@/components/ui/icons'
 import { AppSettingsCard } from '@/components/member/AppSettingsCard'
 import { DataExportCard } from '@/components/member/DataExportCard'
+import { HealthDataConsent } from '@/components/member/HealthDataConsent'
+import { useWithdrawHealthDataConsent } from '@/api/measurementsApi'
 import { HapticsToggle } from '@/components/ui/HapticsToggle'
 import { hapticsSupported } from '@/lib/haptics'
 import { useMemberProfileSync } from '@/hooks/useMemberProfileSync'
@@ -116,6 +118,7 @@ export function MemberProfilePage() {
         ) : null}
         {place === 'gizlilik' ? (
           <>
+            <HealthConsentCard />
             <DataExportCard />
             <AccountDeletionCard />
           </>
@@ -140,8 +143,8 @@ function ProfileCard({ member, onEdit }: { member: Member; onEdit: () => void })
         <ProfileRow label="Cinsiyet" value={genderLabel(member.gender)} />
         <ProfileRow label="Yaş" value={member.age !== null ? String(member.age) : '—'} />
         <ProfileRow label="Telefon" value={member.phone || '—'} />
-        <ProfileRow label="Boy" value={`${member.heightCm} cm`} />
-        <ProfileRow label="Kilo" value={`${member.weightKg} kg`} />
+        <ProfileRow label="Boy" value={member.heightCm !== null ? `${member.heightCm} cm` : '—'} />
+        <ProfileRow label="Kilo" value={member.weightKg !== null ? `${member.weightKg} kg` : '—'} />
         <ProfileRow label="Üyelik Başlangıcı" value={formatDate(member.createdAt)} />
       </dl>
 
@@ -178,14 +181,19 @@ function ProfileForm({ member, onDone }: { member: Member; onDone: () => void })
     defaultValues: {
       age: member.age ?? undefined,
       phone: member.phone,
-      heightCm: member.heightCm,
-      weightKg: member.weightKg,
+      heightCm: member.heightCm ?? undefined,
+      weightKg: member.weightKg ?? undefined,
       sportsBackground: member.sportsBackground,
     },
   })
+  // Height and weight are health data: the server takes them only with the consent, so without it they are not shown.
+  const consented = member.healthDataConsentAt !== null
 
-  const onSubmit = (values: UpdateMyProfileFormValues) => {
-    updateProfile.mutate(values, { onSuccess: onDone })
+  const onSubmit = ({ heightCm, weightKg, ...values }: UpdateMyProfileFormValues) => {
+    updateProfile.mutate(
+      { ...values, heightCm: consented ? (heightCm ?? null) : null, weightKg: consented ? (weightKg ?? null) : null },
+      { onSuccess: onDone },
+    )
   }
 
   return (
@@ -229,24 +237,33 @@ function ProfileForm({ member, onDone }: { member: Member; onDone: () => void })
               className={inputClasses}
             />
           </Field>
-          <Field label="Boy (cm) *" error={errors.heightCm?.message}>
-            <input
-              {...register('heightCm', { valueAsNumber: true })}
-              type="number"
-              inputMode="numeric"
-              className={inputClasses}
-            />
-          </Field>
-          <Field label="Kilo (kg) *" error={errors.weightKg?.message}>
-            <input
-              {...register('weightKg', { valueAsNumber: true })}
-              type="number"
-              inputMode="decimal"
-              step="0.1"
-              className={inputClasses}
-            />
-          </Field>
+          {consented ? (
+            <>
+              <Field label="Boy (cm)" error={errors.heightCm?.message}>
+                <input
+                  {...register('heightCm', { valueAsNumber: true })}
+                  type="number"
+                  inputMode="numeric"
+                  className={inputClasses}
+                />
+              </Field>
+              <Field label="Kilo (kg)" error={errors.weightKg?.message}>
+                <input
+                  {...register('weightKg', { valueAsNumber: true })}
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  className={inputClasses}
+                />
+              </Field>
+            </>
+          ) : null}
         </div>
+        {consented ? null : (
+          <p className="text-xs leading-relaxed text-text-muted">
+            Boy ve kilo sağlık verisidir; yalnızca sağlık verisi açık rızasıyla kaydedilir (Profil → Gizlilik).
+          </p>
+        )}
 
         <Field label="Spor Geçmişi *" error={errors.sportsBackground?.message}>
           <textarea {...register('sportsBackground')} className={textareaClasses} />
@@ -444,6 +461,60 @@ function AppAndNotificationsCard() {
  * started from inside the app). The request goes to the top of the coach's attention list and onto the student's page;
  * until the coach deletes the account, the member can take it back.
  */
+/**
+ * The health-data consent, as easy to take back as to give (KVKK m. 6 and 11). Without it the card is the consent
+ * itself; with it, the date it was given and a two-step "take it back".
+ */
+function HealthConsentCard() {
+  const { member } = useMemberProfileSync()
+  const withdraw = useWithdrawHealthDataConsent()
+  const [confirming, setConfirming] = useState(false)
+  if (!member) return null
+  if (member.healthDataConsentAt === null) return <HealthDataConsent />
+
+  return (
+    <section className="rounded-2xl border border-border bg-surface p-6">
+      <h2 className="mb-2 text-sm font-bold uppercase tracking-wider text-text-primary">Sağlık Verisi Rızası</h2>
+      <p className="mb-3 text-xs leading-relaxed text-text-secondary">
+        {formatDate(member.healthDataConsentAt)} tarihinde sağlık verilerinin işlenmesine açık rıza verdin. Geri
+        alırsan ölçüm, fotoğraf ve durum bildirimi bölümleri kapanır, profilindeki boy ve kilo silinir; kayıtlı diğer
+        sağlık verilerini koçun en geç 30 gün içinde siler.{' '}
+        <Link to="/yasal/acik-riza" target="_blank" className="font-semibold text-primary hover:underline">
+          Açık Rıza Metni
+        </Link>
+      </p>
+      {confirming ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            disabled={withdraw.isPending}
+            onClick={() => withdraw.mutate(undefined, { onSuccess: () => setConfirming(false) })}
+            className="min-h-11 rounded-lg bg-error px-4 text-xs font-bold uppercase tracking-wide text-canvas disabled:opacity-50"
+          >
+            Evet, rızamı geri al
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirming(false)}
+            className="min-h-11 text-xs font-semibold uppercase tracking-wide text-text-secondary hover:underline"
+          >
+            Vazgeç
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setConfirming(true)}
+          className="min-h-11 rounded-lg border border-border px-4 text-xs font-bold uppercase tracking-wide text-text-secondary hover:bg-surface-elevated"
+        >
+          Rızamı geri al
+        </button>
+      )}
+      {withdraw.isError ? <p className="mt-2 text-xs text-error">İşlem yapılamadı, tekrar dene.</p> : null}
+    </section>
+  )
+}
+
 function AccountDeletionCard() {
   const { member } = useMemberProfileSync()
   const request = useDeletionRequest()
@@ -476,7 +547,7 @@ function AccountDeletionCard() {
         <>
           <p className="mb-3 text-xs leading-relaxed text-text-secondary">
             Hesabını ve tüm verilerini (ölçümler, fotoğraflar, planlar, mesajlar) silmek istersen talebini koça
-            gönderirsin. Koçun hesabı siler; bu geri alınamaz.
+            gönderirsin. Koçun hesabı en geç 30 gün içinde siler; bu geri alınamaz.
           </p>
           {confirming ? (
             <div className="flex flex-wrap items-center gap-3">

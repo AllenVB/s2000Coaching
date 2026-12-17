@@ -2,23 +2,48 @@ import { Stack, useLocalSearchParams } from 'expo-router'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 
 import { Body, Card, Empty, ErrorText, Loading } from '@/components/ui'
+import { DEMO_PLAN, isDemoDay } from '@/lib/demo'
 import { exercisesOf } from '@/lib/plan'
-import { useTrainingPlan } from '@/lib/queries'
+import { useOwnPlans, useTrainingPlan } from '@/lib/queries'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
+import type { PlanDay } from '@/types/training'
 
 /** One training day to read in the gym: each exercise as a card, one line per set, then its notes. */
 export default function TrainingDay() {
   const { dayId } = useLocalSearchParams<{ dayId: string }>()
+  return isDemoDay(dayId) ? <DemoDay dayId={dayId} /> : <MemberDay dayId={dayId} />
+}
+
+/** A day of the sample programme the home page shows; read from the phone, so it opens without an account. */
+function DemoDay({ dayId }: { dayId: string }) {
+  return <DayView day={DEMO_PLAN.days.find((candidate) => candidate.id === dayId)} loading={false} error={null} />
+}
+
+/** A day of the member's plan: the coach's plan, or one of the member's own programmes. */
+function MemberDay({ dayId }: { dayId: string | undefined }) {
   const training = useTrainingPlan()
-  const day = training.data?.days.find((candidate) => candidate.id === dayId)
+  const own = useOwnPlans()
+  const day =
+    training.data?.days.find((candidate) => candidate.id === dayId) ??
+    own.data?.flatMap((plan) => plan.days).find((candidate) => candidate.id === dayId)
+  return (
+    <DayView
+      day={day}
+      loading={training.isLoading || own.isLoading}
+      error={training.error?.message ?? null}
+    />
+  )
+}
+
+function DayView({ day, loading, error }: { day: PlanDay | undefined; loading: boolean; error: string | null }) {
 
   return (
     <ScrollView style={{ backgroundColor: colors.canvas }} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: day?.name ?? 'Antrenman' }} />
-      {training.isLoading ? <Loading /> : null}
-      {training.isError ? <ErrorText>{training.error.message}</ErrorText> : null}
-      {!training.isLoading && !day ? <Empty title="Bu gün programında bulunamadı" /> : null}
+      {loading ? <Loading /> : null}
+      {error ? <ErrorText>{error}</ErrorText> : null}
+      {!loading && !day ? <Empty title="Bu gün programında bulunamadı" /> : null}
       {day?.note ? <Body muted>{day.note}</Body> : null}
       {day
         ? exercisesOf(day).map((item) => (
@@ -35,12 +60,16 @@ export default function TrainingDay() {
                   </View>
                 ) : null}
               </View>
+              {item.target ? (
+                <Text style={styles.target}>
+                  {upper('Hedef')} <Text style={styles.setWeight}>{item.target}</Text>
+                </Text>
+              ) : null}
               <View style={styles.sets}>
                 {item.sets.map((set) => (
                   <View key={set.label} style={styles.setRow}>
                     <Text style={styles.setLabel}>{upper(set.label)}</Text>
                     <Text style={styles.setReps}>{set.reps}</Text>
-                    {set.weight ? <Text style={styles.setWeight}>{set.weight}</Text> : null}
                     <Text style={styles.setKind}>{set.kind}</Text>
                     {set.drop ? <Text style={styles.drop}>↳ {set.drop}</Text> : null}
                   </View>
@@ -85,6 +114,7 @@ const styles = StyleSheet.create({
   setLabel: { color: colors.textMuted, fontSize: 12, fontWeight: '800', letterSpacing: 1, width: 52 },
   setReps: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
   setWeight: { color: colors.primary, fontSize: 14, fontWeight: '800' },
+  target: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
   setKind: { color: colors.textSecondary, fontSize: 13, fontWeight: '600', marginLeft: 'auto' },
   drop: { color: colors.textSecondary, fontSize: 13, width: '100%', paddingLeft: 64 },
   note: { flexDirection: 'row', gap: space.sm, backgroundColor: colors.surfaceElevated, borderRadius: radius.md, padding: space.md },

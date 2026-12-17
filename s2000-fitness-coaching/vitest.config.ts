@@ -6,6 +6,8 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^@\/types\/(.*)$/, replacement: path.resolve(__dirname, '../frontend/src/types/$1') },
+      { find: /^@\/shared\/calculators$/, replacement: path.resolve(__dirname, '../frontend/src/lib/calculators.ts') },
+      { find: /^@\/shared\/password$/, replacement: path.resolve(__dirname, '../frontend/src/lib/password.ts') },
       { find: /^@\/(.*)$/, replacement: path.resolve(__dirname, 'src/$1') },
     ],
   },

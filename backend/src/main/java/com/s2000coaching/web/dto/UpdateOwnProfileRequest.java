@@ -15,12 +15,13 @@ import java.math.BigDecimal;
  * account and receives its codes.
  *
  * <p>Weight here is the figure the member's profile and charts start from; today's weight is
- * still recorded as a measurement under Ölçümler.
+ * still recorded as a measurement under Ölçümler. Height and weight are optional: they are health data and are only
+ * accepted with the member's health-data consent (see {@code MemberService#updateOwnProfile}).
  */
 public record UpdateOwnProfileRequest(
 		@NotNull @Min(14) @Max(100) Integer age,
 		@Size(max = 40) String phone,
-		@NotNull @Min(100) @Max(250) Integer heightCm,
-		@NotNull @DecimalMin("30.0") @DecimalMax("300.0") BigDecimal weightKg,
+		@Min(100) @Max(250) Integer heightCm,
+		@DecimalMin("30.0") @DecimalMax("300.0") BigDecimal weightKg,
 		@NotBlank @Size(max = 5000) String sportsBackground) {
 }

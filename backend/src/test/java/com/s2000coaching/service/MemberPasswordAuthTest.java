@@ -65,7 +65,12 @@ class MemberPasswordAuthTest {
 
 	private static RegisterMemberRequest signUp(String email) {
 		return new RegisterMemberRequest(email, "gizli-parola", "  Ahmet ", " Yılmaz  ", 27, MemberGender.MALE,
-				182, new BigDecimal("84.50"), "5 yıl fitness", true);
+				182, new BigDecimal("84.50"), "5 yıl fitness", true, true);
+	}
+
+	private static RegisterMemberRequest signUpWithoutHealthData(String email) {
+		return new RegisterMemberRequest(email, "gizli-parola", "Ahmet", "Yılmaz", 27, MemberGender.MALE,
+				null, null, "5 yıl fitness", true, false);
 	}
 
 	private Member memberWithPassword(String password, MemberStatus status) {
@@ -115,6 +120,33 @@ class MemberPasswordAuthTest {
 			assertThat(response.session().token()).isNotBlank();
 			assertThat(response.session().member().status()).isEqualTo(MemberStatus.ACTIVE);
 			verify(verificationCodeService, never()).issueAndSend(any(), any());
+		}
+
+		@Test
+		void shouldRecordTheHealthDataConsentWithTheHeightAndWeightWhenItIsGiven() {
+			service = service(false);
+			when(memberRepository.existsByEmail(anyString())).thenReturn(false);
+			when(memberRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+			service.register(signUp("yeni@example.com"));
+
+			var saved = ArgumentCaptor.forClass(Member.class);
+			verify(memberRepository).save(saved.capture());
+			assertThat(saved.getValue().hasHealthDataConsent()).isTrue();
+			assertThat(saved.getValue().getHeightCm()).isEqualTo(182);
+		}
+
+		@Test
+		void shouldOpenAnAccountWithoutHealthDataOrConsentWhenTheMemberDoesNotGiveIt() {
+			service = service(false);
+			when(memberRepository.existsByEmail(anyString())).thenReturn(false);
+			when(memberRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+			var response = service.register(signUpWithoutHealthData("yeni@example.com"));
+
+			assertThat(response.session().member().healthDataConsentAt()).isNull();
+			assertThat(response.session().member().heightCm()).isNull();
+			assertThat(response.session().member().weightKg()).isNull();
 		}
 
 		@Test

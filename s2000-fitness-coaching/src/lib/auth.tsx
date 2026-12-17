@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { ApiError } from '@/lib/api'
 import { api } from '@/lib/client'
 import type { Session } from '@/lib/session'
+import type { Member } from '@/types/member'
 import { loadSession, saveSession } from '@/lib/sessionStore'
 
 interface AuthState {
@@ -11,6 +12,8 @@ interface AuthState {
   session: Session | null | undefined
   signIn: (session: Session) => Promise<void>
   signOut: () => Promise<void>
+  /** Replaces the member kept with the session after the server changed it (consent, deletion request). */
+  updateMember: (member: Member) => Promise<void>
 }
 
 const AuthContext = createContext<AuthState | null>(null)
@@ -43,7 +46,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [session, queryClient])
 
-  const value = useMemo(() => ({ session, signIn, signOut }), [session, signIn, signOut])
+  const updateMember = useCallback(async (member: Member) => {
+    if (session?.role !== 'member') return
+    const next: Session = { ...session, member }
+    await saveSession(next)
+    setSession(next)
+  }, [session])
+
+  const value = useMemo(() => ({ session, signIn, signOut, updateMember }), [session, signIn, signOut, updateMember])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

@@ -12,7 +12,8 @@ public record MemberResponse(
 		String email,
 		String fullName,
 		String phone,
-		int heightCm,
+		/** Null when the member has not given the health-data consent (KVKK). */
+		Integer heightCm,
 		BigDecimal weightKg,
 		String sportsBackground,
 		MemberStatus status,

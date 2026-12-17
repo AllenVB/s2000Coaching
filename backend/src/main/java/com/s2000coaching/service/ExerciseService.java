@@ -112,6 +112,14 @@ public class ExerciseService {
 		return exerciseRepository.findAllByOrderByNameAsc().stream().map(ExerciseResponse::from).toList();
 	}
 
+	/** The same catalogue, names and groups only, for visitors who have not signed in. */
+	@Transactional(readOnly = true)
+	public List<com.s2000coaching.web.dto.PublicExerciseResponse> listPublic() {
+		return exerciseRepository.findAllByOrderByNameAsc().stream()
+				.map(com.s2000coaching.web.dto.PublicExerciseResponse::from)
+				.toList();
+	}
+
 	@Transactional
 	public ExerciseResponse create(UpsertExerciseRequest request) {
 		String name = request.name().trim();

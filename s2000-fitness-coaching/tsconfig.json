@@ -6,6 +6,8 @@
     "noUnusedParameters": true,
     "paths": {
       "@/types/*": ["../frontend/src/types/*"],
+      "@/shared/calculators": ["../frontend/src/lib/calculators.ts"],
+      "@/shared/password": ["../frontend/src/lib/password.ts"],
       "@/*": ["./src/*"]
     }
   },

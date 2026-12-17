@@ -1,10 +1,21 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useApi, useAuth } from '@/lib/auth'
+import type { CatalogueExercise } from '@/lib/catalogue'
+import { api } from '@/lib/client'
+import type { LegalSlug } from '@/lib/legal'
 import type { CardioPlan } from '@/types/cardio'
 import type { Member } from '@/types/member'
 import type { NutritionPlan } from '@/types/nutrition'
 import type { TrainingPlan } from '@/types/training'
+
+/** A legal page from GET /api/site/legal/{slug}. */
+export interface LegalDocument {
+  slug: string
+  title: string
+  content: string
+  updatedAt: string | null
+}
 
 /** The member's active plans; null when the coach has not assigned one yet. */
 export function useTrainingPlan() {
@@ -45,5 +56,78 @@ export function useStudents() {
     queryKey: ['coach', 'members'],
     queryFn: () => request<Member[]>('/api/admin/members'),
     enabled: session?.role === 'coach',
+  })
+}
+
+/* ---------- open to everyone (no account) ---------- */
+
+/** The exercise catalogue, names and groups only; the programme builder shows it to visitors too. */
+export function useCatalogue() {
+  return useQuery({
+    queryKey: ['public', 'exercises'],
+    queryFn: async () => (await api<CatalogueExercise[]>('/api/public/exercises')) ?? [],
+    staleTime: 10 * 60_000,
+  })
+}
+
+/** A legal page as the coach published it on the site. */
+export function useLegalDocument(slug: LegalSlug) {
+  return useQuery({
+    queryKey: ['public', 'legal', slug],
+    queryFn: () => api<LegalDocument>(`/api/site/legal/${slug}`),
+    staleTime: 10 * 60_000,
+  })
+}
+
+/* ---------- the member's own programmes ---------- */
+
+const OWN_PLANS = ['member', 'own-plans'] as const
+
+export function useOwnPlans() {
+  const request = useApi()
+  const { session } = useAuth()
+  return useQuery({
+    queryKey: OWN_PLANS,
+    queryFn: async () => (await request<TrainingPlan[]>('/api/member/own-training-plans')) ?? [],
+    enabled: session?.role === 'member',
+  })
+}
+
+/**
+ * Every change to an own programme answers with the whole programme; the list is refreshed from it so the screen
+ * never shows a half-saved state.
+ */
+export function useOwnPlanChange() {
+  const request = useApi()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ path, method, body }: { path: string; method: 'POST' | 'PUT' | 'DELETE'; body?: unknown }) =>
+      request<TrainingPlan | null>(path, { method, body }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: OWN_PLANS }),
+  })
+}
+
+/* ---------- privacy (KVKK) ---------- */
+
+/**
+ * The health-data consent: given (POST) or taken back (DELETE), as easily one as the other. The answer is the member,
+ * which replaces the copy kept with the session.
+ */
+export function useHealthDataConsent() {
+  const request = useApi()
+  const { updateMember } = useAuth()
+  return useMutation({
+    mutationFn: (give: boolean) => request<Member>('/api/member/consent/health-data', { method: give ? 'POST' : 'DELETE' }),
+    onSuccess: (member) => updateMember(member),
+  })
+}
+
+/** "Hesabımı sil": sends (true) or takes back (false) the request; the coach deletes the account within 30 days. */
+export function useDeletionRequest() {
+  const request = useApi()
+  const { updateMember } = useAuth()
+  return useMutation({
+    mutationFn: (ask: boolean) => request<Member>('/api/member/deletion-request', { method: ask ? 'POST' : 'DELETE' }),
+    onSuccess: (member) => updateMember(member),
   })
 }

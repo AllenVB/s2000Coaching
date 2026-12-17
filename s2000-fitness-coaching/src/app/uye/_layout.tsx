@@ -13,6 +13,8 @@ export default function MemberLayout() {
   return (
     <Tabs screenOptions={tabScreenOptions}>
       <Tabs.Screen name="index" options={{ title: 'Planlarım' }} />
+      <Tabs.Screen name="program" options={{ title: 'Program' }} />
+      <Tabs.Screen name="hesapla" options={{ title: 'Hesapla' }} />
       <Tabs.Screen name="profil" options={{ title: 'Profil' }} />
     </Tabs>
   )

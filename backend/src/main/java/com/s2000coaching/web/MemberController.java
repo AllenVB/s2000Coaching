@@ -97,6 +97,19 @@ public class MemberController {
 		return response;
 	}
 
+	/** Takes the health-data consent back (KVKK: as easy to withdraw as to give); the coach is told to delete. */
+	@org.springframework.web.bind.annotation.DeleteMapping("/api/member/consent/health-data")
+	public MemberResponse withdrawHealthDataConsent(
+			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+		var member = memberAuthService.requireMember(authorization);
+		boolean had = member.hasHealthDataConsent();
+		MemberResponse response = memberService.withdrawHealthDataConsent(member.getId());
+		if (had) {
+			coachNotifier.ifAvailable(notifier -> notifier.healthConsentWithdrawn(member));
+		}
+		return response;
+	}
+
 	@org.springframework.web.bind.annotation.DeleteMapping("/api/member/deletion-request")
 	public MemberResponse withdrawDeletionRequest(
 			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
