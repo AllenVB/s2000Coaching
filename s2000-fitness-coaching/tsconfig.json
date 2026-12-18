@@ -5,12 +5,46 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "paths": {
-      "@/types/*": ["../frontend/src/types/*"],
-      "@/shared/calculators": ["../frontend/src/lib/calculators.ts"],
-      "@/shared/password": ["../frontend/src/lib/password.ts"],
-      "@/*": ["./src/*"]
+      "@/types/*": [
+        "../frontend/src/types/*"
+      ],
+      "@/shared/calculators": [
+        "../frontend/src/lib/calculators.ts"
+      ],
+      "@/shared/password": [
+        "../frontend/src/lib/password.ts"
+      ],
+      "@/shared/workoutStats": [
+        "../frontend/src/lib/workoutStats.ts"
+      ],
+      "@/shared/monthlyTrend": [
+        "../frontend/src/lib/monthlyTrend.ts"
+      ],
+      "@/shared/bodyMetrics": [
+        "../frontend/src/lib/bodyMetrics.ts"
+      ],
+      "@/shared/exerciseProgress": [
+        "../frontend/src/lib/exerciseProgress.ts"
+      ],
+      "@/shared/setTone": [
+        "../frontend/src/lib/setTone.ts"
+      ],
+      "@/shared/memberMonth": [
+        "../frontend/src/lib/memberMonth.ts"
+      ],
+      "@/shared/weekSummary": [
+        "../frontend/src/lib/weekSummary.ts"
+      ],
+      "@/*": [
+        "./src/*"
+      ]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "expo-env.d.ts"],
-  "exclude": ["node_modules"]
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

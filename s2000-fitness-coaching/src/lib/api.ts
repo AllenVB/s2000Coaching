@@ -26,6 +26,7 @@ export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   /** The session token; sent as a bearer token. */
   token?: string | null
+  /** Sent as JSON, or as it is when it is a FormData (a photo upload: fetch sets the multipart boundary itself). */
   body?: unknown
 }
 
@@ -43,7 +44,8 @@ export function errorMessageOf(body: unknown, status: number): string {
 export function createApi({ baseUrl, clientVersion, fetchImpl = fetch }: ApiOptions): ApiRequest {
   return async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
     const headers: Record<string, string> = { Accept: 'application/json' }
-    if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+    const form = typeof FormData !== 'undefined' && options.body instanceof FormData
+    if (options.body !== undefined && !form) headers['Content-Type'] = 'application/json'
     if (options.token) headers.Authorization = `Bearer ${options.token}`
     if (clientVersion) headers['X-Client-Version'] = clientVersion
 
@@ -52,7 +54,7 @@ export function createApi({ baseUrl, clientVersion, fetchImpl = fetch }: ApiOpti
       response = await fetchImpl(`${baseUrl}${path}`, {
         method: options.method ?? 'GET',
         headers,
-        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+        body: options.body === undefined ? undefined : form ? (options.body as FormData) : JSON.stringify(options.body),
       })
     } catch {
       throw new ApiError(errorMessageOf(null, 0), 0)

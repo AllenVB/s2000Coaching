@@ -1,246 +1,295 @@
+import { router, type Href } from 'expo-router'
 import { useState } from 'react'
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { DayList } from '@/components/DayList'
-import { Body, Card, Empty, ErrorText, Eyebrow, Loading, Pill, Segmented, Title } from '@/components/ui'
+import { openLog } from '@/components/LogParts'
+import { Card, Eyebrow, TextLink, Title } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
-import { useCardioPlan, useNutritionPlan, useTrainingPlan } from '@/lib/queries'
+import { amountText, shortDayText, todayIso } from '@/lib/dates'
+import { slotDay, slotTime } from '@/lib/inbox'
+import { useAppointments, useUnreadMessages, useUnreadNotifications } from '@/lib/inboxQueries'
+import { useIntake, useWorkoutLogs } from '@/lib/logQueries'
+import { useNutritionPlan, useTrainingPlan } from '@/lib/queries'
+import { useMonthlyRecords } from '@/lib/recordQueries'
 import { firstName } from '@/lib/session'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
-import { INTENSITY_LABELS, weeklyMinutes } from '@/types/cardio'
-import { DAY_TYPES, splitBlocks, targetsOf, type Meal, type NutritionDayType } from '@/types/nutrition'
+import { summariseMonth } from '@/shared/memberMonth'
+import { formatChange, trendsOf } from '@/shared/monthlyTrend'
+import { exerciseCount, suggestedDayId } from '@/shared/workoutStats'
+import { targetsOf } from '@/types/nutrition'
 
-type Tab = 'antrenman' | 'beslenme' | 'kardiyo'
+interface Tile {
+  title: string
+  hint: string
+  onPress: () => void
+  badge?: number
+}
 
-/** "Planlarım": the training, nutrition and cardio plans the coach assigned. Pull down to refresh. */
-export default function MyPlans() {
+/**
+ * "Ana Menü", where a member lands (website: MemberHomePage): a greeting, the next appointment, what today asks for,
+ * every section as a big tile, and the last thirty days. What is read from health data (today's food, weight) shows
+ * only with the explicit consent.
+ */
+export default function MemberHome() {
   const session = useMemberSession()
-  const [tab, setTab] = useState<Tab>('antrenman')
-  const training = useTrainingPlan()
-  const nutrition = useNutritionPlan()
-  const cardio = useCardioPlan()
-  const refreshing = training.isRefetching || nutrition.isRefetching || cardio.isRefetching
+  const plan = useTrainingPlan()
+  const logs = useWorkoutLogs()
+  const unread = useUnreadMessages()
+  const notifications = useUnreadNotifications()
+  const appointments = useAppointments()
+  // The moment the screen opened; a booking that has started since is still worth showing.
+  const [openedAt] = useState(() => Date.now())
+  if (!session) return null
+  const consented = Boolean(session.member.healthDataConsentAt)
+  const today = todayIso()
+  const days = plan.data ? [...plan.data.days].sort((a, b) => a.dayOrder - b.dayOrder) : []
+  const nextId = suggestedDayId(days.map((day) => day.id), logs.data ?? [], today)
+  const nextDay = days.find((day) => day.id === nextId)
+  const loggedToday = Boolean(logs.data?.some((log) => log.performedOn === today && days.some((day) => day.id === log.dayId)))
+  const nextBooking = appointments.data?.mine.find((slot) => new Date(slot.startsAt).getTime() > openedAt)
+  const bell = notifications.data?.unread ?? 0
+
+  const tiles: Tile[] = [
+    { title: 'Planlarım', hint: 'Antrenman, beslenme, kardiyo', onPress: () => router.push('/uye/planlar') },
+    {
+      title: 'Antrenmanı Gir',
+      hint: !nextDay ? 'Plan hazırlanıyor' : loggedToday ? 'Bugünkü kaydın hazır ✓' : `Sıradaki: ${nextDay.name}`,
+      onPress: () => openLog('gir', 'antrenman', nextDay ? { gun: nextDay.id } : {}),
+    },
+    { title: 'Ölçümlerim', hint: 'Kilo, vücut ölçüleri, fotoğraflar', onPress: () => router.push('/uye/olcumler') },
+    { title: 'Mesajlar', hint: 'Koçuna yaz', onPress: () => router.push('/uye/mesajlar'), badge: unread.data?.unread ?? 0 },
+    { title: 'Programlarım', hint: 'Kendi programını kur', onPress: () => router.push('/uye/program') },
+    { title: 'Hesapla', hint: '1TM, protein, kalori', onPress: () => router.push('/uye/hesapla') },
+  ]
+
+  const refresh = () => {
+    void plan.refetch()
+    void logs.refetch()
+    void unread.refetch()
+    void notifications.refetch()
+    void appointments.refetch()
+  }
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={
-          <RefreshControl
-            tintColor={colors.primary}
-            refreshing={refreshing}
-            onRefresh={() => {
-              void training.refetch()
-              void nutrition.refetch()
-              void cardio.refetch()
-            }}
-          />
-        }
+        refreshControl={<RefreshControl tintColor={colors.primary} refreshing={logs.isRefetching} onRefresh={refresh} />}
       >
-        <View style={{ gap: space.xs }}>
-          <Eyebrow>Planlarım</Eyebrow>
-          <Title>Merhaba {session ? firstName(session.member.fullName) : ''}</Title>
+        <View style={styles.header}>
+          <View style={{ flex: 1, gap: space.xs }}>
+            <Eyebrow>Ana Menü</Eyebrow>
+            <Title>Merhaba {firstName(session.member.fullName)}</Title>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={bell > 0 ? `Bildirimler, ${bell} okunmamış` : 'Bildirimler'}
+            onPress={() => router.push('/bildirimler' as Href)}
+            style={styles.bell}
+          >
+            <Text style={styles.bellIcon}>🔔</Text>
+            {bell > 0 ? (
+              <View style={styles.bellBadge}>
+                <Text style={styles.badgeText}>{bell > 9 ? '9+' : bell}</Text>
+              </View>
+            ) : null}
+          </Pressable>
         </View>
-        <Segmented
-          options={[
-            { value: 'antrenman', label: 'Antrenman' },
-            { value: 'beslenme', label: 'Beslenme' },
-            { value: 'kardiyo', label: 'Kardiyo' },
-          ]}
-          value={tab}
-          onChange={setTab}
-        />
-        {tab === 'antrenman' ? <TrainingTab query={training} /> : null}
-        {tab === 'beslenme' ? <NutritionTab query={nutrition} /> : null}
-        {tab === 'kardiyo' ? <CardioTab query={cardio} /> : null}
+
+        {nextBooking ? (
+          <Card style={styles.banner}>
+            <Text style={styles.bannerText}>
+              Randevun: <Text style={{ fontWeight: '800' }}>{slotDay(nextBooking.startsAt)} · {slotTime(nextBooking.startsAt)}</Text>
+            </Text>
+            <TextLink label="Ayrıntı" onPress={() => router.push('/uye/mesajlar?sekme=randevu')} />
+          </Card>
+        ) : null}
+
+        {consented ? <TodayCard /> : null}
+
+        <View style={styles.tiles}>
+          {tiles.map((tile) => (
+            <Pressable
+              key={tile.title}
+              accessibilityRole="button"
+              accessibilityLabel={tile.badge ? `${tile.title}, ${tile.badge} okunmamış` : tile.title}
+              onPress={tile.onPress}
+              style={({ pressed }) => [styles.tile, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
+            >
+              <View style={styles.tileBar} />
+              <View style={{ gap: 2 }}>
+                <Text style={styles.tileTitle}>{tile.title}</Text>
+                <Text style={styles.tileHint}>{tile.hint}</Text>
+              </View>
+              {tile.badge ? (
+                <View style={styles.tileBadge}>
+                  <Text style={styles.badgeText}>{tile.badge > 9 ? '9+' : tile.badge}</Text>
+                </View>
+              ) : null}
+            </Pressable>
+          ))}
+        </View>
+
+        {consented ? <MonthCard /> : null}
+        {consented ? <RecentWorkouts /> : null}
       </ScrollView>
     </SafeAreaView>
   )
 }
 
-function TrainingTab({ query }: { query: ReturnType<typeof useTrainingPlan> }) {
-  if (query.isLoading) return <Loading />
-  if (query.isError) return <ErrorText>{query.error.message}</ErrorText>
-  const plan = query.data
-  if (!plan) return <Empty title="Antrenman programın hazırlanıyor">Koçun programını yüklediğinde günler burada görünecek.</Empty>
-  const days = plan.days
+/** What today asks of the member: the workout (logged or which day is next) and today's calorie target and what is left. */
+function TodayCard() {
+  const today = todayIso()
+  const logs = useWorkoutLogs()
+  const nutrition = useNutritionPlan()
+  const intake = useIntake()
+  const todaysLog = logs.data?.find((log) => log.performedOn === today)
+  const todaysIntake = intake.data?.find((row) => row.consumedOn === today)
+  const kind = todaysIntake?.dayType ?? (todaysLog ? 'ANTRENMAN' : null)
+  const target = nutrition.data && kind ? targetsOf(nutrition.data, kind === 'DINLENME' ? 'REST' : 'TRAINING').calories : null
+  const eaten = todaysIntake?.calories ?? null
   return (
-    <View style={{ gap: space.md }}>
-      <View style={{ gap: space.xs }}>
-        <Text style={styles.planName}>{plan.name}</Text>
-        {plan.note ? <Body muted>{plan.note}</Body> : null}
+    <Card style={{ gap: space.md }}>
+      <Eyebrow>Bugün</Eyebrow>
+      <View style={{ gap: 4 }}>
+        <Text style={styles.label}>{upper('Antrenman')}</Text>
+        {todaysLog ? (
+          <Text style={styles.line}>
+            {todaysLog.dayName} kaydedildi ✓ · {exerciseCount(todaysLog)} hareket
+          </Text>
+        ) : (
+          <TextLink label="Bugün için kayıt yok · Antrenmanı gir →" onPress={() => openLog('gir', 'antrenman')} />
+        )}
       </View>
-      <DayList days={days} />
-      {days.length === 0 ? <Empty title="Henüz gün eklenmedi">Koçun bu plana gün eklediğinde burada görünür.</Empty> : null}
-    </View>
-  )
-}
-
-function NutritionTab({ query }: { query: ReturnType<typeof useNutritionPlan> }) {
-  const [dayType, setDayType] = useState<NutritionDayType>('TRAINING')
-  if (query.isLoading) return <Loading />
-  if (query.isError) return <ErrorText>{query.error.message}</ErrorText>
-  const plan = query.data
-  if (!plan) return <Empty title="Beslenme programın hazırlanıyor">Koçun programını yüklediğinde öğünlerin burada görünecek.</Empty>
-  const { meals, supplements } = splitBlocks(plan, dayType)
-  const targets = targetsOf(plan, dayType)
-  const figures = [
-    targets.calories != null ? { value: targets.calories.toLocaleString('tr-TR'), label: 'kcal' } : null,
-    targets.proteinG != null ? { value: `${targets.proteinG} g`, label: 'Protein' } : null,
-    targets.carbsG != null ? { value: `${targets.carbsG} g`, label: 'Karb.' } : null,
-    targets.fatG != null ? { value: `${targets.fatG} g`, label: 'Yağ' } : null,
-  ].filter((figure): figure is { value: string; label: string } => figure !== null)
-  return (
-    <View style={{ gap: space.md }}>
-      <View style={{ gap: space.xs }}>
-        <Text style={styles.planName}>{plan.name}</Text>
-        {plan.note ? <Body muted>{plan.note}</Body> : null}
+      <View style={{ gap: 4 }}>
+        <Text style={styles.label}>{upper('Beslenme')}</Text>
+        {!nutrition.data ? (
+          <Text style={styles.line}>Beslenme planın hazırlanıyor.</Text>
+        ) : !kind ? (
+          <>
+            <Text style={styles.line}>
+              Antrenman günü {kcal(targetsOf(nutrition.data, 'TRAINING').calories)} · dinlenme günü {kcal(targetsOf(nutrition.data, 'REST').calories)}
+            </Text>
+            <TextLink label="Bugünü gir →" onPress={() => openLog('gir', 'beslenme')} />
+          </>
+        ) : target !== null && eaten !== null ? (
+          <Text style={[styles.line, { color: target - eaten >= 0 ? colors.success : colors.warning, fontWeight: '700' }]}>
+            {target - eaten >= 0 ? `Hedefe kalan: ${amountText(target - eaten)} kcal` : `Hedefi ${amountText(eaten - target)} kcal aştın`}
+          </Text>
+        ) : (
+          <>
+            <Text style={styles.line}>
+              {kind === 'DINLENME' ? 'Dinlenme' : 'Antrenman'} günü hedefi: {kcal(target)}
+            </Text>
+            <TextLink label="Bugünü gir →" onPress={() => openLog('gir', 'beslenme')} />
+          </>
+        )}
       </View>
-      <Segmented options={DAY_TYPES.map((day) => ({ value: day.value, label: day.short }))} value={dayType} onChange={setDayType} />
-      {figures.length > 0 || plan.waterLiters != null ? (
-        <View style={styles.figures}>
-          {figures.map((figure) => (
-            <Figure key={figure.label} {...figure} />
-          ))}
-          {plan.waterLiters != null ? <Figure value={`${String(plan.waterLiters).replace('.', ',')} L`} label="Su" /> : null}
-        </View>
-      ) : null}
-      {meals.map((meal, index) => (
-        <MealCard key={meal.id} meal={meal} badge={String(index + 1).padStart(2, '0')} />
-      ))}
-      {meals.length === 0 ? <Empty title="Bu gün için öğün yok" /> : null}
-      {supplements.length > 0 ? <Eyebrow muted>Supplementler</Eyebrow> : null}
-      {supplements.map((meal, index) => (
-        <MealCard key={meal.id} meal={meal} badge={`S${index + 1}`} />
-      ))}
-    </View>
-  )
-}
-
-function Figure({ value, label }: { value: string; label: string }) {
-  return (
-    <View style={styles.figure}>
-      <View style={styles.figureBar} />
-      <Text style={styles.figureValue}>{value}</Text>
-      <Text style={styles.figureLabel}>{upper(label)}</Text>
-    </View>
-  )
-}
-
-function MealCard({ meal, badge }: { meal: Meal; badge: string }) {
-  const items = [...meal.items].sort((a, b) => a.displayOrder - b.displayOrder)
-  return (
-    <Card style={{ padding: 0, overflow: 'hidden' }}>
-      <View style={styles.mealHead}>
-        <View style={styles.smallBadge}>
-          <Text style={styles.smallBadgeText}>{badge}</Text>
-        </View>
-        <Text style={[styles.dayName, { flex: 1 }]}>{meal.name}</Text>
-        {meal.timeHint ? <Pill label={meal.timeHint} /> : null}
-      </View>
-      {items.map((item, index) => (
-        <View key={item.id} style={[styles.itemRow, index > 0 && styles.itemDivider]}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.itemName}>{item.name}</Text>
-            {item.note ? <Text style={styles.muted}>{item.note}</Text> : null}
-          </View>
-          <Text style={[styles.itemAmount, !item.amount && { color: colors.textMuted }]}>{item.amount || '—'}</Text>
-        </View>
-      ))}
-      {items.length === 0 ? <Text style={[styles.muted, { padding: space.lg }]}>Henüz besin eklenmedi.</Text> : null}
-      {meal.note ? (
-        <View style={styles.mealNote}>
-          <Text style={styles.noteLabel}>Not</Text>
-          <Text style={[styles.itemName, { flex: 1 }]}>{meal.note}</Text>
-        </View>
-      ) : null}
     </Card>
   )
 }
 
-function CardioTab({ query }: { query: ReturnType<typeof useCardioPlan> }) {
-  if (query.isLoading) return <Loading />
-  if (query.isError) return <ErrorText>{query.error.message}</ErrorText>
-  const plan = query.data
-  if (!plan) return <Empty title="Kardiyo planın hazırlanıyor">Koçun kardiyo planını eklediğinde seanslar burada görünecek.</Empty>
-  const minutes = weeklyMinutes(plan)
+function kcal(value: number | null): string {
+  return value === null ? 'hedef yok' : `${amountText(value)} kcal`
+}
+
+/** "Son 30 gün": workout days against the thirty before, active weeks, and the weight's last change. */
+function MonthCard() {
+  const logs = useWorkoutLogs()
+  const records = useMonthlyRecords()
+  if (!logs.data) return null
+  const summary = summariseMonth(
+    logs.data.map((log) => log.performedOn),
+    [],
+    todayIso(),
+  )
+  const delta = summary.workoutDays - summary.previousWorkoutDays
+  const weight = trendsOf(records.data ?? []).find((trend) => trend.key === 'weightKg')
   return (
-    <View style={{ gap: space.md }}>
-      <View style={{ gap: space.xs }}>
-        <Text style={styles.planName}>{plan.name}</Text>
-        {plan.note ? <Body muted>{plan.note}</Body> : null}
-      </View>
+    <Card style={{ gap: space.md }}>
+      <Eyebrow>Son 30 gün</Eyebrow>
       <View style={styles.figures}>
-        <Figure value={String(plan.sessions.length)} label="Seans / hafta" />
-        {minutes > 0 ? <Figure value={`${minutes} dk`} label="Toplam" /> : null}
+        <Figure
+          label="Antrenman"
+          value={`${summary.workoutDays} gün`}
+          hint={summary.previousWorkoutDays > 0 || summary.workoutDays > 0 ? (delta === 0 ? 'önceki 30 günle aynı' : `önceki 30 güne göre ${delta > 0 ? '+' : ''}${delta}`) : undefined}
+        />
+        <Figure label="Aktif hafta" value={`${summary.activeWeeks} / 4`} hint="en az bir antrenman" />
+        <Figure
+          label="Kilo"
+          value={weight?.change != null ? `${formatChange(weight.change)} kg` : weight ? `${amountText(weight.latest.value)} kg` : '—'}
+          hint={weight?.change != null ? 'son ölçüye göre' : undefined}
+        />
       </View>
-      {plan.sessions.map((session, index) => (
-        <Card key={session.id ?? index} style={{ gap: space.sm }}>
-          <View style={styles.sessionHead}>
-            <View style={styles.dayTag}>
-              <Text style={styles.dayTagText}>{session.dayLabel || 'Gün'}</Text>
-            </View>
-            <Text style={[styles.dayName, { flex: 1 }]}>{session.activity}</Text>
-            {session.durationMinutes ? <Text style={styles.minutes}>{session.durationMinutes} dk</Text> : null}
-          </View>
-          {session.intensity ? <Pill label={INTENSITY_LABELS[session.intensity]} /> : null}
-          {session.target ? (
-            <Text style={styles.itemName}>
-              <Text style={styles.noteLabel}>Hedef </Text>
-              {session.target}
-            </Text>
-          ) : null}
-          {session.note ? <Text style={styles.muted}>{session.note}</Text> : null}
-        </Card>
-      ))}
-      {plan.sessions.length === 0 ? <Empty title="Henüz seans eklenmedi" /> : null}
+    </Card>
+  )
+}
+
+function Figure({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <View style={styles.figure}>
+      <Text style={styles.label}>{upper(label)}</Text>
+      <Text style={styles.figureValue}>{value}</Text>
+      {hint ? <Text style={styles.tileHint}>{hint}</Text> : null}
     </View>
+  )
+}
+
+function RecentWorkouts() {
+  const logs = useWorkoutLogs()
+  const recent = [...(logs.data ?? [])].sort((a, b) => b.performedOn.localeCompare(a.performedOn)).slice(0, 3)
+  if (recent.length === 0) return null
+  return (
+    <Card style={{ gap: space.sm }}>
+      <View style={styles.header}>
+        <View style={{ flex: 1 }}>
+          <Eyebrow>Son antrenmanların</Eyebrow>
+        </View>
+        <TextLink label="Tümü" onPress={() => openLog('gecmis', 'antrenman')} />
+      </View>
+      {recent.map((log) => (
+        <View key={log.id} style={styles.recent}>
+          <Text style={styles.line}>{log.dayName}</Text>
+          <Text style={styles.tileHint}>
+            {shortDayText(log.performedOn)} · {exerciseCount(log)} hareket{log.coachReaction ? ` · ${log.coachReaction}` : ''}
+          </Text>
+        </View>
+      ))}
+    </Card>
   )
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl },
-  planName: { color: colors.textPrimary, fontSize: 18, fontWeight: '800' },
-  muted: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
-  dayName: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
-  figures: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  figure: {
-    flexGrow: 1,
-    minWidth: 72,
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  bell: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  bellIcon: { fontSize: 20 },
+  bellBadge: { position: 'absolute', top: -2, right: -2, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  badgeText: { color: colors.canvas, fontSize: 11, fontWeight: '900' },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderColor: 'rgba(255, 107, 44, 0.4)' },
+  bannerText: { flex: 1, color: colors.textPrimary, fontSize: 14, lineHeight: 20 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  tile: {
+    width: '47.5%',
+    minHeight: 112,
+    justifyContent: 'space-between',
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm,
-    gap: 2,
+    borderRadius: radius.lg,
+    padding: space.lg,
   },
-  figureBar: { width: 18, height: 3, borderRadius: 2, backgroundColor: colors.primary, marginBottom: 4 },
-  figureValue: { color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
-  figureLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '700', letterSpacing: 1 },
-  mealHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.md,
-    backgroundColor: colors.surfaceElevated,
-    borderBottomColor: colors.border,
-    borderBottomWidth: 1,
-  },
-  smallBadge: { minWidth: 32, height: 26, borderRadius: 8, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  smallBadgeText: { color: colors.canvas, fontSize: 12, fontWeight: '900' },
-  itemRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
-  itemDivider: { borderTopColor: colors.border, borderTopWidth: 1 },
-  itemName: { color: colors.textPrimary, fontSize: 15, lineHeight: 20 },
-  itemAmount: { color: colors.textPrimary, fontSize: 15, fontWeight: '800', maxWidth: '45%', textAlign: 'right' },
-  mealNote: { flexDirection: 'row', gap: space.sm, margin: space.md, marginTop: 0, padding: space.md, borderRadius: radius.md, backgroundColor: colors.surfaceElevated },
-  noteLabel: { color: colors.primary, fontSize: 13, fontWeight: '800' },
-  sessionHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  dayTag: { backgroundColor: colors.surfaceHigh, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
-  dayTagText: { color: colors.textPrimary, fontSize: 12, fontWeight: '800' },
-  minutes: { color: colors.textPrimary, fontSize: 16, fontWeight: '800' },
+  tileBar: { width: 28, height: 4, borderRadius: 2, backgroundColor: colors.primary },
+  tileTitle: { color: colors.textPrimary, fontSize: 15, fontWeight: '800' },
+  tileHint: { color: colors.textSecondary, fontSize: 12, lineHeight: 16 },
+  tileBadge: { position: 'absolute', top: space.md, right: space.md, minWidth: 24, height: 24, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  label: { color: colors.textMuted, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  line: { color: colors.textPrimary, fontSize: 14, lineHeight: 20 },
+  figures: { flexDirection: 'row', gap: space.sm },
+  figure: { flex: 1, gap: 2 },
+  figureValue: { color: colors.textPrimary, fontSize: 18, fontWeight: '800' },
+  recent: { gap: 2, paddingVertical: 4 },
 })

@@ -6,8 +6,8 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^@\/types\/(.*)$/, replacement: path.resolve(__dirname, '../frontend/src/types/$1') },
-      { find: /^@\/shared\/calculators$/, replacement: path.resolve(__dirname, '../frontend/src/lib/calculators.ts') },
-      { find: /^@\/shared\/password$/, replacement: path.resolve(__dirname, '../frontend/src/lib/password.ts') },
+      // The website's plain helpers the app shares (each listed in tsconfig.json too); they import nothing from node_modules.
+      { find: /^@\/shared\/(calculators|password|workoutStats|monthlyTrend|bodyMetrics|exerciseProgress|setTone|memberMonth|weekSummary)$/, replacement: path.resolve(__dirname, '../frontend/src/lib/$1.ts') },
       { find: /^@\/(.*)$/, replacement: path.resolve(__dirname, 'src/$1') },
     ],
   },

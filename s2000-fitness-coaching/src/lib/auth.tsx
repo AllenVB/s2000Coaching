@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { ApiError } from '@/lib/api'
 import { api } from '@/lib/client'
+import { forgetPushDevice } from '@/lib/pushDevice'
 import type { Session } from '@/lib/session'
 import type { Member } from '@/types/member'
 import { loadSession, saveSession } from '@/lib/sessionStore'
@@ -39,10 +40,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null)
     queryClient.clear()
     await saveSession(null)
-    // Ends the session on the server too; a failure here changes nothing for the phone.
+    // Stops this phone's notifications for this person, then ends the session on the server too; a failure here
+    // changes nothing for the phone.
     if (current) {
       const path = current.role === 'member' ? '/api/member/auth/logout' : '/api/admin/auth/logout'
-      api(path, { method: 'POST', token: current.token }).catch(() => undefined)
+      void forgetPushDevice(current.role, current.token).finally(() => {
+        api(path, { method: 'POST', token: current.token }).catch(() => undefined)
+      })
     }
   }, [session, queryClient])
 

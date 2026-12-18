@@ -5,7 +5,7 @@ import type { CatalogueExercise } from '@/lib/catalogue'
 import { api } from '@/lib/client'
 import type { LegalSlug } from '@/lib/legal'
 import type { CardioPlan } from '@/types/cardio'
-import type { Member } from '@/types/member'
+import type { Member, UpdateMyProfileBody } from '@/types/member'
 import type { NutritionPlan } from '@/types/nutrition'
 import type { TrainingPlan } from '@/types/training'
 
@@ -128,6 +128,60 @@ export function useDeletionRequest() {
   const { updateMember } = useAuth()
   return useMutation({
     mutationFn: (ask: boolean) => request<Member>('/api/member/deletion-request', { method: ask ? 'POST' : 'DELETE' }),
+    onSuccess: (member) => updateMember(member),
+  })
+}
+
+/* ---------- the member's own details ---------- */
+
+/**
+ * The member as the server has them now (the coach may have edited them on the website); the copy kept with the
+ * session is replaced when it differs, so the profile and the consent gates read the latest.
+ */
+export function useMemberProfileSync() {
+  const request = useApi()
+  const { session, updateMember } = useAuth()
+  return useQuery({
+    queryKey: ['member', 'me'],
+    queryFn: async () => {
+      const member = await request<Member>('/api/member/me')
+      if (member && session?.role === 'member' && JSON.stringify(member) !== JSON.stringify(session.member)) await updateMember(member)
+      return member
+    },
+    enabled: session?.role === 'member',
+  })
+}
+
+/** Age, phone, sports background and, with the health-data consent, height and weight. */
+export function useUpdateProfile() {
+  const request = useApi()
+  const { updateMember } = useAuth()
+  return useMutation({
+    mutationFn: (body: UpdateMyProfileBody) => request<Member>('/api/member/me', { method: 'PATCH', body }),
+    onSuccess: (member) => updateMember(member),
+  })
+}
+
+/** Sets or changes the password; the current one is required when one exists. */
+export function useChangePassword() {
+  const request = useApi()
+  const { session, updateMember } = useAuth()
+  return useMutation({
+    mutationFn: ({ currentPassword, newPassword }: { currentPassword: string; newPassword: string }) =>
+      request<void>('/api/member/password', { method: 'PUT', body: { currentPassword: currentPassword || null, newPassword } }),
+    onSuccess: () => {
+      // A member who had no password has one now, which changes what the profile asks.
+      if (session?.role === 'member') void updateMember({ ...session.member, hasPassword: true })
+    },
+  })
+}
+
+/** The reminder e-mails: on by default, one tap to turn off. */
+export function useSetReminders() {
+  const request = useApi()
+  const { updateMember } = useAuth()
+  return useMutation({
+    mutationFn: (enabled: boolean) => request<Member>('/api/member/reminders', { method: 'PUT', body: { enabled } }),
     onSuccess: (member) => updateMember(member),
   })
 }

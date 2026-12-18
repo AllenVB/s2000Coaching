@@ -1,7 +1,11 @@
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 
-import { Body, Card, Empty, ErrorText, Loading } from '@/components/ui'
+import { askForAccount } from '@/components/accountGate'
+import { ExerciseMedia, ExerciseProgressBars, RestTimer } from '@/components/ExerciseExtras'
+import { openLog } from '@/components/LogParts'
+import { Body, Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
+import { useMemberSession } from '@/lib/auth'
 import { DEMO_PLAN, isDemoDay } from '@/lib/demo'
 import { exercisesOf } from '@/lib/plan'
 import { useOwnPlans, useTrainingPlan } from '@/lib/queries'
@@ -17,11 +21,20 @@ export default function TrainingDay() {
 
 /** A day of the sample programme the home page shows; read from the phone, so it opens without an account. */
 function DemoDay({ dayId }: { dayId: string }) {
-  return <DayView day={DEMO_PLAN.days.find((candidate) => candidate.id === dayId)} loading={false} error={null} />
+  return (
+    <DayView
+      day={DEMO_PLAN.days.find((candidate) => candidate.id === dayId)}
+      loading={false}
+      error={null}
+      token={null}
+      onLog={() => askForAccount('Antrenmanını kaydetmek')}
+    />
+  )
 }
 
 /** A day of the member's plan: the coach's plan, or one of the member's own programmes. */
 function MemberDay({ dayId }: { dayId: string | undefined }) {
+  const session = useMemberSession()
   const training = useTrainingPlan()
   const own = useOwnPlans()
   const day =
@@ -32,12 +45,26 @@ function MemberDay({ dayId }: { dayId: string | undefined }) {
       day={day}
       loading={training.isLoading || own.isLoading}
       error={training.error?.message ?? null}
+      token={session?.token ?? null}
+      onLog={day ? () => openLog('gir', 'antrenman', { gun: day.id }) : undefined}
     />
   )
 }
 
-function DayView({ day, loading, error }: { day: PlanDay | undefined; loading: boolean; error: string | null }) {
-
+function DayView({
+  day,
+  loading,
+  error,
+  token,
+  onLog,
+}: {
+  day: PlanDay | undefined
+  loading: boolean
+  error: string | null
+  /** The member's token for the coach's exercise images; none for the sample programme. */
+  token: string | null
+  onLog?: () => void
+}) {
   return (
     <ScrollView style={{ backgroundColor: colors.canvas }} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: day?.name ?? 'Antrenman' }} />
@@ -45,6 +72,7 @@ function DayView({ day, loading, error }: { day: PlanDay | undefined; loading: b
       {error ? <ErrorText>{error}</ErrorText> : null}
       {!loading && !day ? <Empty title="Bu gün programında bulunamadı" /> : null}
       {day?.note ? <Body muted>{day.note}</Body> : null}
+      {day && onLog ? <Button label="Bu günü gir" onPress={onLog} /> : null}
       {day
         ? exercisesOf(day).map((item) => (
             <Card key={item.exercise.id} style={[styles.card, item.inSuperset && styles.superset]}>
@@ -53,13 +81,9 @@ function DayView({ day, loading, error }: { day: PlanDay | undefined; loading: b
                   <Text style={[styles.badgeText, item.inSuperset && { color: colors.canvas }]}>{item.badge}</Text>
                 </View>
                 <Text style={styles.name}>{item.exercise.exercise.name}</Text>
-                {item.rest ? (
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <Text style={styles.restLabel}>{upper('Dinlenme')}</Text>
-                    <Text style={styles.rest}>{item.rest}</Text>
-                  </View>
-                ) : null}
+                {item.exercise.restSeconds ? <RestTimer seconds={item.exercise.restSeconds} /> : null}
               </View>
+              {token ? <ExerciseMedia exercise={item.exercise.exercise} token={token} /> : null}
               {item.target ? (
                 <Text style={styles.target}>
                   {upper('Hedef')} <Text style={styles.setWeight}>{item.target}</Text>
@@ -75,6 +99,7 @@ function DayView({ day, loading, error }: { day: PlanDay | undefined; loading: b
                   </View>
                 ))}
               </View>
+              <ExerciseProgressBars history={item.exercise.weightHistory} />
               {item.notes.map((note) => (
                 <View key={note.label + note.text} style={styles.note}>
                   <Text style={styles.noteLabel}>{note.label}</Text>
@@ -96,8 +121,6 @@ const styles = StyleSheet.create({
   badge: { minWidth: 34, height: 28, borderRadius: 8, backgroundColor: colors.surfaceHigh, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   badgeText: { color: colors.textPrimary, fontSize: 12, fontWeight: '900' },
   name: { flex: 1, color: colors.textPrimary, fontSize: 17, fontWeight: '800' },
-  restLabel: { color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
-  rest: { color: colors.textPrimary, fontSize: 14, fontWeight: '800' },
   sets: { borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   setRow: {
     flexDirection: 'row',

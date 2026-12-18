@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useState } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
+import { PushListener } from '@/components/PushListener'
 import { AuthProvider } from '@/lib/auth'
 import { colors } from '@/lib/theme'
 
@@ -16,6 +17,7 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <StatusBar style="light" />
+          <PushListener />
           <Stack
             screenOptions={{
               headerShown: false,
@@ -28,6 +30,10 @@ export default function RootLayout() {
             <Stack.Screen name="antrenman/[dayId]" options={{ headerShown: true, title: 'Antrenman', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="yasal/[slug]" options={{ headerShown: true, title: 'Yasal', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="program/[planId]" options={{ headerShown: true, title: 'Program', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="gir/[tur]" options={{ headerShown: true, title: 'Gir', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="gecmis/[tur]" options={{ headerShown: true, title: 'Geçmiş', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="ogrenci/[id]" options={{ headerShown: true, title: 'Öğrenci', headerBackTitle: 'Geri' }} />
+            <Stack.Screen name="bildirimler" options={{ headerShown: true, title: 'Bildirimler', headerBackTitle: 'Geri' }} />
             <Stack.Screen name="giris" options={{ headerShown: true, title: '', headerBackTitle: 'Geri', headerTransparent: true }} />
             <Stack.Screen name="kayit" options={{ headerShown: true, title: '', headerBackTitle: 'Geri', headerTransparent: true }} />
           </Stack>

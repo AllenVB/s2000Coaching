@@ -18,6 +18,17 @@ describe('api client', () => {
     })
   })
 
+  it('sends a FormData as it is, leaving the multipart header to fetch', async () => {
+    const fetchImpl = respond(200, { id: 'p1' })
+    const api = createApi({ baseUrl: '', fetchImpl })
+    const body = new FormData()
+    body.append('pose', 'ON')
+    await api('/api/member/photos', { token: 'abc', method: 'POST', body })
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
+    expect(init.body).toBe(body)
+    expect(init.headers).toEqual({ Accept: 'application/json', Authorization: 'Bearer abc' })
+  })
+
   it('reads "nothing assigned" (204) as null', async () => {
     const api = createApi({ baseUrl: '', fetchImpl: respond(204) })
     await expect(api('/api/member/training-plan')).resolves.toBeNull()

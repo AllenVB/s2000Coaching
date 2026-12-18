@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import {
   ActivityIndicator,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -29,6 +30,24 @@ export function Screen({ children, scroll = true, padded = true }: { children: R
         content
       )}
     </SafeAreaView>
+  )
+}
+
+/**
+ * A page under a stack header (the header already keeps it clear of the notch): it scrolls, and on iOS it moves up
+ * out of the keyboard's way so the box being typed in stays visible. Pull down to refresh when `onRefresh` is given.
+ */
+export function Page({ children, onRefresh, refreshing = false }: { children: ReactNode; onRefresh?: () => void; refreshing?: boolean }) {
+  return (
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={[styles.padded, styles.gap, styles.scroll]}
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+      refreshControl={onRefresh ? <RefreshControl tintColor={colors.primary} refreshing={refreshing} onRefresh={onRefresh} /> : undefined}
+    >
+      {children}
+    </ScrollView>
   )
 }
 

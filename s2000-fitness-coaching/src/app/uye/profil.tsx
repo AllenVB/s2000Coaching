@@ -1,14 +1,19 @@
 import { useState } from 'react'
 import { Alert, StyleSheet, Text, View } from 'react-native'
 
-import { HealthConsentText } from '@/components/HealthConsentText'
+import { HealthConsentCard } from '@/components/HealthConsentCard'
 import { LegalLinks } from '@/components/LegalLinks'
-import { Body, Button, Card, ErrorText, Eyebrow, Row, Screen, Title } from '@/components/ui'
+import { Notice } from '@/components/LogParts'
+import { PushCard } from '@/components/PushCard'
+import { StoryConsent } from '@/components/StoryConsent'
+import { Body, Button, Card, Checkbox, ErrorText, Eyebrow, Field, Row, Screen, Title } from '@/components/ui'
 import { useAuth, useMemberSession } from '@/lib/auth'
-import { useDeletionRequest, useHealthDataConsent } from '@/lib/queries'
+import { passwordErrors, profileBody, profileFormOf, type PasswordForm, type ProfileErrors, type ProfileForm } from '@/lib/profile'
+import { useChangePassword, useDeletionRequest, useSetReminders, useUpdateProfile } from '@/lib/queries'
 import { dateText } from '@/lib/text'
 import { colors, space } from '@/lib/theme'
-import { formatMemberNumber, type Member } from '@/types/member'
+import { PASSWORD_RULES_MESSAGE } from '@/shared/password'
+import { formatMemberNumber, genderLabel, type Member } from '@/types/member'
 
 const kgText = (value: number | null) => (value === null ? '—' : `${String(value).replace('.', ',')} kg`)
 
@@ -28,13 +33,14 @@ export default function MemberProfile() {
         <Title>{member.fullName}</Title>
         <Body muted>{formatMemberNumber(member.memberNumber)}</Body>
       </View>
-      <Card style={{ gap: space.md }}>
-        <Row label="E-posta" value={member.email} />
-        <Row label="Boy" value={member.heightCm === null ? '—' : `${member.heightCm} cm`} />
-        <Row label="Kilo" value={kgText(member.weightKg)} />
-      </Card>
+      <ProfileCard member={member} />
+      <PasswordCard member={member} />
+      <RemindersCard member={member} />
+      <PushCard role="member" />
 
       <HealthConsentCard member={member} />
+      {/* Ölçümler shows it too; here it stays within reach after the health-data consent was withdrawn. */}
+      {member.healthDataConsentAt ? null : <StoryConsent />}
 
       <View style={{ gap: space.md }}>
         <Eyebrow muted>Kişisel verilerin</Eyebrow>
@@ -52,36 +58,160 @@ export default function MemberProfile() {
   )
 }
 
-/** The health-data consent: what it covers, whether it is given, and the one tap that gives or withdraws it. */
-function HealthConsentCard({ member }: { member: Member }) {
-  const consent = useHealthDataConsent()
-  const givenAt = member.healthDataConsentAt
+/** The member's details, and the form to change what the member may change (age, phone, background, height, weight). */
+function ProfileCard({ member }: { member: Member }) {
+  const update = useUpdateProfile()
+  const consented = Boolean(member.healthDataConsentAt)
+  const [form, setForm] = useState<ProfileForm | null>(null)
+  const [errors, setErrors] = useState<ProfileErrors>({})
+  const [saved, setSaved] = useState(false)
+  const set = (patch: Partial<ProfileForm>) => setForm((current) => (current ? { ...current, ...patch } : current))
 
-  const withdraw = () =>
-    Alert.alert(
-      'Rızanı geri al',
-      'Boy ve kilon profilinden silinir; ölçüm, fotoğraf ve durum bildirimi bölümleri kapanır. Koçuna, kayıtlı diğer sağlık verilerini silmesi için haber verilir.',
-      [
-        { text: 'Vazgeç', style: 'cancel' },
-        { text: 'Rızamı geri al', style: 'destructive', onPress: () => consent.mutate(false) },
-      ],
+  if (!form) {
+    return (
+      <Card style={{ gap: space.md }}>
+        <Text style={styles.cardTitle}>Bilgilerim</Text>
+        <Row label="E-posta" value={member.email} />
+        <Row label="Cinsiyet" value={genderLabel(member.gender)} />
+        <Row label="Yaş" value={member.age != null ? String(member.age) : '—'} />
+        <Row label="Telefon" value={member.phone || '—'} />
+        {consented ? <Row label="Boy" value={member.heightCm === null ? '—' : `${member.heightCm} cm`} /> : null}
+        {consented ? <Row label="Kilo" value={kgText(member.weightKg)} /> : null}
+        {member.sportsBackground ? <Body muted>Spor geçmişi: {member.sportsBackground}</Body> : null}
+        {saved ? <Notice tone="success">Bilgilerin kaydedildi.</Notice> : null}
+        <Button
+          label="Bilgilerimi düzenle"
+          variant="secondary"
+          onPress={() => {
+            setSaved(false)
+            setErrors({})
+            setForm(profileFormOf(member))
+          }}
+        />
+      </Card>
     )
+  }
+
+  const submit = () => {
+    const result = profileBody(form, consented)
+    setErrors(result.errors)
+    if (!result.body) return
+    update.mutate(result.body, {
+      onSuccess: () => {
+        setForm(null)
+        setSaved(true)
+      },
+    })
+  }
 
   return (
     <Card style={{ gap: space.md }}>
-      <Text style={styles.cardTitle}>Sağlık verisi rızası</Text>
-      {givenAt ? (
-        <>
-          <Body muted>{dateText(givenAt)} tarihinde açık rıza verdin. İstediğin zaman geri alabilirsin.</Body>
-          <Button label="Rızamı geri al" variant="secondary" onPress={withdraw} busy={consent.isPending} />
-        </>
+      <Text style={styles.cardTitle}>Bilgilerimi düzenle</Text>
+      <Body muted>Ad, e-posta ve cinsiyet değişikliği için koçuna yaz.</Body>
+      <Field label="Yaş" value={form.age} onChangeText={(age) => set({ age })} keyboardType="number-pad" error={errors.age} />
+      <Field label="Telefon" value={form.phone} onChangeText={(phone) => set({ phone })} keyboardType="phone-pad" maxLength={40} error={errors.phone} />
+      {consented ? (
+        <View style={{ flexDirection: 'row', gap: space.md }}>
+          <View style={{ flex: 1 }}>
+            <Field label="Boy (cm)" value={form.heightCm} onChangeText={(heightCm) => set({ heightCm })} keyboardType="number-pad" error={errors.heightCm} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Field label="Kilo (kg)" value={form.weightKg} onChangeText={(weightKg) => set({ weightKg })} keyboardType="decimal-pad" error={errors.weightKg} />
+          </View>
+        </View>
+      ) : null}
+      <Field
+        label="Spor geçmişi"
+        value={form.sportsBackground}
+        onChangeText={(sportsBackground) => set({ sportsBackground })}
+        multiline
+        maxLength={5000}
+        error={errors.sportsBackground}
+      />
+      {update.isError ? <ErrorText>Kaydedilemedi: {update.error.message}</ErrorText> : null}
+      <Button label="Kaydet" onPress={submit} busy={update.isPending} />
+      <Button label="Vazgeç" variant="ghost" onPress={() => setForm(null)} />
+    </Card>
+  )
+}
+
+/** Setting a password (an account opened with a code has none) or changing it. */
+function PasswordCard({ member }: { member: Member }) {
+  const change = useChangePassword()
+  const [open, setOpen] = useState(false)
+  const [form, setForm] = useState<PasswordForm>({ currentPassword: '', newPassword: '', newPasswordRepeat: '' })
+  const [errors, setErrors] = useState<ReturnType<typeof passwordErrors>>({})
+  const set = (patch: Partial<PasswordForm>) => setForm((current) => ({ ...current, ...patch }))
+
+  const submit = () => {
+    const found = passwordErrors(form, member.hasPassword)
+    setErrors(found)
+    if (Object.keys(found).length > 0) return
+    change.mutate(
+      { currentPassword: form.currentPassword, newPassword: form.newPassword },
+      {
+        onSuccess: () => {
+          setForm({ currentPassword: '', newPassword: '', newPasswordRepeat: '' })
+          setOpen(false)
+        },
+      },
+    )
+  }
+
+  return (
+    <Card style={{ gap: space.md }}>
+      <Text style={styles.cardTitle}>Şifre</Text>
+      {change.isSuccess && !open ? <Notice tone="success">Şifren kaydedildi.</Notice> : null}
+      {!open ? (
+        <Button label={member.hasPassword ? 'Şifremi değiştir' : 'Şifre belirle'} variant="secondary" onPress={() => setOpen(true)} />
       ) : (
         <>
-          <HealthConsentText />
-          <Button label="Açık rıza veriyorum" onPress={() => consent.mutate(true)} busy={consent.isPending} />
+          {member.hasPassword ? (
+            <Field
+              label="Mevcut şifre"
+              value={form.currentPassword}
+              onChangeText={(currentPassword) => set({ currentPassword })}
+              secureTextEntry
+              autoComplete="current-password"
+              error={errors.currentPassword}
+            />
+          ) : null}
+          <Field
+            label="Yeni şifre"
+            value={form.newPassword}
+            onChangeText={(newPassword) => set({ newPassword })}
+            secureTextEntry
+            autoComplete="new-password"
+            error={errors.newPassword}
+          />
+          {errors.newPassword ? null : <Body muted>{PASSWORD_RULES_MESSAGE}</Body>}
+          <Field
+            label="Yeni şifre (tekrar)"
+            value={form.newPasswordRepeat}
+            onChangeText={(newPasswordRepeat) => set({ newPasswordRepeat })}
+            secureTextEntry
+            autoComplete="new-password"
+            error={errors.newPasswordRepeat}
+          />
+          {change.isError ? <ErrorText>{change.error.message}</ErrorText> : null}
+          <Button label="Kaydet" onPress={submit} busy={change.isPending} />
+          <Button label="Vazgeç" variant="ghost" onPress={() => setOpen(false)} />
         </>
       )}
-      {consent.isError ? <ErrorText>{consent.error.message}</ErrorText> : null}
+    </Card>
+  )
+}
+
+/** The reminder e-mails (a missed workout, a monthly measurement); on by default. */
+function RemindersCard({ member }: { member: Member }) {
+  const reminders = useSetReminders()
+  return (
+    <Card style={{ gap: space.md }}>
+      <Text style={styles.cardTitle}>Hatırlatmalar</Text>
+      <Checkbox checked={member.remindersEnabled} onChange={(next) => reminders.mutate(next)}>
+        <Body>Antrenman ve ölçü hatırlatmalarını e-postayla gönder</Body>
+      </Checkbox>
+      {reminders.isError ? <ErrorText>{reminders.error.message}</ErrorText> : null}
     </Card>
   )
 }

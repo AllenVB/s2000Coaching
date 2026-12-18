@@ -28,7 +28,27 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Gelişim fotoğraflarını, öğün fotoğraflarını ve koçuna göndereceğin fotoğrafları seçebilmen için galerine erişim gerekiyor.",
+          "cameraPermission": "Gelişim ve öğün fotoğrafını uygulamadan çekebilmen için kameraya erişim gerekiyor.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#ff6b2c"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Koçuna sesli mesaj kaydedebilmen için mikrofona erişim gerekiyor; yalnızca kayıt düğmesine bastığında kullanılır."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false,
