@@ -1,9 +1,10 @@
 import { router, type Href } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { openLog } from '@/components/LogParts'
+import { Text } from '@/components/Text'
 import { Card, Eyebrow, TextLink, Title } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
 import { amountText, shortDayText, todayIso } from '@/lib/dates'

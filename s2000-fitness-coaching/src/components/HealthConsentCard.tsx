@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { Alert, StyleSheet, Text } from 'react-native'
+import { Alert, StyleSheet } from 'react-native'
 
 import { HealthConsentText } from '@/components/HealthConsentText'
+import { Text } from '@/components/Text'
 import { Body, Button, Card, ErrorText } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
 import { useHealthDataConsent } from '@/lib/queries'

@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { StyleSheet, Text, TextInput, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
+import { Text, TextInput } from '@/components/Text'
 import { Body, Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
 import {
   useReplyToCheckIn,

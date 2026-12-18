@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 import { ChipRow, DateChips, Notice, NumberBox } from '@/components/LogParts'
+import { Text } from '@/components/Text'
 import { Body, Button, Card, Chip, Empty, ErrorText, Loading } from '@/components/ui'
 import { dayText, shortDayText, todayIso } from '@/lib/dates'
 import { useSaveWorkoutLog, useWorkoutLogs } from '@/lib/logQueries'

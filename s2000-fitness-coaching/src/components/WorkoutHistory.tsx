@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 import { confirmDelete, openLog } from '@/components/LogParts'
+import { Text } from '@/components/Text'
 import { Body, Card, Empty, ErrorText, Eyebrow, Loading, TextLink } from '@/components/ui'
 import { amountText, dayText, todayIso } from '@/lib/dates'
 import { useDeleteWorkoutLog, useTrainingStats, useWorkoutLogs } from '@/lib/logQueries'

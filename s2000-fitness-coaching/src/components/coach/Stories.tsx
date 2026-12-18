@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Alert, Image, Pressable, StyleSheet, View } from 'react-native'
 
 import { choosePhoto } from '@/components/PhotoPicker'
+import { Text } from '@/components/Text'
 import { Body, Button, Card, Empty, ErrorText, Eyebrow, Field, Loading, TextLink } from '@/components/ui'
 import { useApi } from '@/lib/auth'
 import { API_BASE_URL } from '@/lib/client'

@@ -1,8 +1,9 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Alert, StyleSheet, Text, View } from 'react-native'
+import { Alert, StyleSheet, View } from 'react-native'
 
 import { ChipRow, Notice } from '@/components/LogParts'
+import { Text } from '@/components/Text'
 import { Body, Button, Card, Chip, ErrorText, Eyebrow, Field, Loading } from '@/components/ui'
 import {
   useCompleteRegistration,

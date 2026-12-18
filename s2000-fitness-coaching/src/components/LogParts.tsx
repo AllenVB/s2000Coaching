@@ -1,7 +1,8 @@
 import { router } from 'expo-router'
 import type { ReactNode } from 'react'
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native'
+import { Alert, Pressable, ScrollView, StyleSheet, View, type KeyboardTypeOptions } from 'react-native'
 
+import { Text, TextInput } from '@/components/Text'
 import { Chip } from '@/components/ui'
 import { relativeDayText, shiftDay, todayIso } from '@/lib/dates'
 import { upper } from '@/lib/text'

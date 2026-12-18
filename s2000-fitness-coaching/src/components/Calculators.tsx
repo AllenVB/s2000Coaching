@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Body, Card, Chip, Eyebrow, Field, Screen, Segmented, Title } from '@/components/ui'
 import { colors, radius, space } from '@/lib/theme'
 import {

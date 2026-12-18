@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Body, Card, Empty, Eyebrow, Pill, Segmented } from '@/components/ui'
 import { dayText } from '@/lib/dates'
 import { daySummary, exercisesOf } from '@/lib/plan'

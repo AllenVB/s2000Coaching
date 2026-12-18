@@ -1,6 +1,9 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { router } from 'expo-router'
+import { StyleSheet, View } from 'react-native'
 
+import { LinkRow } from '@/components/LogParts'
 import { StudentLink } from '@/components/StudentLink'
+import { Text } from '@/components/Text'
 import { Body, Card, ErrorText, Eyebrow, Loading, Screen, Title } from '@/components/ui'
 import { useCoachSession } from '@/lib/auth'
 import { useAttention, useDashboard } from '@/lib/coachQueries'
@@ -42,6 +45,7 @@ export default function CoachPanel() {
           <Figure label="Yanıt bekleyen" value={data.awaitingReply.length} />
         </View>
       ) : null}
+      <LinkRow label="Randevular" hint="Bugünkü ve yaklaşan görüşmeler, uygun saatlerin" onPress={() => router.push('/koc/randevular')} />
 
       {attention.data && attention.data.items.length > 0 ? (
         <View style={{ gap: space.sm }}>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Image, Linking, Pressable, StyleSheet, Text, Vibration, View } from 'react-native'
+import { Image, Linking, Pressable, StyleSheet, Vibration, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { TextLink } from '@/components/ui'
 import { amountText } from '@/lib/dates'
 import { API_BASE_URL } from '@/lib/client'

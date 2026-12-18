@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Image, StyleSheet, Text, View } from 'react-native'
+import { Image, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Body, Card, Eyebrow, Row } from '@/components/ui'
 import { amountText, dayText } from '@/lib/dates'
 import { API_BASE_URL } from '@/lib/client'

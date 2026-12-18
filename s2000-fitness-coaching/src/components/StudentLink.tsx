@@ -1,7 +1,8 @@
 import { router } from 'expo-router'
 import type { ReactNode } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { colors, radius, space } from '@/lib/theme'
 
 /** A row on the coach's screens that opens a student's file, optionally on one section ("mesaj", "form" …). */

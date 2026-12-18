@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
+import { Text, TextInput } from '@/components/Text'
 import { Chip, Empty, ErrorText, Loading } from '@/components/ui'
 import { filterCatalogue, groupsIn, type CatalogueExercise } from '@/lib/catalogue'
 import { useCatalogue } from '@/lib/queries'

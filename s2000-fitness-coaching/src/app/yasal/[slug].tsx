@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router'
-import { ScrollView, StyleSheet, Text } from 'react-native'
+import { ScrollView, StyleSheet } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Empty, ErrorText, Loading } from '@/components/ui'
 import { isLegalSlug, legalTitle, type LegalSlug } from '@/lib/legal'
 import { useLegalDocument } from '@/lib/queries'

@@ -9,8 +9,9 @@ import {
   type RecordingOptions,
 } from 'expo-audio'
 import { useEffect, useRef, useState } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Body, Button, ErrorText } from '@/components/ui'
 import { clockText, MAX_VOICE_SECONDS, playableOn, voiceProblem } from '@/lib/voice'
 import { colors, radius, space } from '@/lib/theme'

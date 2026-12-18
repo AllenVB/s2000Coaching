@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Alert, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Alert, StyleSheet, View } from 'react-native'
 
 import { ChipRow, Notice } from '@/components/LogParts'
+import { Text, TextInput } from '@/components/Text'
 import { Body, Button, Card, Chip, Empty, ErrorText, Eyebrow, Field, Loading, Screen, TextLink, Title } from '@/components/ui'
 import { slotStarts } from '@/lib/coach'
 import { useCoachSlots, useOpenSlots, useRemoveSlot, useSetMeetingLink, type CoachSlot } from '@/lib/coachQueries'

@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 import { ChipRow, DateChips, Notice, confirmDelete, openLog } from '@/components/LogParts'
+import { Text } from '@/components/Text'
 import { Body, Button, Card, Chip, Empty, ErrorText, Field, Loading, Row, TextLink } from '@/components/ui'
 import { amountText, dayText, todayIso } from '@/lib/dates'
 import { useActivity, useDeleteActivity, useDeleteIntake, useIntake, useSaveActivity, useSaveIntake, useWorkoutLogs } from '@/lib/logQueries'

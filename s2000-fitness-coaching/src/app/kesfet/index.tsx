@@ -1,8 +1,9 @@
 import { router } from 'expo-router'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 import { DayList } from '@/components/DayList'
 import { LegalLinks } from '@/components/LegalLinks'
+import { Text } from '@/components/Text'
 import { Body, Button, Card, Eyebrow, Screen, Title } from '@/components/ui'
 import { DEMO_PLAN } from '@/lib/demo'
 import { colors, space } from '@/lib/theme'

@@ -1,7 +1,8 @@
 import { Redirect, router } from 'expo-router'
 import { useEffect } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Button, Empty, ErrorText, Loading, Page, TextLink } from '@/components/ui'
 import { useAuth } from '@/lib/auth'
 import { dateTimeText } from '@/lib/dates'

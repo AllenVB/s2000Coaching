@@ -1,6 +1,8 @@
 import { Redirect } from 'expo-router'
 import { Tabs } from 'expo-router/tabs'
 
+import { CalculatorIcon, DumbbellIcon, HomeIcon, UserIcon } from '@/components/icons'
+import { TabBar } from '@/components/TabBar'
 import { tabScreenOptions } from '@/components/tabs'
 import { useAuth } from '@/lib/auth'
 import { homeOf } from '@/lib/session'
@@ -15,7 +17,20 @@ export default function OpenLayout() {
   if (session === undefined) return null
   if (session) return <Redirect href={homeOf(session)} />
   return (
-    <Tabs screenOptions={tabScreenOptions}>
+    <Tabs
+      screenOptions={tabScreenOptions}
+      tabBar={(props) => (
+        <TabBar
+          {...props}
+          items={[
+            { name: 'index', label: 'Ana Sayfa', icon: HomeIcon },
+            { name: 'program', label: 'Program', icon: DumbbellIcon },
+            { name: 'hesapla', label: 'Hesapla', icon: CalculatorIcon },
+            { name: 'hesap', label: 'Hesap', icon: UserIcon },
+          ]}
+        />
+      )}
+    >
       <Tabs.Screen name="index" options={{ title: 'Ana Sayfa' }} />
       <Tabs.Screen name="program" options={{ title: 'Program' }} />
       <Tabs.Screen name="hesapla" options={{ title: 'Hesapla' }} />
