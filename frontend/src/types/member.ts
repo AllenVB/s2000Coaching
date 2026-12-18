@@ -72,8 +72,7 @@ export interface CreateMemberInput {
   phone: string
   gender: MemberGender | null
   age: number | null
-  heightCm: number
-  weightKg: number
+  /** No height or weight: health data, which a new member enters with the consent (the server refuses them here). */
   sportsBackground: string
 }
 

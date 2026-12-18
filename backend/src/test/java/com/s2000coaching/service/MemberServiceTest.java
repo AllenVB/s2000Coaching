@@ -98,7 +98,7 @@ class MemberServiceTest {
 
 	private static CreateMemberRequest request(String email) {
 		return new CreateMemberRequest(email, "  Ahmet Yılmaz ", " +905551112233 ", MemberGender.MALE, 30,
-				182, new BigDecimal("84.50"), " 5 yıl fitness, 2 yıl powerlifting ");
+				null, null, " 5 yıl fitness, 2 yıl powerlifting ");
 	}
 
 	private static Member pendingMember() {
@@ -127,9 +127,28 @@ class MemberServiceTest {
 			assertThat(response.sportsBackground()).isEqualTo("5 yıl fitness, 2 yıl powerlifting");
 			assertThat(response.status()).isEqualTo(MemberStatus.PENDING_VERIFICATION);
 			assertThat(response.verifiedAt()).isNull();
+			assertThat(response.heightCm()).isNull();
+			assertThat(response.weightKg()).isNull();
 			verify(verificationCodeService).issueAndSend(any(Member.class), eq(VerificationPurpose.REGISTRATION));
 			// Any order already placed with this address joins the new member's history.
 			verify(adminOrderService).linkOrdersTo(any(Member.class));
+		}
+
+		@Test
+		void shouldRefuseHeightAndWeightForANewMemberWhoHasNotConsentedAndCreateNothing() {
+			var withHeight = new CreateMemberRequest("sporcu@example.com", "Ahmet Yılmaz", "", null, null,
+					182, null, "Fitness");
+			var withWeight = new CreateMemberRequest("sporcu@example.com", "Ahmet Yılmaz", "", null, null,
+					null, new BigDecimal("84.50"), "Fitness");
+
+			assertThatThrownBy(() -> memberService.createMember(withHeight))
+					.isInstanceOf(BadRequestException.class)
+					.hasMessageContaining("açık rıza");
+			assertThatThrownBy(() -> memberService.createMember(withWeight))
+					.isInstanceOf(BadRequestException.class)
+					.hasMessageContaining("açık rıza");
+			verify(memberRepository, never()).save(any());
+			verify(verificationCodeService, never()).issueAndSend(any(Member.class), any());
 		}
 
 		@Test

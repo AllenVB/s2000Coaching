@@ -17,17 +17,7 @@ export const createMemberSchema = z.object({
     .refine((value) => value === '' || (/^\d+$/.test(value) && Number(value) >= 14 && Number(value) <= 100), {
       message: 'Yaş 14 ile 100 arasında olmalı',
     }),
-  // Registered with `valueAsNumber`, so an empty input arrives as NaN and fails the
-  // number check with the message below.
-  heightCm: z
-    .number({ message: 'Boyu santimetre olarak gir' })
-    .int('Boy tam sayı olmalı')
-    .min(100, 'Boy en az 100 cm olmalı')
-    .max(250, 'Boy en fazla 250 cm olabilir'),
-  weightKg: z
-    .number({ message: 'Kiloyu kilogram olarak gir' })
-    .min(30, 'Kilo en az 30 kg olmalı')
-    .max(300, 'Kilo en fazla 300 kg olabilir'),
+  // No height or weight: they are health data, and a new member has not given the consent yet.
   sportsBackground: z
     .string()
     .trim()
@@ -65,8 +55,19 @@ const ageField = z
 const optionalNumber = <T extends z.ZodNumber>(field: T) =>
   z.union([z.nan().transform(() => undefined), field.optional()])
 
-const optionalHeight = optionalNumber(createMemberSchema.shape.heightCm)
-const optionalWeight = optionalNumber(createMemberSchema.shape.weightKg)
+/** The server's limits for height and weight (`Min(100) Max(250)`, `DecimalMin(30) DecimalMax(300)`). */
+const heightField = z
+  .number({ message: 'Boyu santimetre olarak gir' })
+  .int('Boy tam sayı olmalı')
+  .min(100, 'Boy en az 100 cm olmalı')
+  .max(250, 'Boy en fazla 250 cm olabilir')
+const weightField = z
+  .number({ message: 'Kiloyu kilogram olarak gir' })
+  .min(30, 'Kilo en az 30 kg olmalı')
+  .max(300, 'Kilo en fazla 300 kg olabilir')
+
+const optionalHeight = optionalNumber(heightField)
+const optionalWeight = optionalNumber(weightField)
 
 const passwordField = z
   .string()
