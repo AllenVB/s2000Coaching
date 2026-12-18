@@ -115,7 +115,7 @@ export function MemberListPage({ embedded = false }: { embedded?: boolean } = {}
                   </span>
                   <span className="mt-1 block break-all text-xs text-text-secondary">{member.email}</span>
                   <span className="mt-0.5 block text-xs text-text-muted">
-                    {member.phone} · {member.heightCm} cm · {member.weightKg} kg · Kayıt:{' '}
+                    {member.phone}{member.heightCm !== null ? ` · ${member.heightCm} cm` : ''}{member.weightKg !== null ? ` · ${member.weightKg} kg` : ''} · Kayıt:{' '}
                     {formatDate(member.createdAt)}
                   </span>
                 </span>

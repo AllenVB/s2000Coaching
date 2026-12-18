@@ -123,9 +123,35 @@ class MemberAuthControllerTest {
 	}
 
 	private String signUpJson(String password, boolean acceptedTerms) {
+		return signUpJson(password, acceptedTerms, 182, new java.math.BigDecimal("84.50"), true);
+	}
+
+	private String signUpJson(String password, boolean acceptedTerms, Integer heightCm, java.math.BigDecimal weightKg,
+			boolean healthDataConsent) {
 		return jsonMapper.writeValueAsString(new com.s2000coaching.web.dto.RegisterMemberRequest("yeni@example.com",
-				password, "Ahmet", "Yılmaz", 27, com.s2000coaching.domain.MemberGender.MALE, 182,
-				new java.math.BigDecimal("84.50"), "5 yıl fitness", acceptedTerms));
+				password, "Ahmet", "Yılmaz", 27, com.s2000coaching.domain.MemberGender.MALE, heightCm, weightKg,
+				"5 yıl fitness", acceptedTerms, healthDataConsent));
+	}
+
+	@Test
+	void shouldOpenAnAccountWithoutHeightWeightOrHealthDataConsent() {
+		when(memberAuthService.register(org.mockito.ArgumentMatchers.any()))
+				.thenReturn(new com.s2000coaching.web.dto.RegistrationResponse(true, null));
+
+		assertThat(mvc.post().uri("/api/member/auth/register").contentType(MediaType.APPLICATION_JSON)
+				.content(signUpJson("Gizli-parola1", true, null, null, false)))
+				.hasStatus(HttpStatus.CREATED);
+	}
+
+	@Test
+	void shouldRefuseHeightOrWeightSentWithoutTheHealthDataConsent() {
+		assertThat(mvc.post().uri("/api/member/auth/register").contentType(MediaType.APPLICATION_JSON)
+				.content(signUpJson("Gizli-parola1", true, 182, null, false)))
+				.hasStatus(HttpStatus.BAD_REQUEST);
+		assertThat(mvc.post().uri("/api/member/auth/register").contentType(MediaType.APPLICATION_JSON)
+				.content(signUpJson("Gizli-parola1", true, null, new java.math.BigDecimal("84.50"), false)))
+				.hasStatus(HttpStatus.BAD_REQUEST);
+		org.mockito.Mockito.verify(memberAuthService, org.mockito.Mockito.never()).register(org.mockito.ArgumentMatchers.any());
 	}
 
 	@Test

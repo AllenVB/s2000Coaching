@@ -232,6 +232,7 @@ class MemberServiceTest {
 		@Test
 		void shouldLetTheCoachChangeEverythingIncludingNameGenderAndEmail() {
 			Member member = pendingMember();
+			member.grantHealthDataConsent(Instant.now());
 			when(memberRepository.findById(member.getId())).thenReturn(Optional.of(member));
 			when(memberRepository.existsByEmail("yeni@example.com")).thenReturn(false);
 
@@ -256,7 +257,7 @@ class MemberServiceTest {
 			when(memberRepository.existsByEmail("baskasi@example.com")).thenReturn(true);
 
 			assertThatThrownBy(() -> memberService.updateMember(member.getId(), new UpdateMemberRequest(
-					"baskasi@example.com", "Ad Soyad", null, null, null, 180, new BigDecimal("80.00"), "Fitness")))
+					"baskasi@example.com", "Ad Soyad", null, null, null, null, null, "Fitness")))
 					.isInstanceOf(ConflictException.class);
 			assertThat(member.getEmail()).isEqualTo("sporcu@example.com");
 		}
@@ -267,10 +268,23 @@ class MemberServiceTest {
 			when(memberRepository.findById(member.getId())).thenReturn(Optional.of(member));
 
 			memberService.updateMember(member.getId(), new UpdateMemberRequest(
-					" Sporcu@Example.com ", "Ad Soyad", null, null, "", 180, new BigDecimal("80.00"), "Fitness"));
+					" Sporcu@Example.com ", "Ad Soyad", null, null, "", null, null, "Fitness"));
 
 			verify(memberRepository, never()).existsByEmail(any());
 			assertThat(member.getEmail()).isEqualTo("sporcu@example.com");
+		}
+
+		@Test
+		void shouldRefuseHeightAndWeightFromTheCoachWhenTheMemberHasNotConsentedAndChangeNothing() {
+			Member member = pendingMember();
+			when(memberRepository.findById(member.getId())).thenReturn(Optional.of(member));
+
+			assertThatThrownBy(() -> memberService.updateMember(member.getId(), new UpdateMemberRequest(
+					"yeni@example.com", "Yeni Ad", null, null, "", 180, new BigDecimal("80.00"), "Fitness")))
+					.isInstanceOf(BadRequestException.class)
+					.hasMessageContaining("açık rıza");
+			assertThat(member.getEmail()).isEqualTo("sporcu@example.com");
+			assertThat(member.getFullName()).isEqualTo("Ahmet Yılmaz");
 		}
 
 		@Test
@@ -287,6 +301,7 @@ class MemberServiceTest {
 		void shouldLetAMemberEditTheirOwnDetailsButNotTheirNameOrGender() {
 			Member member = pendingMember();
 			member.setGender(MemberGender.MALE);
+			member.grantHealthDataConsent(Instant.now());
 			String name = member.getFullName();
 			when(memberRepository.findById(member.getId())).thenReturn(Optional.of(member));
 
@@ -310,9 +325,67 @@ class MemberServiceTest {
 			when(memberRepository.findById(member.getId())).thenReturn(Optional.of(member));
 
 			var response = memberService.updateOwnProfile(member.getId(), new UpdateOwnProfileRequest(
-					33, null, 175, new BigDecimal("79.50"), "Yüzme"));
+					33, null, null, null, "Yüzme"));
 
 			assertThat(response.phone()).isEmpty();
+		}
+
+		@Test
+		void shouldRefuseHeightAndWeightFromAMemberWithoutTheHealthDataConsent() {
+			Member member = new Member(UUID.randomUUID(), "sporcu@example.com", "Ahmet Yılmaz", "", null, null,
+					"fitness", MemberStatus.ACTIVE, Instant.now());
+			when(memberRepository.findById(member.getId())).thenReturn(Optional.of(member));
+
+			assertThatThrownBy(() -> memberService.updateOwnProfile(member.getId(), new UpdateOwnProfileRequest(
+					33, null, 175, null, "Yüzme")))
+					.isInstanceOf(BadRequestException.class)
+					.hasMessageContaining("açık rıza");
+			assertThat(member.getHeightCm()).isNull();
+			assertThat(member.getAge()).isNull();
+		}
+
+		@Test
+		void shouldSaveTheOtherDetailsOfAMemberWithoutTheConsentAndKeepHealthDataEmpty() {
+			Member member = new Member(UUID.randomUUID(), "sporcu@example.com", "Ahmet Yılmaz", "", null, null,
+					"fitness", MemberStatus.ACTIVE, Instant.now());
+			when(memberRepository.findById(member.getId())).thenReturn(Optional.of(member));
+
+			var response = memberService.updateOwnProfile(member.getId(), new UpdateOwnProfileRequest(
+					33, null, null, null, "Yüzme"));
+
+			assertThat(response.age()).isEqualTo(33);
+			assertThat(response.heightCm()).isNull();
+			assertThat(response.weightKg()).isNull();
+		}
+	}
+
+	@Nested
+	class HealthDataConsent {
+
+		@Test
+		void shouldClearTheConsentAndTheHeightAndWeightWhenItIsWithdrawn() {
+			Member member = pendingMember();
+			member.grantHealthDataConsent(Instant.now());
+			when(memberRepository.findById(member.getId())).thenReturn(Optional.of(member));
+
+			var response = memberService.withdrawHealthDataConsent(member.getId());
+
+			assertThat(response.healthDataConsentAt()).isNull();
+			assertThat(response.heightCm()).isNull();
+			assertThat(response.weightKg()).isNull();
+			assertThat(member.hasHealthDataConsent()).isFalse();
+		}
+
+		@Test
+		void shouldLetTheConsentBeGivenAgainAfterItWasWithdrawn() {
+			Member member = pendingMember();
+			member.grantHealthDataConsent(Instant.parse("2026-01-01T00:00:00Z"));
+			when(memberRepository.findById(member.getId())).thenReturn(Optional.of(member));
+
+			memberService.withdrawHealthDataConsent(member.getId());
+			var response = memberService.grantHealthDataConsent(member.getId());
+
+			assertThat(response.healthDataConsentAt()).isAfter(Instant.parse("2026-01-01T00:00:00Z"));
 		}
 	}
 

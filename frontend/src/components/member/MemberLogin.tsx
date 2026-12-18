@@ -367,11 +367,24 @@ function RegisterForm({
     formState: { errors },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { sportsBackground: '', password: '', passwordRepeat: '' } as Partial<RegisterFormValues> as RegisterFormValues,
+    defaultValues: {
+      sportsBackground: '',
+      password: '',
+      passwordRepeat: '',
+      healthDataConsent: false,
+    } as Partial<RegisterFormValues> as RegisterFormValues,
   })
+  const healthDataConsent = watch('healthDataConsent')
 
-  const onSubmit = ({ passwordRepeat: _repeat, ...values }: RegisterFormValues) => {
-    registerMember.mutate(values, {
+  const onSubmit = ({ passwordRepeat: _repeat, heightCm, weightKg, ...values }: RegisterFormValues) => {
+    // Height and weight are health data: they leave the page only with the consent ticked.
+    const consented = values.healthDataConsent
+    const body = {
+      ...values,
+      heightCm: consented ? (heightCm ?? null) : null,
+      weightKg: consented ? (weightKg ?? null) : null,
+    }
+    registerMember.mutate(body, {
       onSuccess: (response) => {
         if (response.verificationRequired || !response.session) {
           onNeedsVerification(values.email)
@@ -423,23 +436,6 @@ function RegisterForm({
               ))}
             </select>
           </Field>
-          <Field label="Boy (cm) *" error={errors.heightCm?.message}>
-            <input
-              {...register('heightCm', { valueAsNumber: true })}
-              type="number"
-              inputMode="numeric"
-              className={inputClasses}
-            />
-          </Field>
-          <Field label="Kilo (kg) *" error={errors.weightKg?.message}>
-            <input
-              {...register('weightKg', { valueAsNumber: true })}
-              type="number"
-              inputMode="decimal"
-              step="0.1"
-              className={inputClasses}
-            />
-          </Field>
         </div>
 
         <Field label="Spor Geçmişi *" error={errors.sportsBackground?.message}>
@@ -461,17 +457,66 @@ function RegisterForm({
         </div>
         <PasswordChecklist value={watch('password')} />
 
+        {/*
+          KVKK, and the Board's principle decision 2026/347: the privacy notice is information and gets no tick box;
+          the health-data consent is a box of its own, with its own text, and the account opens without it.
+        */}
+        <div className="rounded-lg border border-border bg-surface-elevated p-3.5">
+          <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-text-secondary">
+            <input {...register('healthDataConsent')} type="checkbox" className="mt-0.5" />
+            <span>
+              <strong className="text-text-primary">Sağlık verisi açık rızası (isteğe bağlı).</strong> Boy, kilo ve
+              ölçülerimin, bana özel program hazırlanması ve ilerlememin takibi için işlenmesine{' '}
+              <a href="/yasal/acik-riza" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">
+                Açık Rıza Metni
+              </a>{' '}
+              kapsamında açık rıza veriyorum.
+            </span>
+          </label>
+          <p className="mt-2 text-xs leading-relaxed text-text-muted">
+            Vermezsen hesabın yine açılır; yalnızca ölçüm, fotoğraf ve durum bildirimi bölümleri kapalı kalır. Rızanı
+            istediğin zaman Profil'den geri alabilirsin.
+          </p>
+          {healthDataConsent ? (
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <Field label="Boy (cm) *" error={errors.heightCm?.message}>
+                <input
+                  {...register('heightCm', { valueAsNumber: true })}
+                  type="number"
+                  inputMode="numeric"
+                  className={inputClasses}
+                />
+              </Field>
+              <Field label="Kilo (kg) *" error={errors.weightKg?.message}>
+                <input
+                  {...register('weightKg', { valueAsNumber: true })}
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  className={inputClasses}
+                />
+              </Field>
+            </div>
+          ) : null}
+        </div>
+
         <div>
           <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-text-secondary">
             <input {...register('acceptedTerms')} type="checkbox" className="mt-0.5" />
             <span>
-              Kişisel verilerimin (kilo ve boy gibi sağlık verileri dahil) koçluk hizmetinin sunulması için
-              işlenmesini kabul ediyorum.
+              <a href="/yasal/kullanim-kosullari" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">
+                Kullanım Koşulları
+              </a>
+              'nı okudum ve onaylıyorum.
             </span>
           </label>
           {errors.acceptedTerms ? <p className="mt-1 text-xs text-error">{errors.acceptedTerms.message}</p> : null}
           <p className="mt-2 text-xs leading-relaxed text-text-muted">
-            Hangi bağlantıdan geldiğin ve yaklaşık şehrin kaydedilir; IP adresin saklanmaz.
+            Kişisel verilerinin nasıl işlendiğini{' '}
+            <a href="/yasal/kvkk" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">
+              Aydınlatma Metni
+            </a>
+            'nde okuyabilirsin. Hangi bağlantıdan geldiğin ve yaklaşık şehrin kaydedilir; IP adresin saklanmaz.
           </p>
         </div>
 

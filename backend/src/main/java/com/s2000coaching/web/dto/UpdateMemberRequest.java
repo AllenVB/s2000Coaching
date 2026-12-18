@@ -22,7 +22,8 @@ public record UpdateMemberRequest(
 		MemberGender gender,
 		@Min(14) @Max(100) Integer age,
 		@Size(max = 40) String phone,
-		@NotNull @Min(100) @Max(250) Integer heightCm,
-		@NotNull @DecimalMin("30.0") @DecimalMax("300.0") BigDecimal weightKg,
+		/** Health data: only with the member's health-data consent (see {@code MemberService#updateMember}). */
+		@Min(100) @Max(250) Integer heightCm,
+		@DecimalMin("30.0") @DecimalMax("300.0") BigDecimal weightKg,
 		@NotBlank @Size(max = 5000) String sportsBackground) {
 }

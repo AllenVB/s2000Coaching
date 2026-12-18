@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 102-member-height-weight-optional
+      author: s2000
+      comment: >-
+        Height and weight are health data (KVKK m. 6). A member who signs up without the health-data consent has
+        none, and withdrawing the consent clears them, so both columns may be empty. Existing rows keep their values.
+      changes:
+        - dropNotNullConstraint:
+            tableName: member
+            columnName: height_cm
+            columnDataType: int
+        - dropNotNullConstraint:
+            tableName: member
+            columnName: weight_kg
+            columnDataType: numeric(5, 2)

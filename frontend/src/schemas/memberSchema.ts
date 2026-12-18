@@ -58,6 +58,16 @@ const ageField = z
   .min(14, 'Yaş en az 14 olmalı')
   .max(100, 'Yaş en fazla 100 olabilir')
 
+/**
+ * Height or weight as a choice: a `valueAsNumber` input that was left empty gives NaN, which becomes "not given"
+ * here, while a number that was typed still has to be sensible.
+ */
+const optionalNumber = <T extends z.ZodNumber>(field: T) =>
+  z.union([z.nan().transform(() => undefined), field.optional()])
+
+const optionalHeight = optionalNumber(createMemberSchema.shape.heightCm)
+const optionalWeight = optionalNumber(createMemberSchema.shape.weightKg)
+
 const passwordField = z
   .string()
   .max(MAX_PASSWORD_LENGTH, 'Şifre en fazla 64 karakter olabilir')
@@ -77,8 +87,11 @@ export const registerSchema = z
     email: z.string().trim().email('Geçerli bir e-posta adresi gir').max(255),
     age: ageField,
     gender: z.enum(['FEMALE', 'MALE', 'OTHER'], { message: 'Cinsiyetini seç' }),
-    heightCm: createMemberSchema.shape.heightCm,
-    weightKg: createMemberSchema.shape.weightKg,
+    // Health data (KVKK m. 6): asked only when the member gives the health-data consent, which is a choice of its
+    // own and never a condition of the account.
+    heightCm: optionalHeight,
+    weightKg: optionalWeight,
+    healthDataConsent: z.boolean(),
     sportsBackground: z
       .string()
       .trim()
@@ -86,11 +99,20 @@ export const registerSchema = z
       .max(5000, 'Spor geçmişi en fazla 5000 karakter olabilir'),
     password: passwordField,
     passwordRepeat: z.string(),
-    acceptedTerms: z.literal(true, { message: 'Devam etmek için aydınlatma metnini kabul etmelisin' }),
+    // The terms of use. The privacy notice is only shown: under the Board's decision 2026/347 it is not "accepted".
+    acceptedTerms: z.literal(true, { message: 'Devam etmek için kullanım koşullarını onaylamalısın' }),
   })
   .refine((values) => values.password === values.passwordRepeat, {
     message: 'Şifreler aynı değil',
     path: ['passwordRepeat'],
+  })
+  .refine((values) => !values.healthDataConsent || values.heightCm !== undefined, {
+    message: 'Boyunu santimetre olarak gir',
+    path: ['heightCm'],
+  })
+  .refine((values) => !values.healthDataConsent || values.weightKg !== undefined, {
+    message: 'Kilonu kilogram olarak gir',
+    path: ['weightKg'],
   })
 
 export type RegisterFormValues = z.infer<typeof registerSchema>
@@ -139,8 +161,9 @@ export const updateMemberSchema = z.object({
       message: 'Yaş 14 ile 100 arasında olmalı',
     }),
   phone: z.string().trim().max(40),
-  heightCm: createMemberSchema.shape.heightCm,
-  weightKg: createMemberSchema.shape.weightKg,
+  // Health data: only with the member's own consent.
+  heightCm: optionalHeight,
+  weightKg: optionalWeight,
   sportsBackground: createMemberSchema.shape.sportsBackground,
 })
 
@@ -153,8 +176,9 @@ export type UpdateMemberFormValues = z.infer<typeof updateMemberSchema>
 export const updateMyProfileSchema = z.object({
   age: ageField,
   phone: z.string().trim().max(40),
-  heightCm: createMemberSchema.shape.heightCm,
-  weightKg: createMemberSchema.shape.weightKg,
+  // Only shown, and only sent, with the health-data consent.
+  heightCm: optionalHeight,
+  weightKg: optionalWeight,
   sportsBackground: createMemberSchema.shape.sportsBackground,
 })
 

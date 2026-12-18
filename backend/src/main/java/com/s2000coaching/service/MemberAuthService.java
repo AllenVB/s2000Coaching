@@ -110,6 +110,9 @@ public class MemberAuthService implements org.springframework.context.Applicatio
 				verifyEmail ? MemberStatus.PENDING_VERIFICATION : MemberStatus.ACTIVE, now);
 		member.setGender(request.gender());
 		member.setAge(request.age());
+		if (request.healthDataConsent()) {
+			member.grantHealthDataConsent(now);
+		}
 		member.setPasswordHash(passwordEncoder.encode(request.password()));
 		memberIdentity.assignNumber(member);
 		Member saved = memberRepository.save(member);

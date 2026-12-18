@@ -1,0 +1,69 @@
+{
+  "expo": {
+    "name": "S2000 Fitness Coaching",
+    "slug": "s2000-fitness-coaching",
+    "scheme": "s2000fitness",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0a0807",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "me.s2000coaching.app",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "me.s2000coaching.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0a0807"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Gelişim fotoğraflarını, öğün fotoğraflarını ve koçuna göndereceğin fotoğrafları seçebilmen için galerine erişim gerekiyor.",
+          "cameraPermission": "Gelişim ve öğün fotoğrafını uygulamadan çekebilmen için kameraya erişim gerekiyor.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#ff6b2c"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Koçuna sesli mesaj kaydedebilmen için mikrofona erişim gerekiyor; yalnızca kayıt düğmesine bastığında kullanılır."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false,
+      "tsconfigPaths": true
+    },
+    "extra": {
+      "apiBaseUrl": "https://s2000coaching.me",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "f292d4fe-af45-4b6c-afda-9df3fc2b8510"
+      }
+    }
+  }
+}

@@ -66,6 +66,21 @@ class ExerciseServiceTest {
 	}
 
 	@Test
+	void shouldListTheCatalogueForVisitorsWithNamesAndGroupsOnly() {
+		var exercise = new com.s2000coaching.domain.Exercise(java.util.UUID.randomUUID(), "Squat", MuscleGroup.BACAK,
+				"https://www.youtube.com/watch?v=abc", "Koçun notu", java.time.Instant.now());
+		when(exerciseRepository.findAllByOrderByNameAsc()).thenReturn(java.util.List.of(exercise));
+
+		var listed = exerciseService.listPublic();
+
+		assertThat(listed).singleElement().satisfies(entry -> {
+			assertThat(entry.id()).isEqualTo(exercise.getId());
+			assertThat(entry.name()).isEqualTo("Squat");
+			assertThat(entry.muscleGroup()).isEqualTo(MuscleGroup.BACAK);
+		});
+	}
+
+	@Test
 	void shouldTrimAndStoreANewExercise() {
 		when(exerciseRepository.existsByNameIgnoreCase("Front Squat")).thenReturn(false);
 		when(exerciseRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));

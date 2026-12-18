@@ -98,6 +98,39 @@ class MemberControllerTest {
 	}
 
 	@Test
+	void shouldWithdrawTheHealthDataConsentOfTheSignedInMember() {
+		Member member = member();
+		member.grantHealthDataConsent(Instant.now());
+		when(memberAuthService.requireMember(BEARER)).thenReturn(member);
+		when(memberService.withdrawHealthDataConsent(member.getId())).thenReturn(MemberResponse.from(member));
+
+		assertThat(mvc.delete().uri("/api/member/consent/health-data").header(HttpHeaders.AUTHORIZATION, BEARER))
+				.hasStatusOk();
+		verify(memberService).withdrawHealthDataConsent(member.getId());
+	}
+
+	@Test
+	void shouldNotWithdrawAnythingWithoutASession() {
+		when(memberAuthService.requireMember(any())).thenThrow(new UnauthorizedException("Oturum bulunamadı."));
+
+		assertThat(mvc.delete().uri("/api/member/consent/health-data")).hasStatus(HttpStatus.UNAUTHORIZED);
+		verify(memberService, never()).withdrawHealthDataConsent(any());
+	}
+
+	@Test
+	void shouldAcceptAProfileWithoutHeightAndWeight() {
+		Member member = member();
+		when(memberAuthService.requireMember(BEARER)).thenReturn(member);
+		when(memberService.updateOwnProfile(eq(member.getId()), any())).thenReturn(MemberResponse.from(member));
+
+		assertThat(mvc.patch().uri("/api/member/me")
+				.header(HttpHeaders.AUTHORIZATION, BEARER)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json(new UpdateOwnProfileRequest(30, null, null, null, "fitness"))))
+				.hasStatusOk();
+	}
+
+	@Test
 	void shouldRejectAnImpossibleWeight() {
 		when(memberAuthService.requireMember(BEARER)).thenReturn(member());
 

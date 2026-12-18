@@ -51,11 +51,13 @@ export function MemberProfileTab() {
       gender: member.gender ?? '',
       age: member.age !== null ? String(member.age) : '',
       phone: member.phone,
-      heightCm: member.heightCm,
-      weightKg: member.weightKg,
+      heightCm: member.heightCm ?? undefined,
+      weightKg: member.weightKg ?? undefined,
       sportsBackground: member.sportsBackground,
     },
   })
+  // Height and weight are the member's health data: kept only while their consent stands (KVKK m. 6).
+  const consented = member.healthDataConsentAt !== null
 
   return (
     <div className="space-y-6">
@@ -70,8 +72,14 @@ export function MemberProfileTab() {
           {' '}— aynı adı taşıyan üyeleri ayırt etmek için verilir, değiştirilemez.
         </p>
 
-        <form className="space-y-4" onSubmit={handleSubmit(({ gender, age, ...values }) =>
-            updateMember.mutate({ ...values, gender: gender === '' ? null : gender, age: age === '' ? null : Number(age) }),
+        <form className="space-y-4" onSubmit={handleSubmit(({ gender, age, heightCm, weightKg, ...values }) =>
+            updateMember.mutate({
+              ...values,
+              gender: gender === '' ? null : gender,
+              age: age === '' ? null : Number(age),
+              heightCm: consented ? (heightCm ?? null) : null,
+              weightKg: consented ? (weightKg ?? null) : null,
+            }),
           )}>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Ad Soyad *" error={errors.fullName?.message}>
@@ -101,8 +109,9 @@ export function MemberProfileTab() {
             </Field>
           </div>
 
+          {consented ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Boy (cm) *" error={errors.heightCm?.message}>
+            <Field label="Boy (cm)" error={errors.heightCm?.message}>
               <input
                 {...register('heightCm', { valueAsNumber: true })}
                 type="number"
@@ -112,7 +121,7 @@ export function MemberProfileTab() {
               />
             </Field>
             <Field
-              label="Kilo (kg) *"
+              label="Kilo (kg)"
               error={errors.weightKg?.message}
               hint="Başlangıç kilosu; haftalık değişim Ölçümler sekmesinde."
             >
@@ -126,6 +135,12 @@ export function MemberProfileTab() {
               />
             </Field>
           </div>
+          ) : (
+            <p className="text-xs leading-relaxed text-text-muted">
+              Üye sağlık verisi açık rızası vermedi; boy ve kilo kaydedilemez. Rızayı üye kendi Profil → Gizlilik
+              bölümünden verir.
+            </p>
+          )}
 
           <Field label="Spor Geçmişi *" error={errors.sportsBackground?.message}>
             <textarea {...register('sportsBackground')} rows={4} className={textareaClasses} />

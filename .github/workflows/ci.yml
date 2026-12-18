@@ -69,3 +69,40 @@ jobs:
       - name: Build
         working-directory: frontend
         run: npm run build
+
+  mobile:
+    name: Mobile app (Expo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: s2000-fitness-coaching/package-lock.json
+
+      - name: Install
+        working-directory: s2000-fitness-coaching
+        run: npm ci
+
+      - name: Lint
+        working-directory: s2000-fitness-coaching
+        run: npm run lint
+
+      - name: Type check
+        working-directory: s2000-fitness-coaching
+        run: npm run typecheck
+
+      - name: Unit tests
+        working-directory: s2000-fitness-coaching
+        run: npm test
+
+      # Bundles the iPhone JavaScript (Hermes) the way a store build does, including the website's shared type files,
+      # so a broken import or a missing module fails here rather than on Codemagic. No Mac needed for this step.
+      - name: Bundle for iOS
+        working-directory: s2000-fitness-coaching
+        run: npx expo export --platform ios --output-dir dist-ios
+        env:
+          CI: '1'

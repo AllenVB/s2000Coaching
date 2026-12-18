@@ -76,6 +76,12 @@ public class CoachNotifier {
 		alert("Hesap silme talebi: " + member.getFullName(), "/yonetim/ogrenciler/" + member.getId());
 	}
 
+	/** The coach deletes the health records kept so far; the member has no other way to have them deleted. */
+	public void healthConsentWithdrawn(Member member) {
+		alert("Sağlık verisi rızası geri alındı: " + member.getFullName() + " · kayıtlı sağlık verilerini sil",
+				"/yonetim/ogrenciler/" + member.getId());
+	}
+
 	void alert(String title, String url) {
 		Runnable send = () -> sender.execute(() -> {
 			try {

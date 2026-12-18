@@ -82,6 +82,27 @@ export function useGrantHealthDataConsent() {
   })
 }
 
+/**
+ * Takes the health-data consent back. Measurements, photos and check-ins close again, the height and weight on the
+ * profile are cleared, and the coach is told to delete the health records kept so far.
+ */
+export function useWithdrawHealthDataConsent() {
+  const { session, updateMember } = useMemberAuth()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () =>
+      apiFetch<Member>('/api/member/consent/health-data', {
+        method: 'DELETE',
+        headers: memberHeaders(session!.token),
+      }),
+    onSuccess: (member) => {
+      updateMember(member)
+      queryClient.setQueryData<Member>(['member-profile'], member)
+    },
+  })
+}
+
 /* ---------- coach side ---------- */
 
 export function useMemberMeasurements(memberId: string) {

@@ -34,7 +34,7 @@ export function HealthDataConsent() {
             </p>
             <p>
               Rıza vermek zorunda değilsin: vermezsen yalnızca ölçüm, fotoğraf ve durum bildirimi bölümleri kapalı kalır.
-              Rızanı istediğin zaman koçuna yazarak geri alabilirsin.
+              Rızanı istediğin zaman Profil → Sağlık verisi rızası bölümünden tek dokunuşla geri alabilirsin.
             </p>
             <p>
               Tam metin:{' '}

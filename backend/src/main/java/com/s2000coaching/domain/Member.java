@@ -27,10 +27,14 @@ public class Member {
 	@Column(nullable = false)
 	private String phone;
 
-	@Column(name = "height_cm", nullable = false)
-	private int heightCm;
+	/**
+	 * Height and weight are health data (KVKK m. 6): null until the member gives the health-data consent with them, and
+	 * cleared again when that consent is withdrawn. Members who came before this rule keep theirs.
+	 */
+	@Column(name = "height_cm")
+	private Integer heightCm;
 
-	@Column(name = "weight_kg", nullable = false, precision = 5, scale = 2)
+	@Column(name = "weight_kg", precision = 5, scale = 2)
 	private BigDecimal weightKg;
 
 	@Column(name = "sports_background", nullable = false, columnDefinition = "text")
@@ -95,7 +99,7 @@ public class Member {
 	protected Member() {
 	}
 
-	public Member(UUID id, String email, String fullName, String phone, int heightCm, BigDecimal weightKg,
+	public Member(UUID id, String email, String fullName, String phone, Integer heightCm, BigDecimal weightKg,
 			String sportsBackground, MemberStatus status, Instant createdAt) {
 		this.id = id;
 		this.email = email;
@@ -144,11 +148,11 @@ public class Member {
 		this.phone = phone;
 	}
 
-	public int getHeightCm() {
+	public Integer getHeightCm() {
 		return heightCm;
 	}
 
-	public void setHeightCm(int heightCm) {
+	public void setHeightCm(Integer heightCm) {
 		this.heightCm = heightCm;
 	}
 
@@ -223,6 +227,17 @@ public class Member {
 		if (this.healthDataConsentAt == null) {
 			this.healthDataConsentAt = grantedAt;
 		}
+	}
+
+	/**
+	 * The member takes the consent back (KVKK m. 6 and 11: it may be withdrawn at any time). Nothing more is recorded
+	 * from now on, the gates in the services see to that, and the height and weight on the profile go at once; the
+	 * coach is told to delete the health records kept so far.
+	 */
+	public void withdrawHealthDataConsent() {
+		this.healthDataConsentAt = null;
+		this.heightCm = null;
+		this.weightKg = null;
 	}
 
 	public String getPasswordHash() {
