@@ -1,9 +1,10 @@
 import { useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { Alert, Linking, StyleSheet, Text, View } from 'react-native'
+import { Alert, Linking, StyleSheet, View } from 'react-native'
 
 import { confirmDelete } from '@/components/LogParts'
 import { MessageThread } from '@/components/MessageThread'
+import { Text } from '@/components/Text'
 import { Body, Button, Card, Chip, Empty, ErrorText, Eyebrow, Field, Loading, Screen, Segmented, TextLink, Title } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
 import { dateTimeText } from '@/lib/dates'

@@ -1,5 +1,5 @@
-import { Text } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Body, Button, Card, ErrorText, Loading } from '@/components/ui'
 import { usePushNotifications } from '@/lib/push'
 import { colors, space } from '@/lib/theme'

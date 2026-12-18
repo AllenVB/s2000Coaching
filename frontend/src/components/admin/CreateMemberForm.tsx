@@ -69,6 +69,9 @@ export function CreateMemberForm({
           Üye oluşturulduğunda e-posta adresine 6 haneli bir onay kodu gönderilir. Üyelik, bu kod
           doğrulandığında tamamlanır.
         </p>
+        <p className="mt-1.5 text-xs leading-relaxed text-text-muted">
+          Boy ve kilo sağlık verisidir; öğrenci sağlık verisi açık rızasını verince kendisi girer.
+        </p>
       </div>
 
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
@@ -103,31 +106,6 @@ export function CreateMemberForm({
               className={inputClasses}
             />
           </Field>
-          <Field label="Boy (cm) *" error={errors.heightCm?.message}>
-            <input
-              {...register('heightCm', { valueAsNumber: true })}
-              type="number"
-              min={100}
-              max={250}
-              step={1}
-              placeholder="180"
-              className={inputClasses}
-            />
-          </Field>
-          <Field label="Kilo (kg) *" error={errors.weightKg?.message}>
-            <input
-              {...register('weightKg', { valueAsNumber: true })}
-              type="number"
-              min={30}
-              max={300}
-              step="0.1"
-              placeholder="82.5"
-              className={inputClasses}
-            />
-          </Field>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Cinsiyet" error={errors.gender?.message}>
             <select {...register('gender')} className={inputClasses}>
               <option value="">Belirtilmemiş</option>
@@ -178,8 +156,6 @@ export function CreateMemberForm({
                 <SummaryRow label="Telefon" value={confirming.phone || '—'} />
                 <SummaryRow label="Cinsiyet" value={genderLabel(confirming.gender === '' ? null : confirming.gender)} />
                 <SummaryRow label="Yaş" value={confirming.age || '—'} />
-                <SummaryRow label="Boy" value={`${confirming.heightCm} cm`} />
-                <SummaryRow label="Kilo" value={`${confirming.weightKg} kg`} />
               </dl>
               <p className="mt-3 text-xs text-text-muted">
                 Onayladığında bu adrese onay kodu içeren bir e-posta gönderilecek.

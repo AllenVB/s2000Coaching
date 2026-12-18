@@ -1,8 +1,9 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { Catalogue } from '@/components/Catalogue'
+import { Text } from '@/components/Text'
 import { Body, Button, Card, Empty, ErrorText, Eyebrow, Field, Loading } from '@/components/ui'
 import { setRepsOf, type CatalogueExercise } from '@/lib/catalogue'
 import { repsText } from '@/lib/plan'

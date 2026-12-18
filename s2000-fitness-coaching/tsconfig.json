@@ -35,6 +35,12 @@
       "@/shared/weekSummary": [
         "../frontend/src/lib/weekSummary.ts"
       ],
+      "@/shared/legalTemplates": [
+        "../frontend/src/lib/legalTemplates.ts"
+      ],
+      "@/shared/setSystemDrafts": [
+        "../frontend/src/lib/setSystemDrafts.ts"
+      ],
       "@/*": [
         "./src/*"
       ]

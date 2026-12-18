@@ -1,7 +1,8 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { Body, Button, Card, Empty, ErrorText, Eyebrow, Field, Loading, Screen, Title } from '@/components/ui'
 import { daySummary } from '@/lib/plan'
 import { useOwnPlanChange, useOwnPlans } from '@/lib/queries'

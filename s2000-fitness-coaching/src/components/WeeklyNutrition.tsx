@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Image, StyleSheet, Text, View } from 'react-native'
+import { Image, StyleSheet, View } from 'react-native'
 
 import { ChipRow, confirmDelete, Notice } from '@/components/LogParts'
 import { PhotoField } from '@/components/PhotoPicker'
+import { Text } from '@/components/Text'
 import { Body, Button, Card, Checkbox, Chip, ErrorText, Eyebrow, Field, Loading, TextLink } from '@/components/ui'
 import { useApi, useAuth } from '@/lib/auth'
 import { API_BASE_URL } from '@/lib/client'

@@ -1,6 +1,7 @@
 import { router } from 'expo-router'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { LEGAL_PAGES } from '@/lib/legal'
 import { colors, radius, space } from '@/lib/theme'
 

@@ -1,9 +1,10 @@
 import { Stack, useLocalSearchParams } from 'expo-router'
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import { ScrollView, StyleSheet, View } from 'react-native'
 
 import { askForAccount } from '@/components/accountGate'
 import { ExerciseMedia, ExerciseProgressBars, RestTimer } from '@/components/ExerciseExtras'
 import { openLog } from '@/components/LogParts'
+import { Text } from '@/components/Text'
 import { Body, Button, Card, Empty, ErrorText, Loading } from '@/components/ui'
 import { useMemberSession } from '@/lib/auth'
 import { DEMO_PLAN, isDemoDay } from '@/lib/demo'

@@ -38,7 +38,7 @@ function useCoachEnabled() {
   return session?.role === 'coach'
 }
 
-function useCoachQuery<T>(key: readonly unknown[], path: string | null, fallback?: T, refetchInterval?: number) {
+export function useCoachQuery<T>(key: readonly unknown[], path: string | null, fallback?: T, refetchInterval?: number) {
   const request = useApi()
   const enabled = useCoachEnabled() && path !== null
   return useQuery({

@@ -168,10 +168,15 @@ public class MemberService implements org.springframework.context.ApplicationEve
 	/**
 	 * Creates the member as {@link MemberStatus#PENDING_VERIFICATION} and mails a registration
 	 * code. The member only becomes {@code ACTIVE} once that code is confirmed — either here
-	 * by the admin or by the member on the member page.
+	 * by the admin or by the member on the member page. A new member has not given the
+	 * health-data consent, so height and weight are refused here as in an update; the member
+	 * enters them with the consent.
 	 */
 	@Transactional
 	public CreateMemberResponse createMember(CreateMemberRequest request) {
+		if (request.heightCm() != null || request.weightKg() != null) {
+			throw new BadRequestException(HEALTH_DATA_NEEDS_CONSENT);
+		}
 		String email = normalizeEmail(request.email());
 		memberIdentity.requireFreeEmail(email);
 
@@ -180,8 +185,8 @@ public class MemberService implements org.springframework.context.ApplicationEve
 				email,
 				request.fullName().trim(),
 				blankToEmpty(request.phone()),
-				request.heightCm(),
-				request.weightKg(),
+				null,
+				null,
 				request.sportsBackground().trim(),
 				MemberStatus.PENDING_VERIFICATION,
 				Instant.now());

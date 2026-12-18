@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 import { StudentLink } from '@/components/StudentLink'
+import { Text } from '@/components/Text'
 import { Empty, ErrorText, Eyebrow, Loading, Screen, Title } from '@/components/ui'
 import { sortThreads } from '@/lib/coach'
 import { useCoachUnread, useThreads } from '@/lib/coachQueries'

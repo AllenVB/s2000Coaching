@@ -1,6 +1,7 @@
 import { router } from 'expo-router'
-import { StyleSheet, Text } from 'react-native'
+import { StyleSheet } from 'react-native'
 
+import { Text } from '@/components/Text'
 import { TextLink } from '@/components/ui'
 import { colors } from '@/lib/theme'
 

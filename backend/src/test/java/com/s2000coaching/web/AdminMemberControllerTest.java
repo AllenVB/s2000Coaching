@@ -67,8 +67,9 @@ class AdminMemberControllerTest {
 	}
 
 	private static CreateMemberRequest validRequest() {
+		// Height and weight are left out: a new member has not given the health-data consent.
 		return new CreateMemberRequest("sporcu@example.com", "Ahmet Yılmaz", "+905551112233", null, null,
-				182, new BigDecimal("84.50"), "5 yıl fitness");
+				null, null, "5 yıl fitness");
 	}
 
 	private static MemberResponse response(UUID id, MemberStatus status) {

@@ -1,16 +1,49 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { router } from 'expo-router'
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native'
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { Empty, ErrorText, Eyebrow, Loading, Pill, Title } from '@/components/ui'
+import { Text, TextInput } from '@/components/Text'
+import { Leads } from '@/components/coach/Leads'
+import { StudentData } from '@/components/coach/StudentData'
+import { Body, Button, Empty, ErrorText, Eyebrow, Loading, Pill, Screen, Segmented, Title } from '@/components/ui'
 import { useStudents } from '@/lib/queries'
 import { fold } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 import { formatMemberNumber, type Member } from '@/types/member'
 
-/** Every student, searchable by name, e-mail or number; a tap opens the student's file. */
+const SECTIONS = [
+  { value: 'liste', label: 'Öğrenciler' },
+  { value: 'toplu', label: 'Veriler' },
+  { value: 'basvuru', label: 'Başvurular' },
+] as const
+
+type Section = (typeof SECTIONS)[number]['value']
+
+/**
+ * "Öğrenciler" (website: StudentsPage): everybody, searchable, a tap opens the student's whole file; "Veriler" compares
+ * a student's figures over time; "Başvurular" are the pre-assessment requests from the home page (on the website under
+ * Satış, whose orders and prices stay there).
+ */
 export default function Students() {
+  const [section, setSection] = useState<Section>('liste')
+  const tabs = <Segmented options={[...SECTIONS]} value={section} onChange={setSection} />
+  if (section === 'liste') return <StudentList tabs={tabs} />
+  return (
+    <Screen>
+      <View style={{ gap: space.xs }}>
+        <Eyebrow>Koç</Eyebrow>
+        <Title>Öğrenciler</Title>
+        <Body muted>Bir öğrencinin adına bas: planları, kayıtları, ölçümleri, mesajları ve notları tek dosyada.</Body>
+      </View>
+      {tabs}
+      {section === 'toplu' ? <StudentData /> : <Leads />}
+    </Screen>
+  )
+}
+
+/** Every student, searchable by name, e-mail or number; a tap opens the student's file. */
+function StudentList({ tabs }: { tabs: ReactNode }) {
   const students = useStudents()
   const [query, setQuery] = useState('')
   const shown = useMemo(() => {
@@ -34,6 +67,8 @@ export default function Students() {
               <Title>Öğrenciler</Title>
               {students.data ? <Text style={styles.muted}>{students.data.length} öğrenci</Text> : null}
             </View>
+            <Button label="+ Yeni öğrenci" onPress={() => router.push('/ogrenci/yeni')} />
+            {tabs}
             <TextInput
               value={query}
               onChangeText={setQuery}

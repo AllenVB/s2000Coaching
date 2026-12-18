@@ -1,11 +1,12 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { DayList } from '@/components/DayList'
 import { LinkRow, openLog, type LogKind } from '@/components/LogParts'
 import { CardioPlanView, NutritionPlanView } from '@/components/PlanViews'
+import { Text } from '@/components/Text'
 import { Body, Button, Empty, ErrorText, Eyebrow, Loading, Segmented, Title } from '@/components/ui'
 import { useCardioPlan, useNutritionPlan, useTrainingPlan } from '@/lib/queries'
 import { colors, space } from '@/lib/theme'

@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Image, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Image, StyleSheet, View } from 'react-native'
 
 import { choosePhoto } from '@/components/PhotoPicker'
+import { Text, TextInput } from '@/components/Text'
 import { VoicePlayer, VoiceRecorder } from '@/components/Voice'
 import { Body, Button, ErrorText } from '@/components/ui'
 import { API_BASE_URL } from '@/lib/client'

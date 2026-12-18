@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Alert, StyleSheet, Text, View } from 'react-native'
+import { Alert, StyleSheet, View } from 'react-native'
 
 import { HealthConsentCard } from '@/components/HealthConsentCard'
 import { LegalLinks } from '@/components/LegalLinks'
 import { Notice } from '@/components/LogParts'
 import { PushCard } from '@/components/PushCard'
 import { StoryConsent } from '@/components/StoryConsent'
+import { Text } from '@/components/Text'
 import { Body, Button, Card, Checkbox, ErrorText, Eyebrow, Field, Row, Screen, Title } from '@/components/ui'
 import { useAuth, useMemberSession } from '@/lib/auth'
 import { passwordErrors, profileBody, profileFormOf, type PasswordForm, type ProfileErrors, type ProfileForm } from '@/lib/profile'

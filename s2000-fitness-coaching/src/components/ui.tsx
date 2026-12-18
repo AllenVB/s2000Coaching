@@ -1,19 +1,9 @@
 import type { ReactNode } from 'react'
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type StyleProp,
-  type TextInputProps,
-  type ViewStyle,
-} from 'react-native'
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { Text, TextInput } from '@/components/Text'
+import { DISPLAY } from '@/lib/fonts'
 import { upper } from '@/lib/text'
 import { colors, radius, space } from '@/lib/theme'
 
@@ -101,7 +91,7 @@ export function Button({
       {busy ? (
         <ActivityIndicator color={variant === 'primary' ? colors.canvas : colors.textPrimary} />
       ) : (
-        <Text style={[styles.buttonLabel, variant === 'primary' ? { color: colors.canvas } : { color: colors.textPrimary }]}>{upper(label)}</Text>
+        <Text style={[styles.buttonLabel, { color: variant === 'primary' ? colors.canvas : variant === 'ghost' ? colors.textSecondary : colors.textPrimary }]}>{upper(label)}</Text>
       )}
     </Pressable>
   )
@@ -137,7 +127,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
             onPress={() => onChange(option.value)}
             style={[styles.segment, selected && styles.segmentSelected]}
           >
-            <Text style={[styles.segmentLabel, selected && { color: colors.textPrimary }]}>{option.label}</Text>
+            <Text style={[styles.segmentLabel, selected && { color: colors.textPrimary }]}>{upper(option.label)}</Text>
           </Pressable>
         )
       })}
@@ -221,7 +211,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
       onPress={onPress}
       style={[styles.chip, selected && styles.chipOn]}
     >
-      <Text style={[styles.chipLabel, selected && { color: colors.canvas }]}>{label}</Text>
+      <Text style={[styles.chipLabel, selected && { color: colors.primary }]}>{label}</Text>
     </Pressable>
   )
 }
@@ -240,10 +230,11 @@ const styles = StyleSheet.create({
   checkBox: { width: 24, height: 24, borderRadius: 7, borderWidth: 1.5, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   checkBoxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   checkMark: { color: colors.canvas, fontSize: 15, fontWeight: '900' },
-  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: 14, minHeight: 36, justifyContent: 'center', backgroundColor: colors.surface },
-  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipLabel: { color: colors.textSecondary, fontSize: 13, fontWeight: '700' },
-  link: { color: colors.primary, fontWeight: '700' },
+  // ChipStrip: h-10 rounded-full border px-4 text-xs font-semibold; on: border-primary bg-primary/15 text-primary.
+  chip: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.pill, paddingHorizontal: 16, minHeight: 40, justifyContent: 'center' },
+  chipOn: { backgroundColor: 'rgba(255, 107, 44, 0.15)', borderColor: colors.primary },
+  chipLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: '600' },
+  link: { color: colors.primary, fontWeight: '600' },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
   rowLabel: { color: colors.textSecondary, fontSize: 14 },
   rowValue: { color: colors.textPrimary, fontSize: 14, fontWeight: '700', flexShrink: 1, textAlign: 'right' },
@@ -251,24 +242,29 @@ const styles = StyleSheet.create({
   scroll: { paddingBottom: space.xxl },
   padded: { paddingHorizontal: space.lg, paddingTop: space.lg },
   gap: { gap: space.lg },
-  eyebrow: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 2 },
-  title: { color: colors.textPrimary, fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
-  body: { color: colors.textPrimary, fontSize: 15, lineHeight: 21 },
-  card: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: space.lg },
-  button: { minHeight: 50, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl },
-  buttonPrimary: { backgroundColor: colors.primary },
-  buttonSecondary: { borderWidth: 1, borderColor: colors.borderStrong },
+  // text-xs font-semibold uppercase tracking-[0.22em] text-primary
+  eyebrow: { color: colors.primary, fontSize: 12, fontWeight: '600', letterSpacing: 2.6 },
+  // font-display text-2xl font-extrabold tracking-tight
+  title: { color: colors.textPrimary, fontFamily: DISPLAY, fontSize: 26, lineHeight: 30, fontWeight: '800', letterSpacing: -0.65 },
+  body: { color: colors.textPrimary, fontSize: 14, lineHeight: 22 },
+  // rounded-2xl border border-border bg-surface p-4
+  card: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 16, padding: space.lg },
+  // Button: h-11 rounded-full px-5 text-sm font-semibold uppercase tracking-wide
+  button: { minHeight: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  buttonPrimary: { backgroundColor: colors.primary, boxShadow: '0px 6px 20px -6px rgba(255, 107, 44, 0.65)' },
+  buttonSecondary: { backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.borderStrong },
   buttonGhost: { minHeight: 40 },
-  buttonLabel: { fontSize: 14, fontWeight: '800', letterSpacing: 1 },
-  fieldLabel: { color: colors.textSecondary, fontSize: 13, fontWeight: '600' },
+  buttonLabel: { fontSize: 14, fontWeight: '600', letterSpacing: 0.35 },
+  // FormField: label text-xs font-medium; input h-11 rounded-lg px-3.5, 16px on phones
+  fieldLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: '500' },
   input: {
-    minHeight: 50,
-    borderRadius: radius.md,
+    minHeight: 44,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
     color: colors.textPrimary,
-    paddingHorizontal: space.lg,
+    paddingHorizontal: 14,
     fontSize: 16,
   },
   error: { color: colors.error, fontSize: 13 },
@@ -282,10 +278,14 @@ const styles = StyleSheet.create({
     padding: space.md,
     overflow: 'hidden',
   },
-  segmented: { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: radius.pill, padding: 4, borderWidth: 1, borderColor: colors.border },
-  segment: { flex: 1, minHeight: 42, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  segmentSelected: { backgroundColor: colors.surfaceHigh },
-  segmentLabel: { color: colors.textMuted, fontSize: 14, fontWeight: '700' },
+  // SectionTabs: rounded-full border-white/5 bg-surface/60 p-1 text-xs font-semibold uppercase tracking-wide, glass bubble
+  segmented: { flexDirection: 'row', backgroundColor: 'rgba(20, 16, 16, 0.6)', borderRadius: radius.pill, padding: 4, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.05)' },
+  segment: { flex: 1, minHeight: 44, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md },
+  segmentSelected: {
+    backgroundColor: 'rgba(255, 245, 238, 0.11)',
+    boxShadow: 'inset 0px 1px 0px rgba(255, 255, 255, 0.14), 0px 4px 14px -6px rgba(0, 0, 0, 0.6)',
+  },
+  segmentLabel: { color: colors.textMuted, fontSize: 12, fontWeight: '600', letterSpacing: 0.3 },
   loading: { paddingVertical: space.xxl, alignItems: 'center' },
   pill: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start' },
   pillLabel: { fontSize: 12, fontWeight: '700' },
