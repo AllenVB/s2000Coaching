@@ -43,6 +43,7 @@ public class TrainingPlanService {
 	private final SetLogRepository setLogRepository;
 	private final ExerciseService exerciseService;
 	private final MemberService memberService;
+	private final TrainingSystemService systemService;
 
 	public TrainingPlanService(TrainingPlanRepository planRepository,
 			TrainingPlanDayRepository dayRepository,
@@ -50,7 +51,8 @@ public class TrainingPlanService {
 			WorkoutLogRepository workoutLogRepository,
 			SetLogRepository setLogRepository,
 			ExerciseService exerciseService,
-			MemberService memberService) {
+			MemberService memberService,
+			TrainingSystemService systemService) {
 		this.planRepository = planRepository;
 		this.dayRepository = dayRepository;
 		this.planExerciseRepository = planExerciseRepository;
@@ -58,6 +60,7 @@ public class TrainingPlanService {
 		this.setLogRepository = setLogRepository;
 		this.exerciseService = exerciseService;
 		this.memberService = memberService;
+		this.systemService = systemService;
 	}
 
 	/* ---------- templates ---------- */
@@ -381,6 +384,7 @@ public class TrainingPlanService {
 		planExercise.setSetDrops(prescription.setDrops());
 		planExercise.setSetClusters(prescription.setClusters());
 		planExercise.setSupersetNext(Boolean.TRUE.equals(request.supersetWithNext()));
+		planExercise.setSystem(systemService.findOrNull(request.systemId()));
 		day.getExercises().add(planExercise);
 		day.getPlan().setUpdatedAt(Instant.now());
 		return TrainingPlanMapper.toResponse(day.getPlan());
@@ -396,6 +400,7 @@ public class TrainingPlanService {
 		planExercise.setSetDrops(prescription.setDrops());
 		planExercise.setSetClusters(prescription.setClusters());
 		planExercise.setSupersetNext(Boolean.TRUE.equals(request.supersetWithNext()));
+		planExercise.setSystem(systemService.findOrNull(request.systemId()));
 		planExercise.setTargetWeightKg(request.targetWeightKg());
 		planExercise.setRestSeconds(request.restSeconds());
 		planExercise.setNote(blankToNull(request.note()));
@@ -433,6 +438,7 @@ public class TrainingPlanService {
 				copy.setSetDrops(sourceExercise.getSetDrops());
 				copy.setSetClusters(sourceExercise.getSetClusters());
 				copy.setSupersetNext(sourceExercise.isSupersetNext());
+				copy.setSystem(sourceExercise.getSystem());
 				day.getExercises().add(copy);
 			}
 		}

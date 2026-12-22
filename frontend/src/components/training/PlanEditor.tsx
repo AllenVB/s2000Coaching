@@ -472,6 +472,7 @@ function ExerciseLine({
         </p>
         <p className="truncate text-xs text-text-secondary">{prescriptionOf(exercise)}</p>
         {extras ? <p className="truncate text-xs text-primary/90">{extras}</p> : null}
+        {exercise.system ? <p className="truncate text-xs text-primary/90">Sistem: {exercise.system.name}</p> : null}
       </div>
       {actions}
     </div>

@@ -9,6 +9,7 @@ import { SET_TONE_TEXT, setToneOf } from '@/lib/setTone'
 import { previousSets, setText } from '@/lib/workoutStats'
 import { SetTypeInfo } from '@/components/training/SetTypeInfo'
 import { clusterText, dropText, setTypeName, supersetLabels, type TrainingPlan, type WorkoutLog } from '@/types/training'
+import { SystemNote } from '@/components/training/SystemNote'
 
 interface Cell {
   reps: string
@@ -237,6 +238,9 @@ function LoggerTable({
                 ) : null}
                 {planExercise.exercise.name}
               </h3>
+              <div className="mt-2">
+                <SystemNote system={planExercise.system} />
+              </div>
               {(planExercise.clusters ?? []).map((cluster) => (
                 <p key={`${cluster.fromSet}-${cluster.toSet}`} className="mt-0.5 text-xs text-text-secondary">
                   {clusterText(cluster)}.

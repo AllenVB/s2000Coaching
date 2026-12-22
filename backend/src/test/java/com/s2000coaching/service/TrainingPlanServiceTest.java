@@ -60,6 +60,9 @@ class TrainingPlanServiceTest {
 	@Mock
 	private MemberService memberService;
 
+	@Mock
+	private TrainingSystemService systemService;
+
 	private TrainingPlanService trainingPlanService;
 	private Member member;
 	private Exercise squat;
@@ -67,7 +70,7 @@ class TrainingPlanServiceTest {
 	@BeforeEach
 	void setUp() {
 		trainingPlanService = new TrainingPlanService(planRepository, dayRepository, planExerciseRepository,
-				workoutLogRepository, setLogRepository, exerciseService, memberService);
+				workoutLogRepository, setLogRepository, exerciseService, memberService, systemService);
 		member = new Member(UUID.randomUUID(), "sporcu@example.com", "Ahmet Yılmaz", "+905551112233", 182,
 				new BigDecimal("84.50"), "5 yıl fitness", MemberStatus.ACTIVE, Instant.now());
 		squat = new Exercise(UUID.randomUUID(), "Squat", MuscleGroup.BACAK, null, null, Instant.now());

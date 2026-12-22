@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { useTrainingSystems } from '@/api/trainingSystemsApi'
 import { useAddPlanExercise, useDeletePlanExercise, useUpdatePlanExercise } from '@/api/trainingApi'
 import { ExerciseImageEditor } from '@/components/training/ExerciseImage'
 import { ExerciseVideoEditor } from '@/components/training/ExerciseVideoEditor'
@@ -34,6 +35,7 @@ export function exerciseVersion(planExercise: PlanExercise): string {
     JSON.stringify(planExercise.drops ?? []),
     JSON.stringify(planExercise.clusters ?? []),
     planExercise.supersetWithNext ? 'ss' : '',
+    planExercise.system?.id ?? '',
     planExercise.reps,
     planExercise.setCount,
     planExercise.targetWeightKg,
@@ -85,6 +87,9 @@ export function ExerciseForm({
   )
   const [clusters, setClusters] = useState<ClusterDraft[]>(() => (planExercise?.clusters ?? []).map(draftOfCluster))
   const [superset, setSuperset] = useState(planExercise?.supersetWithNext ?? false)
+  // The training system from the library this exercise is done with, or none.
+  const [systemId, setSystemId] = useState(planExercise?.system?.id ?? '')
+  const systems = useTrainingSystems()
   const [weight, setWeight] = useState(planExercise?.targetWeightKg != null ? String(planExercise.targetWeightKg) : '')
   const [rest, setRest] = useState(planExercise?.restSeconds != null ? String(planExercise.restSeconds) : '')
   const [note, setNote] = useState(planExercise?.note ?? '')
@@ -178,6 +183,7 @@ export function ExerciseForm({
       drops: sentDrops.map((drop) => (drop ? { ...drop, reps: drop.reps.trim() } : null)),
       clusters: checkedClusters.clusters,
       supersetWithNext: superset,
+      systemId: systemId || null,
       targetWeightKg: weightValue,
       restSeconds: restValue,
       note: note.trim() || null,
@@ -198,6 +204,7 @@ export function ExerciseForm({
             setKinds(['NORMAL'])
             setDrops([null])
             setClusters([])
+            setSystemId('')
             setSuperset(false)
             setWeight('')
             setRest('')
@@ -323,6 +330,24 @@ export function ExerciseForm({
           </div>
 
           <ClusterEditor sets={sets.length} clusters={clusters} onChange={setClusters} onStep={applyStep} />
+
+          <label className="mt-3 block rounded-lg border border-border p-3">
+            <span className="block text-sm font-semibold text-text-primary">Antrenman sistemi</span>
+            <span className="mb-2 block text-xs text-text-muted">
+              6'lı set, piramit, A-B-A gibi bir sistemle yapılacaksa seç; öğrenci hareketin altında nasıl yapılacağını görür.
+            </span>
+            <select value={systemId} onChange={(event) => setSystemId(event.target.value)} className={inputClasses}>
+              <option value="">Sistem yok</option>
+              {(systems.data ?? []).map((system) => (
+                <option key={system.id} value={system.id}>
+                  {system.name}
+                </option>
+              ))}
+              {planExercise?.system && !(systems.data ?? []).some((system) => system.id === planExercise.system!.id) ? (
+                <option value={planExercise.system.id}>{planExercise.system.name}</option>
+              ) : null}
+            </select>
+          </label>
 
           <label className="mt-3 flex cursor-pointer items-start gap-2.5 rounded-lg border border-border p-3">
             <input

@@ -63,6 +63,11 @@ public class TrainingPlanExercise {
 	@Column(name = "superset_next", nullable = false)
 	private boolean supersetNext;
 
+	/** The training system this exercise is done with (6'lı set, piramit ...); null when none. */
+	@ManyToOne
+	@JoinColumn(name = "system_id")
+	private TrainingSystem system;
+
 	@Column(name = "target_weight_kg", precision = 6, scale = 2)
 	private BigDecimal targetWeightKg;
 
@@ -126,6 +131,14 @@ public class TrainingPlanExercise {
 
 	public void setReps(String reps) {
 		this.reps = reps;
+	}
+
+	public TrainingSystem getSystem() {
+		return system;
+	}
+
+	public void setSystem(TrainingSystem system) {
+		this.system = system;
 	}
 
 	public String getSetReps() {

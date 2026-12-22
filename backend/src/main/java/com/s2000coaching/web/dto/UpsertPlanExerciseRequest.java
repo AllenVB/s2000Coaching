@@ -32,7 +32,9 @@ public record UpsertPlanExerciseRequest(
 		/** Groups of consecutive sets done as clusters. */
 		@Size(max = 5) List<SetCluster> clusters,
 		/** Done back to back with the next exercise of the day (a superset). */
-		Boolean supersetWithNext) {
+		Boolean supersetWithNext,
+		/** The training system from the coach's library; null for none. */
+		UUID systemId) {
 
 	/** Most sets one exercise can have. */
 	public static final int MAX_SETS = 10;
@@ -41,18 +43,26 @@ public record UpsertPlanExerciseRequest(
 	public UpsertPlanExerciseRequest(UUID exerciseId, String exerciseName, Integer setCount, String reps,
 			List<String> setReps, List<String> setTypes, BigDecimal targetWeightKg, Integer restSeconds, String note) {
 		this(exerciseId, exerciseName, setCount, reps, setReps, setTypes, targetWeightKg, restSeconds, note, null, null,
-				null);
+				null, null);
 	}
 
 	/** The legacy shape: a set count and one free-text reps for all of them. */
 	public UpsertPlanExerciseRequest(UUID exerciseId, Integer setCount, String reps, BigDecimal targetWeightKg,
 			Integer restSeconds, String note) {
-		this(exerciseId, null, setCount, reps, null, null, targetWeightKg, restSeconds, note, null, null, null);
+		this(exerciseId, null, setCount, reps, null, null, targetWeightKg, restSeconds, note, null, null, null, null);
 	}
 
 	/** Per-set reps with every set a working set (callers from before set kinds). */
 	public UpsertPlanExerciseRequest(UUID exerciseId, String exerciseName, Integer setCount, String reps,
 			List<String> setReps, BigDecimal targetWeightKg, Integer restSeconds, String note) {
-		this(exerciseId, exerciseName, setCount, reps, setReps, null, targetWeightKg, restSeconds, note, null, null, null);
+		this(exerciseId, exerciseName, setCount, reps, setReps, null, targetWeightKg, restSeconds, note, null, null, null, null);
+	}
+
+	/** With drops, clusters and a superset but no system (callers from before systems). */
+	public UpsertPlanExerciseRequest(UUID exerciseId, String exerciseName, Integer setCount, String reps,
+			List<String> setReps, List<String> setTypes, BigDecimal targetWeightKg, Integer restSeconds, String note,
+			List<SetDrop> drops, List<SetCluster> clusters, Boolean supersetWithNext) {
+		this(exerciseId, exerciseName, setCount, reps, setReps, setTypes, targetWeightKg, restSeconds, note, drops, clusters,
+				supersetWithNext, null);
 	}
 }

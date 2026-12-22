@@ -3,12 +3,14 @@ import { PageHeading } from '@/components/ui/PageHeading'
 import { PageSections, usePageSection } from '@/components/ui/PageSections'
 import { usePlanDownload } from '@/lib/pdf/usePlanDownload'
 import { ExerciseCatalogPage } from '@/pages/admin/ExerciseCatalogPage'
+import { TrainingSystemsPage } from '@/pages/admin/TrainingSystemsPage'
 
 const SECTIONS = [
   { value: 'antrenman', label: 'Antrenman' },
   { value: 'beslenme', label: 'Beslenme' },
   { value: 'kardiyo', label: 'Kardiyo' },
   { value: 'hareketler', label: 'Hareketler' },
+  { value: 'sistemler', label: 'Sistemler' },
 ] as const
 
 /**
@@ -29,6 +31,7 @@ export function PlansPage() {
       {section === 'beslenme' ? <NutritionPlans onDownload={download} /> : null}
       {section === 'kardiyo' ? <CardioPlans onDownload={download} /> : null}
       {section === 'hareketler' ? <ExerciseCatalogPage embedded /> : null}
+      {section === 'sistemler' ? <TrainingSystemsPage /> : null}
     </>
   )
 }
