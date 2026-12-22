@@ -57,6 +57,11 @@ describe('plan PDF set boxes', () => {
     ])
   })
 
+  it('writes the training system first, with its steps in order', () => {
+    const notes = exerciseNotes(exercise({ system: { id: 's', name: 'Piramit', principle: 'Kilo artar.', steps: ['12 tekrar', '8 tekrar'] } }))
+    expect(notes).toEqual([{ label: 'Sistem', text: 'Piramit: 12 tekrar · 8 tekrar.' }])
+  })
+
   it('reads an unknown kind as a working set', () => {
     expect(setCellsOf(exercise({ setReps: ['10', '8'], setTypes: ['ISINMA', 'BILINMEYEN' as SetType] }))[1].type).toBe('NORMAL')
   })
