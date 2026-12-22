@@ -168,3 +168,5 @@ databaseChangeLog:
       file: db/changelog/080-monthly-record-entries.yaml
   - include:
       file: db/changelog/081-member-height-weight-optional.yaml
+  - include:
+      file: db/changelog/082-training-systems.yaml

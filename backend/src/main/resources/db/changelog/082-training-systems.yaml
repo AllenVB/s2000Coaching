@@ -1,0 +1,66 @@
+databaseChangeLog:
+  - changeSet:
+      id: 102-training-systems
+      author: s2000
+      comment: >-
+        The coach's library of training systems (6'lı set, piramit, A-B-A ...): a name, the principle in a few
+        sentences and the steps. A plan exercise may point at one; deleting a system only detaches it.
+      changes:
+        - createTable:
+            tableName: training_system
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: name, type: varchar(80), constraints: { nullable: false } }
+              - column: { name: principle, type: text, constraints: { nullable: false } }
+              - column: { name: steps, type: text, constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, constraints: { nullable: false } }
+              - column: { name: updated_at, type: timestamptz, constraints: { nullable: false } }
+        - sql:
+            sql: "CREATE UNIQUE INDEX uk_training_system_name ON training_system (lower(name))"
+        - addColumn:
+            tableName: training_plan_exercise
+            columns:
+              - column: { name: system_id, type: uuid }
+        - addForeignKeyConstraint:
+            baseTableName: training_plan_exercise
+            baseColumnNames: system_id
+            referencedTableName: training_system
+            referencedColumnNames: id
+            constraintName: fk_plan_exercise_system
+            onDelete: SET NULL
+        - createIndex:
+            tableName: training_plan_exercise
+            indexName: ix_plan_exercise_system
+            columns:
+              - column: { name: system_id }
+        - sql:
+            sql: |-
+              INSERT INTO training_system (id, name, principle, steps, created_at, updated_at) VALUES
+              (gen_random_uuid(), '6''lı Set (Giant)',
+               'Tek harekette altı farklı teknikle, her birinde 6 tekrar, aralarda dinlenmeden art arda yapılır. Kas tükenmeye kadar zorlanır; 6 tekrarlık adımlar bitince set biter, sonra dinlenilir.',
+               E'Negatif: 6 tekrar, ağırlığı 3-4 saniyede yavaş indir\nNormal: 6 tekrar, kontrollü\nCheating: 6 tekrar, hafif vücut desteğiyle\nForm bozarak: 6 tekrar, bozulan formla zorlayarak\nYarım tekrar: 6 tekrar, hareketin yarısında\nPozitifi yavaş: 6 tekrar, kaldırışı yavaş, tükenene kadar',
+               now(), now()),
+              (gen_random_uuid(), 'Piramit (artan)',
+               'Her sette kilo artar, tekrar azalır. Hafif başlayıp kası ısıtır, en ağır sette güce odaklanırsın.',
+               E'1. set: hafif kilo, 12 tekrar\n2. set: biraz ağır, 10 tekrar\n3. set: ağır, 8 tekrar\n4. set: en ağır, 6 tekrar\nSetler arası 90-120 saniye dinlen',
+               now(), now()),
+              (gen_random_uuid(), 'Ters piramit',
+               'Önce en ağır sette başla, sonraki setlerde kilo düşer, tekrar artar. Kas en taze iken en ağır yükü kaldırırsın.',
+               E'1. set: en ağır, 6 tekrar\n2. set: %10 hafif, 8 tekrar\n3. set: %10 daha hafif, 10 tekrar\n4. set: %10 daha hafif, 12 tekrar',
+               now(), now()),
+              (gen_random_uuid(), 'A-B-A / B-A-B (dinlenmeli)',
+               'İki hareketi sırayla yaparsın; hareket değişirken dinlenme yok, set sonunda kısa dinlenme vardır. Biri çalışırken öbürü dinlenir.',
+               E'A hareketinin 1. seti\nB hareketinin 1. seti (dinlenmeden)\nA hareketinin 2. seti, sonra 60-90 saniye dinlen\nB hareketinin 2. seti, B-A-B için sırayı tersine çevir\nHer turu aynı düzende tekrarla',
+               now(), now()),
+              (gen_random_uuid(), 'Rest-pause',
+               'Tükenişten sonra kısa bir mola ile tekrar zorlama yapılır. Aynı kilo, daha çok toplam tekrar.',
+               E'Tükenişe kadar yap (8-10 tekrar)\n15 saniye dinlen\nAynı kiloyla tekrar tükenişe kadar yap\n15 saniye dinlen\nSon bir tükeniş seti daha, sonra uzun dinlen',
+               now(), now()),
+              (gen_random_uuid(), '10x10 (yüksek hacim)',
+               'Orta ağırlıkla 10 set 10 tekrar. Kısa dinlenme ve toplu hacimle kas gelişimini zorlar.',
+               E'10 setin hepsinde aynı kilo, 10 tekrar (1RM''nin yaklaşık %60''ı)\nSetler arası 60 saniye dinlen\nSon setlerde tekrar düşerse aynı kiloda devam et\nBütün setler 10 tekrar olunca kiloyu artır',
+               now(), now()),
+              (gen_random_uuid(), 'Tempo (4-1-1)',
+               'Kontrollü hız: indirmeyi yavaş yaparak kasta kalma süresini artırırsın.',
+               E'4 saniyede indir\n1 saniye alt noktada bekle\n1 saniyede kaldır\nHer tekrarı aynı tempoda yap',
+               now(), now());

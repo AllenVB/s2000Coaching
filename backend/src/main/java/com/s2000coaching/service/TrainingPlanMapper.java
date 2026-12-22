@@ -9,6 +9,7 @@ import com.s2000coaching.repository.SessionTopWeight;
 import com.s2000coaching.web.dto.ExerciseResponse;
 import com.s2000coaching.web.dto.PlanDayResponse;
 import com.s2000coaching.web.dto.PlanExerciseResponse;
+import com.s2000coaching.web.dto.TrainingSystemResponse;
 import com.s2000coaching.web.dto.SetLogResponse;
 import com.s2000coaching.web.dto.TrainingPlanResponse;
 import com.s2000coaching.web.dto.WeightEntry;
@@ -114,6 +115,7 @@ final class TrainingPlanMapper {
 				SetSystems.decodeDrops(planExercise.getSetDrops(), setRepsOf(planExercise).size()),
 				SetSystems.decodeClusters(planExercise.getSetClusters(), setRepsOf(planExercise).size()),
 				planExercise.isSupersetNext(),
+				planExercise.getSystem() == null ? null : TrainingSystemResponse.from(planExercise.getSystem()),
 				planExercise.getTargetWeightKg(),
 				planExercise.getRestSeconds(),
 				planExercise.getNote(),

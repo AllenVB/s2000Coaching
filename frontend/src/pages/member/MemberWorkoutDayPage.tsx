@@ -9,6 +9,7 @@ import { SetTypeInfo } from '@/components/training/SetTypeInfo'
 import { ArrowLeftIcon } from '@/components/ui/icons'
 import { SET_TONE_PILL, setToneOf } from '@/lib/setTone'
 import { clusterOfSet, clusterText, dropText, setTypeName, supersetLabels } from '@/types/training'
+import { SystemNote } from '@/components/training/SystemNote'
 
 /** One day of the assigned programme, to read: the exercises with their image, video, sets and notes. */
 export function MemberWorkoutDayPage() {
@@ -82,6 +83,8 @@ export function MemberWorkoutDayPage() {
             <div className="mb-3">
               <ExerciseVideo exercise={planExercise.exercise} />
             </div>
+
+            <SystemNote system={planExercise.system} />
 
             {next ? (
               <p className="mb-3 rounded-lg bg-primary/10 px-3 py-2 text-xs leading-relaxed text-text-primary">

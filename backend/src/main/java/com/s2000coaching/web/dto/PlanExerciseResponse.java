@@ -27,6 +27,8 @@ public record PlanExerciseResponse(
 		List<SetCluster> clusters,
 		/** Done back to back with the next exercise of the day (a superset). */
 		boolean supersetWithNext,
+		/** The training system this exercise is done with; null when none. */
+		TrainingSystemResponse system,
 		BigDecimal targetWeightKg,
 		Integer restSeconds,
 		String note,
