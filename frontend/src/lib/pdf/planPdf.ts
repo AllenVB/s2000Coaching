@@ -470,13 +470,16 @@ export function restText(seconds: number): string {
 
 /** A labelled line under an exercise's sets. */
 export interface ExerciseNote {
-  label: 'Süper set' | 'Drop' | 'Küme' | 'Not'
+  label: 'Sistem' | 'Süper set' | 'Drop' | 'Küme' | 'Not'
   text: string
 }
 
-/** Under an exercise on paper: its superset partner, drops and clusters, then the coach's note — each with its label. */
+/** Under an exercise on paper: its training system, superset partner, drops and clusters, then the coach's note — each with its label. */
 export function exerciseNotes(exercise: PlanExercise, superset?: { label: string; next?: string }): ExerciseNote[] {
   const notes: ExerciseNote[] = []
+  if (exercise.system) {
+    notes.push({ label: 'Sistem', text: `${exercise.system.name}: ${exercise.system.steps.join(' · ')}.` })
+  }
   if (superset?.next) {
     notes.push({ label: 'Süper set', text: `Bitirince dinlenmeden ${superset.next} hareketine geç; dinlenmeyi ikisinden sonra ver.` })
   }
