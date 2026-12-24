@@ -627,27 +627,6 @@ export function useMyMuscleWeeks(weeks: number) {
   })
 }
 
-export function useMemberMuscleLoad(memberId: string, days: number) {
-  const { token } = useAdminAuth()
-
-  return useQuery({
-    queryKey: ['admin-member-muscle-load', memberId, days],
-    queryFn: () => apiFetch<MuscleLoad>(`/api/admin/members/${memberId}/muscle-load?days=${days}`, { headers: adminHeaders(token!) }),
-    enabled: Boolean(token) && memberId !== '',
-  })
-}
-
-export function useMemberMuscleWeeks(memberId: string, weeks: number) {
-  const { token } = useAdminAuth()
-
-  return useQuery({
-    queryKey: ['admin-member-muscle-weeks', memberId, weeks],
-    queryFn: () =>
-      apiFetch<MuscleWeeks>(`/api/admin/members/${memberId}/muscle-load/weekly?weeks=${weeks}`, { headers: adminHeaders(token!) }),
-    enabled: Boolean(token) && memberId !== '',
-  })
-}
-
 /** The coach's exercise catalogue as a member sees it, to suggest movements for a muscle. */
 export function useMyExercises() {
   const { session } = useMemberAuth()

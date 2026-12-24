@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 
-import { useMemberMuscleLoad, useMemberMuscleWeeks, useMyExercises, useMyMuscleLoad, useMyMuscleWeeks } from '@/api/trainingApi'
+import { useMyExercises, useMyMuscleLoad, useMyMuscleWeeks } from '@/api/trainingApi'
 import { BalanceCard } from '@/components/muscle/BalanceCard'
 import { MuscleDetail } from '@/components/muscle/MuscleDetail'
 import { Chip, ChipStrip } from '@/components/ui/ChipStrip'
@@ -46,14 +46,6 @@ export function MyMuscleInsights() {
   return <MuscleInsights window={window} onWindow={setWindow} load={load} weeks={weeks.data?.weeks} catalogue={catalogue.data} />
 }
 
-/** A student's muscle map, for the coach. */
-export function StudentMuscleInsights({ memberId }: { memberId: string }) {
-  const [window, setWindow] = useState<Window>(7)
-  const load = useMemberMuscleLoad(memberId, window)
-  const weeks = useMemberMuscleWeeks(memberId, WEEKS)
-  return <MuscleInsights window={window} onWindow={setWindow} load={load} weeks={weeks.data?.weeks} coach />
-}
-
 /**
  * The muscle map with everything around it, as in the app: the 3D figure coloured by where each muscle's weekly
  * effective sets fall against its target range (or, in "Isı", by load relative to the hardest-worked muscle), the
@@ -65,14 +57,12 @@ function MuscleInsights({
   load,
   weeks,
   catalogue,
-  coach = false,
 }: {
   window: Window
   onWindow: (window: Window) => void
   load: LoadQuery
   weeks: MuscleWeeks['weeks'] | undefined
   catalogue?: readonly Exercise[]
-  coach?: boolean
 }) {
   const [mode, setMode] = useState<Mode>('hedef')
   const [selected, setSelected] = useState<Muscle | null>(null)
@@ -102,7 +92,6 @@ function MuscleInsights({
 
   const summary = data ? weekSummary(weeklyOf) : null
   const windowLabel = window === 7 ? 'son 7 gün' : 'son 30 gün'
-  const you = coach ? 'Öğrencinin' : 'Senin'
 
   return (
     <section aria-labelledby="kas-haritasi" className="space-y-4">
@@ -111,7 +100,7 @@ function MuscleInsights({
           Kas Haritası
         </h2>
         <p className="mb-4 text-xs leading-relaxed text-text-secondary">
-          {you} kaslarının haftalık etkili seti, her kasın hedef aralığına göre renklenir. Kasa dokun, ayrıntısını gör.
+          Senin kaslarının haftalık etkili seti, her kasın hedef aralığına göre renklenir. Kasa dokun, ayrıntısını gör.
         </p>
 
         <ChipStrip label="Dönem" className="mb-2">
@@ -174,7 +163,7 @@ function MuscleInsights({
           today={today}
           exercises={entryOf(selected)?.exercises}
           weeks={weeks}
-          catalogue={coach ? undefined : catalogue}
+          catalogue={catalogue}
           onClose={() => setSelected(null)}
         />
       ) : null}
@@ -185,7 +174,7 @@ function MuscleInsights({
           <p className="text-xs leading-relaxed text-text-secondary">
             {data.workouts > 0
               ? `${formatDate(data.from)} – ${formatDate(data.to)} · ${data.workouts} antrenman${window === 30 ? ' · haftalık ortalamayla' : ''}`
-              : `Bu dönemde kayıtlı antrenman yok. ${coach ? 'Öğrenci' : 'Sen'} antrenman kaydettikçe kaslar renklenir.`}
+              : 'Bu dönemde kayıtlı antrenman yok. Sen antrenman kaydettikçe kaslar renklenir.'}
           </p>
           {data.workouts > 0 ? (
             <>
