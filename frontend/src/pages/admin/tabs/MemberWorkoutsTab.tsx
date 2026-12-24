@@ -1,12 +1,12 @@
 import { useMemberTrainingStats, useMemberWorkoutLogs } from '@/api/trainingApi'
-import { StudentMuscleInsights } from '@/components/muscle/MuscleInsights'
 import { TrainingStatsView } from '@/components/training/TrainingStatsView'
+import { WeightTracker } from '@/components/training/WeightTracker'
 import { WorkoutReactionBar } from '@/components/training/WorkoutReaction'
 import { formatDate } from '@/lib/date'
 import { useMemberDetail } from '@/pages/admin/MemberDetailPage'
 import type { SetLog } from '@/types/training'
 
-/** What the student logged: the muscle map, each session with its sets, reps and loads, then the trends across them. */
+/** What the student logged: the weight of each exercise over time, each session with its sets, reps and loads, then the trends across them. */
 export function MemberWorkoutsTab() {
   const { member } = useMemberDetail()
   const { data: logs } = useMemberWorkoutLogs(member.id)
@@ -14,7 +14,7 @@ export function MemberWorkoutsTab() {
 
   return (
     <div className="space-y-6">
-      <StudentMuscleInsights memberId={member.id} />
+      {logs ? <WeightTracker logs={logs} /> : null}
       <section className="rounded-2xl border border-border bg-surface p-6">
         <h2 className="mb-4 border-b border-border pb-3 text-sm font-bold uppercase tracking-wider text-text-primary">
           Girilen antrenmanlar
