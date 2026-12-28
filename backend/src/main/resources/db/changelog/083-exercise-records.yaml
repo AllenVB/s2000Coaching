@@ -1,0 +1,65 @@
+databaseChangeLog:
+  - changeSet:
+      id: 103-exercise-records
+      author: s2000
+      comment: >-
+        One progress record per workout and exercise: the session's strongest set (weight, reps, Epley one-rep max).
+        It points at the catalogue exercise, not at the plan, so it stays when the programme is changed or deleted;
+        source_log_id says which workout wrote it and has no foreign key on purpose, because that workout goes with
+        its plan. The sets already logged are copied over; nothing is removed.
+      changes:
+        - createTable:
+            tableName: exercise_record
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column:
+                  name: member_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_exercise_record_member, references: member(id) }
+              - column:
+                  name: exercise_id
+                  type: uuid
+                  constraints: { nullable: false, foreignKeyName: fk_exercise_record_exercise, references: exercise(id) }
+              - column: { name: source_log_id, type: uuid, constraints: { nullable: false } }
+              - column: { name: day_name, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: performed_on, type: date, constraints: { nullable: false } }
+              - column: { name: weight_kg, type: "numeric(6, 2)", constraints: { nullable: false } }
+              - column: { name: reps, type: int, constraints: { nullable: false } }
+              - column: { name: one_rep_max_kg, type: "numeric(8, 1)", constraints: { nullable: false } }
+              - column: { name: created_at, type: timestamptz, constraints: { nullable: false } }
+        - addUniqueConstraint:
+            tableName: exercise_record
+            columnNames: source_log_id, exercise_id
+            constraintName: uk_exercise_record_log_exercise
+        - createIndex:
+            tableName: exercise_record
+            indexName: ix_exercise_record_member_date
+            columns:
+              - column: { name: member_id }
+              - column: { name: performed_on }
+        - createIndex:
+            tableName: exercise_record
+            indexName: ix_exercise_record_exercise
+            columns:
+              - column: { name: exercise_id }
+        # The same choice as TrainingStatsCalculator.sessionBest: sets of 12 reps or fewer first, then the highest estimate.
+        - sql:
+            sql: |-
+              INSERT INTO exercise_record
+                (id, member_id, exercise_id, source_log_id, day_name, performed_on, weight_kg, reps, one_rep_max_kg, created_at)
+              SELECT gen_random_uuid(), best.member_id, best.exercise_id, best.log_id, best.day_name, best.performed_on,
+                     best.weight_kg, best.reps, best.one_rep_max, now()
+              FROM (
+                SELECT DISTINCT ON (s.log_id, s.exercise_id) s.*
+                FROM (
+                  SELECT w.id AS log_id, w.member_id, w.performed_on, d.name AS day_name, pe.exercise_id, sl.weight_kg, sl.reps,
+                         CASE WHEN sl.reps = 1 THEN round(sl.weight_kg, 1)
+                              ELSE round(sl.weight_kg * (1 + round(sl.reps / 30.0, 6)), 1) END AS one_rep_max
+                  FROM set_log sl
+                    JOIN workout_log w ON w.id = sl.workout_log_id
+                    JOIN training_plan_day d ON d.id = w.day_id
+                    JOIN training_plan_exercise pe ON pe.id = sl.plan_exercise_id
+                  WHERE sl.weight_kg > 0 AND sl.reps >= 1
+                ) s
+                ORDER BY s.log_id, s.exercise_id, (s.reps <= 12) DESC, s.one_rep_max DESC, s.weight_kg DESC
+              ) best

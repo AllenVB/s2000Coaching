@@ -2,7 +2,9 @@ package com.s2000coaching.service;
 
 import com.s2000coaching.domain.SetLog;
 import com.s2000coaching.domain.WorkoutLog;
+import com.s2000coaching.repository.ExerciseRecordRepository;
 import com.s2000coaching.repository.WorkoutLogRepository;
+import com.s2000coaching.service.TrainingStatsCalculator.RecordFact;
 import com.s2000coaching.service.TrainingStatsCalculator.SetFact;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -17,11 +19,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class TrainingStatsService {
 
 	private final WorkoutLogRepository workoutLogRepository;
+	private final ExerciseRecordRepository recordRepository;
 	private final MemberService memberService;
 	private final Clock clock;
 
-	public TrainingStatsService(WorkoutLogRepository workoutLogRepository, MemberService memberService, Clock clock) {
+	public TrainingStatsService(WorkoutLogRepository workoutLogRepository, ExerciseRecordRepository recordRepository,
+			MemberService memberService, Clock clock) {
 		this.workoutLogRepository = workoutLogRepository;
+		this.recordRepository = recordRepository;
 		this.memberService = memberService;
 		this.clock = clock;
 	}
@@ -39,7 +44,12 @@ public class TrainingStatsService {
 						log.getPerformedOn(), set.getReps(), set.getWeightKg(), set.getRpe()));
 			}
 		}
-		return TrainingStatsCalculator.calculate(facts, LocalDate.now(clock));
+		List<RecordFact> records = recordRepository.findAllOfMember(memberId).stream()
+				.map(record -> new RecordFact(record.getExercise().getId(), record.getExercise().getName(),
+						record.getDayName(), record.getPerformedOn(), record.getWeightKg(), record.getReps(),
+						record.getOneRepMaxKg()))
+				.toList();
+		return TrainingStatsCalculator.calculate(facts, records, LocalDate.now(clock));
 	}
 
 	@Transactional(readOnly = true)

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.s2000coaching.domain.Exercise;
@@ -51,6 +52,9 @@ class WorkoutLogServiceTest {
 	@Mock
 	private TrainingPlanService trainingPlanService;
 
+	@Mock
+	private ExerciseRecordService exerciseRecordService;
+
 	private WorkoutLogService workoutLogService;
 	private Member member;
 	private TrainingPlan plan;
@@ -60,7 +64,7 @@ class WorkoutLogServiceTest {
 	@BeforeEach
 	void setUp() {
 		workoutLogService = new WorkoutLogService(workoutLogRepository, setLogRepository, planRepository,
-				trainingPlanService);
+				trainingPlanService, exerciseRecordService);
 		member = new Member(UUID.randomUUID(), "sporcu@example.com", "Ahmet Yılmaz", "+905551112233", 182,
 				new BigDecimal("84.50"), "5 yıl fitness", MemberStatus.ACTIVE, Instant.now());
 		plan = new TrainingPlan(UUID.randomUUID(), member, "Plan", null, true, Instant.now());
@@ -87,6 +91,7 @@ class WorkoutLogServiceTest {
 		var response = workoutLogService.save(member, request(10, "60.0"));
 
 		assertThat(response.note()).isEqualTo("iyi");
+		verify(exerciseRecordService).sync(any(WorkoutLog.class));
 		assertThat(response.sets()).singleElement().satisfies(set -> {
 			assertThat(set.reps()).isEqualTo(10);
 			assertThat(set.weightKg()).isEqualByComparingTo("60.0");

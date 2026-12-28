@@ -8,9 +8,12 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -43,6 +46,11 @@ public final class TrainingStatsCalculator {
 			BigDecimal weightKg, BigDecimal rpe) {
 	}
 
+	/** One workout's strongest set of one exercise as it was stored ({@code ExerciseRecord}). */
+	public record RecordFact(UUID exerciseId, String exerciseName, String dayName, LocalDate on, BigDecimal weightKg,
+			int reps, BigDecimal estimatedOneRepMaxKg) {
+	}
+
 	public record Best(BigDecimal estimatedOneRepMaxKg, BigDecimal weightKg, int reps, LocalDate on) {
 	}
 
@@ -52,9 +60,11 @@ public final class TrainingStatsCalculator {
 
 	/**
 	 * One session's progress record: the set with the highest estimated one-rep max, and its weight and reps. Of
-	 * 10 kg x 10 and 20 kg x 6 the second counts (24.0 kg against 13.3 kg).
+	 * 10 kg x 10 and 20 kg x 6 the second counts (24.0 kg against 13.3 kg). {@code dayName} is the plan day it was
+	 * done on, as it was called then.
 	 */
-	public record ProgressPoint(LocalDate on, BigDecimal estimatedOneRepMaxKg, BigDecimal weightKg, int reps) {
+	public record ProgressPoint(LocalDate on, BigDecimal estimatedOneRepMaxKg, BigDecimal weightKg, int reps,
+			String dayName) {
 	}
 
 	public record ExerciseStats(UUID exerciseId, String name, int sessions, LocalDate lastSessionOn,
@@ -68,60 +78,105 @@ public final class TrainingStatsCalculator {
 	public record Result(List<ExerciseStats> exercises, List<WeekVolume> weeklyVolume) {
 	}
 
-	public static Result calculate(List<SetFact> facts, LocalDate today) {
-		Map<UUID, List<SetFact>> byExercise = new LinkedHashMap<>();
+	/**
+	 * @param facts the sets still logged, for sessions, volume and the suggestion
+	 * @param records the stored record of every workout, for the bests and the progress line; these outlive the
+	 *     programme, so an exercise may have records and no sets any more
+	 */
+	public static Result calculate(List<SetFact> facts, List<RecordFact> records, LocalDate today) {
+		Map<UUID, List<SetFact>> setsOf = new LinkedHashMap<>();
 		for (SetFact fact : facts) {
-			byExercise.computeIfAbsent(fact.exerciseId(), k -> new ArrayList<>()).add(fact);
+			setsOf.computeIfAbsent(fact.exerciseId(), k -> new ArrayList<>()).add(fact);
 		}
-		List<ExerciseStats> exercises = byExercise.values().stream()
-				.map(TrainingStatsCalculator::exerciseStats)
+		Map<UUID, List<RecordFact>> recordsOf = new LinkedHashMap<>();
+		for (RecordFact record : records) {
+			recordsOf.computeIfAbsent(record.exerciseId(), k -> new ArrayList<>()).add(record);
+		}
+		Set<UUID> ids = new LinkedHashSet<>(setsOf.keySet());
+		ids.addAll(recordsOf.keySet());
+		List<ExerciseStats> exercises = ids.stream()
+				.map(id -> exerciseStats(id, setsOf.getOrDefault(id, List.of()), recordsOf.getOrDefault(id, List.of())))
 				.sorted(Comparator.comparing(ExerciseStats::lastSessionOn).reversed()
 						.thenComparing(ExerciseStats::name))
 				.toList();
 		return new Result(exercises, weeklyVolume(facts, today));
 	}
 
-	private static ExerciseStats exerciseStats(List<SetFact> sets) {
-		SetFact any = sets.get(0);
+	private static ExerciseStats exerciseStats(UUID id, List<SetFact> sets, List<RecordFact> records) {
 		TreeMap<LocalDate, List<SetFact>> bySession = new TreeMap<>();
 		sets.forEach(set -> bySession.computeIfAbsent(set.date(), k -> new ArrayList<>()).add(set));
-		LocalDate last = bySession.lastKey();
-		List<SetFact> lastSets = bySession.get(last);
+		// One point per date: the stronger one when the exercise was done in two workouts of the same day.
+		TreeMap<LocalDate, RecordFact> byDate = new TreeMap<>();
+		records.forEach(record -> byDate.merge(record.on(), record,
+				(one, other) -> STRONGEST.compare(other, one) > 0 ? other : one));
 
-		Best best = null;
-		Best bestBeforeLast = null;
-		for (var entry : bySession.entrySet()) {
-			for (SetFact set : entry.getValue()) {
-				Best candidate = estimate(set);
-				if (candidate == null) {
-					continue;
-				}
-				if (best == null || candidate.estimatedOneRepMaxKg().compareTo(best.estimatedOneRepMaxKg()) > 0) {
-					best = candidate;
-				}
-				if (!entry.getKey().equals(last) && (bestBeforeLast == null || candidate.estimatedOneRepMaxKg()
-						.compareTo(bestBeforeLast.estimatedOneRepMaxKg()) > 0)) {
-					bestBeforeLast = candidate;
-				}
+		TreeSet<LocalDate> sessions = new TreeSet<>(bySession.keySet());
+		sessions.addAll(byDate.keySet());
+		LocalDate last = sessions.last();
+
+		// Only sets of 12 reps or fewer make a record; a longer one still has its point on the line.
+		RecordFact best = null;
+		RecordFact bestBeforeLast = null;
+		for (RecordFact record : byDate.values()) {
+			if (record.reps() > MAX_REPS_FOR_1RM) {
+				continue;
+			}
+			if (best == null || record.estimatedOneRepMaxKg().compareTo(best.estimatedOneRepMaxKg()) > 0) {
+				best = record;
+			}
+			if (!record.on().equals(last) && (bestBeforeLast == null || record.estimatedOneRepMaxKg()
+					.compareTo(bestBeforeLast.estimatedOneRepMaxKg()) > 0)) {
+				bestBeforeLast = record;
 			}
 		}
 		// A record needs something to beat: the very first session sets a baseline, not a record.
-		boolean record = best != null && best.on().equals(last) && bestBeforeLast != null
+		boolean newRecord = best != null && best.on().equals(last) && bestBeforeLast != null
 				&& best.estimatedOneRepMaxKg().compareTo(bestBeforeLast.estimatedOneRepMaxKg()) > 0;
 
-		BigDecimal topWeight = lastSets.stream().map(SetFact::weightKg).filter(w -> w != null)
-				.max(Comparator.naturalOrder()).orElse(null);
-		// Prescription from the most recent set, so a changed rep target is the one used.
-		String prescribed = lastSets.get(0).prescribedReps();
-		// One point per session that had a usable weighted set: that session's best estimate, oldest first.
-		List<ProgressPoint> progress = new ArrayList<>();
-		for (var entry : bySession.entrySet()) {
-			entry.getValue().stream().map(TrainingStatsCalculator::estimate).filter(e -> e != null)
-					.max(Comparator.comparing(Best::estimatedOneRepMaxKg))
-					.ifPresent(e -> progress.add(new ProgressPoint(entry.getKey(), e.estimatedOneRepMaxKg(), e.weightKg(), e.reps())));
+		List<ProgressPoint> progress = byDate.values().stream()
+				.map(record -> new ProgressPoint(record.on(), record.estimatedOneRepMaxKg(), record.weightKg(),
+						record.reps(), record.dayName()))
+				.toList();
+
+		String name = sets.isEmpty() ? records.get(0).exerciseName() : sets.get(0).exerciseName();
+		List<SetFact> lastSets = bySession.getOrDefault(last, List.of());
+		BigDecimal topWeight;
+		Suggestion suggestion;
+		if (lastSets.isEmpty()) {
+			// The last workout went with its programme; only its record is left, and one set is no basis for a suggestion.
+			topWeight = byDate.get(last).weightKg();
+			suggestion = new Suggestion("INSUFFICIENT", null,
+					"Son seans eski bir programdan; bu hareketi yeniden kaydedince ağırlık önerisi verilir.");
+		} else {
+			topWeight = lastSets.stream().map(SetFact::weightKg).filter(w -> w != null)
+					.max(Comparator.naturalOrder()).orElse(null);
+			// Prescription from the most recent set, so a changed rep target is the one used.
+			suggestion = suggest(lastSets, lastSets.get(0).prescribedReps(), bySession.size());
 		}
-		return new ExerciseStats(any.exerciseId(), any.exerciseName(), bySession.size(), last, topWeight, best,
-				record, suggest(lastSets, prescribed, bySession.size()), progress);
+		Best shown = best == null ? null
+				: new Best(best.estimatedOneRepMaxKg(), best.weightKg(), best.reps(), best.on());
+		return new ExerciseStats(id, name, sessions.size(), last, topWeight, shown, newRecord, suggestion, progress);
+	}
+
+	/** Sets the estimate can be trusted for first, then the higher estimate, then the heavier weight. */
+	private static final Comparator<RecordFact> STRONGEST = Comparator
+			.comparing((RecordFact record) -> record.reps() <= MAX_REPS_FOR_1RM)
+			.thenComparing(RecordFact::estimatedOneRepMaxKg)
+			.thenComparing(RecordFact::weightKg);
+
+	/**
+	 * The set that stands for a workout on the progress line: the highest estimate among its sets of 12 reps or
+	 * fewer. A workout with only longer sets is still a point, from the best of those, or exercises always done for
+	 * 15 reps would have no line at all. Null when no set had both weight and reps.
+	 */
+	static Best sessionBest(List<SetFact> sets) {
+		return sets.stream()
+				.filter(set -> set.weightKg() != null && set.weightKg().signum() > 0 && set.reps() >= 1)
+				.map(set -> new RecordFact(set.exerciseId(), set.exerciseName(), null, set.date(), set.weightKg(),
+						set.reps(), epley(set.weightKg(), set.reps())))
+				.max(STRONGEST)
+				.map(top -> new Best(top.estimatedOneRepMaxKg(), top.weightKg(), top.reps(), top.on()))
+				.orElse(null);
 	}
 
 	/** Epley: weight x (1 + reps / 30), and just the weight for a single. */
@@ -130,10 +185,13 @@ public final class TrainingStatsCalculator {
 				|| set.reps() > MAX_REPS_FOR_1RM) {
 			return null;
 		}
-		BigDecimal factor = set.reps() == 1 ? BigDecimal.ONE
-				: BigDecimal.ONE.add(BigDecimal.valueOf(set.reps()).divide(BigDecimal.valueOf(30), 6, RoundingMode.HALF_UP));
-		return new Best(set.weightKg().multiply(factor).setScale(1, RoundingMode.HALF_UP), set.weightKg(),
-				set.reps(), set.date());
+		return new Best(epley(set.weightKg(), set.reps()), set.weightKg(), set.reps(), set.date());
+	}
+
+	private static BigDecimal epley(BigDecimal weightKg, int reps) {
+		BigDecimal factor = reps == 1 ? BigDecimal.ONE
+				: BigDecimal.ONE.add(BigDecimal.valueOf(reps).divide(BigDecimal.valueOf(30), 6, RoundingMode.HALF_UP));
+		return weightKg.multiply(factor).setScale(1, RoundingMode.HALF_UP);
 	}
 
 	static Suggestion suggest(List<SetFact> lastSets, String prescribed, int sessions) {
@@ -191,7 +249,7 @@ public final class TrainingStatsCalculator {
 		}
 		String[] targets = setReps.split(Pattern.quote("|"), -1);
 		String[] kinds = setTypes == null ? new String[0] : setTypes.split(Pattern.quote("|"), -1);
-		java.util.Set<String> working = new java.util.LinkedHashSet<>();
+		Set<String> working = new LinkedHashSet<>();
 		for (int index = 0; index < targets.length; index++) {
 			String kind = index < kinds.length ? kinds[index].trim() : "";
 			if (kind.isEmpty() || "NORMAL".equals(kind)) {

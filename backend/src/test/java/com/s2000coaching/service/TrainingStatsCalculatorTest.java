@@ -2,12 +2,15 @@ package com.s2000coaching.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.s2000coaching.service.TrainingStatsCalculator.RecordFact;
 import com.s2000coaching.service.TrainingStatsCalculator.SetFact;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 class TrainingStatsCalculatorTest {
@@ -21,7 +24,92 @@ class TrainingStatsCalculatorTest {
 	}
 
 	private static TrainingStatsCalculator.ExerciseStats only(List<SetFact> facts) {
-		return TrainingStatsCalculator.calculate(facts, TODAY).exercises().get(0);
+		return TrainingStatsCalculator.calculate(facts, recordsOf(facts), TODAY).exercises().get(0);
+	}
+
+	/** The records as saving those workouts would have stored them. */
+	private static List<RecordFact> recordsOf(List<SetFact> facts) {
+		return facts.stream().collect(Collectors.groupingBy(SetFact::date)).values().stream()
+				.map(TrainingStatsCalculator::sessionBest)
+				.filter(Objects::nonNull)
+				.map(best -> new RecordFact(SQUAT, "Squat", "Bacak", best.on(), best.weightKg(), best.reps(),
+						best.estimatedOneRepMaxKg()))
+				.toList();
+	}
+
+	/** The programme was deleted and its sets with it: the line, the best and the name still stand. */
+	@Test
+	void shouldKeepTheProgressOfAnExerciseWhoseSetsAreGone() {
+		var records = recordsOf(List.of(
+				set(TODAY.minusDays(30), 5, "100", null, "5"),
+				set(TODAY.minusDays(20), 5, "105", null, "5")));
+
+		var squat = TrainingStatsCalculator.calculate(List.of(), records, TODAY).exercises().get(0);
+
+		assertThat(squat.name()).isEqualTo("Squat");
+		assertThat(squat.sessions()).isEqualTo(2);
+		assertThat(squat.lastSessionOn()).isEqualTo(TODAY.minusDays(20));
+		assertThat(squat.lastTopWeightKg()).isEqualByComparingTo("105");
+		assertThat(squat.best().weightKg()).isEqualByComparingTo("105");
+		assertThat(squat.newRecordInLastSession()).isTrue();
+		assertThat(squat.suggestion().kind()).isEqualTo("INSUFFICIENT");
+		assertThat(squat.progress()).extracting(p -> p.dayName()).containsExactly("Bacak", "Bacak");
+	}
+
+	@Test
+	void shouldJoinTheOldProgrammesRecordsWithTheNewOnesSets() {
+		var old = set(TODAY.minusDays(20), 5, "100", null, "5");
+		var current = set(TODAY, 5, "95", null, "5");
+
+		var squat = TrainingStatsCalculator.calculate(List.of(current), recordsOf(List.of(old, current)), TODAY)
+				.exercises().get(0);
+
+		assertThat(squat.progress()).extracting(p -> p.on()).containsExactly(TODAY.minusDays(20), TODAY);
+		assertThat(squat.sessions()).isEqualTo(2);
+		// 95 kg is not a record: the deleted programme's 100 kg still counts.
+		assertThat(squat.newRecordInLastSession()).isFalse();
+		assertThat(squat.best().weightKg()).isEqualByComparingTo("100");
+	}
+
+	@Test
+	void shouldPutAHighRepWorkoutOnTheLineWithoutCallingItARecord() {
+		var facts = List.of(
+				set(TODAY.minusDays(7), 8, "15", null, "8"),
+				set(TODAY, 15, "20", null, "15"));
+
+		var stats = only(facts);
+
+		// 20 x (1 + 15 / 30) = 30
+		assertThat(stats.progress().get(1).estimatedOneRepMaxKg()).isEqualByComparingTo("30.0");
+		assertThat(stats.progress().get(1).reps()).isEqualTo(15);
+		assertThat(stats.best().weightKg()).isEqualByComparingTo("15");
+		assertThat(stats.newRecordInLastSession()).isFalse();
+	}
+
+	@Test
+	void shouldPreferASetTheEstimateCanBeTrustedForAsTheSessionsBest() {
+		// 30 x 20 would read as 50 kg, but 35 x 8 (44.3) is the set the formula holds for.
+		var best = TrainingStatsCalculator.sessionBest(List.of(
+				set(TODAY, 20, "30", null, "8"), set(TODAY, 8, "35", null, "8")));
+
+		assertThat(best.weightKg()).isEqualByComparingTo("35");
+	}
+
+	@Test
+	void shouldHaveNoSessionBestWithoutAWeightedSet() {
+		assertThat(TrainingStatsCalculator.sessionBest(List.of(
+				set(TODAY, 8, null, null, "8"), set(TODAY, 8, "0", null, "8"), set(TODAY, 0, "50", null, "8")))).isNull();
+	}
+
+	@Test
+	void shouldShowOnePointForTwoWorkoutsOfTheSameDate() {
+		var records = List.of(
+				new RecordFact(SQUAT, "Squat", "A", TODAY, new BigDecimal("100"), 5, new BigDecimal("116.7")),
+				new RecordFact(SQUAT, "Squat", "B", TODAY, new BigDecimal("90"), 5, new BigDecimal("105.0")));
+
+		var progress = TrainingStatsCalculator.calculate(List.of(), records, TODAY).exercises().get(0).progress();
+
+		assertThat(progress).singleElement().satisfies(point -> assertThat(point.dayName()).isEqualTo("A"));
 	}
 
 	@Test
@@ -67,10 +155,12 @@ class TrainingStatsCalculatorTest {
 
 		var progress = only(facts).progress();
 
-		// The 15-rep session has no usable set (above 12 reps), so it leaves a gap instead of a made-up point.
-		assertThat(progress).extracting(p -> p.on()).containsExactly(TODAY.minusDays(14), TODAY);
+		// Every weighted workout is a point, the 15-rep one too: 60 x (1 + 15 / 30).
+		assertThat(progress).extracting(p -> p.on())
+				.containsExactly(TODAY.minusDays(14), TODAY.minusDays(7), TODAY);
 		assertThat(progress.get(0).estimatedOneRepMaxKg()).isEqualByComparingTo("105.0");
-		assertThat(progress.get(1).estimatedOneRepMaxKg()).isEqualByComparingTo("107.7");
+		assertThat(progress.get(1).estimatedOneRepMaxKg()).isEqualByComparingTo("90.0");
+		assertThat(progress.get(2).estimatedOneRepMaxKg()).isEqualByComparingTo("107.7");
 		assertThat(progress.get(0).weightKg()).isEqualByComparingTo("90");
 		assertThat(progress.get(0).reps()).isEqualTo(5);
 	}
@@ -220,7 +310,7 @@ class TrainingStatsCalculatorTest {
 		var facts = List.of(set(TODAY, 10, "80", null, "10"), set(TODAY.minusDays(1), 10, "80", null, "10"),
 				set(TODAY.minusWeeks(2), 5, "100", null, "5"));
 
-		var weeks = TrainingStatsCalculator.calculate(facts, TODAY).weeklyVolume();
+		var weeks = TrainingStatsCalculator.calculate(facts, List.of(), TODAY).weeklyVolume();
 
 		assertThat(weeks).hasSize(12);
 		assertThat(weeks.get(11).weekStart()).isEqualTo(LocalDate.of(2026, 10, 26)); // Monday of this week
@@ -232,7 +322,7 @@ class TrainingStatsCalculatorTest {
 
 	@Test
 	void shouldIgnoreSessionsOlderThanTheVolumeWindow() {
-		var weeks = TrainingStatsCalculator.calculate(List.of(set(TODAY.minusWeeks(30), 10, "80", null, "10")), TODAY)
+		var weeks = TrainingStatsCalculator.calculate(List.of(set(TODAY.minusWeeks(30), 10, "80", null, "10")), List.of(), TODAY)
 				.weeklyVolume();
 
 		assertThat(weeks).allSatisfy(week -> assertThat(week.sets()).isZero());
