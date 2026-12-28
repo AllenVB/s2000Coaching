@@ -51,6 +51,7 @@ public class MemberDataExportService {
 	private final CheckInService checkIns;
 	private final DailyMoodService moods;
 	private final WorkoutLogService workouts;
+	private final ExerciseRecordService exerciseRecords;
 	private final NutritionPlanService nutritionPlans;
 	private final CardioPlanService cardioPlans;
 	private final MemberIntakeService intake;
@@ -69,6 +70,7 @@ public class MemberDataExportService {
 	public MemberDataExportService(ObjectMapper objectMapper, Clock clock, MembershipService memberships,
 			OrderRepository orders, QuestionnaireService questionnaire, MeasurementService measurements,
 			CheckInService checkIns, DailyMoodService moods, WorkoutLogService workouts,
+			ExerciseRecordService exerciseRecords,
 			NutritionPlanService nutritionPlans, CardioPlanService cardioPlans, MemberIntakeService intake,
 			WeeklyNutritionService weeklyNutrition, MemberActivityService activity, MonthlyRecordService monthlyRecords,
 			FormCheckService formChecks, MessageService messages, MessageAttachmentService messageFiles,
@@ -83,6 +85,7 @@ public class MemberDataExportService {
 		this.checkIns = checkIns;
 		this.moods = moods;
 		this.workouts = workouts;
+		this.exerciseRecords = exerciseRecords;
 		this.nutritionPlans = nutritionPlans;
 		this.cardioPlans = cardioPlans;
 		this.intake = intake;
@@ -124,6 +127,7 @@ public class MemberDataExportService {
 		data.put("haftalikTakip", checkIns.listForMember(id));
 		data.put("gunlukDurum", moods.allOf(id));
 		data.put("antrenmanKayitlari", workouts.listLogs(id));
+		data.put("gelisimKayitlari", exerciseRecords.list(id));
 		data.put("gunlukYemekKayitlari", intake.listForMember(id));
 		data.put("haftalikBeslenme", weeks);
 		data.put("adimVeAktivite", activity.listForMember(id));
@@ -212,7 +216,7 @@ public class MemberDataExportService {
 			Bu dosya, hesabınla ilgili sitede tutulan verilerin bir kopyasıdır (KVKK madde 11).
 
 			verilerim.json      Bütün kayıtların: profil, üyelik ve siparişler, sağlık anketi, ölçümler,
-			                    aylık kayıtlar, haftalık takip, günlük durum, antrenman ve beslenme kayıtları,
+			                    aylık kayıtlar, haftalık takip, günlük durum, antrenman, gelişim (1RM) ve beslenme kayıtları,
 			                    adım/aktivite, form kontrolleri, koçunla yazışmaların, bildirimler, randevular,
 			                    başarı hikâyesi onayların ve şu anki planların. Her metin düzenleyicisiyle açılır.
 			fotograflar/        İlerleme fotoğrafların, haftalık beslenme ve öğün fotoğrafların.

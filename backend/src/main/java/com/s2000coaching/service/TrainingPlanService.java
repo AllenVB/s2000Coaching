@@ -252,7 +252,7 @@ public class TrainingPlanService {
 		return rename(ownedBy(member, getPlanOrThrow(planId)), request);
 	}
 
-	/** Its days' logged workouts go with it, as when the coach deletes a plan. */
+	/** Its days' logged workouts go with it, as when the coach deletes a plan; their progress records stay. */
 	@Transactional
 	public void deleteOwnPlan(Member member, UUID planId) {
 		remove(ownedBy(member, getPlanOrThrow(planId)));
@@ -332,7 +332,8 @@ public class TrainingPlanService {
 	}
 
 	private void remove(TrainingPlan plan) {
-		// Sessions reference this plan's days, so they go first or the foreign key blocks it.
+		// Sessions reference this plan's days, so they go first or the foreign key blocks it. The members' progress
+		// (exercise_record) does not hang on the plan and stays.
 		deleteLogsForDays(plan.getDays().stream().map(TrainingPlanDay::getId).toList());
 		planRepository.delete(plan);
 	}
@@ -410,7 +411,7 @@ public class TrainingPlanService {
 
 	private TrainingPlanResponse remove(TrainingPlanExercise planExercise) {
 		TrainingPlanDay day = planExercise.getDay();
-		// Recorded sets point at this prescription; drop them before it disappears.
+		// Recorded sets point at this prescription; drop them before it disappears. Their progress records stay.
 		setLogRepository.deleteAllByPlanExerciseId(planExercise.getId());
 		setLogRepository.flush();
 		day.getExercises().remove(planExercise);

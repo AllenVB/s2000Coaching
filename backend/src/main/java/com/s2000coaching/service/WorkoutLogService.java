@@ -32,15 +32,18 @@ public class WorkoutLogService {
 	private final SetLogRepository setLogRepository;
 	private final TrainingPlanRepository planRepository;
 	private final TrainingPlanService trainingPlanService;
+	private final ExerciseRecordService exerciseRecordService;
 
 	public WorkoutLogService(WorkoutLogRepository workoutLogRepository,
 			SetLogRepository setLogRepository,
 			TrainingPlanRepository planRepository,
-			TrainingPlanService trainingPlanService) {
+			TrainingPlanService trainingPlanService,
+			ExerciseRecordService exerciseRecordService) {
 		this.workoutLogRepository = workoutLogRepository;
 		this.setLogRepository = setLogRepository;
 		this.planRepository = planRepository;
 		this.trainingPlanService = trainingPlanService;
+		this.exerciseRecordService = exerciseRecordService;
 	}
 
 	/**
@@ -124,6 +127,7 @@ public class WorkoutLogService {
 			set.setRpe(entry.rpe());
 			log.getSets().add(set);
 		}
+		exerciseRecordService.sync(log);
 
 		return WorkoutLogResponse.from(log);
 	}
@@ -135,6 +139,7 @@ public class WorkoutLogService {
 		if (!log.getMember().getId().equals(member.getId())) {
 			throw new NotFoundException("Antrenman kaydı bulunamadı: " + workoutLogId);
 		}
+		exerciseRecordService.forget(log.getId());
 		workoutLogRepository.delete(log);
 	}
 

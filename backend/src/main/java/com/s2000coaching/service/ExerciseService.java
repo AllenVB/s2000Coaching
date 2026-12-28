@@ -7,6 +7,7 @@ import com.s2000coaching.domain.MuscleShares;
 import com.s2000coaching.exception.BadRequestException;
 import com.s2000coaching.exception.ConflictException;
 import com.s2000coaching.exception.NotFoundException;
+import com.s2000coaching.repository.ExerciseRecordRepository;
 import com.s2000coaching.repository.ExerciseRepository;
 import com.s2000coaching.repository.TrainingPlanExerciseRepository;
 import com.s2000coaching.storage.PhotoStorage;
@@ -34,15 +35,18 @@ public class ExerciseService {
 
 	private final ExerciseRepository exerciseRepository;
 	private final TrainingPlanExerciseRepository planExerciseRepository;
+	private final ExerciseRecordRepository recordRepository;
 	private final PhotoStorage photoStorage;
 	private final long maxImageBytes;
 
 	public ExerciseService(ExerciseRepository exerciseRepository,
 			TrainingPlanExerciseRepository planExerciseRepository,
+			ExerciseRecordRepository recordRepository,
 			PhotoStorage photoStorage,
 			@Value("${app.photos.max-size-bytes}") long maxImageBytes) {
 		this.exerciseRepository = exerciseRepository;
 		this.planExerciseRepository = planExerciseRepository;
+		this.recordRepository = recordRepository;
 		this.photoStorage = photoStorage;
 		this.maxImageBytes = maxImageBytes;
 	}
@@ -180,7 +184,8 @@ public class ExerciseService {
 
 	/**
 	 * Refuses to delete an exercise that a plan still prescribes — removing it would silently
-	 * gut those plans and orphan the set history recorded against it.
+	 * gut those plans and orphan the set history recorded against it. The same goes for one that members have
+	 * progress records of, even when no plan holds it any more.
 	 */
 	@Transactional
 	public void delete(UUID exerciseId) {
@@ -188,6 +193,10 @@ public class ExerciseService {
 		if (planExerciseRepository.existsByExerciseId(exerciseId)) {
 			throw new ConflictException(
 					"Bu hareket en az bir planda kullanılıyor; önce planlardan çıkar: " + exercise.getName());
+		}
+		if (recordRepository.existsByExerciseId(exerciseId)) {
+			throw new ConflictException(
+					"Öğrencilerin bu harekette gelişim kaydı var; silinirse geçmişleri kaybolur: " + exercise.getName());
 		}
 		String imageKey = exercise.getImageKey();
 		exerciseRepository.delete(exercise);

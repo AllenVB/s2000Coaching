@@ -38,13 +38,16 @@ class ExerciseServiceTest {
 	private TrainingPlanExerciseRepository planExerciseRepository;
 
 	@Mock
+	private com.s2000coaching.repository.ExerciseRecordRepository recordRepository;
+
+	@Mock
 	private com.s2000coaching.storage.PhotoStorage photoStorage;
 
 	private ExerciseService exerciseService;
 
 	@BeforeEach
 	void setUp() {
-		exerciseService = new ExerciseService(exerciseRepository, planExerciseRepository, photoStorage, 8L * 1024 * 1024);
+		exerciseService = new ExerciseService(exerciseRepository, planExerciseRepository, recordRepository, photoStorage, 8L * 1024 * 1024);
 	}
 
 	private static byte[] png() {
@@ -226,7 +229,7 @@ class ExerciseServiceTest {
 				.isInstanceOf(com.s2000coaching.exception.BadRequestException.class);
 		assertThatThrownBy(() -> exerciseService.setImage(exercise.getId(), new byte[0]))
 				.isInstanceOf(com.s2000coaching.exception.BadRequestException.class);
-		var small = new ExerciseService(exerciseRepository, planExerciseRepository, photoStorage, 10);
+		var small = new ExerciseService(exerciseRepository, planExerciseRepository, recordRepository, photoStorage, 10);
 		assertThatThrownBy(() -> small.setImage(exercise.getId(), png()))
 				.isInstanceOf(com.s2000coaching.exception.BadRequestException.class);
 		verify(photoStorage, never()).store(any(), any());

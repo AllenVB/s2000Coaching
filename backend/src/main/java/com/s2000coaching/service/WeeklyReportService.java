@@ -3,9 +3,9 @@ package com.s2000coaching.service;
 import com.s2000coaching.domain.MemberStatus;
 import com.s2000coaching.exception.BadRequestException;
 import com.s2000coaching.repository.CheckInRepository;
+import com.s2000coaching.repository.ExerciseRecordRepository;
 import com.s2000coaching.repository.MeasurementRepository;
 import com.s2000coaching.repository.MemberRepository;
-import com.s2000coaching.repository.SetLogRepository;
 import com.s2000coaching.repository.TrainingPlanRepository;
 import com.s2000coaching.repository.WorkoutLogRepository;
 import com.s2000coaching.service.WeeklyReportCalculator.Best;
@@ -38,18 +38,18 @@ public class WeeklyReportService {
 	private final TrainingPlanRepository trainingPlanRepository;
 	private final CheckInRepository checkInRepository;
 	private final MeasurementRepository measurementRepository;
-	private final SetLogRepository setLogRepository;
+	private final ExerciseRecordRepository recordRepository;
 	private final Clock clock;
 
 	public WeeklyReportService(MemberRepository memberRepository, WorkoutLogRepository workoutLogRepository,
 			TrainingPlanRepository trainingPlanRepository, CheckInRepository checkInRepository,
-			MeasurementRepository measurementRepository, SetLogRepository setLogRepository, Clock clock) {
+			MeasurementRepository measurementRepository, ExerciseRecordRepository recordRepository, Clock clock) {
 		this.memberRepository = memberRepository;
 		this.workoutLogRepository = workoutLogRepository;
 		this.trainingPlanRepository = trainingPlanRepository;
 		this.checkInRepository = checkInRepository;
 		this.measurementRepository = measurementRepository;
-		this.setLogRepository = setLogRepository;
+		this.recordRepository = recordRepository;
 		this.clock = clock;
 	}
 
@@ -70,7 +70,7 @@ public class WeeklyReportService {
 				.stream()
 				.map(row -> new Weight((UUID) row[0], (LocalDate) row[1], (BigDecimal) row[2]))
 				.toList();
-		List<Best> bests = setLogRepository.bestOneRepMaxBeforeAndBetween(monday, sunday).stream()
+		List<Best> bests = recordRepository.bestOneRepMaxBeforeAndBetween(monday, sunday).stream()
 				.map(row -> new Best((UUID) row[0], decimal(row[2]), decimal(row[3])))
 				.toList();
 		Map<UUID, LocalDate> lastWorkout = new HashMap<>();
