@@ -53,12 +53,21 @@ public class MemberNotifier {
 		announce(member, title, path);
 	}
 
+	/** "Koçun yeni antrenman planını hazırladı". */
+	public void plansReady(Member member, String title, String path) {
+		announce(member, title, "Görmek için dokun.", path);
+	}
+
 	private void announce(Member member, String title, String path) {
+		announce(member, title, "Okumak için dokun.", path);
+	}
+
+	private void announce(Member member, String title, String body, String path) {
 		notifications.record(member, title, path);
 		// And to the phone (the app, or a browser that allowed it). The bell above is the record; a push that fails
 		// must not undo the answer that was just saved.
 		try {
-			push.notify(member, title, "Okumak için dokun.", path);
+			push.notify(member, title, body, path);
 		} catch (RuntimeException e) {
 			log.warn("Bildirim telefona gönderilemedi: {}", e.getMessage());
 		}

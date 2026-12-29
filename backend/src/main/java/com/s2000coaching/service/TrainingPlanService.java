@@ -123,6 +123,7 @@ public class TrainingPlanService {
 			seedFirstDay(plan);
 		}
 
+		plan.setNoticePending(true);
 		deactivateOtherPlans(memberId, plan.getId());
 		return TrainingPlanMapper.toResponse(plan);
 	}
@@ -145,6 +146,7 @@ public class TrainingPlanService {
 			TrainingPlan plan = planRepository.save(new TrainingPlan(UUID.randomUUID(), member, source.getName(),
 					source.getNote(), true, now));
 			copyInto(plan, source);
+			plan.setNoticePending(true);
 			deactivateOtherPlans(member.getId(), plan.getId());
 			assigned++;
 		}
@@ -156,9 +158,25 @@ public class TrainingPlanService {
 		return rename(coachEditable(getPlanOrThrow(planId)), request);
 	}
 
+	/** The member's plan from now on; if it was not already, they are told once the coach is done with it. */
 	@Transactional
 	public TrainingPlanResponse activatePlan(UUID planId) {
 		TrainingPlan plan = getPlanOrThrow(planId);
+		boolean newToMember = !plan.isActive();
+		TrainingPlanResponse activated = reactivate(plan);
+		if (newToMember) {
+			plan.setNoticePending(true);
+		}
+		return activated;
+	}
+
+	/** Back to being the active plan after a restore put another beside it: nothing new for the member, so no notice. */
+	@Transactional
+	public void keepActive(UUID planId) {
+		reactivate(getPlanOrThrow(planId));
+	}
+
+	private TrainingPlanResponse reactivate(TrainingPlan plan) {
 		if (plan.isTemplate()) {
 			throw new BadRequestException("Şablonlar aktifleştirilemez; önce bir üyeye ata.");
 		}

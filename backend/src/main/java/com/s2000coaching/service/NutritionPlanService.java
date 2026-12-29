@@ -104,6 +104,7 @@ public class NutritionPlanService {
 			DefaultNutritionScheme.seed(plan);
 		}
 
+		plan.setNoticePending(true);
 		deactivateOtherPlans(memberId, plan.getId());
 		return NutritionPlanResponse.from(plan);
 	}
@@ -132,6 +133,7 @@ public class NutritionPlanService {
 			plan.setWaterLiters(source.getWaterLiters());
 			plan.setUpdatedAt(now);
 			copyInto(plan, source);
+			plan.setNoticePending(true);
 			deactivateOtherPlans(member.getId(), plan.getId());
 			assigned++;
 		}
@@ -147,9 +149,25 @@ public class NutritionPlanService {
 		return NutritionPlanResponse.from(plan);
 	}
 
+	/** The member's plan from now on; if it was not already, they are told once the coach is done with it. */
 	@Transactional
 	public NutritionPlanResponse activatePlan(UUID planId) {
 		NutritionPlan plan = getPlanOrThrow(planId);
+		boolean newToMember = !plan.isActive();
+		NutritionPlanResponse activated = reactivate(plan);
+		if (newToMember) {
+			plan.setNoticePending(true);
+		}
+		return activated;
+	}
+
+	/** Back to being the active plan after a restore put another beside it: nothing new for the member, so no notice. */
+	@Transactional
+	public void keepActive(UUID planId) {
+		reactivate(getPlanOrThrow(planId));
+	}
+
+	private NutritionPlanResponse reactivate(NutritionPlan plan) {
 		if (plan.isTemplate()) {
 			throw new BadRequestException("Şablonlar aktifleştirilemez; önce bir üyeye ata.");
 		}

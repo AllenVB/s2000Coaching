@@ -172,3 +172,7 @@ databaseChangeLog:
       file: db/changelog/082-training-systems.yaml
   - include:
       file: db/changelog/083-exercise-records.yaml
+  - include:
+      file: db/changelog/084-plan-notices.yaml
+  - include:
+      file: db/changelog/085-client-errors.yaml

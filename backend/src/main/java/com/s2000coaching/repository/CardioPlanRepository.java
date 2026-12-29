@@ -22,4 +22,12 @@ public interface CardioPlanRepository extends JpaRepository<CardioPlan, UUID> {
 	int deactivateOthers(@Param("memberId") UUID memberId, @Param("keep") UUID keep);
 
 	List<CardioPlan> findAllByMemberId(UUID memberId);
+
+	/** Members' active plans they have not been told about yet. */
+	List<CardioPlan> findAllByNoticePendingTrueAndActiveTrueAndMemberIsNotNull();
+
+	/** Takes the notice for sending; 0 when it was taken already or the plan is no longer the active one. */
+	@Modifying
+	@Query("update CardioPlan p set p.noticePending = false where p.id = :id and p.noticePending = true and p.active = true")
+	int claimNotice(@Param("id") UUID id);
 }

@@ -65,6 +65,7 @@ public class CardioPlanService implements MemberDataEraser {
 			plan.setNote(template.getNote());
 			copySessions(plan, template);
 		}
+		plan.setNoticePending(true);
 		repository.deactivateOthers(memberId, plan.getId());
 		return CardioPlanDtos.Plan.from(plan);
 	}
@@ -87,9 +88,25 @@ public class CardioPlanService implements MemberDataEraser {
 		return CardioPlanDtos.Plan.from(plan);
 	}
 
+	/** The member's plan from now on; if it was not already, they are told once the coach is done with it. */
 	@Transactional
 	public CardioPlanDtos.Plan activate(UUID planId) {
 		CardioPlan plan = getOrThrow(planId);
+		boolean newToMember = !plan.isActive();
+		CardioPlanDtos.Plan activated = reactivate(plan);
+		if (newToMember) {
+			plan.setNoticePending(true);
+		}
+		return activated;
+	}
+
+	/** Back to being the active plan after a restore put another beside it: nothing new for the member, so no notice. */
+	@Transactional
+	public void keepActive(UUID planId) {
+		reactivate(getOrThrow(planId));
+	}
+
+	private CardioPlanDtos.Plan reactivate(CardioPlan plan) {
 		if (plan.isTemplate()) {
 			throw new BadRequestException("Şablonlar aktifleştirilemez; önce bir üyeye ata.");
 		}
@@ -117,6 +134,7 @@ public class CardioPlanService implements MemberDataEraser {
 			CardioPlan plan = repository.save(new CardioPlan(UUID.randomUUID(), member, source.getName(),
 					source.getNote(), true, Instant.now()));
 			copySessions(plan, source);
+			plan.setNoticePending(true);
 			repository.deactivateOthers(member.getId(), plan.getId());
 			assigned++;
 		}

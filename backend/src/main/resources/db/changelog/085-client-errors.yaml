@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: 105-client-errors
+      author: s2000
+      comment: >-
+        Errors the phone app ran into, so the coach hears of a crash without the student reporting it. One row per
+        distinct error with a count; nothing about who had it.
+      changes:
+        - createTable:
+            tableName: client_error
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: fingerprint, type: varchar(64), constraints: { nullable: false, unique: true, uniqueConstraintName: uk_client_error_fingerprint } }
+              - column: { name: message, type: varchar(500), constraints: { nullable: false } }
+              - column: { name: stack, type: varchar(4000) }
+              - column: { name: screen, type: varchar(120) }
+              - column: { name: platform, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: app_version, type: varchar(40) }
+              - column: { name: fatal, type: boolean, constraints: { nullable: false } }
+              - column: { name: occurrences, type: int, constraints: { nullable: false } }
+              - column: { name: first_seen_at, type: timestamptz, constraints: { nullable: false } }
+              - column: { name: last_seen_at, type: timestamptz, constraints: { nullable: false } }
+        - createIndex:
+            tableName: client_error
+            indexName: ix_client_error_last_seen
+            columns:
+              - column: { name: last_seen_at }

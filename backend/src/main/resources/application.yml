@@ -123,6 +123,10 @@ app:
     # Daily at 09:00 Istanbul time. Does nothing while spring.mail.host is not set.
     enabled: ${REMINDERS_ENABLED:true}
     cron: ${REMINDERS_CRON:0 0 9 * * *}
+  plan-notices:
+    # A member is told about a new plan once the coach has not touched it for this long, so a plan still being
+    # written is not announced half done and a few quick corrections make one notification.
+    quiet: ${PLAN_NOTICE_QUIET:10m}
   retention:
     # Daily at 10:30 Istanbul time: in-app nudges for paying members who went quiet, and last month's summary on the 1st-3rd.
     enabled: ${RETENTION_ENABLED:true}

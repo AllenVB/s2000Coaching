@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface TrainingPlanRepository extends JpaRepository<TrainingPlan, UUID> {
 
@@ -33,4 +36,12 @@ public interface TrainingPlanRepository extends JpaRepository<TrainingPlan, UUID
 			group by p.member.id
 			""")
 	List<Object[]> activePlanDayCountPerMember();
+
+	/** Members' active plans they have not been told about yet. */
+	List<TrainingPlan> findAllByNoticePendingTrueAndActiveTrueAndMemberIsNotNull();
+
+	/** Takes the notice for sending; 0 when it was taken already or the plan is no longer the active one. */
+	@Modifying
+	@Query("update TrainingPlan p set p.noticePending = false where p.id = :id and p.noticePending = true and p.active = true")
+	int claimNotice(@Param("id") UUID id);
 }

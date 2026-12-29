@@ -114,7 +114,7 @@ public class PlanRestoreService {
 			}
 		}
 		if (previouslyActive != null) {
-			training.activatePlan(previouslyActive);
+			training.keepActive(previouslyActive);
 		}
 		// The activation is a bulk update the loaded plans do not see; read them again from the database.
 		entityManager.flush();
@@ -147,7 +147,7 @@ public class PlanRestoreService {
 			}
 		}
 		if (previouslyActive != null) {
-			nutrition.activatePlan(previouslyActive);
+			nutrition.keepActive(previouslyActive);
 		}
 		// The activation is a bulk update the loaded plans do not see; read them again from the database.
 		entityManager.flush();
@@ -170,7 +170,7 @@ public class PlanRestoreService {
 		}
 		CardioPlanDtos.Plan restored = cardio.update(created.id(), new CardioPlanDtos.UpsertPlan(name, text(plan, "note"), sessions));
 		if (previouslyActive != null) {
-			cardio.activate(previouslyActive);
+			cardio.keepActive(previouslyActive);
 			entityManager.flush();
 			entityManager.clear();
 			return cardio.listForMember(memberId).stream().filter(p -> p.id().equals(created.id())).findFirst().orElseThrow();

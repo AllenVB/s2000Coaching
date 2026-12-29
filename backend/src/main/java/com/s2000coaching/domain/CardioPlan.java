@@ -35,6 +35,10 @@ public class CardioPlan {
 	@Column(nullable = false)
 	private boolean active;
 
+	/** The member has not been told about this plan yet; {@code PlanNoticeService} does once the coach is done editing. */
+	@Column(name = "notice_pending", nullable = false)
+	private boolean noticePending;
+
 	@Column(name = "created_at", nullable = false)
 	private Instant createdAt;
 
@@ -60,6 +64,14 @@ public class CardioPlan {
 
 	public boolean isTemplate() {
 		return member == null;
+	}
+
+	public boolean isNoticePending() {
+		return noticePending;
+	}
+
+	public void setNoticePending(boolean noticePending) {
+		this.noticePending = noticePending;
 	}
 
 	public UUID getId() {

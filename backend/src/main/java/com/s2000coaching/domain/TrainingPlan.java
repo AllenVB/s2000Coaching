@@ -45,6 +45,10 @@ public class TrainingPlan {
 	@Column(name = "created_by_member", nullable = false)
 	private boolean createdByMember;
 
+	/** The member has not been told about this plan yet; {@code PlanNoticeService} does once the coach is done editing. */
+	@Column(name = "notice_pending", nullable = false)
+	private boolean noticePending;
+
 	@Column(name = "created_at", nullable = false)
 	private Instant createdAt;
 
@@ -66,6 +70,14 @@ public class TrainingPlan {
 		this.active = active;
 		this.createdAt = createdAt;
 		this.updatedAt = createdAt;
+	}
+
+	public boolean isNoticePending() {
+		return noticePending;
+	}
+
+	public void setNoticePending(boolean noticePending) {
+		this.noticePending = noticePending;
 	}
 
 	public UUID getId() {
