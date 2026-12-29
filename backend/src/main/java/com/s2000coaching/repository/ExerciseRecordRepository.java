@@ -39,4 +39,21 @@ public interface ExerciseRecordRepository extends JpaRepository<ExerciseRecord, 
 			group by r.member.id, r.exercise.id
 			""")
 	List<Object[]> bestOneRepMaxBeforeAndBetween(@Param("from") LocalDate from, @Param("to") LocalDate to);
+
+	/**
+	 * Per member and exercise: the best estimated one-rep max from {@code from} until {@code middle}, the best from
+	 * then to {@code to}, and the last day it was done. Sets of more than 12 reps do not count, as above.
+	 */
+	@Query("""
+			select r.member.id, r.exercise.id, r.exercise.name,
+			  max(case when r.performedOn < :middle then r.oneRepMaxKg end),
+			  max(case when r.performedOn >= :middle then r.oneRepMaxKg end),
+			  max(r.performedOn)
+			from ExerciseRecord r
+			where r.performedOn between :from and :to and r.reps <= 12
+			group by r.member.id, r.exercise.id, r.exercise.name
+			order by r.exercise.name asc
+			""")
+	List<Object[]> bestInTwoStretches(@Param("from") LocalDate from, @Param("middle") LocalDate middle,
+			@Param("to") LocalDate to);
 }

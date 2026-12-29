@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 104-plan-notices
+      author: s2000
+      comment: >-
+        A member is told when the coach gives them a new plan. The flag is set when a plan is assigned or activated and
+        cleared when the notification goes out. Plans there already start as told, so nobody hears about an old one.
+      changes:
+        - addColumn:
+            tableName: training_plan
+            columns:
+              - column: { name: notice_pending, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }
+        - addColumn:
+            tableName: nutrition_plan
+            columns:
+              - column: { name: notice_pending, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }
+        - addColumn:
+            tableName: cardio_plan
+            columns:
+              - column: { name: notice_pending, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }

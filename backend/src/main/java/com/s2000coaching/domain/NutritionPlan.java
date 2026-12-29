@@ -71,6 +71,10 @@ public class NutritionPlan {
 	@Column(name = "water_liters", precision = 3, scale = 1)
 	private BigDecimal waterLiters;
 
+	/** The member has not been told about this plan yet; {@code PlanNoticeService} does once the coach is done editing. */
+	@Column(name = "notice_pending", nullable = false)
+	private boolean noticePending;
+
 	@Column(name = "created_at", nullable = false)
 	private Instant createdAt;
 
@@ -133,6 +137,14 @@ public class NutritionPlan {
 
 	public void setWaterLiters(BigDecimal waterLiters) {
 		this.waterLiters = waterLiters;
+	}
+
+	public boolean isNoticePending() {
+		return noticePending;
+	}
+
+	public void setNoticePending(boolean noticePending) {
+		this.noticePending = noticePending;
 	}
 
 	public UUID getId() {
