@@ -277,11 +277,25 @@ public class MemberAuthService implements org.springframework.context.Applicatio
 		MemberSession session = sessionRepository.findByTokenHash(Sha256.hex(token))
 				.orElseThrow(() -> new UnauthorizedException("Oturum geçersiz. Tekrar giriş yap."));
 
-		if (session.isExpiredAt(Instant.now())) {
+		Instant now = Instant.now();
+		if (session.isExpiredAt(now)) {
 			sessionRepository.delete(session);
 			throw new UnauthorizedException("Oturum süresi doldu. Tekrar giriş yap.");
 		}
+		session.renewOnUse(now);
 		return session.getMember();
+	}
+
+	/**
+	 * Gives a session just opened in the phone app the phone's life: it moves forward while the app is used instead of
+	 * ending at a fixed time. The answer is the same one with the new end.
+	 */
+	@Transactional
+	public MemberSessionResponse keepOnPhone(MemberSessionResponse opened) {
+		MemberSession session = sessionRepository.findByTokenHash(Sha256.hex(opened.token()))
+				.orElseThrow(() -> new UnauthorizedException("Oturum geçersiz. Tekrar giriş yap."));
+		session.keepOnPhone(Instant.now());
+		return new MemberSessionResponse(opened.token(), session.getExpiresAt(), opened.member());
 	}
 
 	@Transactional

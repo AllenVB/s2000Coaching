@@ -15,6 +15,7 @@ import com.s2000coaching.exception.BadRequestException;
 import com.s2000coaching.exception.UnauthorizedException;
 import com.s2000coaching.repository.MemberRepository;
 import com.s2000coaching.repository.MemberSessionRepository;
+import com.s2000coaching.web.dto.MemberSessionResponse;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
@@ -211,6 +212,46 @@ class MemberAuthServiceTest {
 					.hasMessageContaining("süresi doldu");
 
 			verify(sessionRepository).delete(session);
+		}
+
+		@Test
+		void shouldMoveThePhoneSessionForwardWhileItIsUsed() {
+			Instant opened = Instant.now().minus(Duration.ofDays(20));
+			var session = new MemberSession(UUID.randomUUID(), member(MemberStatus.ACTIVE), Sha256.hex("tok"), opened,
+					opened.plus(Duration.ofDays(14)));
+			session.keepOnPhone(opened);
+			when(sessionRepository.findByTokenHash(Sha256.hex("tok"))).thenReturn(Optional.of(session));
+
+			memberAuthService.requireMember("Bearer tok");
+
+			assertThat(session.getExpiresAt()).isAfter(Instant.now().plus(Duration.ofDays(29)));
+		}
+
+		@Test
+		void shouldLeaveTheWebsitesSessionAtItsFixedLength() {
+			Instant opened = Instant.now().minus(Duration.ofHours(1));
+			var session = new MemberSession(UUID.randomUUID(), member(MemberStatus.ACTIVE), Sha256.hex("tok"), opened,
+					opened.plus(Duration.ofDays(14)));
+			Instant end = session.getExpiresAt();
+			when(sessionRepository.findByTokenHash(Sha256.hex("tok"))).thenReturn(Optional.of(session));
+
+			memberAuthService.requireMember("Bearer tok");
+
+			assertThat(session.getExpiresAt()).isEqualTo(end);
+		}
+
+		@Test
+		void shouldGiveASessionOpenedInTheAppThePhonesLife() {
+			Instant opened = Instant.now();
+			var session = new MemberSession(UUID.randomUUID(), member(MemberStatus.ACTIVE), Sha256.hex("tok"), opened,
+					opened.plus(Duration.ofDays(14)));
+			when(sessionRepository.findByTokenHash(Sha256.hex("tok"))).thenReturn(Optional.of(session));
+
+			var kept = memberAuthService.keepOnPhone(new MemberSessionResponse("tok", session.getExpiresAt(), null));
+
+			assertThat(session.isPhone()).isTrue();
+			assertThat(kept.token()).isEqualTo("tok");
+			assertThat(kept.expiresAt()).isEqualTo(session.getExpiresAt()).isAfter(opened.plus(Duration.ofDays(29)));
 		}
 
 		@Test

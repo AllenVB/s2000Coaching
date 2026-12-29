@@ -58,4 +58,11 @@ public class AccountAuthService {
 		}
 		return AccountSessionResponse.ofMember(memberAuthService.login(email, password));
 	}
+
+	/** The session just opened came from the phone app: see the two services' {@code keepOnPhone}. */
+	public AccountSessionResponse keepOnPhone(AccountSessionResponse opened) {
+		return opened.role() == AccountSessionResponse.Role.COACH
+				? AccountSessionResponse.ofCoach(coachAuthService.keepOnPhone(opened.coach()))
+				: AccountSessionResponse.ofMember(memberAuthService.keepOnPhone(opened.member()));
+	}
 }

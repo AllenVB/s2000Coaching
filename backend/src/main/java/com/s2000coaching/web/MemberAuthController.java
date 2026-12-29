@@ -1,6 +1,7 @@
 package com.s2000coaching.web;
 
 import com.s2000coaching.analytics.VisitSourceRecorder;
+import com.s2000coaching.config.ClientVersionInterceptor;
 import com.s2000coaching.service.MemberAuthService;
 import com.s2000coaching.web.dto.MemberCodeVerificationRequest;
 import com.s2000coaching.web.dto.MemberLoginRequest;
@@ -43,28 +44,44 @@ public class MemberAuthController {
 
 	/** Exchanges a one-time code for a session; activates the account if it was still pending. */
 	@PostMapping("/api/member/auth/verify-code")
-	public MemberSessionResponse verifyCode(@Valid @RequestBody MemberCodeVerificationRequest request) {
-		return memberAuthService.verifyCode(request.email(), request.code());
+	public MemberSessionResponse verifyCode(@Valid @RequestBody MemberCodeVerificationRequest request,
+			@RequestHeader(value = ClientVersionInterceptor.HEADER, required = false) String appBuild) {
+		return forClient(memberAuthService.verifyCode(request.email(), request.code()), appBuild);
 	}
 
 	/** Opens an account; see {@link MemberAuthService#register}. */
 	@PostMapping("/api/member/auth/register")
 	public ResponseEntity<RegistrationResponse> register(@Valid @RequestBody RegisterMemberRequest request,
+			@RequestHeader(value = ClientVersionInterceptor.HEADER, required = false) String appBuild,
 			HttpServletRequest http) {
 		RegistrationResponse response = memberAuthService.register(request);
-		sources.afterRegistration(request.email(), http);
+		if (response.session() != null) {
+			response = new RegistrationResponse(response.verificationRequired(), forClient(response.session(), appBuild));
+		}
+		// Where a visitor came from is a question about the website. The app has no such answer, and must not have the
+		// approximate city recorded: the stores would then count it as an app that collects location.
+		if (!ClientVersionInterceptor.isPhoneApp(appBuild)) {
+			sources.afterRegistration(request.email(), http);
+		}
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 
 	@PostMapping("/api/member/auth/login")
-	public MemberSessionResponse login(@Valid @RequestBody MemberLoginRequest request) {
-		return memberAuthService.login(request.email(), request.password());
+	public MemberSessionResponse login(@Valid @RequestBody MemberLoginRequest request,
+			@RequestHeader(value = ClientVersionInterceptor.HEADER, required = false) String appBuild) {
+		return forClient(memberAuthService.login(request.email(), request.password()), appBuild);
 	}
 
 	/** Chooses a new password with the e-mailed code, and signs the member in. */
 	@PostMapping("/api/member/auth/reset-password")
-	public MemberSessionResponse resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
-		return memberAuthService.resetPassword(request.email(), request.code(), request.newPassword());
+	public MemberSessionResponse resetPassword(@Valid @RequestBody ResetPasswordRequest request,
+			@RequestHeader(value = ClientVersionInterceptor.HEADER, required = false) String appBuild) {
+		return forClient(memberAuthService.resetPassword(request.email(), request.code(), request.newPassword()), appBuild);
+	}
+
+	/** A session opened in the phone app lives as long as the app is used; the website's keeps its fixed length. */
+	private MemberSessionResponse forClient(MemberSessionResponse opened, String appBuild) {
+		return ClientVersionInterceptor.isPhoneApp(appBuild) ? memberAuthService.keepOnPhone(opened) : opened;
 	}
 
 	@PostMapping("/api/member/auth/logout")

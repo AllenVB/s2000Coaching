@@ -21,6 +21,11 @@ public class ClientVersionInterceptor implements HandlerInterceptor {
 
 	public static final String HEADER = "X-Client-Version";
 
+	/** Whether the request comes from an installed app: only those send their build number. */
+	public static boolean isPhoneApp(String header) {
+		return header != null && header.trim().matches("\\d+");
+	}
+
 	private final int minVersion;
 
 	public ClientVersionInterceptor(int minVersion) {

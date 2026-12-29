@@ -29,8 +29,9 @@ public class MailConfig {
 	VerificationMailSender smtpVerificationMailSender(
 			JavaMailSender mailSender,
 			@Value("${app.mail.from}") String from,
-			@Value("${app.verification.code-ttl}") Duration codeTtl) {
-		return new SmtpVerificationMailSender(mailSender, from, codeTtl);
+			@Value("${app.verification.code-ttl}") Duration codeTtl,
+			@Value("${app.public-url}") String publicUrl) {
+		return new SmtpVerificationMailSender(mailSender, from, codeTtl, publicUrl);
 	}
 
 	@Bean

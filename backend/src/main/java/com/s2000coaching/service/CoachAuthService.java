@@ -93,10 +93,12 @@ public class CoachAuthService {
 		CoachSession session = sessionRepository.findByTokenHash(Sha256.hex(token))
 				.orElseThrow(() -> new UnauthorizedException("Oturum geçersiz. Tekrar giriş yap."));
 
-		if (session.isExpiredAt(Instant.now())) {
+		Instant now = Instant.now();
+		if (session.isExpiredAt(now)) {
 			sessionRepository.delete(session);
 			throw new UnauthorizedException("Oturum süresi doldu. Tekrar giriş yap.");
 		}
+		session.renewOnUse(now);
 		return session.getCoach();
 	}
 
@@ -118,6 +120,18 @@ public class CoachAuthService {
 		coach.setPasswordHash(passwordEncoder.encode(newPassword));
 		coachRepository.save(coach);
 		sessionRepository.deleteAllByCoachId(coach.getId());
+	}
+
+	/**
+	 * Gives a session just opened in the phone app the phone's life: it moves forward while the app is used instead of
+	 * ending at a fixed time. The answer is the same one with the new end.
+	 */
+	@Transactional
+	public CoachSessionResponse keepOnPhone(CoachSessionResponse opened) {
+		CoachSession session = sessionRepository.findByTokenHash(Sha256.hex(opened.token()))
+				.orElseThrow(() -> new UnauthorizedException("Oturum geçersiz. Tekrar giriş yap."));
+		session.keepOnPhone(Instant.now());
+		return new CoachSessionResponse(opened.token(), session.getExpiresAt(), opened.coach());
 	}
 
 	@Transactional

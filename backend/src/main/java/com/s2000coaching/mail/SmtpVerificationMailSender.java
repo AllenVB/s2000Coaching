@@ -2,6 +2,8 @@ package com.s2000coaching.mail;
 
 import com.s2000coaching.domain.Member;
 import com.s2000coaching.domain.VerificationPurpose;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,11 +19,13 @@ public class SmtpVerificationMailSender implements VerificationMailSender {
 	private final JavaMailSender mailSender;
 	private final String from;
 	private final Duration codeTtl;
+	private final String publicUrl;
 
-	public SmtpVerificationMailSender(JavaMailSender mailSender, String from, Duration codeTtl) {
+	public SmtpVerificationMailSender(JavaMailSender mailSender, String from, Duration codeTtl, String publicUrl) {
 		this.mailSender = mailSender;
 		this.from = from;
 		this.codeTtl = codeTtl;
+		this.publicUrl = publicUrl;
 	}
 
 	@Override
@@ -65,9 +69,24 @@ public class SmtpVerificationMailSender implements VerificationMailSender {
 
 				Kod %d dakika boyunca geçerlidir.
 
+				Telefonundaysan bu bağlantı KoçHub uygulamasını kod yazılmış olarak açar:
+				%s
+
 				Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin.
 
 				Süleyman Emre ARLI
-				""".formatted(member.getFullName(), intro, code, codeTtl.toMinutes());
+				""".formatted(member.getFullName(), intro, code, codeTtl.toMinutes(), appLink(member, code, purpose));
+	}
+
+	/**
+	 * The site's page that opens the phone app on the right step with the address and the code filled in. They travel
+	 * after the {@code #}, which a browser never sends to a server, so the code reaches no log. A new member without a
+	 * password (the coach opened the account) picks one with the code; one who signed up only confirms the address.
+	 */
+	private String appLink(Member member, String code, VerificationPurpose purpose) {
+		boolean confirmsOnly = purpose == VerificationPurpose.REGISTRATION && member.hasPassword();
+		return publicUrl + "/uygulama#adim=" + (confirmsOnly ? "onay" : "sifre")
+				+ "&kod=" + code
+				+ "&eposta=" + URLEncoder.encode(member.getEmail(), StandardCharsets.UTF_8);
 	}
 }

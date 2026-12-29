@@ -9,6 +9,7 @@ const importAdminRoutes = () => import('@/routes/AdminRoutes')
 const importLoginPage = () => import('@/pages/LoginPage')
 const importCalculatorsPage = () => import('@/pages/CalculatorsPage')
 const importLegalPage = () => import('@/pages/LegalPage')
+const importOpenAppPage = () => import('@/pages/OpenAppPage')
 const importOneRepMaxPage = () => import('@/pages/calculators/OneRepMaxPage')
 const importProteinPage = () => import('@/pages/calculators/ProteinPage')
 /** The payment window: only wanted once somebody presses "Satın al", so the landing page does not carry it. */
@@ -58,6 +59,7 @@ export const CalculatorsPage = lazy(
 export const OneRepMaxPage = lazy(
   reloadOnceIfStale(() => importOneRepMaxPage().then((m) => ({ default: m.OneRepMaxPage }))),
 )
+export const OpenAppPage = lazy(reloadOnceIfStale(() => importOpenAppPage().then((m) => ({ default: m.OpenAppPage }))))
 export const ProteinPage = lazy(reloadOnceIfStale(() => importProteinPage().then((m) => ({ default: m.ProteinPage }))))
 export const LegalPage = lazy(reloadOnceIfStale(() => importLegalPage().then((m) => ({ default: m.LegalPage }))))
 export const CheckoutModal = lazy(

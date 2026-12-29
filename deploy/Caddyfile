@@ -23,7 +23,7 @@
 
 	# The member and management areas and the sign-in page are for people who have an account, not for search results.
 	# A header, so it holds before any script runs and for a crawler that does not run scripts.
-	@private path /uye /uye/* /yonetim /yonetim/* /giris
+	@private path /uye /uye/* /yonetim /yonetim/* /giris /uygulama
 	header @private X-Robots-Tag "noindex, nofollow"
 
 	handle /api/* {

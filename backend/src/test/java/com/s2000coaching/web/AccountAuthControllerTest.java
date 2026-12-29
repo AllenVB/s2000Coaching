@@ -3,6 +3,8 @@ package com.s2000coaching.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.s2000coaching.exception.EmailNotVerifiedException;
@@ -51,6 +53,22 @@ class AccountAuthControllerTest {
 
 		assertThat(result).hasStatus(HttpStatus.OK).bodyJson().extractingPath("$.role").isEqualTo("COACH");
 		assertThat(result).bodyJson().extractingPath("$.coach.token").isEqualTo("t-1");
+	}
+
+	@Test
+	void shouldKeepOnlyTheInstalledAppsSessionOnThePhone() {
+		var opened = AccountSessionResponse.ofCoach(new CoachSessionResponse("t-1", Instant.now(), null));
+		var kept = AccountSessionResponse.ofCoach(new CoachSessionResponse("t-1", Instant.parse("2030-01-01T00:00:00Z"), null));
+		when(accountAuthService.login(any(), any())).thenReturn(opened);
+		when(accountAuthService.keepOnPhone(opened)).thenReturn(kept);
+
+		assertThat(mvc.post().uri("/api/auth/login").header("X-Client-Version", "42")
+				.contentType(MediaType.APPLICATION_JSON).content(body("sifre")))
+				.hasStatus(HttpStatus.OK).bodyJson().extractingPath("$.coach.expiresAt").isEqualTo("2030-01-01T00:00:00Z");
+		assertThat(mvc.post().uri("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body("sifre")))
+				.hasStatus(HttpStatus.OK);
+
+		verify(accountAuthService, times(1)).keepOnPhone(opened);
 	}
 
 	@Test

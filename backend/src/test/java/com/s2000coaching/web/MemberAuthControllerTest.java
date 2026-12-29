@@ -94,6 +94,22 @@ class MemberAuthControllerTest {
 	}
 
 	@Test
+	void shouldKeepTheSessionOnThePhoneWhenTheCodeComesFromTheApp() {
+		var opened = new MemberSessionResponse("token-123", Instant.now(), MemberResponse.from(activeMember()));
+		var kept = new MemberSessionResponse("token-123", Instant.parse("2030-01-01T00:00:00Z"), opened.member());
+		when(memberAuthService.verifyCode(any(), any())).thenReturn(opened);
+		when(memberAuthService.keepOnPhone(opened)).thenReturn(kept);
+
+		assertThat(mvc.post().uri("/api/member/auth/verify-code").header("X-Client-Version", "42")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(jsonMapper.writeValueAsString(
+						new MemberCodeVerificationRequest("sporcu@example.com", "123456"))))
+				.hasStatus(HttpStatus.OK)
+				.bodyJson()
+				.extractingPath("$.expiresAt").isEqualTo("2030-01-01T00:00:00Z");
+	}
+
+	@Test
 	void shouldReturn400ForAWrongCode() {
 		when(memberAuthService.verifyCode(any(), any())).thenThrow(new BadRequestException("Onay kodu hatalı."));
 
@@ -141,6 +157,22 @@ class MemberAuthControllerTest {
 		assertThat(mvc.post().uri("/api/member/auth/register").contentType(MediaType.APPLICATION_JSON)
 				.content(signUpJson("Gizli-parola1", true, null, null, false)))
 				.hasStatus(HttpStatus.CREATED);
+	}
+
+	@Test
+	void shouldNoteWhereAVisitorCameFromOnlyForTheWebsite() {
+		when(memberAuthService.register(org.mockito.ArgumentMatchers.any()))
+				.thenReturn(new com.s2000coaching.web.dto.RegistrationResponse(true, null));
+
+		assertThat(mvc.post().uri("/api/member/auth/register").contentType(MediaType.APPLICATION_JSON)
+				.header("X-Client-Version", "12").content(signUpJson("Gizli-parola1", true)))
+				.hasStatus(HttpStatus.CREATED);
+		org.mockito.Mockito.verifyNoInteractions(visitSourceRecorder);
+
+		assertThat(mvc.post().uri("/api/member/auth/register").contentType(MediaType.APPLICATION_JSON)
+				.content(signUpJson("Gizli-parola1", true)))
+				.hasStatus(HttpStatus.CREATED);
+		org.mockito.Mockito.verify(visitSourceRecorder).afterRegistration(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
 	}
 
 	@Test
