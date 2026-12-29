@@ -176,3 +176,5 @@ databaseChangeLog:
       file: db/changelog/084-plan-notices.yaml
   - include:
       file: db/changelog/085-client-errors.yaml
+  - include:
+      file: db/changelog/086-phone-sessions.yaml

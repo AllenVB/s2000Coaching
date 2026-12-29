@@ -24,7 +24,7 @@ export type TrackedEvent = 'PAGEVIEW' | 'PACKAGES_VIEW' | 'PACKAGE_ADD' | 'CHECK
 
 /** The member and management areas, the API and the sign-in page's own steps are not measured. */
 export function isMeasured(pathname: string): boolean {
-  return !(pathname.startsWith('/uye') || pathname.startsWith('/yonetim') || pathname.startsWith('/api'))
+  return !(pathname.startsWith('/uygulama') || pathname.startsWith('/uye') || pathname.startsWith('/yonetim') || pathname.startsWith('/api'))
 }
 
 function optedOut(): boolean {

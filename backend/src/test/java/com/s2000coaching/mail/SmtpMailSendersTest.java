@@ -18,6 +18,7 @@ import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.mail.MailAuthenticationException;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
@@ -38,7 +39,8 @@ class SmtpMailSendersTest {
 
 	@Test
 	void shouldReportSentWhenTheServerTakesTheCode() {
-		var sender = new SmtpVerificationMailSender(javaMailSender, "no-reply@example.com", Duration.ofMinutes(15));
+		var sender = new SmtpVerificationMailSender(javaMailSender, "no-reply@example.com", Duration.ofMinutes(15),
+				"https://site.example");
 
 		assertThat(sender.sendVerificationCode(member, "123456", VerificationPurpose.REGISTRATION))
 				.isEqualTo(MailDelivery.SENT);
@@ -46,10 +48,34 @@ class SmtpMailSendersTest {
 	}
 
 	@Test
+	void shouldLinkToTheAppWithTheCodeAfterTheHashSoNoServerSeesIt() {
+		assertThat(mailFor(member, VerificationPurpose.REGISTRATION))
+				.contains("https://site.example/uygulama#adim=sifre&kod=123456&eposta=sporcu%40example.com");
+	}
+
+	@Test
+	void shouldOnlyConfirmTheAddressOfAMemberWhoChoseAPasswordAtSignUp() {
+		member.setPasswordHash("hash");
+
+		assertThat(mailFor(member, VerificationPurpose.REGISTRATION)).contains("#adim=onay&kod=123456");
+		assertThat(mailFor(member, VerificationPurpose.LOGIN)).contains("#adim=sifre&kod=123456");
+	}
+
+	private String mailFor(Member to, VerificationPurpose purpose) {
+		JavaMailSender server = mock(JavaMailSender.class);
+		new SmtpVerificationMailSender(server, "no-reply@example.com", Duration.ofMinutes(15), "https://site.example")
+				.sendVerificationCode(to, "123456", purpose);
+		var sent = ArgumentCaptor.forClass(SimpleMailMessage.class);
+		verify(server).send(sent.capture());
+		return sent.getValue().getText();
+	}
+
+	@Test
 	void shouldReportFailedInsteadOfThrowingWhenTheServerRefusesTheCode() {
 		doThrow(new MailAuthenticationException("Authentication failed")).when(javaMailSender)
 				.send(any(SimpleMailMessage.class));
-		var sender = new SmtpVerificationMailSender(javaMailSender, "no-reply@example.com", Duration.ofMinutes(15));
+		var sender = new SmtpVerificationMailSender(javaMailSender, "no-reply@example.com", Duration.ofMinutes(15),
+				"https://site.example");
 
 		assertThat(sender.sendVerificationCode(member, "123456", VerificationPurpose.REGISTRATION))
 				.isEqualTo(MailDelivery.FAILED);

@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 106-phone-sessions
+      author: s2000
+      comment: >-
+        Sessions opened in the phone app move forward while they are used; the website's keep their fixed length.
+      changes:
+        - addColumn:
+            tableName: member_session
+            columns:
+              - column: { name: phone, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }
+        - addColumn:
+            tableName: coach_session
+            columns:
+              - column: { name: phone, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }

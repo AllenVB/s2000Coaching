@@ -13,6 +13,7 @@ import com.s2000coaching.exception.BadRequestException;
 import com.s2000coaching.exception.UnauthorizedException;
 import com.s2000coaching.repository.CoachAccountRepository;
 import com.s2000coaching.repository.CoachSessionRepository;
+import com.s2000coaching.web.dto.CoachSessionResponse;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
@@ -163,6 +164,46 @@ class CoachAuthServiceTest {
 					.isInstanceOf(UnauthorizedException.class)
 					.hasMessageContaining("süresi doldu");
 			verify(sessionRepository).delete(session);
+		}
+
+		@Test
+		void shouldMoveThePhoneSessionForwardWhileItIsUsed() {
+			Instant opened = Instant.now().minus(Duration.ofDays(20));
+			var session = new CoachSession(UUID.randomUUID(), coach, Sha256.hex("tok"), opened,
+					opened.plus(Duration.ofHours(12)));
+			session.keepOnPhone(opened);
+			when(sessionRepository.findByTokenHash(Sha256.hex("tok"))).thenReturn(Optional.of(session));
+
+			coachAuthService.requireCoach("Bearer tok");
+
+			assertThat(session.getExpiresAt()).isAfter(Instant.now().plus(Duration.ofDays(29)));
+		}
+
+		@Test
+		void shouldLeaveTheWebsitesSessionAtItsFixedLength() {
+			Instant opened = Instant.now().minus(Duration.ofHours(1));
+			var session = new CoachSession(UUID.randomUUID(), coach, Sha256.hex("tok"), opened,
+					opened.plus(Duration.ofHours(12)));
+			Instant end = session.getExpiresAt();
+			when(sessionRepository.findByTokenHash(Sha256.hex("tok"))).thenReturn(Optional.of(session));
+
+			coachAuthService.requireCoach("Bearer tok");
+
+			assertThat(session.getExpiresAt()).isEqualTo(end);
+		}
+
+		@Test
+		void shouldGiveASessionOpenedInTheAppThePhonesLife() {
+			Instant opened = Instant.now();
+			var session = new CoachSession(UUID.randomUUID(), coach, Sha256.hex("tok"), opened,
+					opened.plus(Duration.ofHours(12)));
+			when(sessionRepository.findByTokenHash(Sha256.hex("tok"))).thenReturn(Optional.of(session));
+
+			var kept = coachAuthService.keepOnPhone(new CoachSessionResponse("tok", session.getExpiresAt(), null));
+
+			assertThat(session.isPhone()).isTrue();
+			assertThat(kept.token()).isEqualTo("tok");
+			assertThat(kept.expiresAt()).isEqualTo(session.getExpiresAt()).isAfter(opened.plus(Duration.ofDays(29)));
 		}
 
 		@Test

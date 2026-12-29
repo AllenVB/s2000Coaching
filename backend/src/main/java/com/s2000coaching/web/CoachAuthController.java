@@ -1,5 +1,6 @@
 package com.s2000coaching.web;
 
+import com.s2000coaching.config.ClientVersionInterceptor;
 import com.s2000coaching.service.CoachAuthService;
 import com.s2000coaching.web.dto.ChangeCoachPasswordRequest;
 import com.s2000coaching.web.dto.CoachLoginRequest;
@@ -25,8 +26,10 @@ public class CoachAuthController {
 	}
 
 	@PostMapping("/api/admin/auth/login")
-	public CoachSessionResponse login(@Valid @RequestBody CoachLoginRequest request) {
-		return coachAuthService.login(request.email(), request.password());
+	public CoachSessionResponse login(@Valid @RequestBody CoachLoginRequest request,
+			@RequestHeader(value = ClientVersionInterceptor.HEADER, required = false) String appBuild) {
+		CoachSessionResponse opened = coachAuthService.login(request.email(), request.password());
+		return ClientVersionInterceptor.isPhoneApp(appBuild) ? coachAuthService.keepOnPhone(opened) : opened;
 	}
 
 	@GetMapping("/api/admin/auth/me")

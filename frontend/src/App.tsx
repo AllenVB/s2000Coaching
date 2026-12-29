@@ -8,7 +8,7 @@ import { LandingPage } from '@/pages/LandingPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { trackEvent, trackPageView } from '@/lib/analytics'
 import { isNativeApp } from '@/lib/native'
-import { AdminRoutes, CalculatorsPage, LegalPage, LoginPage, MemberRoutes, OneRepMaxPage, ProteinPage } from '@/routes/areas'
+import { AdminRoutes, CalculatorsPage, LegalPage, LoginPage, MemberRoutes, OneRepMaxPage, OpenAppPage, ProteinPage } from '@/routes/areas'
 
 /**
  * Counts the public pages, and the moment the packages come into view (the first step towards buying). Renders
@@ -56,6 +56,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={native ? <Navigate to="/uye" replace /> : <LandingPage />} />
           <Route path="/giris" element={<LoginPage />} />
+          <Route path="/uygulama" element={<OpenAppPage />} />
           <Route path="/hesaplayicilar" element={<CalculatorsPage />} />
           <Route path="/hesaplayicilar/1rm" element={<OneRepMaxPage />} />
           <Route path="/hesaplayicilar/protein" element={<ProteinPage />} />
