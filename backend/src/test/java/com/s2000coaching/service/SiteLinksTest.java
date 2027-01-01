@@ -36,6 +36,16 @@ class SiteLinksTest {
 	}
 
 	@Test
+	void shouldAcceptOnlyTheStoresOwnAddressesForTheApp() {
+		assertThat(SiteLinks.appStore(" https://apps.apple.com/tr/app/kochub/id1 ")).isEqualTo("https://apps.apple.com/tr/app/kochub/id1");
+		assertThat(SiteLinks.googlePlay("play.google.com/store/apps/details?id=me.s2000coaching.app"))
+				.isEqualTo("https://play.google.com/store/apps/details?id=me.s2000coaching.app");
+		assertThat(SiteLinks.appStore("  ")).isNull();
+		assertThatThrownBy(() -> SiteLinks.appStore("https://play.google.com/store")).isInstanceOf(BadRequestException.class);
+		assertThatThrownBy(() -> SiteLinks.googlePlay("https://evil.example/play.google.com")).isInstanceOf(BadRequestException.class);
+	}
+
+	@Test
 	void shouldAcceptYoutubeAddressesOnYoutubeOnly() {
 		assertThat(SiteLinks.youtube("https://www.youtube.com/@s2000")).isEqualTo("https://www.youtube.com/@s2000");
 		assertThat(SiteLinks.youtube("youtu.be/abc")).isEqualTo("https://youtu.be/abc");

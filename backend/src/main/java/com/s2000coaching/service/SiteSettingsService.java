@@ -6,6 +6,7 @@ import com.s2000coaching.exception.NotFoundException;
 import com.s2000coaching.repository.SiteSettingRepository;
 import com.s2000coaching.web.dto.LegalDocumentResponse;
 import com.s2000coaching.web.dto.SiteSettingsResponse;
+import com.s2000coaching.web.dto.SiteSettingsResponse.AppLinks;
 import com.s2000coaching.web.dto.SiteSettingsResponse.LegalSummary;
 import com.s2000coaching.web.dto.SiteSettingsResponse.Social;
 import com.s2000coaching.web.dto.SiteSettingsResponse.Stat;
@@ -26,7 +27,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * What the coach edits about the public site without a deployment: social links, the figures at the
+ * What the coach edits about the public site without a deployment: social links, where the app is downloaded, the figures at the
  * top of the home page and the legal pages. A setting with no row is "not set" — the site shows its
  * built-in default, leaves the link out, or says the text is not published — and nothing is ever
  * made up to fill the gap.
@@ -39,6 +40,8 @@ public class SiteSettingsService {
 	static final String INSTAGRAM = "social.instagram";
 	static final String YOUTUBE = "social.youtube";
 	static final String WHATSAPP = "social.whatsapp";
+	static final String APP_IOS = "app.ios";
+	static final String APP_ANDROID = "app.android";
 	static final String STATS = "stats";
 	private static final String LEGAL_PREFIX = "legal.";
 
@@ -60,7 +63,7 @@ public class SiteSettingsService {
 				.map(document -> new LegalSummary(document.slug(), document.title(),
 						settings.containsKey(legalKey(document))))
 				.toList();
-		return new SiteSettingsResponse(social(settings), stats(settings), legal);
+		return new SiteSettingsResponse(social(settings), appLinks(settings), stats(settings), legal);
 	}
 
 	@Transactional(readOnly = true)
@@ -76,7 +79,7 @@ public class SiteSettingsService {
 		List<LegalDocumentResponse> legal = Arrays.stream(LegalDocument.values())
 				.map(document -> toResponse(document, settings.get(legalKey(document))))
 				.toList();
-		return new SiteSettingsResponse.Admin(social(settings), stats(settings), legal);
+		return new SiteSettingsResponse.Admin(social(settings), appLinks(settings), stats(settings), legal);
 	}
 
 	@Transactional
@@ -88,6 +91,15 @@ public class SiteSettingsService {
 		put(INSTAGRAM, instagram);
 		put(YOUTUBE, youtube);
 		put(WHATSAPP, whatsapp);
+		return adminSettings();
+	}
+
+	@Transactional
+	public SiteSettingsResponse.Admin updateAppLinks(UpdateSiteSettingsRequests.AppLinks request) {
+		String ios = SiteLinks.appStore(request.ios());
+		String android = SiteLinks.googlePlay(request.android());
+		put(APP_IOS, ios);
+		put(APP_ANDROID, android);
 		return adminSettings();
 	}
 
@@ -132,6 +144,10 @@ public class SiteSettingsService {
 
 	private static Social social(Map<String, SiteSetting> settings) {
 		return new Social(valueOf(settings, INSTAGRAM), valueOf(settings, YOUTUBE), valueOf(settings, WHATSAPP));
+	}
+
+	private static AppLinks appLinks(Map<String, SiteSetting> settings) {
+		return new AppLinks(valueOf(settings, APP_IOS), valueOf(settings, APP_ANDROID));
 	}
 
 	/** Null when never set; a stored list that no longer parses counts as never set rather than breaking the home page. */

@@ -17,6 +17,7 @@ import { useMemberMoods } from '@/api/moodApi'
 import { Button } from '@/components/ui/Button'
 import { textareaClasses } from '@/components/ui/FormField'
 import { attentionLink } from '@/lib/attentionLinks'
+import { monthAverages } from '@/lib/checkInAverages'
 import { formatDate, formatDateTime, todayIso } from '@/lib/date'
 import { summariseMonth } from '@/lib/memberMonth'
 import { formatAmount } from '@/lib/weeklyNutrition'
@@ -244,6 +245,7 @@ function MeasurementsCard({ memberId }: { memberId: string }) {
 function CheckInCard({ memberId }: { memberId: string }) {
   const { data: checkIns } = useMemberCheckIns(memberId)
   const latest = [...(checkIns ?? [])].sort((a, b) => b.weekStart.localeCompare(a.weekStart))[0]
+  const averages = monthAverages(checkIns ?? [], todayIso())
   return (
     <Card title="Haftalık takip" link="haftalik">
       {!checkIns ? (
@@ -252,15 +254,18 @@ function CheckInCard({ memberId }: { memberId: string }) {
         <Muted>Henüz haftalık takip girilmedi.</Muted>
       ) : (
         <>
-          <p className="text-xs text-text-muted">{formatDate(latest.weekStart)} haftası</p>
-          <dl className="mt-2 grid grid-cols-4 gap-2 text-center">
-            <Stat label="Uyku" value={`${latest.sleep}/5`} />
-            <Stat label="Stres" value={`${latest.stress}/5`} />
-            <Stat label="Enerji" value={`${latest.energy}/5`} />
-            <Stat label="Uyum" value={latest.dietAdherencePercent != null ? `%${latest.dietAdherencePercent}` : '—'} />
-          </dl>
+          <p className="text-xs text-text-muted">
+            {averages ? `Son 1 ayın ortalaması (1–5), ${averages.weeks} hafta` : `Son 1 ayda girmedi; sonuncusu ${formatDate(latest.weekStart)} haftası`}
+          </p>
+          {averages ? (
+            <dl className="mt-2 grid grid-cols-4 gap-2 text-center">
+              {averages.scales.map((scale) => (
+                <Stat key={scale.key} label={scale.label} value={scale.average.toLocaleString('tr-TR')} />
+              ))}
+            </dl>
+          ) : null}
           {latest.note ? <p className="mt-2 line-clamp-2 text-sm text-text-secondary">"{latest.note}"</p> : null}
-          {!latest.coachReply ? <p className="mt-2 text-xs text-warning">Yanıtını bekliyor.</p> : null}
+          {latest.note && !latest.coachReply ? <p className="mt-2 text-xs text-warning">Yanıtını bekliyor.</p> : null}
         </>
       )}
     </Card>

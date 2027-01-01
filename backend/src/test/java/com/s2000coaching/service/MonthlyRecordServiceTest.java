@@ -35,6 +35,8 @@ class MonthlyRecordServiceTest {
 	private MonthlyRecordRepository recordRepository;
 	@Mock
 	private MemberService memberService;
+	@Mock
+	private BodyCheckLimit checkLimit;
 
 	private MonthlyRecordService service;
 	private Member member;
@@ -43,7 +45,7 @@ class MonthlyRecordServiceTest {
 	void setUp() {
 		// The 28th of October 2026, Istanbul.
 		Clock clock = Clock.fixed(Instant.parse("2026-10-28T09:00:00Z"), ZoneId.of("Europe/Istanbul"));
-		service = new MonthlyRecordService(recordRepository, memberService, clock);
+		service = new MonthlyRecordService(recordRepository, memberService, checkLimit, clock);
 		member = new Member(UUID.randomUUID(), "uye@example.com", "Ahmet", "", 184, new BigDecimal("80"), "5 yıl",
 				MemberStatus.ACTIVE, Instant.now());
 		member.grantHealthDataConsent(Instant.now());
@@ -87,18 +89,14 @@ class MonthlyRecordServiceTest {
 	}
 
 	@Test
-	void shouldAllowFourTablesInAMonthAndRefuseAFifth() {
+	void shouldNotSaveATableWhenTheMonthHasAllItsChecks() {
+		LocalDate day = LocalDate.of(2026, 10, 28);
 		when(memberService.requireMember(member.getId())).thenReturn(member);
-		when(recordRepository.countByMemberIdAndPeriod(member.getId(), "2026-10")).thenReturn(3L);
-		when(recordRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
-		service.create(member.getId(), tableOn(null, LocalDate.of(2026, 10, 21), "80", null));
+		org.mockito.Mockito.doThrow(new ConflictException("dolu")).when(checkLimit).requireRoom(member.getId(), day);
 
-		when(recordRepository.countByMemberIdAndPeriod(member.getId(), "2026-10")).thenReturn(4L);
-		assertThatThrownBy(() -> service.create(member.getId(), tableOn(null, LocalDate.of(2026, 10, 28), "80", null)))
-				.isInstanceOf(ConflictException.class)
-				.hasMessageContaining("10/2026")
-				.hasMessageContaining("en fazla 4")
-				.hasMessageContaining("değiştirilemez");
+		assertThatThrownBy(() -> service.create(member.getId(), tableOn(null, day, "80", null)))
+				.isInstanceOf(ConflictException.class).hasMessage("dolu");
+		verify(recordRepository, never()).save(any());
 	}
 
 	@Test

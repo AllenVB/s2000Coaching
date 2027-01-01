@@ -48,6 +48,8 @@ class SiteSettingsServiceTest {
 		assertThat(site.social().instagram()).isNull();
 		assertThat(site.social().youtube()).isNull();
 		assertThat(site.social().whatsapp()).isNull();
+		assertThat(site.app().ios()).isNull();
+		assertThat(site.app().android()).isNull();
 		assertThat(site.stats()).isNull();
 		assertThat(site.legal()).hasSize(5).allSatisfy(document -> assertThat(document.published()).isFalse());
 	}
@@ -61,6 +63,26 @@ class SiteSettingsServiceTest {
 		assertThat(site.legal()).filteredOn(document -> document.slug().equals("kvkk"))
 				.singleElement().satisfies(document -> assertThat(document.published()).isTrue());
 		assertThat(site.toString()).doesNotContain("Çok uzun bir metin");
+	}
+
+	@Test
+	void shouldSaveTheStoreLinkAndRemoveABlankOne() {
+		when(repository.findAll()).thenReturn(List.of());
+		when(repository.findById("app.ios")).thenReturn(Optional.empty());
+
+		service.updateAppLinks(new UpdateSiteSettingsRequests.AppLinks("https://apps.apple.com/app/id1", ""));
+
+		verify(repository).save(org.mockito.ArgumentMatchers.argThat(setting -> setting.getKey().equals("app.ios")
+				&& setting.getValue().equals("https://apps.apple.com/app/id1")));
+		verify(repository).deleteById("app.android");
+	}
+
+	@Test
+	void shouldSaveNothingWhenOneOfTheStoreLinksIsWrong() {
+		assertThatThrownBy(() -> service.updateAppLinks(
+				new UpdateSiteSettingsRequests.AppLinks("https://apps.apple.com/app/id1", "https://evil.example")))
+				.isInstanceOf(BadRequestException.class);
+		verify(repository, never()).save(any());
 	}
 
 	@Test

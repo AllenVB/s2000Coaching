@@ -82,12 +82,41 @@ class CheckInServiceTest {
 		verify(coachNotifier).checkIn(member);
 	}
 
-	/** Changed answers are something new for the coach, so an old reply must not stand over them. */
 	@Test
-	void shouldClearTheCoachReplyWhenTheWeekIsSubmittedAgain() {
+	void shouldOnlyStoreAWeekWithoutANoteAndRingOnceTheNoteComes() {
+		member.grantHealthDataConsent(Instant.now());
+		when(checkInRepository.findByMemberIdAndWeekStart(member.getId(), MONDAY)).thenReturn(Optional.empty());
+		when(checkInRepository.save(any())).thenAnswer(call -> call.getArgument(0));
+		service.save(member, new UpsertCheckInRequest(TUESDAY, 4, 2, 3, 3, null, "  "));
+		verify(coachNotifier, never()).checkIn(any());
+
+		var stored = new CheckIn(UUID.randomUUID(), member, MONDAY, Instant.now());
+		stored.fill(4, 2, 3, 3, null, null, Instant.now());
+		when(checkInRepository.findByMemberIdAndWeekStart(member.getId(), MONDAY)).thenReturn(Optional.of(stored));
+		service.save(member, request(TUESDAY));
+		verify(coachNotifier).checkIn(member);
+	}
+
+	@Test
+	void shouldKeepTheCoachReplyWhenOnlyTheScoresAreCorrected() {
 		member.grantHealthDataConsent(Instant.now());
 		var existing = new CheckIn(UUID.randomUUID(), member, MONDAY, Instant.now());
-		existing.fill(3, 3, 3, 3, null, null, Instant.now());
+		existing.fill(3, 3, 3, 3, null, "iyi hafta", Instant.now());
+		existing.reply("Süper gidiyorsun", Instant.now());
+		when(checkInRepository.findByMemberIdAndWeekStart(member.getId(), MONDAY)).thenReturn(Optional.of(existing));
+
+		var response = service.save(member, request(TUESDAY));
+
+		assertThat(response.sleep()).isEqualTo(4);
+		assertThat(response.coachReply()).isEqualTo("Süper gidiyorsun");
+	}
+
+	/** A changed note is something new for the coach, so an old reply must not stand over it. */
+	@Test
+	void shouldClearTheCoachReplyWhenTheNoteChanges() {
+		member.grantHealthDataConsent(Instant.now());
+		var existing = new CheckIn(UUID.randomUUID(), member, MONDAY, Instant.now());
+		existing.fill(3, 3, 3, 3, null, "zor hafta", Instant.now());
 		existing.reply("Süper gidiyorsun", Instant.now());
 		when(checkInRepository.findByMemberIdAndWeekStart(member.getId(), MONDAY)).thenReturn(Optional.of(existing));
 
@@ -97,7 +126,7 @@ class CheckInServiceTest {
 		assertThat(response.coachRepliedAt()).isNull();
 		assertThat(response.sleep()).isEqualTo(4);
 		verify(checkInRepository, never()).save(any());
-		// Correcting a week already sent does not ring the coach again.
+		// The coach already heard about this week's note.
 		verify(coachNotifier, never()).checkIn(any());
 	}
 

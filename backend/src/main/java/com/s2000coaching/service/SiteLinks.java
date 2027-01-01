@@ -17,6 +17,8 @@ final class SiteLinks {
 	private static final Set<String> INSTAGRAM_HOSTS = Set.of("instagram.com", "www.instagram.com");
 	private static final Set<String> YOUTUBE_HOSTS = Set.of("youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be");
 	private static final Set<String> WHATSAPP_HOSTS = Set.of("wa.me", "api.whatsapp.com");
+	private static final Set<String> APP_STORE_HOSTS = Set.of("apps.apple.com");
+	private static final Set<String> GOOGLE_PLAY_HOSTS = Set.of("play.google.com");
 	private static final Pattern INSTAGRAM_USER = Pattern.compile("[A-Za-z0-9._]{1,30}");
 
 	private SiteLinks() {
@@ -64,6 +66,18 @@ final class SiteLinks {
 			throw new BadRequestException("WhatsApp için ülke koduyla bir telefon numarası yaz (örn. +90 555 111 22 33).");
 		}
 		return "https://wa.me/" + digits;
+	}
+
+	/** The app's page on apps.apple.com; blank means "not published yet". */
+	static String appStore(String raw) {
+		String value = trimmed(raw);
+		return value == null ? null : onHost(value, APP_STORE_HOSTS, "App Store (apps.apple.com)");
+	}
+
+	/** The app's page on play.google.com; blank means "not published yet". */
+	static String googlePlay(String raw) {
+		String value = trimmed(raw);
+		return value == null ? null : onHost(value, GOOGLE_PLAY_HOSTS, "Google Play (play.google.com)");
 	}
 
 	private static String trimmed(String raw) {

@@ -77,8 +77,16 @@ public class CheckIn {
 		this.updatedAt = now;
 	}
 
+	/**
+	 * The week's answers. The scores are only kept; the note is what the coach answers, so a changed note drops the
+	 * earlier reply and waits again, while corrected scores leave the reply where it is.
+	 */
 	public void fill(int sleep, int stress, int energy, int hunger, Integer dietAdherencePercent, String note,
 			Instant now) {
+		if (!java.util.Objects.equals(this.note, note)) {
+			this.coachReply = null;
+			this.coachRepliedAt = null;
+		}
 		this.sleep = sleep;
 		this.stress = stress;
 		this.energy = energy;
@@ -86,10 +94,6 @@ public class CheckIn {
 		this.dietAdherencePercent = dietAdherencePercent;
 		this.note = note;
 		this.updatedAt = now;
-		// Changed answers are a new thing for the coach to read, so any earlier reply no longer
-		// answers them and the check-in goes back to "waiting".
-		this.coachReply = null;
-		this.coachRepliedAt = null;
 	}
 
 	public void reply(String reply, Instant now) {

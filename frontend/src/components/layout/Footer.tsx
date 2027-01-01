@@ -2,6 +2,7 @@ import type { MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 import { usePublicSite } from '@/api/siteApi'
+import { useStoreLinks } from '@/components/layout/AppDownload'
 import { BRAND_INITIALS, BRAND_NAME } from '@/lib/brand'
 import { usePricingCategory } from '@/context/PricingCategoryContext'
 import { isPlainLeftClick, navigateToSection } from '@/lib/scroll'
@@ -37,6 +38,7 @@ const legal: FooterLink[] = [
 export function Footer() {
   const { setCategory } = usePricingCategory()
   const { data: site } = usePublicSite()
+  const stores = useStoreLinks()
   // Only the links the coach has set: an empty icon that goes nowhere is worse than none.
   const socials = [
     { label: 'Instagram', href: site?.social.instagram },
@@ -79,8 +81,8 @@ export function Footer() {
 
         <div className="flex flex-col items-center justify-between gap-4 pt-8 text-xs text-text-muted sm:flex-row">
           <span>© 2026 {BRAND_NAME}. Tüm hakları saklıdır.</span>
-          <div className="flex items-center gap-6">
-            {socials.map((link) => (
+          <div className="flex flex-wrap items-center justify-center gap-x-6">
+            {[...stores, ...socials].map((link) => (
               <a
                 key={link.label}
                 href={link.href}

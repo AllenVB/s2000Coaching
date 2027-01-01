@@ -37,12 +37,15 @@ class MeasurementServiceTest {
 	@Mock
 	private MemberService memberService;
 
+	@Mock
+	private BodyCheckLimit checkLimit;
+
 	private MeasurementService measurementService;
 	private Member member;
 
 	@BeforeEach
 	void setUp() {
-		measurementService = new MeasurementService(measurementRepository, memberService);
+		measurementService = new MeasurementService(measurementRepository, memberService, checkLimit);
 		member = new Member(UUID.randomUUID(), "sporcu@example.com", "Ahmet Yılmaz", "+905551112233", 182,
 				new BigDecimal("84.50"), "5 yıl fitness", MemberStatus.ACTIVE, Instant.now());
 	}
@@ -91,6 +94,20 @@ class MeasurementServiceTest {
 
 			assertThat(response.id()).isEqualTo(existing.getId());
 			assertThat(existing.getWeightKg()).isEqualByComparingTo("80.0");
+			verify(measurementRepository, never()).save(any());
+			// Correcting a day is no new check.
+			verify(checkLimit, never()).requireRoom(any(), any());
+		}
+
+		@Test
+		void shouldNotStoreANewDayWhenTheMonthHasAllItsChecks() {
+			member.grantHealthDataConsent(Instant.now());
+			when(measurementRepository.findByMemberIdAndMeasuredOn(member.getId(), TODAY)).thenReturn(Optional.empty());
+			org.mockito.Mockito.doThrow(new com.s2000coaching.exception.ConflictException("dolu"))
+					.when(checkLimit).requireRoom(member.getId(), TODAY);
+
+			assertThatThrownBy(() -> measurementService.save(member, request("80.0")))
+					.isInstanceOf(com.s2000coaching.exception.ConflictException.class);
 			verify(measurementRepository, never()).save(any());
 		}
 

@@ -16,13 +16,23 @@ public interface MeasurementRepository extends JpaRepository<Measurement, UUID> 
 
 	void deleteAllByMemberId(UUID memberId);
 
-	/** Active members whose newest check-in is older than {@code cutoff}, or who have none. */
+	/** The days from {@code from} to {@code to} this member has a row for. */
+	@Query("select x.measuredOn from Measurement x where x.member.id = :memberId and x.measuredOn between :from and :to")
+	List<LocalDate> findDaysBetween(@org.springframework.data.repository.query.Param("memberId") UUID memberId,
+			@org.springframework.data.repository.query.Param("from") LocalDate from,
+			@org.springframework.data.repository.query.Param("to") LocalDate to);
+
+	/** Active members without a weight or a table of measures since {@code cutoff}. */
 	@Query("""
 			select m.id from Member m
 			where m.status = com.s2000coaching.domain.MemberStatus.ACTIVE
 			  and not exists (
 			    select 1 from Measurement x
 			    where x.member = m and x.measuredOn >= :cutoff
+			  )
+			  and not exists (
+			    select 1 from MonthlyRecord r
+			    where r.member = m and r.recordedOn >= :cutoff
 			  )
 			""")
 	List<UUID> findActiveMemberIdsWithoutMeasurementSince(LocalDate cutoff);

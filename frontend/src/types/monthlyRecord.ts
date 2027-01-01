@@ -35,7 +35,7 @@ export const FIGURES: { key: FigureKey; label: string; unit: string }[] = [
 ]
 
 /** Most tables one member can enter in one month; the server checks the same. */
-export const MAX_PER_MONTH = 4
+export const MAX_PER_MONTH = 3
 
 /** How many tables a month already holds. */
 export function countInMonth(records: MonthlyRecord[], period: string): number {

@@ -6,6 +6,7 @@ import com.s2000coaching.domain.OrderStatus;
 import com.s2000coaching.repository.CheckInRepository;
 import com.s2000coaching.repository.FormCheckRepository;
 import com.s2000coaching.repository.MonthlyRecordRepository;
+import com.s2000coaching.repository.MeasurementRepository;
 import com.s2000coaching.repository.MemberActivityRepository;
 import com.s2000coaching.repository.MemberIntakeRepository;
 import com.s2000coaching.repository.WeeklyNutritionRepository;
@@ -57,6 +58,7 @@ public class AttentionService {
 	private final MessageService messageService;
 	private final DailyMoodService dailyMoodService;
 	private final AppointmentService appointmentService;
+	private final MeasurementRepository measurementRepository;
 	private final Clock clock;
 
 	public AttentionService(MemberRepository memberRepository, WorkoutLogRepository workoutLogRepository,
@@ -66,7 +68,8 @@ public class AttentionService {
 			MembershipRepository membershipRepository, OrderRepository orderRepository,
 			CheckInRepository checkInRepository, FormCheckRepository formCheckRepository, MemberQuestionnaireRepository questionnaireRepository,
 			MessageService messageService, MemberActivityRepository activityRepository, DailyMoodService dailyMoodService,
-			AppointmentService appointmentService, Clock clock) {
+			AppointmentService appointmentService, MeasurementRepository measurementRepository, Clock clock) {
+		this.measurementRepository = measurementRepository;
 		this.appointmentService = appointmentService;
 		this.dailyMoodService = dailyMoodService;
 		this.activityRepository = activityRepository;
@@ -92,11 +95,10 @@ public class AttentionService {
 		ZoneId zone = clock.getZone();
 
 		Map<UUID, LocalDate> lastWorkout = dates(workoutLogRepository.latestPerformedOnPerMember());
-		// Body figures are entered once a month now, so "the last measurement" is the end of the newest month with a table.
-		Map<UUID, LocalDate> lastMeasurement = new HashMap<>();
-		for (Object[] row : monthlyRecordRepository.latestPeriodPerMember()) {
-			lastMeasurement.put((UUID) row[0], java.time.YearMonth.parse((String) row[1]).atEndOfMonth());
-		}
+		// A body check is a weight or a table of measures, whichever is newer.
+		Map<UUID, LocalDate> lastMeasurement = dates(monthlyRecordRepository.latestRecordedOnPerMember());
+		dates(measurementRepository.latestMeasuredOnPerMember())
+				.forEach((id, day) -> lastMeasurement.merge(id, day, (a, b) -> a.isAfter(b) ? a : b));
 		Map<UUID, LocalDate> lastIntake = lastFoodDay(intakeRepository.latestConsumedOnPerMember(),
 				weeklyNutritionRepository.latestWeekStartPerMember());
 		Map<UUID, LocalDate> membershipEnd = dates(membershipRepository.latestEndPerMember());

@@ -16,8 +16,12 @@ public interface CheckInRepository extends JpaRepository<CheckIn, UUID> {
 
 	void deleteAllByMemberId(UUID memberId);
 
-	/** Members with a check-in the coach has not answered, for the attention panel. */
-	@Query("select distinct c.member.id from CheckIn c where c.coachReply is null")
+	/** Notes the coach has not answered, longest waiting first; a week without a note needs no answer. */
+	@Query("select c from CheckIn c join fetch c.member where c.coachReply is null and c.note is not null order by c.updatedAt")
+	List<CheckIn> findAllWaitingForReply();
+
+	/** Members with a note the coach has not answered, for the attention panel. */
+	@Query("select distinct c.member.id from CheckIn c where c.coachReply is null and c.note is not null")
 	List<UUID> findMemberIdsWithUnansweredCheckIn();
 
 	/** The newest week each member reported, in one pass for the reminder job. */

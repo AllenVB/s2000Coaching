@@ -12,6 +12,10 @@ public interface FormCheckRepository extends JpaRepository<FormCheck, UUID> {
 
 	void deleteAllByMemberId(UUID memberId);
 
+	/** Videos the coach has not answered, longest waiting first. */
+	@Query("select f from FormCheck f join fetch f.member where f.coachReply is null order by f.createdAt")
+	List<FormCheck> findAllWaitingForReply();
+
 	@Query("select distinct f.member.id from FormCheck f where f.coachReply is null")
 	List<UUID> findMemberIdsWithUnansweredFormCheck();
 }

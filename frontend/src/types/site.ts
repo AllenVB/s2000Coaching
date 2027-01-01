@@ -5,6 +5,12 @@ export interface SiteSocial {
   whatsapp: string | null
 }
 
+/** The phone app's pages in the stores; null until the app is published there and the coach has added the link. */
+export interface SiteAppLinks {
+  ios: string | null
+  android: string | null
+}
+
 export interface SiteStat {
   label: string
   value: string
@@ -26,6 +32,8 @@ export interface LegalSummary {
  */
 export interface SiteSettings {
   social: SiteSocial
+  /** Absent from a server older than this page. */
+  app?: SiteAppLinks
   stats: SiteStat[] | null
   legal: LegalSummary[]
 }
@@ -40,6 +48,8 @@ export interface LegalDocument {
 
 export interface AdminSiteSettings {
   social: SiteSocial
+  /** Absent from a server older than this page. */
+  app?: SiteAppLinks
   stats: SiteStat[] | null
   legal: LegalDocument[]
 }

@@ -13,14 +13,17 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Member check-ins. The coach reads them; only the member writes them. */
+/** The member's weight, with any measures taken with it. The coach reads them; only the member writes them. */
 @Service
 public class MeasurementService {
 
 	private final MeasurementRepository measurementRepository;
 	private final MemberService memberService;
+	private final BodyCheckLimit checkLimit;
 
-	public MeasurementService(MeasurementRepository measurementRepository, MemberService memberService) {
+	public MeasurementService(MeasurementRepository measurementRepository, MemberService memberService,
+			BodyCheckLimit checkLimit) {
+		this.checkLimit = checkLimit;
 		this.measurementRepository = measurementRepository;
 		this.memberService = memberService;
 	}
@@ -39,8 +42,8 @@ public class MeasurementService {
 	}
 
 	/**
-	 * Saves the check-in, replacing an existing one for the same date so a correction does not
-	 * create a second row for that day.
+	 * Saves the day's weight, replacing an existing one for the same date so a correction does not
+	 * create a second row for that day. A new day needs room in its month ({@link BodyCheckLimit}).
 	 */
 	@Transactional
 	public MeasurementResponse save(Member member, UpsertMeasurementRequest request) {
@@ -52,8 +55,11 @@ public class MeasurementService {
 		Instant now = Instant.now();
 		Measurement measurement = measurementRepository
 				.findByMemberIdAndMeasuredOn(member.getId(), request.measuredOn())
-				.orElseGet(() -> measurementRepository.save(new Measurement(
-						UUID.randomUUID(), member, request.measuredOn(), request.weightKg(), now)));
+				.orElseGet(() -> {
+					checkLimit.requireRoom(member.getId(), request.measuredOn());
+					return measurementRepository.save(new Measurement(
+							UUID.randomUUID(), member, request.measuredOn(), request.weightKg(), now));
+				});
 
 		measurement.setWeightKg(request.weightKg());
 		measurement.setWaistCm(request.waistCm());

@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 
-/** The bodies of the three things the coach can change about the public site. */
+/** The bodies of the things the coach can change about the public site. */
 public final class UpdateSiteSettingsRequests {
 
 	private UpdateSiteSettingsRequests() {
@@ -16,6 +16,10 @@ public final class UpdateSiteSettingsRequests {
 			@Size(max = 200) String instagram,
 			@Size(max = 200) String youtube,
 			@Size(max = 200) String whatsapp) {
+	}
+
+	/** The app's pages in the stores; blank clears a link. */
+	public record AppLinks(@Size(max = 300) String ios, @Size(max = 300) String android) {
 	}
 
 	/** {@code stats} null puts the built-in figures back; an empty list shows none. */

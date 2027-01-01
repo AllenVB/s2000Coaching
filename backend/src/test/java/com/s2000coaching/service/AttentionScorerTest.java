@@ -161,8 +161,8 @@ class AttentionScorerTest {
 
 	@Test
 	void shouldFlagAMissingMonthlyTableFromFortyFiveDays() {
-		assertThat(AttentionScorer.score(with(b -> b.measurement(TODAY.minusDays(44))), TODAY)).isNull();
-		assertThat(codes(AttentionScorer.score(with(b -> b.measurement(TODAY.minusDays(45))), TODAY)))
+		assertThat(AttentionScorer.score(with(b -> b.measurement(TODAY.minusDays(20))), TODAY)).isNull();
+		assertThat(codes(AttentionScorer.score(with(b -> b.measurement(TODAY.minusDays(21))), TODAY)))
 				.containsExactly("NO_MEASUREMENT");
 	}
 

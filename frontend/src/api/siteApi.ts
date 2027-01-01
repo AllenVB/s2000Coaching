@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAdminAuth } from '@/context/AdminAuthContext'
 import { adminHeaders } from '@/lib/adminSession'
 import { apiFetch } from '@/lib/api'
-import type { AdminSiteSettings, LegalDocument, SiteSettings, SiteSocial, SiteStat } from '@/types/site'
+import type { AdminSiteSettings, LegalDocument, SiteAppLinks, SiteSettings, SiteSocial, SiteStat } from '@/types/site'
 
 /** The public site's editable facts. Visitors never need a session, and a failure must not break the page. */
 export function usePublicSite() {
@@ -59,6 +59,13 @@ export function useUpdateSocial() {
   return useSiteUpdate<SiteSocial>(
     () => '/api/admin/site-settings/social',
     (input) => ({ instagram: input.instagram ?? '', youtube: input.youtube ?? '', whatsapp: input.whatsapp ?? '' }),
+  )
+}
+
+export function useUpdateAppLinks() {
+  return useSiteUpdate<SiteAppLinks>(
+    () => '/api/admin/site-settings/app-links',
+    (input) => ({ ios: input.ios ?? '', android: input.android ?? '' }),
   )
 }
 

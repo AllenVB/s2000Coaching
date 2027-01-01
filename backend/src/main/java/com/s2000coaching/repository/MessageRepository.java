@@ -50,6 +50,10 @@ public interface MessageRepository extends JpaRepository<Message, UUID> {
 			""")
 	List<MemberUnreadCount> countUnreadPerMember(@Param("sender") MessageSender sender);
 
+	/** Every message of one side the other has not opened, oldest first. */
+	@Query("select m from Message m join fetch m.member where m.sender = :sender and m.readAt is null order by m.createdAt")
+	List<Message> findAllUnread(@Param("sender") MessageSender sender);
+
 	void deleteAllByMemberId(UUID memberId);
 
 	List<Message> findAllByCreatedAtAfterOrderByCreatedAtAsc(java.time.Instant after);

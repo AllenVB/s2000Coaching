@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { useStoreLinks } from '@/components/layout/AppDownload'
 import { appAddress, readAppLink } from '@/lib/appLink'
 import { BRAND_NAME } from '@/lib/brand'
 import { usePageMeta } from '@/lib/pageMeta'
@@ -11,6 +12,7 @@ import { usePageMeta } from '@/lib/pageMeta'
  */
 export function OpenAppPage() {
   usePageMeta({ title: `Uygulamada Aç — ${BRAND_NAME}`, noindex: true })
+  const stores = useStoreLinks()
   const [link] = useState(() => readAppLink(window.location.hash))
 
   // The code should not stay in the address bar or the browser's history.
@@ -38,6 +40,11 @@ export function OpenAppPage() {
       >
         KoçHub'ı aç
       </a>
+      {stores.map((store) => (
+        <a key={store.label} href={store.href} className="mt-4 text-sm font-semibold text-primary hover:underline">
+          Uygulama yok mu? {store.label}
+        </a>
+      ))}
       <Link to="/giris" className="mt-4 text-sm font-semibold text-text-secondary hover:text-text-primary">
         Siteden giriş yap
       </Link>
