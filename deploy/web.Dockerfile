@@ -13,7 +13,9 @@ ARG VITE_API_BASE_URL=
 ARG VITE_APP_TIME_ZONE=Europe/Istanbul
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
     VITE_APP_TIME_ZONE=$VITE_APP_TIME_ZONE
-RUN npm run build
+# Only Vite, not `npm run build`: that also type-checks, which needs more memory than a 1 GB server has (Node stops at
+# about 440 MB there). CI runs the full `npm run build` on every pull request, so the types are checked before this.
+RUN npx vite build
 
 FROM caddy:2-alpine
 COPY --from=build /app/dist /srv
