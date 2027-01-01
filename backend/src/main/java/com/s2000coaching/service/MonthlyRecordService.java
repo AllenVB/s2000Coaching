@@ -18,8 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The body tables ("Verilerim"): up to {@link #MAX_PER_MONTH} sets of body figures per member per month, each on its
- * own date. The member fills them in; the coach can read, add, correct and delete them on the member's behalf.
+ * The body tables ("Verilerim"): sets of body figures, each on its own date, as often as {@link BodyCheckLimit}
+ * allows. The member fills them in; the coach can read, add, correct and delete them on the member's behalf.
  *
  * <p>Body figures are health data, so — like measurements — nothing is written before the member
  * has consented to that. Deleting is always allowed: withdrawing data must not depend on consent.
@@ -29,9 +29,12 @@ public class MonthlyRecordService implements MemberDataEraser {
 
 	private final MonthlyRecordRepository recordRepository;
 	private final MemberService memberService;
+	private final BodyCheckLimit checkLimit;
 	private final Clock clock;
 
-	public MonthlyRecordService(MonthlyRecordRepository recordRepository, MemberService memberService, Clock clock) {
+	public MonthlyRecordService(MonthlyRecordRepository recordRepository, MemberService memberService,
+			BodyCheckLimit checkLimit, Clock clock) {
+		this.checkLimit = checkLimit;
 		this.recordRepository = recordRepository;
 		this.memberService = memberService;
 		this.clock = clock;
@@ -50,12 +53,9 @@ public class MonthlyRecordService implements MemberDataEraser {
 		return list(memberId);
 	}
 
-	/** Most tables one member can have in one month. */
-	public static final int MAX_PER_MONTH = 4;
-
 	/**
 	 * Adds a table. What a member has saved cannot be changed by the member afterwards — they are asked to be sure
-	 * before saving — so a date that already has one, or a month that already holds {@link #MAX_PER_MONTH}, is a
+	 * before saving — so a date that already has one, or a month that already has all its checks, is a
 	 * conflict; only the coach corrects a row.
 	 */
 	@Transactional
@@ -68,15 +68,11 @@ public class MonthlyRecordService implements MemberDataEraser {
 		if (date.isAfter(today)) {
 			throw new BadRequestException("Gelecekteki bir tarih için veri girilemez.");
 		}
-		String period = YearMonth.from(date).toString();
 		if (recordRepository.existsByMemberIdAndRecordedOn(memberId, date)) {
 			throw new ConflictException(date.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))
 					+ " için zaten bir kayıt var. Girilen veriler sonradan değiştirilemez; düzeltme gerekiyorsa koçuna yaz.");
 		}
-		if (recordRepository.countByMemberIdAndPeriod(memberId, period) >= MAX_PER_MONTH) {
-			throw new ConflictException(label(period) + " için en fazla " + MAX_PER_MONTH
-					+ " kayıt girilebilir. Girilen veriler sonradan değiştirilemez; düzeltme gerekiyorsa koçuna yaz.");
-		}
+		checkLimit.requireRoom(memberId, date);
 
 		Instant now = Instant.now();
 		MonthlyRecord record = recordRepository.save(new MonthlyRecord(UUID.randomUUID(), member, date, now));

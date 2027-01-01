@@ -15,8 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AdminDashboardService {
 
-	/** A member who has not checked in for this long is the one the coach should chase. */
-	static final int STALE_AFTER_DAYS = 10;
+	/** Body checks are every two weeks; a member this long without one is the one the coach should chase. */
+	static final int STALE_AFTER_DAYS = 17;
 
 	private final MemberRepository memberRepository;
 	private final OrderRepository orderRepository;

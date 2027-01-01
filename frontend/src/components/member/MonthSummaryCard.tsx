@@ -32,7 +32,7 @@ export function MonthSummaryCard() {
     todayIso(),
   )
   const delta = summary.workoutDays - summary.previousWorkoutDays
-  // Weight comes from the body tables (up to four a month): its change is from the last one to the one before.
+  // Weight comes from the body tables (up to three a month): its change is from the last one to the one before.
   const weight = trendsOf(monthly ?? []).find((trend) => trend.key === 'weightKg')
 
   return (

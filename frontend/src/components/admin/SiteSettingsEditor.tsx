@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react'
 
-import { useAdminSiteSettings, useUpdateLegal, useUpdateSocial } from '@/api/siteApi'
+import { useAdminSiteSettings, useUpdateAppLinks, useUpdateLegal, useUpdateSocial } from '@/api/siteApi'
 import { Button } from '@/components/ui/Button'
 import { Field, inputClasses, textareaClasses } from '@/components/ui/FormField'
 import { formatDate } from '@/lib/date'
 import { hasTemplate, legalTemplate, type LegalTemplateDetails } from '@/lib/legalTemplates'
 import type { AdminSiteSettings, LegalDocument } from '@/types/site'
 
-/** What the public site shows, edited without a deployment: social links, home-page figures, legal pages. */
+/** What the public site shows, edited without a deployment: social links, the app's store pages, home-page figures, legal pages. */
 export function SiteSettingsEditor() {
   const { data, isLoading, error } = useAdminSiteSettings()
 
@@ -24,6 +24,7 @@ export function SiteSettingsEditor() {
 
   return (
     <>
+      <AppLinksCard settings={data} />
       <SocialCard settings={data} />
       <LegalCard documents={data.legal} />
     </>
@@ -73,6 +74,42 @@ function SocialCard({ settings }: { settings: AdminSiteSettings }) {
         </Field>
         <Field label="WhatsApp" hint="Telefon numarası (+90 555 111 22 33) ya da wa.me adresi">
           <input value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} type="text" autoComplete="off" className={inputClasses} />
+        </Field>
+        <div className="flex items-center gap-3">
+          <Button type="submit" size="sm" disabled={update.isPending}>
+            {update.isPending ? 'Kaydediliyor…' : 'Kaydet'}
+          </Button>
+          <Status pending={update.isPending} error={update.error} saved={update.isSuccess} />
+        </div>
+      </form>
+    </Card>
+  )
+}
+
+/* ---------- the app in the stores ---------- */
+
+function AppLinksCard({ settings }: { settings: AdminSiteSettings }) {
+  const update = useUpdateAppLinks()
+  const [ios, setIos] = useState(settings.app?.ios ?? '')
+  const [android, setAndroid] = useState(settings.app?.android ?? '')
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    update.mutate({ ios, android })
+  }
+
+  return (
+    <Card title="Uygulama Bağlantıları">
+      <p className="mt-2 text-xs leading-relaxed text-text-secondary">
+        KoçHub mağazada yayına girince bağlantısını buraya yapıştır. Ana sayfada, sitenin altında ve öğrencinin Ana
+        Menüsünde "Uygulamayı indir" düğmesi çıkar; boşken hiçbir yerde görünmez.
+      </p>
+      <form className="mt-4 max-w-xl space-y-4" onSubmit={submit}>
+        <Field label="App Store" hint="https://apps.apple.com/… adresi">
+          <input value={ios} onChange={(event) => setIos(event.target.value)} type="text" autoComplete="off" className={inputClasses} />
+        </Field>
+        <Field label="Google Play" hint="https://play.google.com/… adresi">
+          <input value={android} onChange={(event) => setAndroid(event.target.value)} type="text" autoComplete="off" className={inputClasses} />
         </Field>
         <div className="flex items-center gap-3">
           <Button type="submit" size="sm" disabled={update.isPending}>

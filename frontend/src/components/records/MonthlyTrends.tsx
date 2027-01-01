@@ -61,7 +61,7 @@ export function MonthlyTrends({ records }: { records: MonthlyRecord[] }) {
           </>
         ) : (
           <p className="text-xs text-text-secondary">
-            İlk tablon kayıtlı. Gelişimini görmek için bir sonraki ölçünü de gir (ayda en fazla 4 kayıt); aradaki fark burada çizilecek.
+            İlk tablon kayıtlı. Gelişimini görmek için bir sonraki ölçünü de gir (2 haftada bir); aradaki fark burada çizilecek.
           </p>
         )}
       </header>

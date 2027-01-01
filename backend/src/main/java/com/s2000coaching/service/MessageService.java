@@ -153,6 +153,40 @@ public class MessageService {
 		return new ReplyStats(replies == 0 ? null : (int) (totalMinutes / replies), replies, waiting);
 	}
 
+	/** The unopened messages of each member, oldest first, with their files. */
+	@Transactional(readOnly = true)
+	public Map<Member, List<MessageResponse>> unreadByMember() {
+		List<Message> unread = messageRepository.findAllUnread(MessageSender.MEMBER);
+		Map<UUID, Member> members = new java.util.LinkedHashMap<>();
+		Map<UUID, List<Message>> byMember = new HashMap<>();
+		for (Message message : unread) {
+			UUID id = message.getMember().getId();
+			members.putIfAbsent(id, message.getMember());
+			byMember.computeIfAbsent(id, key -> new java.util.ArrayList<>()).add(message);
+		}
+		Map<UUID, com.s2000coaching.domain.MessageAttachment> files = filesOf(unread);
+		Map<Member, List<MessageResponse>> result = new java.util.LinkedHashMap<>();
+		members.forEach((id, member) -> result.put(member,
+				byMember.get(id).stream().map(message -> withFile(message, files)).toList()));
+		return result;
+	}
+
+	/**
+	 * Answers the messages the coach has in front of them, without opening the thread: the ones written until
+	 * {@code seenUntil} become read, a later one still waits. A blank {@code reply} sends nothing.
+	 */
+	@Transactional
+	public void answer(UUID memberId, String reply, Instant seenUntil) {
+		memberService.requireMember(memberId);
+		if (reply != null && !reply.isBlank()) {
+			sendAsCoach(memberId, reply);
+		}
+		Instant now = Instant.now();
+		messageRepository.findAllByMemberIdAndSenderAndReadAtIsNull(memberId, MessageSender.MEMBER).stream()
+				.filter(message -> !message.getCreatedAt().isAfter(seenUntil))
+				.forEach(message -> message.markRead(now));
+	}
+
 	private MessageSender lastSender(UUID memberId) {
 		List<Message> thread = messageRepository.findAllByMemberIdOrderByCreatedAtAsc(memberId);
 		return thread.isEmpty() ? null : thread.getLast().getSender();
@@ -246,16 +280,20 @@ public class MessageService {
 
 	private List<MessageResponse> thread(UUID memberId) {
 		List<Message> messages = messageRepository.findAllByMemberIdOrderByCreatedAtAsc(memberId);
-		Map<UUID, com.s2000coaching.domain.MessageAttachment> files = attachments
-				.findAllByMessageIdIn(messages.stream().map(Message::getId).toList()).stream()
+		Map<UUID, com.s2000coaching.domain.MessageAttachment> files = filesOf(messages);
+		return messages.stream().map(message -> withFile(message, files)).toList();
+	}
+
+	private Map<UUID, com.s2000coaching.domain.MessageAttachment> filesOf(List<Message> messages) {
+		return attachments.findAllByMessageIdIn(messages.stream().map(Message::getId).toList()).stream()
 				.collect(Collectors.toMap(com.s2000coaching.domain.MessageAttachment::getMessageId, attachment -> attachment));
-		return messages.stream()
-				.map(message -> {
-					MessageResponse response = MessageResponse.from(message);
-					var file = files.get(message.getId());
-					return file == null ? response : response.withAttachment(attachmentOf(file));
-				})
-				.toList();
+	}
+
+	private static MessageResponse withFile(Message message,
+			Map<UUID, com.s2000coaching.domain.MessageAttachment> files) {
+		MessageResponse response = MessageResponse.from(message);
+		var file = files.get(message.getId());
+		return file == null ? response : response.withAttachment(attachmentOf(file));
 	}
 
 	static MessageResponse.Attachment attachmentOf(com.s2000coaching.domain.MessageAttachment file) {

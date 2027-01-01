@@ -54,7 +54,7 @@ public class CheckInService implements MemberDataEraser {
 		return listForMember(memberId);
 	}
 
-	/** Submitting a week again replaces it, and an earlier coach reply no longer applies. */
+	/** Submitting a week again replaces it. The scores are only stored; the coach hears about a note, once. */
 	@Transactional
 	public CheckInResponse save(Member member, UpsertCheckInRequest request) {
 		if (!member.hasHealthDataConsent()) {
@@ -65,12 +65,12 @@ public class CheckInService implements MemberDataEraser {
 		Instant now = Instant.now(clock);
 		var existing = checkInRepository.findByMemberIdAndWeekStart(member.getId(), week);
 		CheckIn checkIn = existing.orElseGet(() -> checkInRepository.save(new CheckIn(UUID.randomUUID(), member, week, now)));
-		if (existing.isEmpty()) {
-			// A new week rings; correcting one already sent does not.
+		String note = blankToNull(request.note());
+		if (note != null && checkIn.getNote() == null) {
 			coachNotifier.checkIn(member);
 		}
 		checkIn.fill(request.sleep(), request.stress(), request.energy(), request.hunger(),
-				request.dietAdherencePercent(), blankToNull(request.note()), now);
+				request.dietAdherencePercent(), note, now);
 		return CheckInResponse.from(checkIn);
 	}
 

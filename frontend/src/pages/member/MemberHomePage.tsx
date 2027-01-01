@@ -4,6 +4,7 @@ import type { ComponentType } from 'react'
 import { useMyUnreadMessages } from '@/api/messagesApi'
 import { useMyTrainingPlan, useMyWorkoutLogs } from '@/api/trainingApi'
 import { UpcomingAppointmentBanner } from '@/components/appointments/UpcomingAppointmentBanner'
+import { AppDownloadCard } from '@/components/layout/AppDownload'
 import { MuscleEmblem } from '@/components/muscle/MuscleEmblem'
 import { RenewalNotice } from '@/components/member/MembershipCard'
 import { MonthSummaryCard } from '@/components/member/MonthSummaryCard'
@@ -24,7 +25,7 @@ interface Tile {
 
 /**
  * "Ana Menü": where a member lands. A greeting, today's workout and calories, every section as a big tile, and the
- * last days' records. Nothing else: the starting questionnaire, the daily mood question, the first-steps list and the
+ * last days' records, and where to download the app once it is in a store. Nothing else: the starting questionnaire, the daily mood question, the first-steps list and the
  * goals and badges were taken out to keep it plain.
  */
 export function MemberHomePage() {
@@ -63,6 +64,7 @@ export function MemberHomePage() {
         </h1>
       </div>
       <RenewalNotice />
+      <AppDownloadCard />
       <UpcomingAppointmentBanner />
       <MuscleEmblem />
       {consented ? <TodayCard /> : null}

@@ -1,3 +1,4 @@
+import { AppDownloadLine } from '@/components/layout/AppDownload'
 import { Button } from '@/components/ui/Button'
 import { navigateToSection } from '@/lib/scroll'
 
@@ -77,6 +78,8 @@ export function Hero() {
               Ücretsiz Ön Değerlendirme
             </Button>
           </div>
+
+          <AppDownloadLine />
 
           <div className="w-full max-w-[620px]">
             <div className="grid w-full grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-4">

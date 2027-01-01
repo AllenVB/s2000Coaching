@@ -10,11 +10,18 @@ public interface MonthlyRecordRepository extends JpaRepository<MonthlyRecord, UU
 	/** Newest first. */
 	List<MonthlyRecord> findAllByMemberIdOrderByRecordedOnDesc(UUID memberId);
 
-	long countByMemberIdAndPeriod(UUID memberId, String period);
-
 	boolean existsByMemberIdAndRecordedOn(UUID memberId, java.time.LocalDate recordedOn);
 
 	void deleteAllByMemberId(UUID memberId);
+
+	/** The days from {@code from} to {@code to} this member has a row for. */
+	@org.springframework.data.jpa.repository.Query("select x.recordedOn from MonthlyRecord x where x.member.id = :memberId and x.recordedOn between :from and :to")
+	List<java.time.LocalDate> findDaysBetween(@org.springframework.data.repository.query.Param("memberId") UUID memberId,
+			@org.springframework.data.repository.query.Param("from") java.time.LocalDate from,
+			@org.springframework.data.repository.query.Param("to") java.time.LocalDate to);
+
+	@org.springframework.data.jpa.repository.Query("select r.member.id, max(r.recordedOn) from MonthlyRecord r group by r.member.id")
+	List<Object[]> latestRecordedOnPerMember();
 
 	/** The newest month each member filled in, in one pass for the reminder job. */
 	@org.springframework.data.jpa.repository.Query("select r.member.id, max(r.period) from MonthlyRecord r group by r.member.id")

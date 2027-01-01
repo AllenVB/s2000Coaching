@@ -8,14 +8,16 @@ import { useMemberPlans, useMemberWorkoutLogs } from '@/api/trainingApi'
 import { CheckInSummary } from '@/components/member/CheckInSummary'
 import { Button } from '@/components/ui/Button'
 import { textareaClasses } from '@/components/ui/FormField'
-import { formatDate } from '@/lib/date'
+import { monthAverages } from '@/lib/checkInAverages'
+import { formatDate, todayIso } from '@/lib/date'
 import { draftReply, summariseWeek, type WeekInput, type WeekSummary } from '@/lib/weekSummary'
 import { useMemberDetail } from '@/pages/admin/MemberDetailPage'
 import type { CheckIn } from '@/types/checkIn'
 
 /**
- * The member's weekly check-ins, newest first, each with a box to answer. Above the box, the week in numbers
- * (workouts against the plan, weight, food log, steps) and a button that turns them into a first draft of the reply.
+ * The weekly check-in: the last month's average scores, then the weeks the member wrote a note in, newest first, each
+ * with a box to answer. Weeks without a note are only stored. Above the box, the week in numbers (workouts against the
+ * plan, weight, food log, steps) and a button that turns them into a first draft of the reply.
  */
 export function MemberCheckInsTab() {
   const { member } = useMemberDetail()
@@ -36,9 +38,34 @@ export function MemberCheckInsTab() {
     )
   }
 
+  const averages = monthAverages(checkIns, todayIso())
+  const withNote = checkIns.filter((checkIn) => checkIn.note !== null)
+
   return (
     <div className="space-y-4">
-      {checkIns.map((checkIn) => (
+      <section aria-label="Son 1 ayın ortalaması" className="rounded-2xl border border-border bg-surface p-5">
+        <h3 className="text-sm font-semibold text-text-primary">Son 1 ayın ortalaması</h3>
+        {averages ? (
+          <>
+            <p className="mt-0.5 text-xs text-text-muted">{averages.weeks} haftanın puanları, 1–5 arası.</p>
+            <dl className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {averages.scales.map((scale) => (
+                <div key={scale.key} className="rounded-xl border border-border bg-surface-elevated p-3">
+                  <dt className="text-xs text-text-secondary">{scale.label}</dt>
+                  <dd className="mt-1 font-display text-xl font-bold text-text-primary">{scale.average.toLocaleString('tr-TR')}</dd>
+                  <dd className="mt-0.5 text-xs text-text-muted">
+                    1 {scale.low} · 5 {scale.high}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        ) : (
+          <p className="mt-1 text-xs text-text-muted">Son 1 ayda haftalık takip girmedi.</p>
+        )}
+      </section>
+      {withNote.length === 0 ? <p className="text-sm italic text-text-muted">Not yazdığı hafta yok; yanıt bekleyen bir şey de yok.</p> : null}
+      {withNote.map((checkIn) => (
         <CheckInCard
           key={checkIn.id}
           memberId={member.id}

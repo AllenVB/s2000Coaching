@@ -407,6 +407,12 @@ Hepsi `/uye` (üye) ve `/yonetim/uyeler/:id` (koç) altında; sağlık verisi sa
 - **Haftalık değerlendirme** (`/uye/haftalik`): uyku/stres/enerji/açlık (1–5), beslenmeye uyum ve not;
   haftanın pazartesisiyle anahtarlanır, koç aynı karttan yanıtlar. Aynı haftayı yeniden göndermek eski
   yanıtı geçersiz kılar.
+- **Kontrol kuralı** (`BodyCheckLimit`): kilo ve ölçü 2 haftada bir, ayda en fazla 3 kez girilir; aynı günün tartısı ve
+  tablosu tek kontrol sayılır. Haftalık değerlendirme yalnızca saklanır; koç üye detayında son 1 ayın ortalama puanlarını (1–5) görür.
+- **Yanıt sırası** (`GET /api/admin/reply-queue`, yalnızca KoçHub uygulamasında): bekleyen mesaj, form videosu ve
+  değerlendirme notu tek listede, en eskisi önce.
+- **Uygulama bağlantıları** (Site → İçerik): App Store / Google Play adresi girilince ana sayfada, üye ana sayfasında,
+  altbilgide ve `/uygulama`da indirme düğmesi çıkar; boşken hiçbir yerde görünmez.
 - **Üye analizi** (üye detayı → Analiz, yalnızca koç): vaka çalışmalarındaki motor, üyenin kendi ölçüm
   ve yemek kayıtlarında çalışır; veri yetmeyen yerde sayı yerine neden yazar. Üye satırları motora
   kaydedilmeden, bellekte verilir — vaka tablolarına üye verisi kopyalanmaz.

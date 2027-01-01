@@ -21,12 +21,12 @@ describe('body-figure tables', () => {
     }
   })
 
-  it('refuses the future, a day already taken, a fifth table in a month, and an empty table', () => {
+  it('refuses the future, a day already taken, a fourth table in a month, and an empty table', () => {
     expect(recordInput(values, '2026-12-18', [], '2026-12-17')).toEqual({ error: 'Gelecekteki bir gün için veri girilemez.' })
     expect(recordInput(values, '2026-12-17', [saved('2026-12-17')], '2026-12-17')).toHaveProperty('error')
-    const four = ['2026-12-01', '2026-12-05', '2026-12-09', '2026-12-13'].map(saved)
-    expect(recordInput(values, '2026-12-17', four, '2026-12-17')).toEqual({
-      error: '12/2026 için en fazla 4 kayıt girilebilir. Düzeltme için koçuna yaz.',
+    const three = ['2026-12-01', '2026-12-05', '2026-12-09'].map(saved)
+    expect(recordInput(values, '2026-12-17', three, '2026-12-17')).toEqual({
+      error: '12/2026 için en fazla 3 kayıt girilebilir. Düzeltme için koçuna yaz.',
     })
     expect(recordInput(emptyFigures(), '2026-12-17', [], '2026-12-17')).toEqual({ error: 'En az bir değer gir.' })
     expect(recordInput({ ...values, armCm: '0' }, '2026-12-17', [], '2026-12-17')).toEqual({ error: 'Kol Çevresi için geçerli bir sayı gir.' })

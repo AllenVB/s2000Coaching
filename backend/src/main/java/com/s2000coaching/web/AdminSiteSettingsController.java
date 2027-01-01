@@ -30,6 +30,11 @@ public class AdminSiteSettingsController {
 		return service.updateSocial(request);
 	}
 
+	@PutMapping("/api/admin/site-settings/app-links")
+	public SiteSettingsResponse.Admin updateAppLinks(@Valid @RequestBody UpdateSiteSettingsRequests.AppLinks request) {
+		return service.updateAppLinks(request);
+	}
+
 	@PutMapping("/api/admin/site-settings/stats")
 	public SiteSettingsResponse.Admin updateStats(@Valid @RequestBody UpdateSiteSettingsRequests.Stats request) {
 		return service.updateStats(request);

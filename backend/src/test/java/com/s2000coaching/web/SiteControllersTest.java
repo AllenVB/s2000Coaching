@@ -47,7 +47,8 @@ class SiteControllersTest {
 	@Test
 	void shouldServeThePublicSettingsWithoutASession() {
 		when(service.publicSettings()).thenReturn(new SiteSettingsResponse(
-				new Social("https://www.instagram.com/s2000", null, null), null, List.of()));
+				new Social("https://www.instagram.com/s2000", null, null),
+				new SiteSettingsResponse.AppLinks(null, null), null, List.of()));
 
 		var result = mvc.get().uri("/api/site");
 

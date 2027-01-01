@@ -342,7 +342,7 @@ function RecordForm({
       </header>
       {record ? null : (
         <p className="mb-3 text-xs text-text-muted">
-          {formatPeriod(date.slice(0, 7))} ayında {countInMonth(existing, date.slice(0, 7))} / {MAX_PER_MONTH} kayıt var. Bir ayda en fazla {MAX_PER_MONTH} kayıt girilebilir.
+          {formatPeriod(date.slice(0, 7))} ayında {countInMonth(existing, date.slice(0, 7))} / {MAX_PER_MONTH} ölçü kaydı var. Kontroller 2 haftada bir: bir ayda en fazla {MAX_PER_MONTH} gün; uygulamadan kilo girilen günler de sayılır.
         </p>
       )}
 
