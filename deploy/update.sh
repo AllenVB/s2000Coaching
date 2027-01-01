@@ -55,7 +55,9 @@ main() {
   fi
   local build_log
   build_log="$(mktemp)"
-  if ! "${compose[@]}" up -d --build 2>&1 | tee "$build_log"; then
+  # One image after the other: built together, Gradle and the site's build fight over a small server's memory, and both
+  # crawl or are killed. Nothing running changes until both images are there.
+  if ! { "${compose[@]}" build web && "${compose[@]}" build backend && "${compose[@]}" up -d; } 2>&1 | tee "$build_log"; then
     echo >&2
     echo "HATA: derleme başarısız. Asıl hata satırları:" >&2
     grep -n -i -E 'error|exception|killed|no space|out of memory|could not|timed out|refused|denied' "$build_log" | tail -25 >&2 || true

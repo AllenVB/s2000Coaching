@@ -267,7 +267,9 @@ Elle yapmak isterseniz:
 cd /opt/s2000
 deploy/backup.sh                                   # önce yedek
 git pull
-docker compose -f deploy/docker-compose.yml up -d --build
+docker compose -f deploy/docker-compose.yml build web      # sırayla: 1 GB bellekte ikisi birden sığmaz
+docker compose -f deploy/docker-compose.yml build backend
+docker compose -f deploy/docker-compose.yml up -d
 docker compose -f deploy/docker-compose.yml logs -f backend
 ```
 
